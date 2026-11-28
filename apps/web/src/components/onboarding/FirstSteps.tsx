@@ -73,7 +73,7 @@ export function FirstSteps({ tone = 'night', forUserId }: { tone?: 'night' | 'qu
         ))}
       </ol>
       <p className="text-ink/80 flex items-start gap-2 text-sm leading-relaxed">
-        <span aria-hidden="true" className="bg-accent mt-1.5 size-2 shrink-0 rounded-full shadow-[0_0_10px_2px_var(--accent)]" />
+        <span aria-hidden="true" className="bg-accent mt-1.5 size-2 shrink-0 rounded-full" />
         {t('welcome')}
       </p>
     </Sheet>

@@ -104,7 +104,7 @@ export function SiteFooter() {
           href={`mailto:${CONTACT_EMAIL}`}
           className="group font-display self-start text-display-s leading-none font-black break-all uppercase"
         >
-          <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-[length:100%_2px]">
+          <span className="relative pb-1 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:after:scale-x-100">
             {CONTACT_EMAIL}
           </span>
         </a>

@@ -20,7 +20,7 @@ function Tab({ href, label, active, children, badge }: { href: string; label: st
         {badge ? <span className="bg-accent text-accent-fg ring-canvas absolute -top-1 -right-2 grid min-h-4 min-w-4 place-items-center rounded-full px-1 text-xs font-bold ring-2">{badge > 9 ? '9+' : badge}</span> : null}
       </span>
       <span className={active ? 'text-ink' : 'text-ink/60'}>{label}</span>
-      {active && <span aria-hidden="true" className="bg-accent absolute top-0 size-[5px] rounded-full shadow-[0_0_8px_1px_var(--accent)]" />}
+      {active && <span aria-hidden="true" className="bg-accent absolute top-0 size-[5px] rounded-full" />}
     </Link>
   );
 }

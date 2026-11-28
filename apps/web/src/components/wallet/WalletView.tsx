@@ -35,15 +35,9 @@ function BalanceTiles({ summary }: { summary: WalletSummary }) {
         <Reveal
           key={tile.key}
           index={index}
-          // The money you can spend is the page's moment (DESIGN.md "Surfaces"): in the night, with the light.
+          // The money you can spend is the page's moment (DESIGN.md "Surfaces"): in the flat night.
           className={`rounded-media @container flex min-w-0 flex-col gap-2 p-5 ${tile.key === 'available' ? 'moment' : 'sheet border-ink/15 border'}`}
         >
-          {tile.key === 'available' && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-1/2 -right-1/4 -z-10 size-[28rem] rounded-full bg-[radial-gradient(closest-side,rgb(77_124_255/0.42),transparent)]"
-            />
-          )}
           <dt className="text-ink/70 text-sm font-semibold">{t(tile.key)}</dt>
           <dd
             // One line whatever the sum: it shrinks with its tile (three across on a laptop, one on a phone).
