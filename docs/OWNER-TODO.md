@@ -39,8 +39,12 @@
   источников в `apps/api/assets/demo/CREDITS.md`. Каталог обновится в течение двух минут.
 
 - [ ] **Вычитать латышские тексты** (решение владельца: латышский вычитывает он сам).
-  - **Новое за 28.11:** 28 новых примеров объявлений (`apps/api/src/demo/demo-data.ts`) и полка
-    «Kategorijas» на главной.
+  - **Новое за 29.11:** последний слайд главной («Īrēt» / «Izīrēt», «Vajadzīgā lieta tuvumā — uz dienu vai
+    nedēļu», «Jūsu cena, jūsu brīvās dienas», «Atvērt katalogu», «Kā sākt»), короткие названия фильтров
+    («Cena», «Datumi») и подсказка пустого поиска «izvēlieties citu pilsētu vai jebkuru»
+    (`apps/web/messages/lv.json`: `market.start`, `catalog.filters.short`, `catalog.empty.tipCity`).
+  - **Новое за 28.11:** 28 новых примеров объявлений (`apps/api/src/demo/demo-data.ts`); полка
+    «Kategorijas» с главной убрана 29.11.
   - **Новое за 26–27.11:**
     - «Предложить свою цену» (панель брони, «Мои сделки», письма);
     - напоминания о сделках и подсказки поиска;
