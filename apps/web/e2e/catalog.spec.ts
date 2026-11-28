@@ -168,6 +168,13 @@ test('a visitor who presses the heart is asked to sign in and brought back', asy
   await expect(page).toHaveURL(/\/login\?next=%2Fsearch/);
 });
 
+test('the item page holds no recently viewed strip: those live on the home (owner, 2026-11-29)', async ({ page }) => {
+  await page.goto(`/listings/${drill.id}-${drill.slug}`);
+  await page.goto(`/listings/${drill.id}-${drill.slug}`);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: m.recent.title })).toHaveCount(0);
+});
+
 test('the owner’s public profile lists the item and has no reviews yet', async ({ page }) => {
   await page.goto(`/listings/${drill.id}-${drill.slug}`);
   await page.getByRole('link', { name: /^More from @janis\./ }).click();
@@ -183,6 +190,10 @@ test('the catalog is one page, reached from the header, not the footer (owner, 2
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Catalog' })).toHaveCount(0);
   await page.getByRole('banner').getByRole('link', { name: 'Catalog' }).click();
   await expect(page).toHaveURL(/\/c$/);
+  // The page is the categories and nothing else: what is new and what was viewed live on the home.
+  await expect(page.getByRole('heading', { level: 2, name: m.fresh })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: m.allCategories })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: m.recent.title })).toHaveCount(0);
   // Every root category is a plain link on /c (for search engines and the keyboard).
   expect(await page.getByRole('main').locator('a[href^="/c/"]').count()).toBeGreaterThanOrEqual(13);
   await page.getByRole('main').locator('a[href="/c/tools"]').first().click();
