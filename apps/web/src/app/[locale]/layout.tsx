@@ -25,8 +25,6 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SyncThemeWithProfile } from '@/components/theme/use-theme-choice';
 import { ToastProvider } from '@/components/ui/Toast';
 import { routing } from '@/i18n/routing';
-import { menuRoots } from '@/lib/catalog/menu';
-import { loadCategories } from '@/lib/catalog/server-api';
 import { CONTENT_LOCALE_HEADER } from '@/lib/page-headers';
 import { QueryProvider } from '@/lib/session/QueryProvider';
 import { SessionProvider } from '@/lib/session/SessionProvider';
@@ -81,8 +79,6 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
   // page's own words keep the interface language (`lang` on them).
   const content = (await headers()).get(CONTENT_LOCALE_HEADER);
   const htmlLang = content && (LOCALES as readonly string[]).includes(content) ? (content as Locale) : locale;
-  const tree = await loadCategories();
-  const catalog = tree.ok ? menuRoots(tree.data) : [];
 
   return (
     <html lang={htmlLang} className={fontVariables} data-theme={serverTheme} suppressHydrationWarning>
@@ -99,7 +95,7 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
                   <ServiceWorker />
                   <div lang={locale} className="contents">
                     <Chrome>
-                      <SiteHeader catalog={catalog} country={await currentCountry()} />
+                      <SiteHeader country={await currentCountry()} />
                       <ProfileIncompleteBanner />
                     </Chrome>
                   </div>

@@ -3,18 +3,15 @@
 import { HOME_COUNTRY, type Country } from '@yoyo/shared';
 import { CountryPicker } from './CountryPicker';
 import { useTranslations } from 'next-intl';
-import { useCallback, useState } from 'react';
 import { Mark } from '@/components/brand/Mark';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { Link, usePathname } from '@/i18n/navigation';
-import type { MenuRoot } from '@/lib/catalog/menu';
 import { useUnreadCount } from '@/lib/chat/queries';
 import { useHideOnScroll } from '@/lib/motion/use-hide-on-scroll';
 import { useSession } from '@/lib/session/SessionProvider';
-import { CatalogMenu } from './CatalogMenu';
 import { MobileTabBar } from './MobileTabBar';
 import { NavPills } from './NavPills';
 import { SearchCell } from './SearchCell';
@@ -41,22 +38,22 @@ function MessagesLink() {
 
 /**
  * The navigation (owner, 2026-11-16: not a table, adaptive, our concept). A capsule that floats over the
- * page with real depth: the mark, Catalog (a sheet of every category), What is Yoyo, How it works with one
- * light that slides along under them, the search, lending, messages, notifications and you. Like a yo-yo it
- * goes away while you scroll down and comes back when you scroll up (and at once when the keyboard reaches it). On phones and tablets a slim capsule on
- * top (the mark, the search as a magnifier, you) and a tab bar at the bottom where the thumb is. Confirming the email
- * is asked on your own profile, not under the bar (owner, 2026-11-28).
+ * page with real depth: the mark, Catalog (a link to its one page: owner, 2026-11-29, the categories live
+ * in one place) and What is Yoyo with one blue dot that slides along under them, the search, lending,
+ * messages, notifications and the account. Like a yo-yo it goes away while you scroll down and comes back
+ * when you scroll up (and at once when the keyboard reaches it). On phones and tablets a slim capsule on top
+ * (the mark, the search as a magnifier, the country, the bell) and a tab bar at the bottom where the thumb
+ * is, whose You tab holds the account. Confirming the email is asked on your own profile, not under the bar
+ * (owner, 2026-11-28).
  */
-export function SiteHeader({ catalog = [], country = HOME_COUNTRY }: { catalog?: MenuRoot[]; country?: Country }) {
+export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
   const t = useTranslations('header');
   const tn = useTranslations('nav');
   const pathname = usePathname();
   const { status, user } = useSession();
   const signedIn = status === 'authenticated' && user;
-  const [catalogOpen, setCatalogOpen] = useState(false);
-  const onCatalog = useCallback((open: boolean) => setCatalogOpen(open), []);
-  const hidden = useHideOnScroll(catalogOpen);
-  const active = ['/what-is-yoyo'].find((p) => pathname.startsWith(p)) ?? null;
+  const hidden = useHideOnScroll();
+  const active = pathname === '/c' || pathname.startsWith('/c/') || pathname === '/search' ? '/c' : pathname.startsWith('/what-is-yoyo') ? '/what-is-yoyo' : null;
 
   return (
     <>
@@ -76,9 +73,9 @@ export function SiteHeader({ catalog = [], country = HOME_COUNTRY }: { catalog?:
 
           <nav aria-label={tn('main')} className="hidden lg:block">
             <NavPills activeHref={active}>
-              <CatalogMenu roots={catalog} onOpenChange={onCatalog} />
               {(
                 [
+                  ['/c', tn('catalog')],
                   ['/what-is-yoyo', tn('whatIsYoyo')],
                 ] as const
               ).map(([href, label]) => (
@@ -88,8 +85,13 @@ export function SiteHeader({ catalog = [], country = HOME_COUNTRY }: { catalog?:
                   data-nav-item=""
                   data-nav-href={href}
                   aria-current={active === href ? 'page' : undefined}
-                  className={`rounded-pill flex h-10 items-center px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${active === href ? 'text-ink' : 'text-ink/75 hover:text-ink'}`}
+                  className={`rounded-pill flex h-10 items-center gap-2 px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${active === href ? 'text-ink' : 'text-ink/75 hover:text-ink'}`}
                 >
+                  {href === '/c' && (
+                    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
+                      <path d="M2 2.5h5v5H2zM9 2.5h5v5H9zM2 9.5h5v5H2zM9 9.5h5v5H9z" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                    </svg>
+                  )}
                   {label}
                 </Link>
               ))}
@@ -132,7 +134,10 @@ export function SiteHeader({ catalog = [], country = HOME_COUNTRY }: { catalog?:
                   </div>
                 )}
                 {user.role !== 'ADMIN' && <NotificationBell />}
-                <UserMenu user={user} />
+                {/* On a phone the account is the tab bar's You (owner, 2026-11-29: one place at each width). */}
+                <div data-account-menu="" className="max-lg:hidden">
+                  <UserMenu user={user} />
+                </div>
               </>
             ) : status === 'anonymous' ? (
               <>
@@ -149,13 +154,12 @@ export function SiteHeader({ catalog = [], country = HOME_COUNTRY }: { catalog?:
             )}
           </div>
 
-          {/* Catalog's sheet is positioned against this capsule. */}
         </div>
         </div>
       </header>
       {/* Room for the floating bar at the top of every page (the cinematic page runs under it). */}
       <div data-header-spacer aria-hidden="true" className="h-[72px] lg:h-[84px]" />
-      <MobileTabBar roots={catalog} />
+      <MobileTabBar />
     </>
   );
 }

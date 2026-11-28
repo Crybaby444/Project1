@@ -63,7 +63,8 @@ test('the home: the promise, and the search only in the header, on the results p
 
 test('on a phone the header’s magnifier opens the search under the bar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  // Not the home: there the hero's own box is the search while it is on screen.
+  await page.goto('/c');
   await page.getByRole('banner').getByRole('button', { name: main.catalog.search.label }).click();
   const search = page.getByRole('banner').getByRole('combobox', { name: main.nav.search }).last();
   await expect(search).toBeFocused();
