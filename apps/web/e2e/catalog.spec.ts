@@ -70,18 +70,23 @@ test('catalog → search with suggestions → filter → item → calculator →
   await expect(page.getByRole('heading', { level: 1, name: `“${word}”` })).toBeVisible();
   await expect(page.getByRole('link', { name: drill.title })).toBeVisible();
 
+  // The count is the title's chip; the filters are pills of one bar (owner, 2026-11-29).
+  const bar = page.locator('[data-filter-bar]');
   // A price filter goes to the address, in whole euros, and keeps the item (15 € a day).
-  await page.getByLabel(m.filters.priceFrom).first().fill('10');
-  await page.getByLabel(m.filters.priceTo).first().fill('20');
-  await page.getByLabel(m.filters.priceTo).first().press('Enter');
+  await bar.getByRole('button', { name: m.filters.short.price, exact: true }).click();
+  const panel = page.getByRole('dialog', { name: m.filters.price });
+  await panel.getByLabel(m.filters.priceFrom).fill('10');
+  await panel.getByLabel(m.filters.priceTo).fill('20');
+  await panel.getByLabel(m.filters.priceTo).press('Enter');
   await expect(page).toHaveURL(/price_min=10/);
   await expect(page).toHaveURL(/price_max=20/);
-  await expect(page.getByRole('button', { name: /€10–20 a day/ })).toBeVisible();
+  await expect(bar.getByRole('button', { name: '€10–20 a day', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: drill.title })).toBeVisible();
 
   // Too cheap a range leaves nothing, with a way back, and what is new in the catalog meanwhile.
-  await page.getByLabel(m.filters.priceTo).first().fill('12');
-  await page.getByLabel(m.filters.priceTo).first().press('Enter');
+  await panel.getByLabel(m.filters.priceTo).fill('12');
+  await panel.getByLabel(m.filters.priceTo).press('Enter');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: m.empty.title })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: m.freshInstead })).toBeVisible();
   await page.getByRole('button', { name: m.active.resetAll }).or(page.getByRole('link', { name: m.empty.reset })).first().click();

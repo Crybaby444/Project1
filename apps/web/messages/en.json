@@ -870,7 +870,11 @@
       "district": "District",
       "anyDistrict": "Any district",
       "pickDates": "Choose dates",
-      "city": "City"
+      "city": "City",
+      "short": {
+        "price": "Price",
+        "dates": "Dates"
+      }
     },
     "active": {
       "label": "Active filters",
@@ -897,7 +901,7 @@
       "tipText": "use a shorter or more general word",
       "reset": "Reset the filters",
       "allCategories": "All categories",
-      "tipCity": "Try another city or any city."
+      "tipCity": "try another city or any city"
     },
     "error": {
       "title": "The catalog did not load",

@@ -17,11 +17,11 @@ export async function PeopleResults({ found }: { found: Promise<Loaded<PeopleRes
   const people = answer.ok ? answer.data.items : [];
   if (people.length === 0) return null;
   return (
-    <section aria-labelledby="people-results" className="flex flex-col gap-3" data-people-results="">
-      <h2 id="people-results" className="type-label text-ink/70">
+    <section aria-labelledby="people-results" className="flex flex-col items-center gap-3" data-people-results="">
+      <h2 id="people-results" className="type-label text-ink/70 text-center">
         {t('searchTitle')}
       </h2>
-      <ul className="-mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-4 flex snap-x scroll-px-4 justify-center-safe gap-2.5 self-stretch overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {people.slice(0, SHOWN).map((person) => {
           const handle = person.username && person.name !== `@${person.username}` ? `@${person.username}` : null;
           const meta = [handle, t('itemsCount', { count: person.listingCount })].filter(Boolean).join(' · ');

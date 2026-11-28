@@ -9,32 +9,21 @@ import { Link } from '@/i18n/navigation';
 export async function RentalRules({ name, id = 'rental-rules' }: { name: string; id?: string }) {
   const t = await getTranslations('categoryIntro.about');
   return (
-    <section
-      aria-labelledby={id}
-      className="border-ink/15 layout-rail border-t pt-10 sm:pt-14"
-    >
-      <h2
-        id={id}
-        className="type-section"
-      >
+    <section aria-labelledby={id} className="border-ink/15 flex flex-col items-center gap-8 border-t pt-10 text-center sm:pt-14">
+      <h2 id={id} className="type-section max-w-[24ch]">
         {t('title', { name })}
       </h2>
-      <div className="flex flex-col items-start gap-5">
-        <ul className="m-0 grid list-none gap-x-8 gap-y-4 p-0 sm:grid-cols-2">
-          {(['a', 'b', 'c', 'd'] as const).map((k) => (
-            <li key={k} className="flex gap-3 text-base leading-relaxed">
-              <span aria-hidden="true" className="bg-ink mt-[0.6em] size-1.5 flex-none rounded-full" />
-              {t(`points.${k}`, { hours: DEFAULT_BOOKING_SETTINGS.inspectionHours })}
-            </li>
-          ))}
-        </ul>
-        <Link
-          href="/what-is-yoyo"
-          className="text-base font-bold underline decoration-1 underline-offset-4"
-        >
-          {t('more')}
-        </Link>
-      </div>
+      <ul className="m-0 grid w-full max-w-5xl list-none gap-x-10 gap-y-4 p-0 text-left sm:grid-cols-2">
+        {(['a', 'b', 'c', 'd'] as const).map((k) => (
+          <li key={k} className="flex gap-3 text-base leading-relaxed">
+            <span aria-hidden="true" className="bg-ink mt-[0.6em] size-1.5 flex-none rounded-full" />
+            {t(`points.${k}`, { hours: DEFAULT_BOOKING_SETTINGS.inspectionHours })}
+          </li>
+        ))}
+      </ul>
+      <Link href="/what-is-yoyo" className="text-base font-bold underline decoration-1 underline-offset-4">
+        {t('more')}
+      </Link>
     </section>
   );
 }

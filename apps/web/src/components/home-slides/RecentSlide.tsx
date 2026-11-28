@@ -4,7 +4,7 @@ import type { CatalogItem } from '@yoyo/shared';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { useRecentlyViewed } from '@/lib/catalog/use-recently-viewed';
-import { CardRow } from './CardRow';
+import { CardRow } from '@/components/catalog/CardRow';
 import { HomeSlide } from './HomeSlide';
 
 /** One row of cards: four on a computer, two lines of two on a phone. */

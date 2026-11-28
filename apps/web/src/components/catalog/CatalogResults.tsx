@@ -10,14 +10,12 @@ import { daysBetween } from '@/lib/deals/dates';
 import { loadPlaces, loadSearch } from '@/lib/catalog/server-api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { addDays, todayIn } from '@/lib/listings/calendar';
-import { ActiveFilters } from './ActiveFilters';
 import { Breadcrumbs, type Crumb } from './Breadcrumbs';
 import { CatalogShell, ResultsRegion } from './CatalogShell';
 import { EmptyResults } from './EmptyResults';
-import { FiltersButton, FiltersRail } from './Filters';
-import { ListingCard } from './ListingCard';
+import { CardRow } from './CardRow';
+import { FilterBar } from './Filters';
 import { Pagination } from './Pagination';
-import { Toolbar } from './Toolbar';
 
 /** Rentals start at most this far ahead by default (the deal settings may say less; the API decides). */
 const DATES_AHEAD = 365;
@@ -84,7 +82,7 @@ export async function CatalogResults({ params: raw, category, related, path, tit
   const pages = Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE));
   // Nothing found is not a dead end: the newest items of the catalog come under the empty state.
   const instead = items.length === 0 ? await loadSearch({ sort: 'new', page: 1 } as CatalogQuery) : null;
-  // Four fill two rows of two; where the grid has three columns, the fourth stays out (no lone card).
+  // One row of four on a computer, two lines of two on a phone.
   const fresh = instead?.ok ? instead.data.items.slice(0, 4) : [];
   const cities = places.ok ? places.data.cities : [];
   const country = await currentCountry();
@@ -93,18 +91,19 @@ export async function CatalogResults({ params: raw, category, related, path, tit
   return (
     <CatalogShell>
       <main className="page page-y stack-page">
-        {/* No search box here: the one in the header holds the words (owner, 2026-11-28: search only in the navigation). */}
-        <PageHeader title={title} intro={lead} crumbs={<Breadcrumbs items={crumbs} label={t('breadcrumbs.label')} />}>
+        {/* No search box here: the one in the header holds the words (owner, 2026-11-28). The count is the
+            title's chip; everything that works on the results is the one bar under the head (2026-11-29). */}
+        <PageHeader title={title} count={total > 0 ? total : undefined} intro={lead} crumbs={<Breadcrumbs items={crumbs} label={t('breadcrumbs.label')} />}>
           {related.length > 0 && (
             <nav aria-label={t('related')}>
-              {/* One row that scrolls sideways (audit: two wrapped rows of chips pushed the results down). */}
-              <ul className="-mx-4 flex snap-x scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:scroll-px-8 sm:px-8 [&::-webkit-scrollbar]:hidden">
+              {/* One row on the centre axis that scrolls sideways when it is wider than the page. */}
+              <ul className="-mx-4 flex snap-x scroll-px-4 justify-center-safe gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 [&::-webkit-scrollbar]:hidden">
                 {related.map((link) => (
                   <li key={link.href} className="shrink-0 snap-start">
                     <Link
                       href={link.href}
                       aria-current={link.current ? 'page' : undefined}
-                      className={`rounded-pill ease-yoyo inline-flex min-h-10 items-center border px-4 text-sm font-bold transition-transform duration-250 active:scale-95 ${link.current ? 'bg-accent text-accent-fg border-accent' : 'border-ink hover:bg-mist bg-transparent'}`}
+                      className={`rounded-pill ease-yoyo inline-flex min-h-10 items-center border px-4 text-sm font-bold transition-[transform,background-color] duration-250 active:scale-95 ${link.current ? 'bg-accent text-accent-fg border-accent' : 'border-ink/25 hover:border-ink hover:bg-mist bg-transparent'}`}
                     >
                       <span className="whitespace-nowrap">{link.label}</span>
                     </Link>
@@ -115,75 +114,46 @@ export async function CatalogResults({ params: raw, category, related, path, tit
           )}
         </PageHeader>
 
-        <div className="layout-rail">
-          <aside className="flex flex-col gap-4 max-lg:hidden">
-            <FiltersRail params={params} cities={cities} country={country} today={today} total={total} />
-          </aside>
-          <div className="flex min-w-0 flex-col gap-5">
-            <Toolbar
-              params={params}
-              filters={<FiltersButton params={params} cities={cities} country={country} today={today} total={total} />}
-              save={
-                <SaveSearchButton
-                  query={{
-                    q: params.q,
-                    category: category?.slug,
-                    priceMax: params.priceMax,
-                    city: params.city,
-                  }}
-                />
-              }
-            />
-            <ActiveFilters params={params} cities={cities} />
-            {people}
-            {params.q && <span hidden data-search-q={params.q} data-search-results={total} />}
-            <ResultsRegion status={status} quiet={items.length === 0}>
-              <div className="flex flex-col gap-6">
-                {items.length === 0 ? (
-                  <>
-                    <EmptyResults
-                      params={params}
-                      resetHref={params.q ? `${path}?q=${encodeURIComponent(params.q)}` : path}
-                    />
-                    {fresh.length > 0 && (
-                      <section aria-labelledby="catalog-fresh-instead" className="stack-section" data-fresh-instead="">
-                        <h2 id="catalog-fresh-instead" className="type-block">
-                          {t('freshInstead')}
-                        </h2>
-                        <ul className="grid-cards-rail">
-                          {fresh.map((item, index) => (
-                            <li key={item.id} className={index === 3 ? 'xl:hidden' : undefined}>
-                              <ListingCard item={item} />
-                            </li>
-                          ))}
-                        </ul>
-                      </section>
-                    )}
-                  </>
-                ) : (
-                  <ul className="grid-cards-rail">
-                    {items.map((item, index) => (
-                      <li key={item.id}>
-                        <ListingCard item={item} eager={index < 3} days={days} dates={params.from && params.to ? { from: params.from, to: params.to } : undefined} />
-                      </li>
-                    ))}
-                  </ul>
+        <FilterBar
+          params={params}
+          cities={cities}
+          country={country}
+          today={today}
+          total={total}
+          save={<SaveSearchButton query={{ q: params.q, category: category?.slug, priceMax: params.priceMax, city: params.city }} />}
+        />
+        {people}
+        {params.q && <span hidden data-search-q={params.q} data-search-results={total} />}
+        <ResultsRegion status={status}>
+          <div className="flex flex-col gap-10">
+            {items.length === 0 ? (
+              <>
+                <EmptyResults params={params} resetHref={params.q ? `${path}?q=${encodeURIComponent(params.q)}` : path} />
+                {fresh.length > 0 && (
+                  <section aria-labelledby="catalog-fresh-instead" className="flex flex-col items-center gap-6" data-fresh-instead="">
+                    <h2 id="catalog-fresh-instead" className="type-section text-center">
+                      {t('freshInstead')}
+                    </h2>
+                    <CardRow items={fresh} />
+                  </section>
                 )}
-                <Pagination
-                  page={params.page}
-                  pages={pages}
-                  hrefFor={(page) => `${path}${catalogSearch(params, { page })}`}
-                  labels={{
-                    nav: t('pagination.label'),
-                    previous: t('pagination.previous'),
-                    next: t('pagination.next'),
-                    status: t('pagination.status', { page: params.page, pages }),
-                  }}
-                />
-              </div>
-            </ResultsRegion>
+              </>
+            ) : (
+              <CardRow items={items} eager={4} days={days} dates={params.from && params.to ? { from: params.from, to: params.to } : undefined} />
+            )}
+            <Pagination
+              page={params.page}
+              pages={pages}
+              hrefFor={(page) => `${path}${catalogSearch(params, { page })}`}
+              labels={{
+                nav: t('pagination.label'),
+                previous: t('pagination.previous'),
+                next: t('pagination.next'),
+                status: t('pagination.status', { page: params.page, pages }),
+              }}
+            />
           </div>
-        </div>
+        </ResultsRegion>
         {intro && <RentalRules name={intro.name} />}
       </main>
     </CatalogShell>

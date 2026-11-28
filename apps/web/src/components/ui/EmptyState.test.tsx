@@ -17,4 +17,10 @@ describe('EmptyState', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Nothing yet' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open the catalog' })).toBeInTheDocument();
   });
+
+  it('sits on the centre axis: the mark, the title, the line and the next step under each other (owner, 2026-11-29)', () => {
+    const { container } = render(<EmptyState title="Nothing yet" body="One line." action={<button type="button">Go</button>} />);
+    expect(container.querySelector('[data-empty-state]')).toHaveClass('items-center', 'text-center');
+    expect(screen.getByRole('button', { name: 'Go' }).parentElement).toHaveClass('justify-center');
+  });
 });
