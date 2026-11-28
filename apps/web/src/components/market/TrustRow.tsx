@@ -26,24 +26,24 @@ const ICON: Record<(typeof ITEMS)[number], React.ReactNode> = {
 };
 
 /**
- * Four promises at the foot of the hero, in one line on a desktop: what makes renting from a stranger safe.
- * Each has its own small icon in an ink disc, the title and one line (owner, 2026-11-28: the first version
- * was better; no yo-yo used as decoration anywhere).
+ * Four promises at the foot of the home's first slide, on the centre axis: what makes renting from a
+ * stranger safe, and so what Yoyo is (owner, 2026-11-06: the home always says it). Each has its own small
+ * icon in an ink disc, the title and one line; one row of four on a computer, two by two on a phone.
  */
 export async function TrustRow() {
   const t = await getTranslations('market.trust');
   return (
-    <ul aria-label={t('label')} className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-5 p-0 lg:grid-cols-4" data-trust-row="">
+    <ul aria-label={t('label')} className="m-0 grid w-full max-w-5xl list-none grid-cols-2 gap-x-4 gap-y-6 p-0 lg:grid-cols-4 lg:gap-x-8" data-trust-row="">
       {ITEMS.map((k) => (
-        <li key={k} className="flex items-start gap-3 text-sm leading-snug">
-          <span aria-hidden="true" className="bg-ink text-canvas grid size-8 flex-none place-items-center rounded-full">
-            <svg viewBox="0 0 24 24" className="size-[1.05rem] fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.9]">
+        <li key={k} className="flex flex-col items-center gap-3 text-center text-sm leading-snug">
+          <span aria-hidden="true" className="bg-ink text-canvas grid size-10 flex-none place-items-center rounded-full">
+            <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.75]">
               {ICON[k]}
             </svg>
           </span>
-          <span className="pt-0.5">
-            <b className="block font-bold">{t(`${k}.title`)}</b>
-            <span className="text-ink/75">{t(`${k}.body`)}</span>
+          <span className="flex flex-col gap-0.5">
+            <b className="font-bold">{t(`${k}.title`)}</b>
+            <span className="text-ink/70">{t(`${k}.body`)}</span>
           </span>
         </li>
       ))}

@@ -1231,7 +1231,6 @@
     },
     "lend": {
       "title": "Your things can earn",
-      "cta": "Lend an item",
       "price": "Price per day",
       "days": "Days rented a month",
       "daysValue": "{count, plural, one {# day} other {# days}}",
@@ -1277,6 +1276,19 @@
     "shelf": {
       "title": "Categories",
       "all": "All categories"
+    },
+    "start": {
+      "label": "Get started",
+      "rent": {
+        "title": "Rent",
+        "body": "The thing you need, nearby, for a day or a week",
+        "cta": "Open the catalog"
+      },
+      "lend": {
+        "title": "Lend",
+        "body": "Your price, your free days",
+        "cta": "Lend an item"
+      }
     }
   },
   "mySpace": {

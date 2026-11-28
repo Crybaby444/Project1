@@ -1231,7 +1231,6 @@
     },
     "lend": {
       "title": "Jūsu lietas var pelnīt",
-      "cta": "Izīrēt lietu",
       "price": "Cena dienā",
       "days": "Nomas dienas mēnesī",
       "daysValue": "{count, plural, zero {# dienu} one {# diena} other {# dienas}}",
@@ -1277,6 +1276,19 @@
     "shelf": {
       "title": "Kategorijas",
       "all": "Visas kategorijas"
+    },
+    "start": {
+      "label": "Kā sākt",
+      "rent": {
+        "title": "Īrēt",
+        "body": "Vajadzīgā lieta tuvumā — uz dienu vai nedēļu",
+        "cta": "Atvērt katalogu"
+      },
+      "lend": {
+        "title": "Izīrēt",
+        "body": "Jūsu cena, jūsu brīvās dienas",
+        "cta": "Izīrēt lietu"
+      }
     }
   },
   "mySpace": {

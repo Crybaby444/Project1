@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { HERO_SEARCH_ATTR } from '@/lib/home/hero-search';
 import { SuggestionList, suggestionKey, useSuggestions } from './suggestions';
 
 export { SUGGEST_DELAY_MS } from './suggestions';
@@ -13,7 +14,23 @@ export { SUGGEST_DELAY_MS } from './suggestions';
  * cancelling the last. Arrows move through the suggestions, Enter opens one or searches the text, Esc
  * closes the list and a second Esc clears the box.
  */
-export function SearchBox({ initialQuery = '', className = '', compact = false, label }: { initialQuery?: string; className?: string; /** The header's slim box: 40px tall, Enter searches (no button). */ compact?: boolean; /** Its own accessible name, when another search box is on the page. */ label?: string }) {
+export function SearchBox({
+  initialQuery = '',
+  className = '',
+  compact = false,
+  size = 'regular',
+  label,
+}: {
+  initialQuery?: string;
+  className?: string;
+  /** The header's slim box: 40px tall, Enter searches (no button). */
+  compact?: boolean;
+  /** `hero`: the home's own big box (its first slide); the header's box steps aside while it is on screen. */
+  size?: 'regular' | 'hero';
+  /** Its own accessible name, when another search box is on the page. */
+  label?: string;
+}) {
+  const hero = size === 'hero' && !compact;
   const t = useTranslations('catalog.search');
   const router = useRouter();
   const ids = { input: useId(), list: useId() };
@@ -48,12 +65,20 @@ export function SearchBox({ initialQuery = '', className = '', compact = false, 
   const optionId = (index: number) => `${ids.list}-${index}`;
 
   return (
-    <form role="search" onSubmit={submit} className={`relative ${className}`}>
+    <form role="search" onSubmit={submit} className={`relative ${className}`} {...(hero ? { [HERO_SEARCH_ATTR]: '' } : {})}>
       <label htmlFor={ids.input} className="sr-only">
         {label ?? t('label')}
       </label>
-      <div className={`bg-surface rounded-pill focus-within:outline-accent flex items-center gap-2 border pr-1 pl-4 focus-within:outline-2 focus-within:outline-offset-3 ${compact ? 'border-ink/25 hover:border-ink/60 min-h-10 py-0.5 transition-colors' : 'border-ink min-h-12 py-1'}`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0">
+      <div
+        className={`bg-surface rounded-pill focus-within:outline-accent flex items-center border focus-within:outline-2 focus-within:outline-offset-3 ${
+          compact
+            ? 'border-ink/25 hover:border-ink/60 min-h-10 gap-2 py-0.5 pr-1 pl-4 transition-colors'
+            : hero
+              ? 'border-ink min-h-14 gap-3 border-[1.5px] py-1.5 pr-1.5 pl-5 shadow-[0_24px_48px_-32px_rgb(10_11_14/0.45)] sm:min-h-16 sm:pl-6'
+              : 'border-ink min-h-12 gap-2 py-1 pr-1 pl-4'
+        }`}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" className={`shrink-0 ${hero ? 'size-6' : 'size-5'}`}>
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
           <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
@@ -76,7 +101,7 @@ export function SearchBox({ initialQuery = '', className = '', compact = false, 
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           onBlur={() => setOpen(false)}
-          className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/60 [&::-webkit-search-cancel-button]:hidden ${compact ? 'text-base' : 'text-base'}`}
+          className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/60 [&::-webkit-search-cancel-button]:hidden ${hero ? 'text-lg' : 'text-base'}`}
         />
         {text && (
           <button
@@ -96,7 +121,9 @@ export function SearchBox({ initialQuery = '', className = '', compact = false, 
         {!compact && (
           <button
             type="submit"
-            className="bg-cta text-cta-fg border-cta rounded-pill ease-yoyo min-h-10 shrink-0 border px-4 text-sm font-bold tracking-[0.03em] uppercase transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
+            className={`bg-cta text-cta-fg border-cta rounded-pill ease-yoyo shrink-0 border font-bold tracking-[0.03em] uppercase transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] ${
+              hero ? 'min-h-11 px-5 text-sm sm:min-h-12 sm:px-7 sm:text-base' : 'min-h-10 px-4 text-sm'
+            }`}
           >
             {t('submit')}
           </button>

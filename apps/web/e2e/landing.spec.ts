@@ -45,21 +45,49 @@ test('What is Yoyo has nothing around it: no header or footer, and the way home 
   await expect(back).toHaveAttribute('href', '/');
 });
 
-test('the home: the promise, and the search only in the header, on the results page too (owner, 2026-11-28)', async ({ page }) => {
+test('the home: the promise and its own big search; the header’s box steps aside until it scrolls away (owner, 2026-11-29)', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: main.market.hero.title })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('search')).toHaveCount(0);
-  const search = page.getByRole('banner').getByRole('combobox', { name: main.nav.search });
+  const cell = page.getByRole('banner').locator('[data-search-cell]');
+  await expect(cell).toHaveAttribute('data-hidden', '');
+  // Past the first slide the header's box comes in (scroll up a little: the bar shows on the way back).
+  await page.locator('[data-home-slide="earn"]').scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, -200);
+  await expect(cell).not.toHaveAttribute('data-hidden');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(cell).toHaveAttribute('data-hidden', '');
+  const search = page.getByRole('main').getByRole('combobox', { name: main.catalog.search.label });
   await search.fill('drill');
   await search.press('Enter');
   await expect(page).toHaveURL(/\/search\?q=drill$/);
   // The results page has no box of its own: the header's holds the words.
   await expect(page.getByRole('main').getByRole('search')).toHaveCount(0);
   await expect(page.getByRole('banner').getByRole('combobox', { name: main.nav.search })).toHaveValue('drill');
+  await expect(page.getByRole('banner').locator('[data-search-cell]')).not.toHaveAttribute('data-hidden');
   await page.goto('/');
   await expect(page.getByRole('banner').getByRole('navigation', { name: main.nav.main })).toBeVisible();
   await expect(page.getByRole('banner').getByRole('link', { name: main.nav.whatIsYoyo })).toHaveAttribute('href', '/what-is-yoyo');
 });
+
+for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+  test(`the home is full-screen slides at ${width}px, with nothing another page holds`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const slides = page.locator('[data-home-slide]');
+    await expect(slides.first()).toBeVisible();
+    // The second slide needs at least one item in the catalog (other specs fill it; an empty catalog has none).
+    const ids = await slides.evaluateAll((all) => all.map((s) => s.getAttribute('data-home-slide')));
+    expect(ids).toEqual(ids.includes('recent') ? ['search', 'recent', 'earn', 'start'] : ['search', 'earn', 'start']);
+    for (const box of await slides.evaluateAll((all) => all.map((s) => s.getBoundingClientRect().height))) {
+      expect(box).toBeGreaterThanOrEqual(height - 84);
+    }
+    // The categories are the catalog page's, the questions the FAQ page's.
+    await expect(page.getByRole('main').locator('a[href^="/c/"]')).toHaveCount(0);
+    await expect(page.locator('[data-home-slide="start"]').getByRole('link', { name: new RegExp(main.market.start.rent.title) })).toHaveAttribute('href', '/c');
+    await expect(page.locator('[data-home-slide="start"]').getByRole('link', { name: new RegExp(main.market.start.lend.title) })).toHaveAttribute('href', '/listings/new');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
 
 test('on a phone the header’s magnifier opens the search under the bar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
