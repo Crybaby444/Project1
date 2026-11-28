@@ -1,12 +1,11 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ShareButton } from '@/components/catalog/ShareButton';
 import { MessageOwnerButton } from '@/components/chat/MessageOwnerButton';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
-import { Link } from '@/i18n/navigation';
 import { usePeopleOf } from '@/lib/people/queries';
 import { useSession } from '@/lib/session/SessionProvider';
 import { FollowButton } from './FollowButton';
@@ -14,11 +13,14 @@ import { PersonCard } from './PersonCard';
 
 type List = 'followers' | 'following';
 
+type Figure = { key: string; value: string; label: string; onClick?: () => void };
+
 /**
- * The profile's social row (owner, 2026-11-16: a full profile). Followers and following open their
- * lists; reviews jump to the reviews tab. On someone else's profile: Follow and Write. On your own:
- * Edit profile and the shortcuts to your deals, wallet, messages and notifications. Finding people is the
- * header's search (owner, 2026-11-28), not a button here.
+ * The profile's figures and actions, on the centre axis (owner, 2026-11-29: a thought-through profile with
+ * nothing repeated). One row between hairlines with only what has happened — deals, the rating, followers
+ * (opens the list), following (opens the list), reviews — and the actions under it: on someone else's
+ * profile Follow, Write and Share; on your own Edit profile and Share. Your deals, wallet, messages and
+ * notifications are the header's and the account menu's, so they are not repeated here.
  */
 export function ProfileSocial({
   userId,
@@ -27,7 +29,7 @@ export function ProfileSocial({
   following,
   reviews,
   deals,
-  tone = 'light',
+  rating = null,
 }: {
   userId: string;
   name: string;
@@ -35,46 +37,53 @@ export function ProfileSocial({
   following: number;
   reviews: number;
   deals: number;
-  /** `night`: on the profile's dark band (light text, light buttons). */
-  tone?: 'light' | 'night';
+  /** The average of the reviews, when there are any. */
+  rating?: number | null;
 }) {
-  const night = tone === 'night';
   const t = useTranslations('people');
   const tp = useTranslations('profile');
+  const format = useFormatter();
   const { user } = useSession();
   const mine = user?.id === userId;
   const [delta, setDelta] = useState(0);
   const [open, setOpen] = useState<List | null>(null);
   const people = usePeopleOf(userId, open);
 
-  const stat = (value: number, label: string, onClick?: () => void) => {
-    const inner = (
-      <>
-        <span className="font-display block text-[1.75rem] leading-none font-black tabular-nums sm:text-4xl">{value}</span>
-        <span className={`block text-sm font-semibold ${night ? 'text-[var(--paper)]/70' : 'text-ink/70'}`}>{label}</span>
-      </>
-    );
-    return onClick ? (
-      <button type="button" onClick={onClick} className="min-w-0 rounded-md text-left transition-opacity hover:opacity-80">
-        {inner}
-      </button>
-    ) : (
-      <div className="min-w-0">{inner}</div>
-    );
-  };
+  // Only what has happened is counted (owner, 2026-11-26): no row of zeros on a new person's profile.
+  const figures: Figure[] = [
+    deals > 0 && { key: 'deals', value: format.number(deals), label: tp('deals', { count: deals }) },
+    rating !== null && rating > 0 && { key: 'rating', value: `${format.number(rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}★`, label: tp('hero.rating') },
+    followers + delta > 0 && { key: 'followers', value: format.number(followers + delta), label: t('followers', { count: followers + delta }), onClick: () => setOpen('followers') },
+    following > 0 && { key: 'following', value: format.number(following), label: t('followingCount', { count: following }), onClick: () => setOpen('following') },
+    reviews > 0 && { key: 'reviews', value: format.number(reviews), label: t('reviews', { count: reviews }) },
+  ].filter((f): f is Figure => Boolean(f));
 
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-5 ${night ? '[--cta-bg:var(--paper)] [--cta-fg:var(--night)] text-[var(--paper)]' : ''}`} data-profile-social="">
-      {/* Only what has happened is counted (owner, 2026-11-26): no row of zeros on a new person's profile. */}
-      {deals + followers + delta + following + reviews > 0 && (
-        <div className="grid w-full grid-cols-2 gap-x-4 gap-y-4 sm:flex sm:w-auto sm:flex-wrap sm:gap-x-8 sm:gap-y-3">
-          {deals > 0 && stat(deals, tp('deals', { count: deals }))}
-          {followers + delta > 0 && stat(followers + delta, t('followers', { count: followers + delta }), () => setOpen('followers'))}
-          {following > 0 && stat(following, t('followingCount', { count: following }), () => setOpen('following'))}
-          {reviews > 0 && stat(reviews, t('reviews', { count: reviews }))}
-        </div>
+    <div className="flex w-full flex-col items-center gap-6" data-profile-social="">
+      {figures.length > 0 && (
+        <ul data-profile-figures="" className="border-ink/10 m-0 grid w-full max-w-3xl list-none grid-cols-2 gap-y-5 border-y p-0 py-5 sm:flex sm:justify-center sm:gap-0">
+          {figures.map((figure, index) => {
+            const inner = (
+              <>
+                <span className="font-display block text-4xl leading-none font-black tabular-nums">{figure.value}</span>
+                <span className="text-ink/70 block text-sm font-semibold">{figure.label}</span>
+              </>
+            );
+            return (
+              <li key={figure.key} className={`flex justify-center sm:px-8 ${index > 0 ? 'sm:border-ink/10 sm:border-l' : ''}`}>
+                {figure.onClick ? (
+                  <button type="button" onClick={figure.onClick} className="flex flex-col items-center gap-1.5 rounded-md transition-opacity hover:opacity-70">
+                    {inner}
+                  </button>
+                ) : (
+                  <span className="flex flex-col items-center gap-1.5">{inner}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         {mine ? (
           <>
             <Button href="/settings" size="md">
@@ -91,33 +100,6 @@ export function ProfileSocial({
         )}
       </div>
 
-      {mine && (
-        <nav aria-label={tp('shortcuts.label')} className="w-full">
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {(
-              [
-                ['/bookings', 'deals'],
-                ['/wallet', 'wallet'],
-                ['/messages', 'messages'],
-                ['/notifications', 'notifications'],
-              ] as const
-            ).map(([href, key]) => (
-              <li key={key}>
-                <Link
-                  href={href}
-                  className={`rounded-pill ease-yoyo inline-flex min-h-10 items-center gap-2 border px-4 text-sm font-bold transition-[transform,background-color] duration-150 hover:-translate-y-0.5 ${
-                    night ? 'border-[var(--paper)]/30 hover:bg-[var(--paper)]/10' : 'border-ink/20 hover:bg-mist'
-                  }`}
-                >
-                  {tp(`shortcuts.${key}`)}
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
       <Dialog
         open={open !== null}
         onClose={() => setOpen(null)}
@@ -129,7 +111,7 @@ export function ProfileSocial({
           <p className="text-ink/70">{open === 'followers' ? tp('noFollowers', { name }) : tp('noFollowing', { name })}</p>
         ) : (
           // A person's card is the list item itself; following a link to a profile closes the list.
-          <ul className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto" onClick={(event) => (event.target as HTMLElement).closest('a') && setOpen(null)}>
+          <ul className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto text-left" onClick={(event) => (event.target as HTMLElement).closest('a') && setOpen(null)}>
             {(people.data ?? []).map((person) => (
               <PersonCard key={person.id} person={person} />
             ))}

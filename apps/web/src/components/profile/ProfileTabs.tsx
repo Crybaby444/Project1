@@ -40,7 +40,12 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
   const mine = user?.id === userId;
   // A visitor sees a shops tab only when there are shops to see (owner, 2026-11-26: nothing empty for show).
   const theirShops = useUserShops(userId);
-  const TABS: readonly Tab[] = mine ? OWN_TABS : PUBLIC_TABS.filter((key) => key !== 'shops' || (theirShops.data?.length ?? 0) > 0);
+  const followingList = useFollowing();
+  // Nothing empty for show (owner, 2026-11-26, 2026-11-29): a visitor sees shops only when there are some;
+  // your own Following appears once you follow someone.
+  const TABS: readonly Tab[] = mine
+    ? OWN_TABS.filter((key) => key !== 'following' || (followingList.data?.length ?? 0) > 0)
+    : PUBLIC_TABS.filter((key) => key !== 'shops' || (theirShops.data?.length ?? 0) > 0);
   const [tab, setTabState] = useState<Tab>('items');
   const [status, setStatus] = useState<MyListingsFilter>('ALL');
   const buttons = useRef<Record<Tab, HTMLButtonElement | null>>({ items: null, shops: null, reviews: null, favorites: null, following: null });
@@ -54,7 +59,7 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
     if (isTab(asked) && TABS.includes(asked)) setTabState(asked);
     if (wanted && (LISTING_STATUSES as readonly string[]).includes(wanted)) setStatus(wanted as MyListingsFilter);
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [mine]); // eslint-disable-line react-hooks/exhaustive-deps -- TABS follows `mine`
+  }, [mine, TABS.length]); // eslint-disable-line react-hooks/exhaustive-deps -- TABS follows `mine` and the follows
 
   function setTab(next: Tab) {
     setTabState(next);
@@ -66,7 +71,6 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
   const favorites = useFavorites();
   // How many each tab holds, beside its name (owner, 2026-11-26: the profile reads at a glance).
   const mineAll = useMyListings(mine ? 'ALL' : null);
-  const followingList = useFollowing();
   const counts: Partial<Record<Tab, number | undefined>> = {
     items: mine ? mineAll.data?.length : listings.length,
     favorites: mine ? favorites.data?.length : undefined,
@@ -107,7 +111,8 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      {/* The track on the centre axis; it scrolls sideways when it is wider than a phone. */}
+      <div className="-mx-4 flex justify-center-safe overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
       <div
         ref={track}
         role="tablist"
@@ -142,7 +147,7 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
             }`}
           >
             {key === 'items' ? (mine ? t('myItems') : t('itemsTab')) : key === 'following' ? t('following') : t(key)}
-            {counts[key] !== undefined && (
+            {(counts[key] ?? 0) > 0 && (
               <span
                 className={`rounded-pill inline-flex h-6 min-w-6 items-center justify-center px-1.5 text-xs tabular-nums transition-colors duration-300 ${
                   tab === key ? 'bg-[color-mix(in_srgb,var(--accent-fg)_22%,transparent)]' : 'bg-ink/10 text-ink/70'

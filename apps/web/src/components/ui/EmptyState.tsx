@@ -18,7 +18,7 @@ type EmptyStateProps = {
 export function EmptyState({ title, body, action, headingLevel = 2, className = '' }: EmptyStateProps) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
-    <Sheet data-empty-state="" className={`flex flex-col items-center gap-4 px-6 py-10 text-center sm:py-12 ${className}`}>
+    <Sheet data-empty-state="" className={`mx-auto flex w-full max-w-3xl flex-col items-center gap-4 px-6 py-10 text-center sm:py-12 ${className}`}>
       <span aria-hidden="true" className="bg-accent-soft text-accent rounded-tile grid size-12 shrink-0 place-items-center">
         <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
           <path d="M4 13.5 6.2 6.6A2 2 0 0 1 8.1 5.2h7.8a2 2 0 0 1 1.9 1.4L20 13.5" />

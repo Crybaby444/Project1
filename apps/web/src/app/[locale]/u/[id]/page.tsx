@@ -43,7 +43,7 @@ export default async function ProfilePage({ params }: Props) {
       <FirstSteps tone="quiet" forUserId={user.id} />
       <EmailReminder forUserId={user.id} />
       <ProfileTabs listings={listings} name={user.name} userId={user.id} reviewCount={user.reviewCount} />
-      <ReportButton target="USER" id={user.id} ownerId={user.id} className="self-start" />
+      <ReportButton target="USER" id={user.id} ownerId={user.id} className="self-center" />
     </main>
   );
 }
