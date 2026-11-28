@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { HomeSlide } from '@/components/home-slides/HomeSlide';
+import { useReducedMotion } from '@/components/motion/hooks';
 import { money } from '@/lib/deals/money';
 
 const PRICE = { min: 3, max: 80, start: 15 } as const;
@@ -12,13 +13,12 @@ const THUMB = 28;
 
 /** A number that runs to its new value instead of jumping (an odometer feel); still with reduced motion. */
 function useRunning(value: number): number {
+  const still = useReducedMotion() || typeof requestAnimationFrame !== 'function';
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   useEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof requestAnimationFrame !== 'function';
     if (still) {
       from.current = value;
-      setShown(value);
       return;
     }
     const start = performance.now();
@@ -33,8 +33,8 @@ function useRunning(value: number): number {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [value]);
-  return shown;
+  }, [value, still]);
+  return still ? value : shown;
 }
 
 const RANGE =

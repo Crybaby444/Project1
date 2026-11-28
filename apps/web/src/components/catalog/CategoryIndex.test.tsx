@@ -42,6 +42,11 @@ describe('CategoryIndex', () => {
     expect([...peeks[0]!.querySelectorAll('img')].map((img) => img.getAttribute('src'))).toEqual(['a.jpg', 'b.jpg']);
   });
 
+  it('leaves the narrowest phones (under 360px) the room for the name: the photos step aside, no word is split', () => {
+    const { container } = renderWithIntl(<CategoryIndex roots={roots} locale="en" covers={{ [root.id]: ['a.jpg', 'b.jpg'] }} />);
+    expect(container.querySelector('[data-peek]')).toHaveClass('max-[359px]:hidden');
+  });
+
   it('names at most two subcategories under a root', () => {
     renderWithIntl(<CategoryIndex roots={roots} locale="en" />);
     const first = screen.getAllByRole('link')[0]!;

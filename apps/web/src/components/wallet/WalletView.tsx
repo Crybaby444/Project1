@@ -79,13 +79,13 @@ function History() {
 
   return (
     <section aria-labelledby="wallet-history" className="stack-section">
-      <h2 id="wallet-history" className="type-section">
+      <h2 id="wallet-history" className="type-section text-center">
         {t('history')}
       </h2>
       <div
         role="group"
         aria-label={t('filters')}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+        className="-mx-4 flex justify-center-safe gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
       >
         {(['ALL', ...LEDGER_KINDS] as const).map((k, index) => (
           <Chip

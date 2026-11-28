@@ -51,7 +51,8 @@ export function PageHeader({
       >
         {title}
       </span>
-      {count !== undefined && (
+      {/* Only what is there is counted (owner, 2026-11-26): no "0" beside an empty page's title. */}
+      {count !== undefined && count !== null && count !== 0 && (
         <span className="border-ink/20 rounded-pill inline-flex min-h-9 -translate-y-1 items-center border px-3 font-sans text-base font-bold tracking-normal normal-case tabular-nums">
           {count}
         </span>

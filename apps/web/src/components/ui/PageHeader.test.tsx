@@ -28,4 +28,9 @@ describe('PageHeader', () => {
     );
     expect(screen.getByText('Chips').parentElement).toHaveClass('w-full');
   });
+
+  it('shows no zero beside the title: a count appears once there is something to count', () => {
+    render(<PageHeader title="Messages" count={0} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Messages');
+  });
 });

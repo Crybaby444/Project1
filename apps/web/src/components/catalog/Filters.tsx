@@ -33,17 +33,18 @@ const cityName = (slug: string, cities: PlacesResponse['cities']) =>
 /** Where a pill's panel stands: under its pill from 640px (kept inside the screen), a bottom sheet below. */
 function usePanelPlace(open: boolean, anchor: React.RefObject<HTMLElement | null>, panel: React.RefObject<HTMLElement | null>) {
   const [place, setPlace] = useState<CSSProperties | null>(null);
-  const measure = useCallback(() => {
-    const pill = anchor.current;
-    const box = panel.current;
-    if (!pill || !box || !window.matchMedia('(min-width: 640px)').matches) return setPlace(null);
-    const a = pill.getBoundingClientRect();
-    const width = box.offsetWidth;
-    const left = Math.min(Math.max(8, a.left + a.width / 2 - width / 2), window.innerWidth - width - 8);
-    setPlace({ top: a.bottom + 8, left });
-  }, [anchor, panel]);
   useLayoutEffect(() => {
     if (!open) return;
+    const measure = () => {
+      const pill = anchor.current;
+      const box = panel.current;
+      if (!pill || !box || !window.matchMedia('(min-width: 640px)').matches) return setPlace(null);
+      const a = pill.getBoundingClientRect();
+      const width = box.offsetWidth;
+      const left = Math.min(Math.max(8, a.left + a.width / 2 - width / 2), window.innerWidth - width - 8);
+      setPlace({ top: a.bottom + 8, left });
+    };
+    // Measured before the panel is painted, so it never shows in the wrong place first.
     measure();
     let frame = 0;
     const later = () => {
@@ -57,7 +58,7 @@ function usePanelPlace(open: boolean, anchor: React.RefObject<HTMLElement | null
       window.removeEventListener('resize', later);
       window.removeEventListener('scroll', later);
     };
-  }, [open, measure]);
+  }, [open, anchor, panel]);
   return place;
 }
 
@@ -94,10 +95,15 @@ function FilterPill({
   const panel = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const place = usePanelPlace(open, button, panel);
+  // Closing gives the focus back to the pill (Escape, a pick), not after a click elsewhere on the page.
+  const [returns, setReturns] = useState(0);
   const close = useCallback((refocus = true) => {
     setOpen(false);
-    if (refocus) button.current?.focus();
+    if (refocus) setReturns((n) => n + 1);
   }, []);
+  useEffect(() => {
+    if (returns > 0) button.current?.focus();
+  }, [returns]);
 
   useEffect(() => {
     if (!open) return;
