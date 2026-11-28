@@ -34,6 +34,19 @@ export function AccountSheet({ user, open, onClose, waiting = 0 }: { user: Publi
     if (!open && d.open) d.close();
   }, [open]);
 
+  // A tablet turned to landscape reaches a computer's width, where the sheet is hidden and the header's menu
+  // takes over: close it, or the page would stay behind a modal no one can see.
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const follow = () => {
+      if (wide.matches) onClose();
+    };
+    follow();
+    wide.addEventListener('change', follow);
+    return () => wide.removeEventListener('change', follow);
+  }, [open, onClose]);
+
   async function onSignOut() {
     onClose();
     await signOut();

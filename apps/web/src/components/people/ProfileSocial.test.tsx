@@ -40,4 +40,14 @@ describe('ProfileSocial (the figures and the actions of a profile)', () => {
     });
     expect(figures()).toBeNull();
   });
+
+  it('keeps an odd last figure on the centre axis on a phone (two to a line)', () => {
+    renderWithSession(<ProfileSocial userId="u-4" name="Jānis" followers={0} following={0} reviews={2} deals={3} rating={4.8} />, {
+      client: fakeApi(meRoute(null)).client,
+      hasSession: false,
+    });
+    const row = figures()!;
+    expect(row).toHaveClass('flex', 'flex-wrap', 'justify-center');
+    for (const item of row.querySelectorAll('li')) expect(item).toHaveClass('w-1/2');
+  });
 });

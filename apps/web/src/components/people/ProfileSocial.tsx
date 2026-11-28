@@ -61,7 +61,7 @@ export function ProfileSocial({
   return (
     <div className="flex w-full flex-col items-center gap-6" data-profile-social="">
       {figures.length > 0 && (
-        <ul data-profile-figures="" className="border-ink/10 m-0 grid w-full max-w-3xl list-none grid-cols-2 gap-y-5 border-y p-0 py-5 sm:flex sm:justify-center sm:gap-0">
+        <ul data-profile-figures="" className="border-ink/10 m-0 flex w-full max-w-3xl list-none flex-wrap justify-center gap-y-5 border-y p-0 py-5">
           {figures.map((figure, index) => {
             const inner = (
               <>
@@ -70,7 +70,7 @@ export function ProfileSocial({
               </>
             );
             return (
-              <li key={figure.key} className={`flex justify-center sm:px-8 ${index > 0 ? 'sm:border-ink/10 sm:border-l' : ''}`}>
+              <li key={figure.key} className={`flex w-1/2 justify-center sm:w-auto sm:px-8 ${index > 0 ? 'sm:border-ink/10 sm:border-l' : ''}`}>
                 {figure.onClick ? (
                   <button type="button" onClick={figure.onClick} className="flex flex-col items-center gap-1.5 rounded-md transition-opacity hover:opacity-70">
                     {inner}

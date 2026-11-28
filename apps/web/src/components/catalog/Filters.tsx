@@ -183,32 +183,38 @@ function FilterPill({
   );
 }
 
-/** The order of the results: one choice of a few, applied as it is picked. */
+/**
+ * The order of the results: one choice of a few, applied when pressed (buttons, so moving through them with
+ * the keyboard never applies one by itself). The current one is marked in the blue.
+ */
 function SortPanel({ params, done }: { params: CatalogParams; done(): void }) {
   const t = useTranslations('catalog.sort');
   const { navigate } = useCatalogNavigation();
-  const name = useId();
   const current = params.sort ?? (params.q ? 'relevance' : 'new');
   const orders = [...(params.q ? (['relevance'] as const) : []), ...SORTS];
   return (
-    <div role="radiogroup" aria-label={t('label')} className="border-ink/10 divide-ink/10 flex flex-col divide-y border-y">
+    <ul className="border-ink/10 divide-ink/10 m-0 flex list-none flex-col divide-y border-y p-0">
       {orders.map((order) => (
-        <label key={order} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-base font-semibold">
-          {t(order)}
-          <input
-            type="radio"
-            name={name}
-            value={order}
-            checked={current === order}
-            onChange={() => {
-              navigate(catalogSearch(params, { sort: order === 'relevance' ? undefined : (order as Sort) }));
+        <li key={order}>
+          <button
+            type="button"
+            aria-pressed={current === order}
+            onClick={() => {
+              if (current !== order) navigate(catalogSearch(params, { sort: order === 'relevance' ? undefined : (order as Sort) }));
               done();
             }}
-            className="accent-[var(--accent)] size-4"
-          />
-        </label>
+            className={`flex min-h-11 w-full items-center justify-between gap-3 text-left text-base font-semibold transition-colors ${current === order ? 'text-accent' : 'hover:text-ink/70'}`}
+          >
+            {t(order)}
+            {current === order && (
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 shrink-0">
+                <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </button>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 

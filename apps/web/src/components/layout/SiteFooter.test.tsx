@@ -69,4 +69,11 @@ describe('SiteFooter', () => {
     expect(footer.querySelectorAll('h2')).toHaveLength(0);
   });
 
+
+  it('keeps the documents row centred: no empty item when the cookie settings are off', () => {
+    renderFooter();
+    const nav = screen.getByRole('navigation', { name: siteLv.footer.pagesLabel });
+    const rows = nav.querySelectorAll('ul');
+    for (const item of rows[1]!.querySelectorAll('li')) expect(item.textContent?.trim()).not.toBe('');
+  });
 });

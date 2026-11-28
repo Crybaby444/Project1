@@ -60,9 +60,11 @@ export function SiteFooter() {
                 </TransitionLink>
               </li>
             ))}
-            <li>
-              <CookieSettingsButton gaId={GA_ID} className={LINK} />
-            </li>
+            {GA_ID && (
+              <li>
+                <CookieSettingsButton gaId={GA_ID} className={LINK} />
+              </li>
+            )}
           </ul>
         </nav>
         <div data-theme-control className="lg:hidden">

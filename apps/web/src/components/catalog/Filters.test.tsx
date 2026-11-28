@@ -114,8 +114,12 @@ describe('FilterBar (one place for everything that works on the results)', () =>
     render(ui('q=drill'));
     await user.click(pill(`${en.catalog.sort.label}: ${en.catalog.sort.relevance}`));
     const panel = screen.getByRole('dialog', { name: en.catalog.sort.label });
-    expect(within(panel).getByRole('radio', { name: en.catalog.sort.relevance })).toBeChecked();
-    await user.click(within(panel).getByRole('radio', { name: en.catalog.sort.price_asc }));
+    expect(within(panel).getByRole('button', { name: en.catalog.sort.relevance })).toHaveAttribute('aria-pressed', 'true');
+    // Moving through the orders with the keyboard does not apply one: only a press does.
+    within(panel).getByRole('button', { name: en.catalog.sort.relevance }).focus();
+    await user.keyboard('{Tab}');
+    expect(replace).not.toHaveBeenCalled();
+    await user.click(within(panel).getByRole('button', { name: en.catalog.sort.price_asc }));
     expect(replace).toHaveBeenLastCalledWith('/search?q=drill&sort=price_asc', { scroll: false });
     expect(screen.queryByRole('dialog', { name: en.catalog.sort.label })).toBeNull();
   });
