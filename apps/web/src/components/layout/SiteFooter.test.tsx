@@ -23,7 +23,7 @@ function renderFooter() {
 }
 
 describe('SiteFooter', () => {
-  it('links every service and legal page in the page language', () => {
+  it('links every service and legal page in the page language, on the centre axis', () => {
     renderFooter();
     const nav = screen.getByRole('navigation', { name: siteLv.footer.pagesLabel });
     const links = within(nav).getAllByRole('link');
@@ -34,6 +34,9 @@ describe('SiteFooter', () => {
       [siteLv.footer.links.privacy, '/lv/privacy'],
       [siteLv.footer.links.cookies, '/lv/cookies'],
     ]);
+    // A computer has What is Yoyo in the header; a phone has it only here (one place at each width).
+    expect(links[0]!.closest('li')).toHaveClass('lg:hidden');
+    expect(screen.getByRole('contentinfo').querySelector('[data-footer-body]')).toHaveClass('text-center');
   });
 
   it('gives the contact address as an email link', () => {
@@ -44,12 +47,11 @@ describe('SiteFooter', () => {
     );
   });
 
-  it('lets the visitor pick the language and the theme, under names of its own', () => {
+  it('repeats nothing the header has: no languages; the theme only where the header has none (a phone)', () => {
     renderFooter();
-    const languages = screen.getByRole('navigation', { name: siteLv.footer.languageLabel });
-    expect(siteLv.footer.languageLabel).not.toBe(lv.language.label); // the header's switcher has that name
-    expect(within(languages).getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en/terms');
-    expect(screen.getByRole('radiogroup', { name: lv.theme.label })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: siteLv.footer.languageLabel })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'English' })).toBeNull();
+    expect(screen.getByRole('radiogroup', { name: lv.theme.label }).closest('[data-theme-control]')).toHaveClass('lg:hidden');
   });
 
   it('is the page footer landmark', () => {
