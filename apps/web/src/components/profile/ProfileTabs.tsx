@@ -79,7 +79,8 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
     shops: mine ? undefined : theirShops.data?.length,
   };
 
-  // The blue pill under the chosen tab (owner, 2026-11-28: "make this selection more beautiful"): it slides
+  // The blue pill under the chosen tab (owner, 2026-11-28: "make this selection more beautiful"), flat (no
+  // coloured shadow, 2026-11-29), and hit-testable so a contrast check sees it under the tab's text: it slides
   // to the tab that is opened. Until it is measured, the chosen tab paints its own pill.
   const track = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
@@ -122,7 +123,7 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
       >
         <span
           aria-hidden="true"
-          className="bg-accent rounded-pill pointer-events-none absolute top-1 bottom-1 left-0 shadow-[0_10px_24px_-12px_var(--accent)] transition-[transform,width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+          className="bg-accent rounded-pill absolute top-1 bottom-1 left-0 transition-[transform,width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
           style={{ width: pill?.w ?? 0, transform: `translateX(${pill?.x ?? 0}px)`, opacity: pill ? 1 : 0 }}
         />
         {TABS.map((key) => (

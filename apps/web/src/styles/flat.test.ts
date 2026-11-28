@@ -12,8 +12,8 @@ const SRC = join(__dirname, '..');
 const SKIP = [/\.test\.tsx?$/, /^components\/home\//, /^app\/\[locale\]\/what-is-yoyo\//];
 
 const GRADIENT = /gradient\(/;
-/** A blurred shadow (offset 0 0, a blur) in the blue or its light: a glow. Spread-only rings are fine. */
-const GLOW = /\b0_0_[1-9]\d*(?:\.\d+)?px[^\]]*(?:accent|glow|77_124|158_210|47_95)/;
+/** A blurred shadow in the blue or its light (a glow, or a coloured fall of shadow). Spread-only rings are fine. */
+const GLOW = /(?:\b0_0_[1-9]\d*(?:\.\d+)?px|\d+px_[1-9]\d*px)[^\]]*(?:accent|glow|77_124|158_210|47_95)/;
 const CSS_GLOW = /(?:box|text)-shadow:[^;]*\b0 0 [1-9]\d*(?:\.\d+)?px[^;,]*(?:--accent|--glow|158 210|77 124|47 95)/;
 
 const sources = readdirSync(SRC, { recursive: true, encoding: 'utf8' })

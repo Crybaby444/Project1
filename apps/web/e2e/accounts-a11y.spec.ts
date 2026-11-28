@@ -63,8 +63,14 @@ for (const theme of ['light', 'dark'] as const) {
         await registerByApi(page.request);
         await page.request.patch('/api/v1/me', { data: { theme } });
         await page.goto('/settings/security');
-        await page.getByRole('button', { name: /^Account menu/ }).click();
-        await expect(page.getByRole('menu')).toBeVisible();
+        if (viewport === PHONE) {
+          // On a phone the account is the tab bar's You, opening a sheet (owner, 2026-11-29: one place at each width).
+          await page.locator('[data-tab-bar]').getByRole('button', { name: 'You' }).click();
+          await expect(page.getByRole('dialog', { name: 'Account menu' })).toBeVisible();
+        } else {
+          await page.getByRole('button', { name: /^Account menu/ }).click();
+          await expect(page.getByRole('menu')).toBeVisible();
+        }
         let { violations } = await new AxeBuilder({ page }).analyze();
         expect(
           violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),

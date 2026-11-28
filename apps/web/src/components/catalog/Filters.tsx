@@ -363,7 +363,7 @@ function CityPanel({ params, cities, country, done }: { params: CatalogParams; c
                 className={`flex min-h-11 w-full items-center justify-between gap-3 text-left text-base font-semibold transition-colors ${params.city === c.slug ? 'text-accent' : 'hover:text-ink/70'}`}
               >
                 <span className="truncate">{c.city}</span>
-                <span className="text-ink/55 shrink-0 text-sm tabular-nums">{tc('cityCount', { count: c.count })}</span>
+                <span className="text-ink/70 shrink-0 text-sm tabular-nums">{tc('cityCount', { count: c.count })}</span>
               </button>
             </li>
           ))}

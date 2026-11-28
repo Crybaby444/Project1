@@ -84,7 +84,7 @@ function Range({
         <span aria-hidden="true" className="bg-accent absolute left-0 h-1 rounded-full" style={{ width: `calc(${share * 100}% + ${(0.5 - share) * THUMB}px)` }} />
         <input id={id} type="range" min={min} max={max} value={value} aria-valuetext={valueText} onChange={(e) => onChange(Number(e.target.value))} className={RANGE} />
       </div>
-      <div aria-hidden="true" className="text-ink/55 flex justify-between text-xs font-semibold tabular-nums">
+      <div aria-hidden="true" className="text-ink/70 flex justify-between text-xs font-semibold tabular-nums">
         <span>{minText}</span>
         <span>{maxText}</span>
       </div>
