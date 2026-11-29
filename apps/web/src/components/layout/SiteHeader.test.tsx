@@ -1,11 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { act } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
 import dealsEn from '../../../messages/deals/en.json';
 import { fakeApi, meRoute, testUser } from '@/test/fake-api';
-import { intersect } from '@/test/intersection-observer';
 import { renderWithSession } from '@/test/render';
 import { SiteHeader } from './SiteHeader';
 
@@ -17,7 +15,6 @@ vi.mock('@/i18n/navigation', async (importOriginal) => ({
 }));
 
 const banner = () => screen.getByRole('banner');
-const searchCell = () => banner().querySelector('[data-search-cell]') as HTMLElement;
 
 beforeEach(() => {
   pathname = '/';
@@ -65,31 +62,69 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
     expect(within(nav).getByRole('link', { name: en.nav.whatIsYoyo })).toHaveAttribute('href', '/what-is-yoyo');
   });
 
-  it('on the home, steps its search aside while the hero\'s search box is on screen', async () => {
-    const { client } = fakeApi(meRoute(null));
-    const hero = document.createElement('form');
-    hero.setAttribute('data-hero-search', '');
-    document.body.append(hero);
-    try {
-      renderWithSession(<SiteHeader />, { client });
-      expect(searchCell()).toHaveAttribute('data-hidden');
-      expect(searchCell()).toHaveAttribute('inert');
-      act(() => intersect(hero, false));
-      expect(searchCell()).not.toHaveAttribute('data-hidden');
-      expect(searchCell()).not.toHaveAttribute('inert');
-      act(() => intersect(hero, true));
-      expect(searchCell()).toHaveAttribute('data-hidden');
-    } finally {
-      hero.remove();
+  it('has one search button, in the same place on every page, the home too (owner, 2026-11-29: no search that comes and goes)', async () => {
+    for (const at of ['/', '/c']) {
+      pathname = at;
+      const { client } = fakeApi(meRoute(null));
+      const { unmount } = renderWithSession(<SiteHeader />, { client });
+      expect(within(banner()).getByRole('button', { name: en.nav.search })).toHaveAttribute('aria-haspopup', 'dialog');
+      expect(within(banner()).queryByRole('combobox')).toBeNull();
+      unmount();
     }
   });
 
-  it('keeps its search on every other page', async () => {
-    pathname = '/c';
+  it('opens the search under the bar; Escape closes it and gives the focus back to the button', async () => {
+    const user = userEvent.setup();
     const { client } = fakeApi(meRoute(null));
     renderWithSession(<SiteHeader />, { client });
-    expect(searchCell()).not.toHaveAttribute('data-hidden');
-    expect(within(searchCell()).getAllByRole('combobox').length).toBeGreaterThan(0);
+    const button = within(banner()).getByRole('button', { name: en.nav.search });
+    await user.click(button);
+    const panel = screen.getByRole('dialog', { name: en.nav.search });
+    expect(within(panel).getByRole('combobox')).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: en.nav.search })).toBeNull();
+    expect(button).toHaveFocus();
+  });
+
+  it('opens the search with the slash key, but not while typing in a field', async () => {
+    const user = userEvent.setup();
+    const { client } = fakeApi(meRoute(null));
+    renderWithSession(
+      <>
+        <input aria-label="Other field" />
+        <SiteHeader />
+      </>,
+      { client },
+    );
+    await user.click(screen.getByLabelText('Other field'));
+    await user.keyboard('/');
+    expect(screen.queryByRole('dialog', { name: en.nav.search })).toBeNull();
+    (document.activeElement as HTMLElement).blur();
+    await user.keyboard('/');
+    expect(screen.getByRole('dialog', { name: en.nav.search })).toBeInTheDocument();
+  });
+
+  it('on the results page, opens the search with what was searched', async () => {
+    pathname = '/search';
+    window.history.replaceState(null, '', '/search?q=drill');
+    try {
+      const user = userEvent.setup();
+      const { client } = fakeApi(meRoute(null));
+      renderWithSession(<SiteHeader />, { client });
+      await user.click(within(banner()).getByRole('button', { name: en.nav.search }));
+      expect(within(screen.getByRole('dialog', { name: en.nav.search })).getByRole('combobox')).toHaveValue('drill');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('keeps the theme, the country and the language together in one group', async () => {
+    const { client } = fakeApi(meRoute(null));
+    renderWithSession(<SiteHeader />, { client });
+    const group = banner().querySelector('[data-preferences]') as HTMLElement;
+    expect(within(group).getByRole('button', { name: en.theme.toggle })).toBeInTheDocument();
+    expect(within(group).getByRole('button', { name: /Latvia/ })).toBeInTheDocument();
+    expect(within(group).getByRole('button', { name: new RegExp(`^${en.language.label}: English`) })).toBeInTheDocument();
   });
 
   it('keeps the account menu for computers: on a phone the account is the You tab', async () => {

@@ -97,8 +97,8 @@ function Here({ children }: { children(href: string): ReactNode }) {
  * opens a menu of the three languages, each written in its own language (WAI-ARIA menu button with
  * menuitemradio items). It keeps the current page and its query.
  */
-export function LanguageSwitcher({ className = '' }: { className?: string }) {
-  return <Here>{(href) => <LanguageMenu href={href} className={className} />}</Here>;
+export function LanguageSwitcher({ className = '', grouped = false }: { className?: string; /** Inside the header's group of preferences: no outline of its own from lg. */ grouped?: boolean }) {
+  return <Here>{(href) => <LanguageMenu href={href} className={className} grouped={grouped} />}</Here>;
 }
 
 /** Keeps the menu inside the viewport: this far from its edges at least, in px. */
@@ -108,7 +108,7 @@ const TYPEAHEAD_MS = 600;
 
 type Placement = { left: number; above: boolean; originX: number };
 
-function LanguageMenu({ href, className }: { href: string; className: string }) {
+function LanguageMenu({ href, className, grouped }: { href: string; className: string; grouped: boolean }) {
   const t = useTranslations('language');
   const current = useLocale();
   const [open, setOpen] = useState(false);
@@ -286,7 +286,7 @@ function LanguageMenu({ href, className }: { href: string; className: string }) 
         data-language-focus="menu-button"
         onClick={() => (open ? closeMenu({ refocus: false }) : openMenu('current'))}
         onKeyDown={onButtonKeyDown}
-        className="group border-ink/15 hover:border-ink/50 bg-surface text-ink rounded-pill ease-yoyo aria-expanded:bg-mist inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border px-2.5 text-xs font-bold tracking-[0.06em] uppercase transition-transform duration-150 select-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.94] sm:pr-2 sm:pl-1.5"
+        className={`group border-ink/15 hover:border-ink/50 bg-surface text-ink rounded-pill ease-yoyo aria-expanded:bg-mist inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border px-2.5 pl-2 text-xs font-bold tracking-[0.06em] uppercase transition-transform duration-150 select-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.94] sm:pr-2 sm:pl-1.5 ${grouped ? 'lg:hover:bg-ink/[0.06] lg:h-9 lg:border-transparent lg:bg-transparent' : ''}`}
       >
         <LanguageSticker />
         {/* The name says the language in full and still contains the visible code (WCAG 2.5.3). */}
@@ -349,7 +349,7 @@ function LanguageMenu({ href, className }: { href: string; className: string }) 
               className={`rounded-pill ease-yoyo hover:bg-mist focus-visible:bg-mist flex min-h-10 items-center gap-3 px-3 text-sm font-bold outline-offset-0 transition-[background-color,transform] duration-150 select-none active:scale-[0.98]`}
             >
               <span className="flex-1">{t(locale)}</span>
-              <span aria-hidden="true" className="text-ink/60 text-xs tracking-[0.06em] uppercase">
+              <span aria-hidden="true" className="text-ink/70 text-xs tracking-[0.06em] uppercase">
                 {locale}
               </span>
               <CheckSticker visible={checked} />
@@ -367,7 +367,7 @@ function LanguageSticker() {
     <svg
       viewBox="0 0 20 20"
       aria-hidden="true"
-      className="hidden size-[18px] shrink-0 sm:block"
+      className="hidden size-4 shrink-0 min-[360px]:block sm:size-[18px]"
     >
       <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.45" />
       <ellipse cx="10" cy="10" rx="3.6" ry="8.5" fill="none" stroke="currentColor" strokeWidth="1.45" />

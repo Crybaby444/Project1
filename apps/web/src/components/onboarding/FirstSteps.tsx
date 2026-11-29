@@ -48,7 +48,7 @@ export function FirstSteps({ tone = 'night', forUserId }: { tone?: 'night' | 'qu
   if (done === steps.length) return null;
 
   return (
-    <Sheet tone={tone} aria-labelledby="first-steps" className="mx-auto flex w-full max-w-3xl flex-col gap-5" data-first-steps="">
+    <Sheet tone={tone} aria-labelledby="first-steps" className="flex w-full flex-col gap-5" data-first-steps="">
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-2">
           <h2 id="first-steps" className="type-block">
@@ -114,7 +114,7 @@ export function EmailReminder({ forUserId }: { forUserId: string }) {
   // In the first month the first steps ask for it (with the same button).
   if (now.getTime() - new Date(user.createdAt).getTime() <= FIRST_MONTH_MS) return null;
   return (
-    <Sheet pad="sm" aria-label={t('title')} className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3" data-email-reminder="">
+    <Sheet pad="sm" aria-label={t('title')} className="flex w-full flex-wrap items-center justify-between gap-3" data-email-reminder="">
       <p className="m-0 font-bold">{t('title')}</p>
       <ResendButton />
     </Sheet>

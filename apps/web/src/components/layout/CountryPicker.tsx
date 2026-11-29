@@ -12,7 +12,7 @@ import { saveCountry } from '@/lib/country/country';
  * rents from Paris). A small pill with the code; a dialog with every country by its name in the page's
  * language. The choice is kept in a cookie and the page is drawn again in that country.
  */
-export function CountryPicker({ country }: { country: Country }) {
+export function CountryPicker({ country, grouped = false }: { country: Country; /** Inside the header's group of preferences: no outline of its own from lg. */ grouped?: boolean }) {
   const t = useTranslations('country');
   const locale = useLocale();
   const router = useRouter();
@@ -33,7 +33,7 @@ export function CountryPicker({ country }: { country: Country }) {
         onClick={() => setOpen(true)}
         aria-busy={pending || undefined}
         data-country-picker=""
-        className="border-ink/15 hover:border-ink/50 bg-surface rounded-pill inline-flex h-10 items-center gap-1.5 border px-3 text-sm font-bold transition-colors"
+        className={`border-ink/15 hover:border-ink/50 bg-surface rounded-pill inline-flex h-10 items-center gap-1.5 border px-3 text-sm font-bold transition-colors ${grouped ? 'lg:hover:bg-ink/[0.06] lg:h-9 lg:border-transparent lg:bg-transparent' : ''}`}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />

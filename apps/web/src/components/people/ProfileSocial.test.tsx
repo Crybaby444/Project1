@@ -48,6 +48,10 @@ describe('ProfileSocial (the figures and the actions of a profile)', () => {
     });
     const row = figures()!;
     expect(row).toHaveClass('flex', 'flex-wrap', 'justify-center');
-    for (const item of row.querySelectorAll('li')) expect(item).toHaveClass('w-1/2');
+    for (const item of row.querySelectorAll('li')) {
+      expect(item).toHaveClass('w-1/2');
+      // Two to a line at every width: the figures sit in the profile's narrow card on a computer too.
+      expect(item.className).not.toMatch(/sm:w-auto/);
+    }
   });
 });

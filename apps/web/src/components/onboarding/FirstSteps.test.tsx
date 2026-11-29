@@ -21,13 +21,15 @@ describe('FirstSteps', () => {
     expect(screen.getByText(en.firstSteps.welcome)).toBeVisible();
   });
 
-  it('reads at a glance on the centre axis: a bar of five steps with the done ones filled, then the steps as rows', async () => {
+  it('reads at a glance across its column: a bar of five steps with the done ones filled, then the steps as rows', async () => {
     const user = testUser({ emailVerified: true, identityVerified: false, about: null, city: null, createdAt: new Date().toISOString() });
     const api = fakeApi({ ...meRoute(user), ...routes });
     const { container } = renderWithSession(<FirstSteps tone="quiet" />, { client: api.client });
     await screen.findByRole('heading', { name: en.firstSteps.title });
     const sheet = container.querySelector('[data-first-steps]')!;
-    expect(sheet).toHaveClass('mx-auto', 'max-w-3xl');
+    // It spans the profile's content column, level with the tabs and the items under it.
+    expect(sheet).toHaveClass('w-full');
+    expect(sheet).not.toHaveClass('max-w-3xl');
     const segments = sheet.querySelectorAll('[data-progress] > span');
     expect(segments).toHaveLength(5);
     expect([...segments].filter((segment) => segment.hasAttribute('data-done'))).toHaveLength(2);

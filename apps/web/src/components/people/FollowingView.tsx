@@ -21,7 +21,7 @@ export function FollowingView({ embedded = false }: { embedded?: boolean }) {
     <div className="flex flex-col gap-8">
       {!embedded && <h1 className="type-title">{t('feedTitle')}</h1>}
       {people.data && people.data.length === 0 ? (
-        <EmptyState headingLevel={2} title={t('nobody')} body={t('nobodyHint')} action={<Button href="/c">{t('browse')}</Button>} />
+        <EmptyState wide={embedded} headingLevel={2} title={t('nobody')} body={t('nobodyHint')} action={<Button href="/c">{t('browse')}</Button>} />
       ) : (
         <>
           <section aria-labelledby="feed-people" className="flex flex-col gap-4">

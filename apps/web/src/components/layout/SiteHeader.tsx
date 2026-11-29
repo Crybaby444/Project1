@@ -14,7 +14,7 @@ import { useHideOnScroll } from '@/lib/motion/use-hide-on-scroll';
 import { useSession } from '@/lib/session/SessionProvider';
 import { MobileTabBar } from './MobileTabBar';
 import { NavPills } from './NavPills';
-import { SearchCell } from './SearchCell';
+import { SearchButton } from './SearchButton';
 import { UserMenu } from './UserMenu';
 
 const ROUND = 'border-ink/15 hover:border-ink/50 bg-surface text-ink rounded-pill ease-yoyo relative inline-grid size-10 shrink-0 place-items-center border transition-[transform,border-color] duration-200 hover:-translate-y-0.5';
@@ -37,10 +37,11 @@ function MessagesLink() {
 }
 
 /**
- * The navigation (owner, 2026-11-16: not a table, adaptive, our concept). A capsule that floats over the
- * page with real depth: the mark, Catalog (a link to its one page: owner, 2026-11-29, the categories live
- * in one place) and What is Yoyo with one blue dot that slides along under them, the search, lending,
- * messages, notifications and the account. Like a yo-yo it goes away while you scroll down and comes back
+ * The navigation (owner, 2026-11-16: not a table, adaptive, our concept; 2026-11-29: "it looks crooked").
+ * A capsule that floats over the page with real depth, in two groups and nothing floating between them: on
+ * the left the mark, Catalog (a link to its one page) and What is Yoyo with one blue dot that slides under
+ * them; on the right the search (a button, the same on every page), the theme, country and language in one
+ * group, then lending, messages, notifications and the account. Like a yo-yo it goes away while you scroll down and comes back
  * when you scroll up (and at once when the keyboard reaches it). On phones and tablets a slim capsule on top
  * (the mark, the search as a magnifier, the country, the bell) and a tab bar at the bottom where the thumb
  * is, whose You tab holds the account. Confirming the email is asked on your own profile, not under the bar
@@ -63,7 +64,10 @@ export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
       >
         {/* The capsule sits on the page's grid: its edges are the content's edges on every width. */}
         <div className="page">
-        <div className="border-ink/10 bg-canvas pointer-events-auto relative flex h-14 items-center gap-2 rounded-full border pr-2 pl-4 shadow-[0_16px_40px_-22px_rgba(10,11,14,0.45),0_1px_0_rgba(255,255,255,0.6)_inset] backdrop-blur-xl lg:h-[60px] lg:gap-3 lg:pl-5">
+        <div
+          data-header-capsule=""
+          className="border-ink/10 bg-canvas pointer-events-auto relative flex h-14 items-center gap-2 rounded-full border pr-2 pl-4 shadow-[0_16px_40px_-22px_rgba(10,11,14,0.45),0_1px_0_rgba(255,255,255,0.6)_inset] backdrop-blur-xl lg:h-[60px] lg:gap-3 lg:pl-5"
+        >
           <Link href="/" data-site-brand aria-label={tn('homeLabel')} className="rounded-pill flex shrink-0 items-center gap-2 pr-1">
             <Mark size={22} />
             {/* On the narrowest phones (320px) the mark alone, so the search, the country, the language and
@@ -98,22 +102,18 @@ export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
             </NavPills>
           </nav>
 
-          {/* The one search of the site (owner, 2026-11-28: only in the navigation), on every width: a box where
-              there is room, a magnifier that opens it under the bar where there is not. */}
-          <div className="flex min-w-0 flex-1 justify-end lg:justify-center">
-            <div className="flex w-full max-w-[420px] justify-end">
-              <SearchCell />
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <div data-desktop-only data-theme-control className="max-lg:hidden">
-              <ThemeToggle />
-            </div>
-            <CountryPicker country={country} />
-            {/* One language menu: on phones a visitor keeps it here; a signed-in person finds it under You. */}
-            <div className={signedIn ? 'max-lg:hidden' : ''}>
-              <LanguageSwitcher />
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <SearchButton />
+            {/* Preferences in one group: the theme (a computer; a phone has it in the footer), the country and the
+                language (a signed-in phone finds the language under You). One outline around them from lg. */}
+            <div data-preferences="" className="flex items-center gap-1.5 sm:gap-2 lg:gap-0 lg:rounded-pill lg:border lg:border-ink/15 lg:bg-surface lg:p-0.5">
+              <div data-desktop-only data-theme-control className="max-lg:hidden">
+                <ThemeToggle tone="bare" />
+              </div>
+              <CountryPicker country={country} grouped />
+              <div className={signedIn ? 'max-lg:hidden' : ''}>
+                <LanguageSwitcher grouped />
+              </div>
             </div>
             {signedIn ? (
               <>

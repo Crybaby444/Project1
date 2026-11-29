@@ -9,7 +9,7 @@ const ICON =
   'col-start-1 row-start-1 size-5 transition-[transform,opacity] duration-[450ms] ease-yoyo';
 
 /** Circular light/dark switch; the new theme grows out of the button as a circle. */
-export function ThemeToggle({ className = '' }: { className?: string }) {
+export function ThemeToggle({ className = '', tone = 'quiet' }: { className?: string; tone?: 'quiet' | 'bare' }) {
   const t = useTranslations('theme');
   const { resolved, choose } = useThemeChoice();
   const dark = resolved === 'dark';
@@ -20,7 +20,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
   }
 
   return (
-    <IconButton tone="quiet" label={t('toggle')} title={dark ? t('light') : t('dark')} onClick={onClick} className={className}>
+    <IconButton tone={tone} label={t('toggle')} title={dark ? t('light') : t('dark')} onClick={onClick} className={className}>
       {/* Sun (light) and moon (dark) swap with a quarter turn. */}
       <svg
         viewBox="0 0 24 24"
