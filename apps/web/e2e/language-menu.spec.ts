@@ -94,7 +94,8 @@ test.describe('on a desktop', () => {
     expect((await pill(page).boundingBox())!.width).toBeLessThanOrEqual(96);
     await expect(page.locator('[data-site-header]').getByRole('menuitemradio')).toHaveCount(0);
     // The links are in the HTML (crawlers, before hydration): hreflang and lang, never prefetched.
-    const links = page.locator('[data-site-header] [role="menuitemradio"]');
+    // The language items are links (the country menu beside it has buttons).
+    const links = page.locator('[data-site-header] a[role="menuitemradio"]');
     await expect(links).toHaveCount(3);
     for (const [index, lang] of (['en', 'lv', 'ru'] as const).entries()) {
       await expect(links.nth(index)).toHaveAttribute('hreflang', lang);

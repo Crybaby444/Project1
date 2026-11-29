@@ -1309,8 +1309,7 @@
   },
   "country": {
     "button": "Valsts: {name}",
-    "title": "Jūsu valsts",
-    "lead": "Yoyo rāda nomai pieejamās lietas vienā valstī, eiro. Izvēlieties, kur jūs esat."
+    "title": "Jūsu valsts"
   },
   "dialog": {
     "close": "Aizvērt"
