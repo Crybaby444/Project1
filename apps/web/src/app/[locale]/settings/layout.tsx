@@ -26,12 +26,13 @@ export default async function SettingsLayout({ params, children }: Props) {
   return (
     <main className="page page-y stack-page">
       <PageHeader title={t('title')} />
-      {/* The rail and the open section as one block on the centre axis, under the centred title. */}
-      <div className="layout-rail mx-auto w-full max-w-6xl">
+      {/* The rail and the open section across the page's width (owner, 2026-11-29: "the cards are so small"); the
+          forms lay their fields side by side where there is room. */}
+      <div className="layout-rail">
         <div className="lg:sticky lg:top-24">
           <SettingsTabs />
         </div>
-        <div className="max-w-3xl min-w-0">
+        <div className="min-w-0">
           <RequireSession>{children}</RequireSession>
         </div>
       </div>

@@ -81,9 +81,11 @@ export function ProfileForm({ user }: { user: PublicUser }) {
   return (
     <div className="stack-sheets">
       <SettingsSection title={t('title')}>
-        <form noValidate onSubmit={submit} className="flex flex-col gap-5">
-          <FormError message={formError} />
-          <RetryAfterNotice seconds={retryInSeconds} />
+        <form noValidate onSubmit={submit} className="grid gap-5 @3xl:grid-cols-2 @3xl:gap-x-6">
+          <div className="empty:hidden @3xl:col-span-2">
+            <FormError message={formError} />
+            <RetryAfterNotice seconds={retryInSeconds} />
+          </div>
           <Field label={t('name')} error={fieldError('name')}>
             <input
               type="text"
@@ -100,11 +102,13 @@ export function ProfileForm({ user }: { user: PublicUser }) {
             <UsernameStatus username={form.watch('username') ?? ''} current={user.username} />
           </div>
           {user.adultConfirmed && user.dataConsent ? null : (
-            <ConsentTicks
-              show={{ adult: !user.adultConfirmed, dataConsent: !user.dataConsent }}
-              adult={{ input: form.register('adult'), error: fieldError('adult') }}
-              dataConsent={{ input: form.register('dataConsent'), error: fieldError('dataConsent') }}
-            />
+            <div className="@3xl:col-span-2">
+              <ConsentTicks
+                show={{ adult: !user.adultConfirmed, dataConsent: !user.dataConsent }}
+                adult={{ input: form.register('adult'), error: fieldError('adult') }}
+                dataConsent={{ input: form.register('dataConsent'), error: fieldError('dataConsent') }}
+              />
+            </div>
           )}
           <Field label={t('city')} hint={t('cityHint')} error={fieldError('city')}>
             <input
@@ -115,7 +119,15 @@ export function ProfileForm({ user }: { user: PublicUser }) {
               {...form.register('city')}
             />
           </Field>
-          <div className="flex flex-col gap-1">
+          <Field label={t('language')} hint={t('languageHint')} error={fieldError('locale')}>
+            <Select
+              name="locale"
+              value={form.watch('locale')}
+              onChange={(next) => form.setValue('locale', next as Locale, { shouldDirty: true })}
+              options={LOCALES.map((locale) => ({ value: locale, label: tLanguage(locale), lang: locale }))}
+            />
+          </Field>
+          <div className="flex flex-col gap-1 @3xl:col-span-2">
             <Field label={t('about')} hint={t('aboutHint')} error={fieldError('about')}>
               <textarea
                 rows={4}
@@ -128,15 +140,7 @@ export function ProfileForm({ user }: { user: PublicUser }) {
               {aboutLength} / {ABOUT_MAX}
             </p>
           </div>
-          <Field label={t('language')} hint={t('languageHint')} error={fieldError('locale')}>
-            <Select
-              name="locale"
-              value={form.watch('locale')}
-              onChange={(next) => form.setValue('locale', next as Locale, { shouldDirty: true })}
-              options={LOCALES.map((locale) => ({ value: locale, label: tLanguage(locale), lang: locale }))}
-            />
-          </Field>
-          <Button type="submit" size="lg" loading={busy} disabled={disabled} className="self-start">
+          <Button type="submit" size="lg" loading={busy} disabled={disabled} className="justify-self-start @3xl:col-span-2">
             {t('save')}
           </Button>
         </form>

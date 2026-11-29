@@ -105,9 +105,11 @@ function ChangePasswordForm() {
   const { form, submit, formError, retryInSeconds, busy, disabled, fieldError } = api;
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-5">
-      <FormError message={formError} />
-      <RetryAfterNotice seconds={retryInSeconds} />
+    <form noValidate onSubmit={submit} className="grid gap-5 @3xl:grid-cols-3 @3xl:gap-x-6">
+      <div className="empty:hidden @3xl:col-span-full">
+        <FormError message={formError} />
+        <RetryAfterNotice seconds={retryInSeconds} />
+      </div>
       <Field label={tFields('currentPassword')} error={fieldError('currentPassword')}>
         <PasswordField autoComplete="current-password" {...form.register('currentPassword')} />
       </Field>
@@ -121,7 +123,7 @@ function ChangePasswordForm() {
       <Field label={tFields('repeatPassword')} error={fieldError('repeat')}>
         <PasswordField autoComplete="new-password" {...form.register('repeat')} />
       </Field>
-      <Button type="submit" size="lg" loading={busy} disabled={disabled} className="self-start">
+      <Button type="submit" size="lg" loading={busy} disabled={disabled} className="justify-self-start @3xl:col-span-full">
         {t('submit')}
       </Button>
     </form>

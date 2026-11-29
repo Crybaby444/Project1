@@ -55,4 +55,20 @@ describe('IdentityCheck (owner, 2026-11-16)', () => {
     show({ ...none, status: 'REJECTED', refusal: 'The photo is blurry' });
     expect(await screen.findByRole('alert')).toHaveTextContent('The photo is blurry');
   });
+
+  it('lays the form across a wide column: what and why with the sending on the left, the two photos on the right (owner, 2026-11-29)', async () => {
+    show(none);
+    await screen.findByText(m.facts.erase);
+    const form = document.querySelector('form')!;
+    expect(form.closest('[data-identity-check]')).toHaveClass('@container');
+    expect(form.querySelector('[data-identity-photos]')).toHaveClass('@4xl:col-start-2', '@4xl:row-span-2');
+    expect(form.querySelector('[data-identity-send]')).toHaveClass('@4xl:col-start-1');
+  });
+
+  it('says a sent check and a confirmed identity on a quiet row with a mark, never a block of ink', async () => {
+    show({ ...none, status: 'PENDING', documentType: 'ID_CARD', submittedAt: '2026-11-16T10:00:00.000Z' });
+    const pending = (await screen.findByText(/A moderator will look at it/)).closest('[role="status"]') as HTMLElement;
+    expect(pending.className).not.toMatch(/bg-ink/);
+    expect(pending.querySelector('svg')).not.toBeNull();
+  });
 });
