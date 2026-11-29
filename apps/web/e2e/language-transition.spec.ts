@@ -184,7 +184,7 @@ test('at the bottom of a long page, to a shorter one: same scroll for both captu
 
   // With the keyboard, so nothing scrolls the header into view first.
   await page
-    .locator('[data-site-header] button[aria-haspopup="menu"]')
+    .locator('[data-site-header] [data-language-focus="menu-button"]')
     .evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
   await page.keyboard.press('Enter');
   await page.keyboard.press('Home');

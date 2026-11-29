@@ -155,7 +155,9 @@ plain spinners; icons are drawn line icons.
 A floating capsule on the page's grid, in two groups with nothing floating between them (owner, 2026-11-29: "the
 navigation looks crooked"): on the left the mark and the wordmark, Catalog (a link to `/c`) and What is Yoyo with a
 blue dot under the current one; on the right the **search button**, the preferences in **one group** (theme,
-country, language: one outline around them on a computer), then "Lend an item", messages, notifications and the
+country, language: one outline around them on a computer; the country and the language are the same kind of
+control — a pill with its icon, code and chevron that opens a small menu of names with their codes and the current
+one checked, `useMenuButton`), then "Lend an item", messages, notifications and the
 account (or Sign in, Sign up). It hides as you scroll down and comes back as you scroll up. On a phone the capsule
 keeps the mark, the search, the country, the language (visitors, with its globe from 360px so `RU` never reads as a
 country beside `LV`) and the bell; the tab bar below (Home, Catalog, Lend, Messages, You) never moves, and its You

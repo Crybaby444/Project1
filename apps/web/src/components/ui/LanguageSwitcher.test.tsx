@@ -270,14 +270,14 @@ describe('choosing a language', () => {
   });
 
   it('moves the focus without scrolling the page (the header may be half out of sight)', async () => {
-    // The focus calls this component makes (not the ones user-event makes to click).
+    // The focus calls this component and its menu mechanics make (not the ones user-event makes to click).
     const ours: (FocusOptions | undefined)[] = [];
     const focus = HTMLElement.prototype.focus;
     const spy = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (
       this: HTMLElement,
       options,
     ) {
-      if (new Error().stack?.includes('LanguageSwitcher.tsx')) ours.push(options);
+      if (/LanguageSwitcher\.tsx|use-menu-button\.ts/.test(new Error().stack ?? '')) ours.push(options);
       focus.call(this, options);
     });
     const user = userEvent.setup();

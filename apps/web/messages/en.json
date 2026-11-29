@@ -1309,8 +1309,7 @@
   },
   "country": {
     "button": "Country: {name}",
-    "title": "Your country",
-    "lead": "Yoyo shows things for rent in one country at a time, in euros. Pick where you are."
+    "title": "Your country"
   },
   "dialog": {
     "close": "Close"
