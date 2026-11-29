@@ -14,49 +14,80 @@ import { Link } from '@/i18n/navigation';
 import { useCategories, useMyListings } from '@/lib/listings/queries';
 import { useDeleteShop, useMyShops, useSaveShop } from '@/lib/shops/queries';
 import { useSession } from '@/lib/session/SessionProvider';
+import { SHOP_ICON, ShopCovers } from './ShopCard';
 
 type Lang = 'en' | 'lv' | 'ru';
 
-/** Dashboard → My shops: make a shop, name it, pick a category and your items, order them, delete it. */
+/**
+ * Your shops (owner, 2026-11-29: the bare line of text with a button "looks bad — make it more attractive"). With
+ * none yet: one quiet block with a shop's mark that says what a shop is and offers to make one. With some: each
+ * shop as a card like on the public profile — up to three photos of its items, the name, how many, Edit — and the
+ * way to make another as the last tile of the grid. The page `/dashboard/shops` keeps its own title on top.
+ */
 export function MyShops({ embedded = false }: { embedded?: boolean }) {
   const t = useTranslations('shops');
   const { user } = useSession();
   const shops = useMyShops();
   const [editing, setEditing] = useState<MyShop | 'new' | null>(null);
+  const list = shops.data ?? [];
+  const room = list.length < SHOP_LIMITS.perUser;
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          {!embedded && <h1 className="type-title">{t('mineTitle')}</h1>}
-          <p className="text-ink/75 max-w-read">{t('mineIntro')}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {user && !embedded && (
+    <div className="flex flex-col gap-6">
+      {!embedded && (
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <h1 className="type-title">{t('mineTitle')}</h1>
+          {user && (
             <Button variant="ghost" href={`/u/${user.id}`}>
               {t('seeProfile')}
             </Button>
           )}
-          <Button onClick={() => setEditing('new')} disabled={(shops.data?.length ?? 0) >= SHOP_LIMITS.perUser}>
-            {t('create')}
-          </Button>
-        </div>
-      </header>
-      {shops.data && shops.data.length === 0 && <EmptyState headingLevel={2} title={t('noShops')} body={t('noShopsBody')} />}
-      <ul className="grid-tiles">
-        {shops.data?.map((s) => (
-          <li key={s.id} className="sheet border-ink/15 rounded-media flex flex-col gap-3 border p-4 sm:p-5" data-my-shop={s.id}>
-            <Link href={`/shops/${s.id}`} className="font-display text-3xl leading-none font-black uppercase hover:underline">
-              {s.name}
-            </Link>
-            <span className="text-ink/70 text-sm font-semibold">{t('itemCount', { count: s.listingIds.length })}</span>
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setEditing(s)}>
-                {t('edit')}
-              </Button>
-            </div>
-          </li>
-        ))}
-      </ul>
+        </header>
+      )}
+      {shops.data && list.length === 0 ? (
+        <EmptyState
+          headingLevel={2}
+          icon={SHOP_ICON}
+          title={t('noShops')}
+          body={t('mineIntro')}
+          action={<Button onClick={() => setEditing('new')}>{t('create')}</Button>}
+        />
+      ) : (
+        <ul className="grid-tiles">
+          {list.map((s) => (
+            <li key={s.id} className="group sheet border-ink/15 rounded-media relative flex flex-col overflow-hidden border" data-my-shop={s.id}>
+              <ShopCovers covers={s.covers} />
+              <div className="flex flex-1 flex-col gap-1 p-4 sm:p-5">
+                <Link href={`/shops/${s.id}`} className="font-display text-3xl leading-none font-black uppercase [overflow-wrap:anywhere] after:absolute after:inset-0 after:content-['']">
+                  {s.name}
+                </Link>
+                <span className="text-ink/70 text-sm font-semibold">{t('itemCount', { count: s.listingIds.length })}</span>
+                {s.about && <span className="text-ink/80 line-clamp-2 text-sm">{s.about}</span>}
+                <div className="relative z-10 mt-auto flex pt-3">
+                  <Button variant="ghost" onClick={() => setEditing(s)}>
+                    {t('edit')}
+                  </Button>
+                </div>
+              </div>
+            </li>
+          ))}
+          {shops.data && room && (
+            <li>
+              <button
+                type="button"
+                onClick={() => setEditing('new')}
+                className="group border-ink/25 hover:border-ink rounded-media flex size-full min-h-[16rem] flex-col items-center justify-center gap-4 border-[1.5px] border-dashed p-6 text-center transition-colors"
+              >
+                <span aria-hidden="true" className="bg-ink text-canvas ease-yoyo grid size-12 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-90">
+                  <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current [stroke-linecap:round] [stroke-width:2.25]">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+                <span className="type-block">{t('create')}</span>
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
       {editing && <ShopEditor shop={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </div>
   );
