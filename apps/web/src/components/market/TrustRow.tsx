@@ -33,11 +33,11 @@ const ICON: Record<(typeof ITEMS)[number], React.ReactNode> = {
 export async function TrustRow() {
   const t = await getTranslations('market.trust');
   return (
-    <ul aria-label={t('label')} className="m-0 grid w-full max-w-5xl list-none grid-cols-2 gap-x-4 gap-y-6 p-0 lg:grid-cols-4 lg:gap-x-8" data-trust-row="">
+    <ul aria-label={t('label')} className="m-0 mx-auto grid w-full max-w-6xl list-none grid-cols-2 gap-x-4 gap-y-6 p-0 lg:grid-cols-4 lg:gap-x-10" data-trust-row="">
       {ITEMS.map((k) => (
-        <li key={k} className="flex flex-col items-center gap-3 text-center text-sm leading-snug">
-          <span aria-hidden="true" className="bg-ink text-canvas grid size-10 flex-none place-items-center rounded-full">
-            <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.75]">
+        <li key={k} className="flex flex-col items-center gap-3 text-center text-sm leading-snug sm:text-base">
+          <span aria-hidden="true" className="bg-ink text-canvas grid size-10 flex-none place-items-center rounded-full sm:size-12">
+            <svg viewBox="0 0 24 24" className="size-5 sm:size-6 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.75]">
               {ICON[k]}
             </svg>
           </span>

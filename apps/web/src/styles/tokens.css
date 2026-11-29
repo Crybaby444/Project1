@@ -110,6 +110,9 @@
   --sheet-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 24px 48px -36px rgb(10 11 14 / 0.25);
   /* What pops over the page from a control (a menu, a list of suggestions): a deeper, softer fall. */
   --pop-shadow: 0 28px 56px -28px rgb(10 11 14 / 0.45), 0 2px 6px rgb(10 11 14 / 0.06);
+  /* A card that turns over under the pointer (the home's Rent / Lend): ink with cream type. */
+  --turn-bg: #0a0b0e;
+  --turn-fg: #f4f1e6;
 }
 
 /* Dark theme, set explicitly by the theme script or the user's choice. */
@@ -126,9 +129,10 @@
   --accent: var(--blue-ice);
   --accent-fg: #0a0b0e;
   --accent-soft: rgb(158 210 255 / 0.14);
-  --accent-inverse: var(--blue-deep);
-  --accent-inverse-fg: #ffffff;
-  --accent-inverse-soft: #dfe7ff;
+  /* A night block in the dark stays dark (owner, 2026-11-29), so its blue is the night's: ice. */
+  --accent-inverse: var(--blue-ice);
+  --accent-inverse-fg: #0a0b0e;
+  --accent-inverse-soft: rgb(158 210 255 / 0.14);
   /* The page's own colours, kept as they are on <html>: a moment (globals.css `moment`) turns the working
      ones over for what is inside it, and a dialog opened from inside takes these back. */
   --base-ink: var(--ink);
@@ -140,18 +144,21 @@
   --base-accent: var(--accent);
   --base-accent-fg: var(--accent-fg);
   --base-accent-soft: var(--accent-soft);
-  --marquee-bg: #f4f1e6;
-  --marquee-fg: #0a0b0e;
+  --marquee-bg: #15171c;
+  --marquee-fg: #f4f1e6;
   --sticker-edge: #f4f1e6; /* die-cut edge around stickers */
   /* In the dark a sheet is a faint film of paper over the night. */
   --sheet-bg: rgb(244 241 230 / 0.045);
   --sheet-shadow: inset 0 1px 0 rgb(244 241 230 / 0.09), 0 28px 56px -36px rgb(0 0 0 / 0.85);
   --pop-shadow: 0 32px 64px -28px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(244 241 230 / 0.04);
-  /* In the dark the home's "night" scenes are the inverse of the page — cream with night type — so the
-     transitions out of the yo-yo still read (and match the loader, which is always the inverse). */
-  --night: #f4f1e6;
-  --night-dim: #5f646c;
-  --paper: #0a0b0e;
+  /* In the dark it turns a step lighter, never cream. */
+  --turn-bg: #1d2027;
+  --turn-fg: #f4f1e6;
+  /* The dark theme is dark all through (owner, 2026-11-29: "if the theme is dark it must be fully dark"): a
+     night block is a night lifted a step off the page, with cream type — never a cream block. */
+  --night: #15171c;
+  --night-dim: #a9aeb6;
+  --paper: #f4f1e6;
 }
 
 /* Without JavaScript, still follow a dark OS until a theme is set explicitly. */
@@ -168,9 +175,9 @@
     --accent: var(--blue-ice);
     --accent-fg: #0a0b0e;
     --accent-soft: rgb(158 210 255 / 0.14);
-    --accent-inverse: var(--blue-deep);
-    --accent-inverse-fg: #ffffff;
-    --accent-inverse-soft: #dfe7ff;
+    --accent-inverse: var(--blue-ice);
+    --accent-inverse-fg: #0a0b0e;
+    --accent-inverse-soft: rgb(158 210 255 / 0.14);
     /* The page's own colours, kept as they are on <html>: a moment (globals.css `moment`) turns the working
        ones over for what is inside it, and a dialog opened from inside takes these back. */
     --base-ink: var(--ink);
@@ -182,14 +189,16 @@
     --base-accent: var(--accent);
     --base-accent-fg: var(--accent-fg);
     --base-accent-soft: var(--accent-soft);
-    --marquee-bg: #f4f1e6;
-    --marquee-fg: #0a0b0e;
+    --marquee-bg: #15171c;
+    --marquee-fg: #f4f1e6;
     --sticker-edge: #f4f1e6;
     --sheet-bg: rgb(244 241 230 / 0.045);
     --sheet-shadow: inset 0 1px 0 rgb(244 241 230 / 0.09), 0 28px 56px -36px rgb(0 0 0 / 0.85);
     --pop-shadow: 0 32px 64px -28px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(244 241 230 / 0.04);
-    --night: #f4f1e6;
-    --night-dim: #5f646c;
-    --paper: #0a0b0e;
+    --turn-bg: #1d2027;
+    --turn-fg: #f4f1e6;
+    --night: #15171c;
+    --night-dim: #a9aeb6;
+    --paper: #f4f1e6;
   }
 }

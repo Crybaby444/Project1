@@ -9,11 +9,15 @@ The reference is `docs/design/concept-v16.html`; the owner's decisions behind it
 |---|---|---|---|
 | `--canvas` (paper) | `#f4f1e6` | `#0a0b0e` | page |
 | `--ink` | `#0a0b0e` | `#f4f1e6` | text, 1px lines, solid buttons |
-| `--night` | `#0a0b0e` | `#050608` | night scenes (always dark) |
+| `--night` | `#0a0b0e` | `#15171c` | night blocks: always dark — in the dark theme a night lifted one step off the page |
 | `--accent` (the blue) | `#2f5ff0` deep | `#9ed2ff` ice | the third colour (owner, 2026-11-28): what is chosen, current, new or waiting for you |
 | `--accent-soft` | `#dfe7ff` | ice at 14% | a pale-blue ground: a chosen filter, the days of a booking, an avatar, an empty state's mark |
 | `--glow` | `#9ed2ff` | same | the light itself: a dot, a unit (`%`, `h`), a pool in the night — never a surface |
 | chrome | `0xbfc4cc`, metalness 1, roughness 0.2, clearcoat 0.8, envMapIntensity 2.6 | same | the yo-yo and its string |
+
+**The dark theme is dark all through** (owner, 2026-11-29): no cream block in it — a night block (`moment`) is the
+lifted night with cream type and the ice blue, a card that turns over under the pointer turns a step lighter
+(`--turn-bg`), never cream. Only What is Yoyo keeps its light palette (owner, 2026-11-14).
 
 No yellow, no pastel stickers. **Flat** (owner, 2026-11-29: "no gradients in the design"): no gradient fills and no
 coloured glows or coloured shadows anywhere — a night block is flat night, a sheet is flat film, the blue is a flat
@@ -169,17 +173,20 @@ Mark the text to fill with `data-cursor-text`.
 ## The home
 
 Four slides, each at least a full screen (`HomeSlide`: `100svh`, content centred both ways; no snapping — the
-owner turned it down on 2026-11-13), owner 2026-11-29:
+owner turned it down on 2026-11-13), owner 2026-11-29. The same day: "too much empty space" — so each slide is
+**filled**, its content sized from the screen's height as well as its width (the promise up to `min(13rem, 22vh)`,
+the month's figure up to `min(17vw, 25vh)`, gaps in `vh`), never a small group floating in a big frame:
 
 1. **Search** — "Rent it nearby. / It comes back." as large as the page allows (its longest word always fits), the
-   big search box with suggestions under it, and the four guarantees at the foot of the slide (each its line icon
-   in an ink disc, the title, one line: they say what Yoyo is).
-2. **Recently viewed** — four things this browser opened, with Clear; before it opened anything, what was just
-   added, with All new items. Never an empty slide.
+   big search box with suggestions under it, and the four guarantees right under it, one group on the centre of
+   the slide (each its line icon in an ink disc, the title, one line: they say what Yoyo is).
+2. **Recently viewed** — four things this browser opened, with square photos, and Clear; before it opened
+   anything, what was just added, with All new items. Never an empty slide.
 3. **Your things can earn** — the calculator on the flat night slide: the month as the one big figure, the year
    under it, two flat sliders (price a day, days a month) with their ends under them. No button: the next slide
    carries it.
-4. **Start** — Rent (to the catalog) and Lend (to the builder) as two large cards that turn over under the pointer.
+4. **Start** — Rent (to the catalog) and Lend (to the builder) as two doors across the page, one above the other,
+   their words at one size as large as the door allows; each turns over under the pointer.
 
 The categories are the catalog page's; the questions are the FAQ page's. The yo-yo's own scenes (three.js, GSAP,
 Lenis) live on What is Yoyo (`/what-is-yoyo`), and only there.

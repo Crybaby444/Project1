@@ -9,7 +9,7 @@ import { money } from '@/lib/deals/money';
 const PRICE = { min: 3, max: 80, start: 15 } as const;
 const DAYS = { min: 1, max: 20, start: 6 } as const;
 /** The thumb's diameter in px: the blue fill ends under its centre. */
-const THUMB = 28;
+const THUMB = 32;
 
 /** A number that runs to its new value instead of jumping (an odometer feel); still with reduced motion. */
 function useRunning(value: number): number {
@@ -38,11 +38,11 @@ function useRunning(value: number): number {
 }
 
 const RANGE =
-  'relative z-10 h-8 w-full cursor-pointer appearance-none bg-transparent outline-none ' +
-  '[&::-webkit-slider-runnable-track]:h-8 [&::-webkit-slider-runnable-track]:bg-transparent ' +
-  '[&::-webkit-slider-thumb]:mt-0.5 [&::-webkit-slider-thumb]:size-7 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--ink)] [&::-webkit-slider-thumb]:shadow-[0_0_0_5px_var(--canvas)] [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:duration-150 active:[&::-webkit-slider-thumb]:scale-110 ' +
+  'relative z-10 h-10 w-full cursor-pointer appearance-none bg-transparent outline-none ' +
+  '[&::-webkit-slider-runnable-track]:h-10 [&::-webkit-slider-runnable-track]:bg-transparent ' +
+  '[&::-webkit-slider-thumb]:mt-1 [&::-webkit-slider-thumb]:size-8 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--ink)] [&::-webkit-slider-thumb]:shadow-[0_0_0_5px_var(--canvas)] [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:duration-150 active:[&::-webkit-slider-thumb]:scale-110 ' +
   'focus-visible:[&::-webkit-slider-thumb]:outline-2 focus-visible:[&::-webkit-slider-thumb]:outline-offset-4 focus-visible:[&::-webkit-slider-thumb]:outline-[var(--accent)] ' +
-  '[&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:size-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[var(--ink)] [&::-moz-range-thumb]:shadow-[0_0_0_5px_var(--canvas)]';
+  '[&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:size-8 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[var(--ink)] [&::-moz-range-thumb]:shadow-[0_0_0_5px_var(--canvas)]';
 
 /**
  * One of the calculator's two controls: the name and the value on one line, a flat track with its blue
@@ -72,19 +72,19 @@ function Range({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor={id} className="text-base font-semibold">
+        <label htmlFor={id} className="text-base font-semibold sm:text-lg">
           {label}
         </label>
-        <span aria-hidden="true" className="font-display text-4xl leading-none font-black tabular-nums">
+        <span aria-hidden="true" className="font-display text-4xl leading-none font-black tabular-nums sm:text-5xl">
           {valueText}
         </span>
       </div>
-      <div className="relative flex h-8 items-center">
-        <span aria-hidden="true" className="bg-ink/15 absolute inset-x-0 h-1 rounded-full" />
-        <span aria-hidden="true" className="bg-accent absolute left-0 h-1 rounded-full" style={{ width: `calc(${share * 100}% + ${(0.5 - share) * THUMB}px)` }} />
+      <div className="relative flex h-10 items-center">
+        <span aria-hidden="true" className="bg-ink/15 absolute inset-x-0 h-1.5 rounded-full" />
+        <span aria-hidden="true" className="bg-accent absolute left-0 h-1.5 rounded-full" style={{ width: `calc(${share * 100}% + ${(0.5 - share) * THUMB}px)` }} />
         <input id={id} type="range" min={min} max={max} value={value} aria-valuetext={valueText} onChange={(e) => onChange(Number(e.target.value))} className={RANGE} />
       </div>
-      <div aria-hidden="true" className="text-ink/70 flex justify-between text-xs font-semibold tabular-nums">
+      <div aria-hidden="true" className="text-ink/70 flex justify-between text-xs font-semibold tabular-nums sm:text-sm">
         <span>{minText}</span>
         <span>{maxText}</span>
       </div>
@@ -109,19 +109,19 @@ export function LendCalculator() {
 
   return (
     <HomeSlide id="earn" tone="night" labelledBy="home-lend">
-      <h2 id="home-lend" className="type-title max-w-[16ch] [overflow-wrap:anywhere]">
+      <h2 id="home-lend" className="type-title max-w-[18ch] [overflow-wrap:anywhere]">
         {t('title')}
       </h2>
       <div className="flex flex-col items-center gap-4">
-        <span className="text-ink/70 text-base font-semibold">{t('month')}</span>
-        <output data-lend-month="" aria-live="polite" className="font-display text-[clamp(5.5rem,17vw,13rem)] leading-[0.8] font-black tabular-nums">
+        <span className="text-ink/70 text-base font-semibold sm:text-lg">{t('month')}</span>
+        <output data-lend-month="" aria-live="polite" className="font-display text-[clamp(5.5rem,min(17vw,25vh),17rem)] leading-[0.8] font-black tabular-nums">
           {euros(month)}
         </output>
-        <span data-lend-year="" className="text-ink/70 text-lg font-semibold tabular-nums">
+        <span data-lend-year="" className="text-ink/70 text-lg font-semibold tabular-nums sm:text-xl">
           {t('year')} <span className="text-ink">{euros(year)}</span>
         </span>
       </div>
-      <div className="grid w-full max-w-4xl gap-10 text-left sm:grid-cols-2 sm:gap-16">
+      <div className="grid w-full max-w-5xl gap-10 text-left sm:grid-cols-2 sm:gap-20">
         <Range
           label={t('price')}
           value={price}
@@ -143,7 +143,7 @@ export function LendCalculator() {
           onChange={setDays}
         />
       </div>
-      <p className="text-ink/70 flex max-w-read items-center gap-2 text-sm">
+      <p className="text-ink/70 flex max-w-read items-center gap-2 text-sm sm:text-base">
         <span aria-hidden="true" className="bg-accent size-1.5 shrink-0 rounded-full" />
         {t('note')}
       </p>

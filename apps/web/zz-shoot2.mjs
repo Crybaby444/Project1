@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const [out, path, w, h, theme, name, full] = process.argv.slice(2);
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: +w, height: +h }, colorScheme: theme, reducedMotion: 'reduce' });
+await ctx.addCookies([{ name: 'NEXT_LOCALE', value: 'ru', domain: 'localhost', path: '/' }, { name: 'yoyo-theme', value: theme, domain: 'localhost', path: '/' }]);
+const page = await ctx.newPage();
+await page.goto('http://localhost:3200' + path, { waitUntil: 'networkidle' });
+await page.waitForTimeout(900);
+await page.screenshot({ path: `${out}/${name}.png`, fullPage: full === 'full' });
+await browser.close();

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 
 /**
- * One slide of the home (owner, 2026-11-29: "each block a full screen"): at least the screen's height,
- * its content on the centre axis both ways, no snapping (the owner turned snapping down on 2026-11-13).
+ * One slide of the home (owner, 2026-11-29: "each block a full screen", and later the same day "too much
+ * empty space"): at least the screen's height, its content on the centre axis both ways and sized from the
+ * screen's height too, so it fills the slide instead of floating in it; no snapping (turned down 2026-11-13).
  * The first slide gives the floating header its room; on a phone every slide keeps clear of the tab bar.
  * `night` turns the slide over (the flat night of a `moment`).
  */
@@ -25,7 +26,7 @@ export function HomeSlide({
       data-home-slide={id}
       className={`flex flex-col ${first ? 'min-h-[calc(100svh-72px)] lg:min-h-[calc(100svh-84px)]' : 'border-ink/10 min-h-svh border-t'} ${tone === 'night' ? 'moment' : ''}`}
     >
-      <div className="page flex flex-1 flex-col items-center justify-center gap-10 pt-14 pb-28 text-center sm:gap-12 sm:pt-20 lg:pb-20">
+      <div className="page flex flex-1 flex-col items-center justify-center gap-[clamp(1.75rem,4.5vh,3.5rem)] pt-10 pb-28 text-center sm:pt-12 lg:py-12">
         {children}
       </div>
     </section>

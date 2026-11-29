@@ -73,11 +73,12 @@ export default async function HomePage({ params }: Params) {
       <JsonLd data={structuredData(meta('description'))} />
 
       <HomeSlide id="search" first labelledBy="home-title">
-        <div className="@container flex w-full flex-1 flex-col items-center justify-center gap-10 sm:gap-14">
+        {/* One group on the centre of the slide (no band of air between the search and the guarantees). */}
+        <div className="@container flex w-full flex-col items-center gap-[clamp(2rem,5.5vh,4rem)]">
           <h1
             id="home-title"
             // As large as the page allows: its longest word always fits the line, on a 320px phone too.
-            style={displayFit(lines.join(' '), { min: '2.5rem', max: 'clamp(3rem, 10.5vw, 11rem)' })}
+            style={displayFit(lines.join(' '), { min: '2.5rem', max: 'min(13rem, 22vh)' })}
             className="font-display text-display-fit w-full leading-[0.92] font-black tracking-[-0.01em] uppercase"
           >
             {lines.map((line) => (
@@ -86,11 +87,13 @@ export default async function HomePage({ params }: Params) {
               </span>
             ))}
           </h1>
-          <div data-card-rise="" className="w-full max-w-3xl">
+          <div data-card-rise="" className="w-full max-w-4xl">
             <SearchBox size="hero" label={ts('label')} />
           </div>
+          <div className="mt-[clamp(0.5rem,3vh,2.5rem)] w-full">
+            <TrustRow />
+          </div>
         </div>
-        <TrustRow />
       </HomeSlide>
 
       <RecentSlide fresh={fresh} />
