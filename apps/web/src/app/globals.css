@@ -196,6 +196,8 @@
   --text-display-l: clamp(2.5rem, 1.6rem + 3vw, 4rem);
   --text-display-xl: clamp(3rem, 1.5rem + 6vw, 6rem);
   --animate-sticker-wobble: sticker-wobble 450ms var(--ease-yoyo);
+  /* The header's search stretching out from its button, at the right of the bar, across the bar. */
+  --animate-search-open: search-open 380ms var(--ease-yoyo);
   --animate-sticker-spin: sticker-spin 450ms var(--ease-yoyo);
   --animate-marquee: marquee 30s linear infinite;
   --animate-toast-in: toast-in 250ms var(--ease-yoyo);
@@ -862,5 +864,18 @@ html:has([data-home-root]) [data-header-spacer] {
 @media (max-width: 1023px) {
   body:has([data-book-bar]) {
     padding-bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+}
+
+/* The header's search opening: the field grows from about the button's width, at the right of the bar, to the
+   whole bar (its row is justify-end, so it grows to the left, over where the links were). */
+@keyframes search-open {
+  from {
+    max-width: var(--search-from, 8rem);
+    opacity: 0.6;
+  }
+  to {
+    max-width: 100%;
+    opacity: 1;
   }
 }

@@ -3,6 +3,7 @@
 import { HOME_COUNTRY, type Country } from '@yoyo/shared';
 import { CountryPicker } from './CountryPicker';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { Mark } from '@/components/brand/Mark';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
@@ -54,6 +55,9 @@ export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
   const { status, user } = useSession();
   const signedIn = status === 'authenticated' && user;
   const hidden = useHideOnScroll();
+  // The search stretches out inside the bar (owner, 2026-11-29); while it is open the links and the
+  // preferences step aside (and on a phone everything but the mark).
+  const [searching, setSearching] = useState(false);
   const active = pathname === '/c' || pathname.startsWith('/c/') || pathname === '/search' ? '/c' : pathname.startsWith('/what-is-yoyo') ? '/what-is-yoyo' : null;
 
   return (
@@ -72,9 +76,10 @@ export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
             <Mark size={22} />
             {/* On the narrowest phones (320px) the mark alone, so the search, the country, the language and
                 signing in all fit; the link keeps its name. */}
-            <Wordmark className="text-2xl max-[359px]:hidden lg:text-2xl" />
+            <Wordmark className={`text-2xl max-[359px]:hidden lg:text-2xl ${searching ? 'max-sm:hidden' : ''}`} />
           </Link>
 
+          {!searching && (
           <nav aria-label={tn('main')} className="hidden lg:block">
             <NavPills activeHref={active}>
               {(
@@ -101,11 +106,14 @@ export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
               ))}
             </NavPills>
           </nav>
+          )}
 
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <SearchButton />
+          {/* Open, the search grows from its button's side of the bar (the right) across it (justify-end). */}
+          <div className={`ml-auto flex items-center gap-1.5 sm:gap-2 ${searching ? 'min-w-0 flex-1 justify-end' : 'shrink-0'}`}>
+            <SearchButton open={searching} onOpenChange={setSearching} />
             {/* Preferences in one group: the theme (a computer; a phone has it in the footer), the country and the
                 language (a signed-in phone finds the language under You). One outline around them from lg. */}
+            {!searching && (
             <div data-preferences="" className="flex items-center gap-1.5 sm:gap-2 lg:gap-0 lg:rounded-pill lg:border lg:border-ink/15 lg:bg-surface lg:p-0.5">
               <div data-desktop-only data-theme-control className="max-lg:hidden">
                 <ThemeToggle tone="bare" />
@@ -115,6 +123,7 @@ export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
                 <LanguageSwitcher grouped />
               </div>
             </div>
+            )}
             {signedIn ? (
               <>
                 {user.role !== 'ADMIN' && (
@@ -133,7 +142,11 @@ export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
                     <MessagesLink />
                   </div>
                 )}
-                {user.role !== 'ADMIN' && <NotificationBell />}
+                {user.role !== 'ADMIN' && (
+                  <div className={searching ? 'max-lg:hidden' : 'contents'}>
+                    <NotificationBell />
+                  </div>
+                )}
                 {/* On a phone the account is the tab bar's You (owner, 2026-11-29: one place at each width). */}
                 <div data-account-menu="" className="max-lg:hidden">
                   <UserMenu user={user} />

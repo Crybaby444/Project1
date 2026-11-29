@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SearchBox } from '@/components/catalog/SearchBox';
 import { usePathname } from '@/i18n/navigation';
 
@@ -9,30 +9,38 @@ import { usePathname } from '@/i18n/navigation';
 const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement && Boolean(target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
 
+/** What was searched, on the results page (useSearchParams would need a Suspense boundary in the layout). */
+const searchedWords = (pathname: string) => (pathname === '/search' ? (new URLSearchParams(window.location.search).get('q') ?? '') : '');
+
 /**
- * The header's search (owner, 2026-11-29: "the search is there, then it isn't — remove it or make it a
- * button"): one button in the same place on every page, the home too. It opens the search under the bar —
- * a box with suggestions of categories, items and people — and so do the slash key and Ctrl/⌘ K. On the
- * results page the box holds what was searched, to change the words. Escape or a click outside closes it, and
- * a page change does too.
+ * The header's search (owner, 2026-11-29): one button in the same place on every page that, pressed, stretches
+ * out into the field inside the bar itself ("not opening below — stretching in the navigation"); the links and
+ * the preferences step aside while it is open (SiteHeader). The suggestions of categories, items and people fall
+ * under the field. The slash key and Ctrl/⌘ K open it too (and, when it is open, go back to it); Escape and its
+ * close button fold it back into the button with the focus on it; a search, a click elsewhere or a page change
+ * fold it back too. On the results page the field holds what was searched.
  */
-export function SearchButton() {
+export function SearchButton({ open, onOpenChange }: { open: boolean; onOpenChange(open: boolean): void }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [returns, setReturns] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const panelId = useId();
+  const box = useRef<HTMLDivElement>(null);
 
+  const expand = () => {
+    setQuery(searchedWords(pathname));
+    onOpenChange(true);
+  };
+  const fold = (refocus: boolean) => {
+    onOpenChange(false);
+    if (refocus) setReturns((n) => n + 1);
+  };
+
+  // A page change folds it back.
   useEffect(() => {
-    // The address after a page change (useSearchParams would need a Suspense boundary in the layout).
-    /* eslint-disable react-hooks/set-state-in-effect -- follows the address after each navigation */
-    setQuery(pathname === '/search' ? (new URLSearchParams(window.location.search).get('q') ?? '') : '');
-    setOpen(false);
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, [pathname]);
+    onOpenChange(false);
+  }, [pathname, onOpenChange]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -40,24 +48,31 @@ export function SearchButton() {
       const command = event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey);
       if (!slash && !command) return;
       event.preventDefault();
-      if (pathname === '/search') setQuery(new URLSearchParams(window.location.search).get('q') ?? '');
-      setOpen(true);
+      const field = box.current?.querySelector('input');
+      if (field) {
+        field.focus();
+        return;
+      }
+      setQuery(searchedWords(pathname));
+      onOpenChange(true);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [pathname]);
+  }, [pathname, onOpenChange]);
 
   useEffect(() => {
     if (!open) return;
-    panel.current?.querySelector('input')?.focus();
+    // The words (on the results page) selected, so typing replaces them, as in an address bar.
+    const field = box.current?.querySelector('input');
+    field?.focus();
+    field?.select();
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      setOpen(false);
+      onOpenChange(false);
       setReturns((n) => n + 1);
     };
     const onDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!panel.current?.contains(target) && !button.current?.contains(target)) setOpen(false);
+      if (!box.current?.contains(event.target as Node)) onOpenChange(false);
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
@@ -65,52 +80,53 @@ export function SearchButton() {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown);
     };
-  }, [open]);
+  }, [open, onOpenChange]);
 
   useEffect(() => {
     if (returns > 0) button.current?.focus();
   }, [returns]);
 
-  return (
-    <>
-      <button
-        ref={button}
-        type="button"
-        aria-label={t('search')}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        onClick={() => {
-          if (!open && pathname === '/search') setQuery(new URLSearchParams(window.location.search).get('q') ?? '');
-          setOpen((v) => !v);
-        }}
-        data-search-button=""
-        className={`rounded-pill ease-yoyo inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 border text-sm font-semibold transition-[transform,background-color,border-color] duration-150 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.96] lg:px-4 ${
-          open ? 'border-ink bg-mist' : 'border-ink/15 hover:border-ink/50 bg-surface'
-        }`}
+  if (open) {
+    return (
+      <div
+        ref={box}
+        data-header-search=""
+        className="animate-search-open flex min-w-0 flex-1 items-center gap-2 [--search-from:6rem] motion-reduce:animate-none lg:[--search-from:8rem]"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] shrink-0">
-          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-        <span aria-hidden="true" className="max-lg:hidden">
-          {t('searchShort')}
-        </span>
-        <kbd aria-hidden="true" className="border-ink/20 text-ink/60 rounded-tile hidden h-5 min-w-5 items-center justify-center border px-1 font-sans text-xs font-bold xl:inline-flex">
-          /
-        </kbd>
-      </button>
-      {open && (
-        <div
-          ref={panel}
-          id={panelId}
-          role="dialog"
-          aria-label={t('search')}
-          className="border-ink/15 bg-canvas rounded-float animate-pop-in shadow-pop absolute inset-x-0 top-[calc(100%+8px)] z-40 border p-3 sm:p-4"
+        <SearchBox key={`bar-${query}`} compact initialQuery={query} label={t('search')} onGo={() => fold(false)} className="min-w-0 flex-1" />
+        <button
+          type="button"
+          aria-label={t('closeSearch')}
+          onClick={() => fold(true)}
+          className="border-ink/15 hover:border-ink/50 bg-surface rounded-pill ease-yoyo grid size-10 shrink-0 place-items-center border transition-[transform,border-color] duration-150 active:scale-[0.94]"
         >
-          <SearchBox key={`panel-${query}`} initialQuery={query} label={t('search')} className="mx-auto max-w-3xl" />
-        </div>
-      )}
-    </>
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
+            <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      ref={button}
+      type="button"
+      aria-label={t('search')}
+      onClick={expand}
+      data-search-button=""
+      className="border-ink/15 hover:border-ink/50 bg-surface rounded-pill ease-yoyo inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 border text-sm font-semibold transition-[transform,background-color,border-color] duration-150 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.96] lg:px-4"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] shrink-0">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+      <span aria-hidden="true" className="max-lg:hidden">
+        {t('searchShort')}
+      </span>
+      <kbd aria-hidden="true" className="border-ink/20 text-ink/60 rounded-tile hidden h-5 min-w-5 items-center justify-center border px-1 font-sans text-xs font-bold xl:inline-flex">
+        /
+      </kbd>
+    </button>
   );
 }

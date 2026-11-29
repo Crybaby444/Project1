@@ -1210,7 +1210,8 @@
     "you": "You",
     "tabs": "Quick tabs",
     "search": "Search Yoyo",
-    "searchShort": "Search"
+    "searchShort": "Search",
+    "closeSearch": "Close the search"
   },
   "market": {
     "hero": {

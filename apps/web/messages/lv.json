@@ -1210,7 +1210,8 @@
     "you": "Jūs",
     "tabs": "Ātrās cilnes",
     "search": "Meklēt Yoyo",
-    "searchShort": "Meklēt"
+    "searchShort": "Meklēt",
+    "closeSearch": "Aizvērt meklēšanu"
   },
   "market": {
     "hero": {

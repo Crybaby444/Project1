@@ -67,23 +67,56 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
       pathname = at;
       const { client } = fakeApi(meRoute(null));
       const { unmount } = renderWithSession(<SiteHeader />, { client });
-      expect(within(banner()).getByRole('button', { name: en.nav.search })).toHaveAttribute('aria-haspopup', 'dialog');
+      expect(within(banner()).getByRole('button', { name: en.nav.search })).toBeInTheDocument();
       expect(within(banner()).queryByRole('combobox')).toBeNull();
       unmount();
     }
   });
 
-  it('opens the search under the bar; Escape closes it and gives the focus back to the button', async () => {
+  it('stretches the search out inside the bar, not under it: the links and the preferences step aside, Escape folds it back', async () => {
     const user = userEvent.setup();
     const { client } = fakeApi(meRoute(null));
     renderWithSession(<SiteHeader />, { client });
-    const button = within(banner()).getByRole('button', { name: en.nav.search });
-    await user.click(button);
-    const panel = screen.getByRole('dialog', { name: en.nav.search });
-    expect(within(panel).getByRole('combobox')).toHaveFocus();
-    await user.keyboard('{Escape}');
+    const capsule = banner().querySelector('[data-header-capsule]') as HTMLElement;
+    await user.click(within(banner()).getByRole('button', { name: en.nav.search }));
     expect(screen.queryByRole('dialog', { name: en.nav.search })).toBeNull();
-    expect(button).toHaveFocus();
+    const box = within(capsule).getByRole('combobox', { name: en.nav.search });
+    expect(box).toHaveFocus();
+    expect(within(banner()).queryByRole('navigation', { name: en.nav.main })).toBeNull();
+    expect(capsule.querySelector('[data-preferences]')).toBeNull();
+    await user.keyboard('{Escape}');
+    expect(within(capsule).queryByRole('combobox')).toBeNull();
+    expect(within(banner()).getByRole('navigation', { name: en.nav.main })).toBeInTheDocument();
+    expect(within(banner()).getByRole('button', { name: en.nav.search })).toHaveFocus();
+  });
+
+  it('folds the search back with its own close button', async () => {
+    const user = userEvent.setup();
+    const { client } = fakeApi(meRoute(null));
+    renderWithSession(<SiteHeader />, { client });
+    await user.click(within(banner()).getByRole('button', { name: en.nav.search }));
+    await user.click(within(banner()).getByRole('button', { name: en.nav.closeSearch }));
+    expect(within(banner()).queryByRole('combobox')).toBeNull();
+    expect(within(banner()).getByRole('button', { name: en.nav.search })).toHaveFocus();
+  });
+
+  it('folds the search back after searching, on the results page too, and when the click lands elsewhere', async () => {
+    pathname = '/search';
+    const user = userEvent.setup();
+    const { client } = fakeApi(meRoute(null));
+    renderWithSession(
+      <>
+        <p>Elsewhere</p>
+        <SiteHeader />
+      </>,
+      { client },
+    );
+    await user.click(within(banner()).getByRole('button', { name: en.nav.search }));
+    await user.type(within(banner()).getByRole('combobox', { name: en.nav.search }), 'tent{Enter}');
+    expect(within(banner()).queryByRole('combobox')).toBeNull();
+    await user.click(within(banner()).getByRole('button', { name: en.nav.search }));
+    await user.click(screen.getByText('Elsewhere'));
+    expect(within(banner()).queryByRole('combobox')).toBeNull();
   });
 
   it('opens the search with the slash key, but not while typing in a field', async () => {
@@ -98,10 +131,10 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
     );
     await user.click(screen.getByLabelText('Other field'));
     await user.keyboard('/');
-    expect(screen.queryByRole('dialog', { name: en.nav.search })).toBeNull();
+    expect(within(banner()).queryByRole('combobox')).toBeNull();
     (document.activeElement as HTMLElement).blur();
     await user.keyboard('/');
-    expect(screen.getByRole('dialog', { name: en.nav.search })).toBeInTheDocument();
+    expect(within(banner()).getByRole('combobox', { name: en.nav.search })).toHaveFocus();
   });
 
   it('on the results page, opens the search with what was searched', async () => {
@@ -112,7 +145,11 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
       const { client } = fakeApi(meRoute(null));
       renderWithSession(<SiteHeader />, { client });
       await user.click(within(banner()).getByRole('button', { name: en.nav.search }));
-      expect(within(screen.getByRole('dialog', { name: en.nav.search })).getByRole('combobox')).toHaveValue('drill');
+      const box = within(banner()).getByRole('combobox', { name: en.nav.search }) as HTMLInputElement;
+      expect(box).toHaveValue('drill');
+      // The words are selected, so typing replaces them (like an address bar); the bar has one ×, the one that folds it.
+      expect([box.selectionStart, box.selectionEnd]).toEqual([0, 5]);
+      expect(within(banner()).queryByRole('button', { name: en.catalog.search.clear })).toBeNull();
     } finally {
       window.history.replaceState(null, '', '/');
     }
