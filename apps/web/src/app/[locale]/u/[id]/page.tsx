@@ -37,13 +37,21 @@ export default async function ProfilePage({ params }: Props) {
   }
   const { user, listings } = loaded.data;
 
+  // Two columns on a computer (owner, 2026-11-29: "too much empty space" in the profile too): the person's card
+  // on the left, staying in view, and what they have on the right; one column on a phone, the card first.
   return (
-    <main className="page page-y stack-page">
-      <ProfileHero user={user} />
-      <FirstSteps tone="quiet" forUserId={user.id} />
-      <EmailReminder forUserId={user.id} />
-      <ProfileTabs listings={listings} name={user.name} userId={user.id} reviewCount={user.reviewCount} />
-      <ReportButton target="USER" id={user.id} ownerId={user.id} className="self-center" />
+    <main className="page page-y">
+      <div className="grid items-start gap-8 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-10 xl:gap-12">
+        <aside className="flex flex-col gap-3 lg:sticky lg:top-24">
+          <ProfileHero user={user} />
+          <ReportButton target="USER" id={user.id} ownerId={user.id} className="self-center" />
+        </aside>
+        <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
+          <FirstSteps tone="quiet" forUserId={user.id} />
+          <EmailReminder forUserId={user.id} />
+          <ProfileTabs listings={listings} name={user.name} userId={user.id} reviewCount={user.reviewCount} />
+        </div>
+      </div>
     </main>
   );
 }

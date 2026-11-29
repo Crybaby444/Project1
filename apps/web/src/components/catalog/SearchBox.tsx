@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useRouter } from '@/i18n/navigation';
-import { HERO_SEARCH_ATTR } from '@/lib/home/hero-search';
 import { SuggestionList, suggestionKey, useSuggestions } from './suggestions';
 
 export { SUGGEST_DELAY_MS } from './suggestions';
@@ -25,7 +24,7 @@ export function SearchBox({
   className?: string;
   /** The header's slim box: 40px tall, Enter searches (no button). */
   compact?: boolean;
-  /** `hero`: the home's own big box (its first slide); the header's box steps aside while it is on screen. */
+  /** `hero`: the home's own big box (its first slide). */
   size?: 'regular' | 'hero';
   /** Its own accessible name, when another search box is on the page. */
   label?: string;
@@ -65,7 +64,7 @@ export function SearchBox({
   const optionId = (index: number) => `${ids.list}-${index}`;
 
   return (
-    <form role="search" onSubmit={submit} className={`relative ${className}`} {...(hero ? { [HERO_SEARCH_ATTR]: '' } : {})}>
+    <form role="search" onSubmit={submit} className={`relative ${className}`}>
       <label htmlFor={ids.input} className="sr-only">
         {label ?? t('label')}
       </label>

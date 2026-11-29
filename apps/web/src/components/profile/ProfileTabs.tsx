@@ -165,9 +165,9 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
         {mine ? (
           tab === 'items' && <MyListings key={status} initialStatus={status} embedded />
         ) : listings.length === 0 ? (
-          <EmptyState headingLevel={2} title={t('noItems', { name })} />
+          <EmptyState wide headingLevel={2} title={t('noItems', { name })} />
         ) : (
-          <ul className="grid-cards">
+          <ul className="grid-cards-rail">
             {listings.map((item, index) => (
               <li key={item.id}>
                 <ListingCard item={item} eager={index < 4} />
@@ -177,14 +177,14 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
         )}
       </div>
       <div role="tabpanel" id={`${base}-shops`} aria-labelledby={`${base}-shops-tab`} hidden={tab !== 'shops'} className="animate-step-in [--step-from:10px]">
-        {tab === 'shops' && (mine ? <MyShops embedded /> : <ShopsGrid userId={userId} empty={<EmptyState headingLevel={2} title={t('noShops', { name })} />} />)}
+        {tab === 'shops' && (mine ? <MyShops embedded /> : <ShopsGrid userId={userId} empty={<EmptyState wide headingLevel={2} title={t('noShops', { name })} />} />)}
       </div>
       {mine && (
         <div role="tabpanel" id={`${base}-favorites`} aria-labelledby={`${base}-favorites-tab`} hidden={tab !== 'favorites'} className="animate-step-in [--step-from:10px]">
           {(favorites.data ?? []).length === 0 ? (
-            <EmptyState headingLevel={2} title={t('noFavoritesTitle')} body={t('noFavoritesBody')} />
+            <EmptyState wide headingLevel={2} title={t('noFavoritesTitle')} body={t('noFavoritesBody')} />
           ) : (
-            <ul className="grid-cards">
+            <ul className="grid-cards-rail">
               {(favorites.data ?? []).map((item) => (
                 <li key={item.id}>
                   <ListingCard item={item} unavailable={!item.available} />
@@ -200,7 +200,7 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
         </div>
       )}
       <div role="tabpanel" id={`${base}-reviews`} aria-labelledby={`${base}-reviews-tab`} hidden={tab !== 'reviews'} className="animate-step-in [--step-from:10px]">
-        {tab === 'reviews' && <ReviewsFeed source={{ kind: 'user', id: userId }} empty={<EmptyState headingLevel={2} title={t('noReviewsTitle')} body={t('noReviewsBody')} />} />}
+        {tab === 'reviews' && <ReviewsFeed source={{ kind: 'user', id: userId }} empty={<EmptyState wide headingLevel={2} title={t('noReviewsTitle')} body={t('noReviewsBody')} />} />}
       </div>
     </div>
   );

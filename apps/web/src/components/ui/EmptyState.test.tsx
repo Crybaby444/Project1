@@ -23,4 +23,9 @@ describe('EmptyState', () => {
     expect(container.querySelector('[data-empty-state]')).toHaveClass('items-center', 'text-center');
     expect(screen.getByRole('button', { name: 'Go' }).parentElement).toHaveClass('justify-center');
   });
+
+  it('can span its column instead of the 48rem default (the profile, beside the person’s card)', () => {
+    const { container } = render(<EmptyState title="Nothing yet" wide />);
+    expect(container.querySelector('[data-empty-state]')).not.toHaveClass('max-w-3xl');
+  });
 });

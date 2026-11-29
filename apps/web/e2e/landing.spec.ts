@@ -45,25 +45,20 @@ test('What is Yoyo has nothing around it: no header or footer, and the way home 
   await expect(back).toHaveAttribute('href', '/');
 });
 
-test('the home: the promise and its own big search; the header’s box steps aside until it scrolls away (owner, 2026-11-29)', async ({ page }) => {
+test('the home: the promise and its own big search; the header has one search button, on every page (owner, 2026-11-29)', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: main.market.hero.title })).toBeVisible();
-  const cell = page.getByRole('banner').locator('[data-search-cell]');
-  await expect(cell).toHaveAttribute('data-hidden', '');
-  // Past the first slide the header's box comes in (scroll up a little: the bar shows on the way back).
-  await page.locator('[data-home-slide="earn"]').scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, -200);
-  await expect(cell).not.toHaveAttribute('data-hidden');
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(cell).toHaveAttribute('data-hidden', '');
+  await expect(page.getByRole('banner').getByRole('button', { name: main.nav.search })).toBeVisible();
   const search = page.getByRole('main').getByRole('combobox', { name: main.catalog.search.label });
   await search.fill('drill');
   await search.press('Enter');
   await expect(page).toHaveURL(/\/search\?q=drill$/);
-  // The results page has no box of its own: the header's holds the words.
+  // The results page has no box of its own: the header's search opens with the words in it.
   await expect(page.getByRole('main').getByRole('search')).toHaveCount(0);
-  await expect(page.getByRole('banner').getByRole('combobox', { name: main.nav.search })).toHaveValue('drill');
-  await expect(page.getByRole('banner').locator('[data-search-cell]')).not.toHaveAttribute('data-hidden');
+  await page.getByRole('banner').getByRole('button', { name: main.nav.search }).click();
+  await expect(page.getByRole('dialog', { name: main.nav.search }).getByRole('combobox')).toHaveValue('drill');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: main.nav.search })).toHaveCount(0);
   await page.goto('/');
   await expect(page.getByRole('banner').getByRole('navigation', { name: main.nav.main })).toBeVisible();
   await expect(page.getByRole('banner').getByRole('link', { name: main.nav.whatIsYoyo })).toHaveAttribute('href', '/what-is-yoyo');
@@ -89,12 +84,11 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
   });
 }
 
-test('on a phone the header’s magnifier opens the search under the bar', async ({ page }) => {
+test('on a phone the header’s magnifier opens the search under the bar, the home too', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  // Not the home: there the hero's own box is the search while it is on screen.
-  await page.goto('/c');
-  await page.getByRole('banner').getByRole('button', { name: main.catalog.search.label }).click();
-  const search = page.getByRole('banner').getByRole('combobox', { name: main.nav.search }).last();
+  await page.goto('/');
+  await page.getByRole('banner').getByRole('button', { name: main.nav.search }).click();
+  const search = page.getByRole('dialog', { name: main.nav.search }).getByRole('combobox');
   await expect(search).toBeFocused();
   await search.fill('tent');
   await search.press('Enter');

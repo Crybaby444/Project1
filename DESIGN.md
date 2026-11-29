@@ -152,17 +152,21 @@ plain spinners; icons are drawn line icons.
 
 ## Header
 
-A floating capsule on the page's grid: the mark and the wordmark, Catalog (a link to `/c`) and What is Yoyo with a
-blue dot under the current one; the search in the middle; theme, country, language, "Lend an item", messages,
-notifications and the account on the right. It hides as you scroll down and comes back as you scroll up. On a phone
-the capsule keeps the mark, the search as a magnifier (it opens the box under the bar), the country, the language
-(visitors) and the bell; the tab bar below (Home, Catalog, Lend, Messages, You) never moves, and its You opens the
-account sheet (profile, deals, wallet, settings, the languages, sign out).
+A floating capsule on the page's grid, in two groups with nothing floating between them (owner, 2026-11-29: "the
+navigation looks crooked"): on the left the mark and the wordmark, Catalog (a link to `/c`) and What is Yoyo with a
+blue dot under the current one; on the right the **search button**, the preferences in **one group** (theme,
+country, language: one outline around them on a computer), then "Lend an item", messages, notifications and the
+account (or Sign in, Sign up). It hides as you scroll down and comes back as you scroll up. On a phone the capsule
+keeps the mark, the search, the country, the language (visitors, with its globe from 360px so `RU` never reads as a
+country beside `LV`) and the bell; the tab bar below (Home, Catalog, Lend, Messages, You) never moves, and its You
+opens the account sheet (profile, deals, wallet, settings, the languages, sign out).
 
-**The search** suggests categories, items and people (an `@name` looks only for people); on the results page it
-holds the words, and the people found come as a row of pills above the items. On the home the hero's own box is the
-search (owner, 2026-11-29), and the header's box steps aside until that one has scrolled away (`data-hero-search`,
-`useHeroSearchInView`): one search box in view at a time. Confirming the email is asked on one's own profile.
+**The search** is one button, in the same place on every page, the home too (owner, 2026-11-29: "the search is
+there, then it isn't — make it a button"): a pill with the magnifier, "Search" and a `/` keycap on a computer, the
+magnifier alone on a phone. It opens the search under the bar — a box with suggestions of categories, items and
+people (an `@name` looks only for people) — as do the slash key and Ctrl/⌘ K; Escape, a click outside or a page
+change closes it. On the results page it opens with the words that were searched. The home also has its own big
+box on the first slide. Confirming the email is asked on one's own profile.
 
 ## Cursor
 
@@ -203,12 +207,15 @@ pagination under them; an empty result is the quiet sheet with what to loosen in
 
 ## Profile
 
-On the page itself, on the centre axis, flat: the blue mark with the initials, the name, where and since when, what
-is confirmed (identity in the blue), the person's few words, then one row of what has happened (deals, rating,
-followers, following, reviews; only what is above zero) between hairlines, and the actions (Follow, Write, Share;
-your own: Edit profile, Share). Nothing the header or the account menu holds. A new account's first steps are one
-sheet: a bar of five, the steps as rows. The tabs are a centred pill track with the sliding blue pill; counts show
-only above zero, and your Following appears once you follow someone.
+Two columns on a computer (owner, 2026-11-29: "too much empty space" in the profile too): the person's **card** on
+the left (24rem, staying in view while the items scroll) and what they have on the right; one column on a phone,
+the card first. The card is one quiet sheet on its centre axis: the blue mark with the initials, the name, where and
+since when, what is confirmed (identity in the blue), the person's few words, the figures (deals, rating,
+followers, following, reviews; only what is above zero, two to a line) between hairlines, and the actions (Follow
+and Write; your own: Edit profile), Share in the card's corner, Report under the card. The right column: a new
+account's first steps (one sheet across the column: a bar of five, the steps as rows), then the centred pill track
+with the sliding blue pill (counts only above zero; your Following appears once you follow someone) and its panel:
+cards three to a line, empty states across the column.
 
 ## Motion
 

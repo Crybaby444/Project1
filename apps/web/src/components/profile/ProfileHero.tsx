@@ -2,6 +2,8 @@ import type { PublicProfile } from '@yoyo/shared';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { answerSpeed, initials } from '@/components/item/OwnerCard';
 import { ProfileSocial } from '@/components/people/ProfileSocial';
+import { ShareButton } from '@/components/catalog/ShareButton';
+import { Sheet } from '@/components/ui/Sheet';
 import { ProfileAbout } from './ProfileAbout';
 import { displayFit } from '@/lib/display-fit';
 import { sinceLabel } from '@/lib/month-label';
@@ -18,10 +20,11 @@ function Mark({ children, strong = false }: { children: React.ReactNode; strong?
 }
 
 /**
- * The top of a profile (owner, 2026-11-29: "the profile looks unthought"; centre everything, no gradients).
- * On the page itself, on the centre axis, in the order a person reads someone: their mark and name; where
- * and since when; what is confirmed; their own few words; then one row of what has happened (deals, rating,
- * followers, reviews) and the actions (ProfileSocial). One place for each fact, nothing the header holds.
+ * Who the person is (owner, 2026-11-29: "the profile looks unthought", then "too much empty space"): one card,
+ * the left column of the profile on a computer (it stays in view beside the items) and the top on a phone.
+ * On its centre axis, in the order a person reads someone: their mark and name; where and since when; what is
+ * confirmed; their own few words; what has happened (deals, rating, followers, reviews, two to a line) and the
+ * actions (ProfileSocial). One place for each fact, nothing the header holds.
  */
 export async function ProfileHero({ user }: { user: PublicProfile['user'] }) {
   const t = await getTranslations('item.owner');
@@ -36,11 +39,15 @@ export async function ProfileHero({ user }: { user: PublicProfile['user'] }) {
     answers && <Mark key="answers">{t(`answers.${answers}`)}</Mark>,
   ].filter(Boolean);
   return (
-    <section aria-labelledby="profile-name" className="@container flex flex-col items-center gap-6 text-center" data-profile-hero="">
-      <span aria-hidden="true" className="font-display bg-accent text-accent-fg grid size-24 shrink-0 place-items-center rounded-full text-4xl font-black sm:size-28 sm:text-5xl">
+    <Sheet aria-labelledby="profile-name" className="@container relative flex flex-col items-center gap-5 px-5 py-8 text-center sm:px-6" data-profile-hero="">
+      {/* Sharing the profile is a corner of its card, so the actions under it stay one row. */}
+      <div className="absolute top-3 right-3">
+        <ShareButton title={user.name} withoutQuery />
+      </div>
+      <span aria-hidden="true" className="font-display bg-accent text-accent-fg grid size-24 shrink-0 place-items-center rounded-full text-4xl font-black">
         {initials(user.name)}
       </span>
-      <div className="flex w-full flex-col items-center gap-3">
+      <div className="flex w-full flex-col items-center gap-2"> 
         <h1
           id="profile-name"
           lang={locale}
@@ -62,6 +69,6 @@ export async function ProfileHero({ user }: { user: PublicProfile['user'] }) {
         deals={user.completedDeals}
         rating={user.rating}
       />
-    </section>
+    </Sheet>
   );
 }

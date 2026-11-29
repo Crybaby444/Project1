@@ -60,7 +60,8 @@ test('catalog → search with suggestions → filter → item → calculator →
   await expect(page.getByRole('heading', { level: 1, name: m.allTitle })).toBeVisible();
 
   // The header's combobox (the site's one search) suggests the item while typing; Enter on the text searches.
-  const box = page.getByRole('banner').getByRole('combobox', { name: en.nav.search });
+  await page.getByRole('banner').getByRole('button', { name: en.nav.search }).click();
+  const box = page.getByRole('dialog', { name: en.nav.search }).getByRole('combobox', { name: en.nav.search });
   await box.fill(word);
   const suggestion = page.getByRole('option', { name: new RegExp(word) });
   await expect(suggestion).toBeVisible();

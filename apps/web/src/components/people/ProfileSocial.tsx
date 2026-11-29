@@ -2,7 +2,6 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { ShareButton } from '@/components/catalog/ShareButton';
 import { MessageOwnerButton } from '@/components/chat/MessageOwnerButton';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -19,7 +18,7 @@ type Figure = { key: string; value: string; label: string; onClick?: () => void 
  * The profile's figures and actions, on the centre axis (owner, 2026-11-29: a thought-through profile with
  * nothing repeated). One row between hairlines with only what has happened — deals, the rating, followers
  * (opens the list), following (opens the list), reviews — and the actions under it: on someone else's
- * profile Follow, Write and Share; on your own Edit profile and Share. Your deals, wallet, messages and
+ * profile Follow and Write; on your own Edit profile (Share sits in the card's corner). Your deals, wallet, messages and
  * notifications are the header's and the account menu's, so they are not repeated here.
  */
 export function ProfileSocial({
@@ -61,8 +60,8 @@ export function ProfileSocial({
   return (
     <div className="flex w-full flex-col items-center gap-6" data-profile-social="">
       {figures.length > 0 && (
-        <ul data-profile-figures="" className="border-ink/10 m-0 flex w-full max-w-3xl list-none flex-wrap justify-center gap-y-5 border-y p-0 py-5">
-          {figures.map((figure, index) => {
+        <ul data-profile-figures="" className="border-ink/10 m-0 flex w-full list-none flex-wrap justify-center gap-y-5 border-y p-0 py-5">
+          {figures.map((figure) => {
             const inner = (
               <>
                 <span className="font-display block text-4xl leading-none font-black tabular-nums">{figure.value}</span>
@@ -70,7 +69,7 @@ export function ProfileSocial({
               </>
             );
             return (
-              <li key={figure.key} className={`flex w-1/2 justify-center sm:w-auto sm:px-8 ${index > 0 ? 'sm:border-ink/10 sm:border-l' : ''}`}>
+              <li key={figure.key} className="flex w-1/2 justify-center">
                 {figure.onClick ? (
                   <button type="button" onClick={figure.onClick} className="flex flex-col items-center gap-1.5 rounded-md transition-opacity hover:opacity-70">
                     {inner}
@@ -89,13 +88,11 @@ export function ProfileSocial({
             <Button href="/settings" size="md">
               {tp('edit')}
             </Button>
-            <ShareButton title={name} withoutQuery />
           </>
         ) : (
           <>
             <FollowButton userId={userId} name={name} onChange={(on) => setDelta((d) => d + (on ? 1 : -1))} />
             <MessageOwnerButton ownerId={userId} label={t('write')} size="md" />
-            <ShareButton title={name} withoutQuery />
           </>
         )}
       </div>
