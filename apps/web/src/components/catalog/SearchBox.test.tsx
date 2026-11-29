@@ -93,4 +93,15 @@ describe('SearchBox (combobox)', () => {
     await user.type(box, 'tent{Enter}');
     expect(push).toHaveBeenLastCalledWith('/search?q=tent');
   });
+
+  it('as the home’s big box, marks itself so the header’s box steps aside while it is on screen', () => {
+    renderWithSession(<SearchBox size="hero" />, { client: fakeApi(meRoute(null)).client, hasSession: false });
+    expect(screen.getByRole('search')).toHaveAttribute('data-hero-search');
+    expect(screen.getByRole('button', { name: s.submit })).toBeInTheDocument();
+  });
+
+  it('as any other box, does not', () => {
+    renderWithSession(<SearchBox />, { client: fakeApi(meRoute(null)).client, hasSession: false });
+    expect(screen.getByRole('search')).not.toHaveAttribute('data-hero-search');
+  });
 });

@@ -15,14 +15,40 @@ The reference is `docs/design/concept-v16.html`; the owner's decisions behind it
 | `--glow` | `#9ed2ff` | same | the light itself: a dot, a unit (`%`, `h`), a pool in the night — never a surface |
 | chrome | `0xbfc4cc`, metalness 1, roughness 0.2, clearcoat 0.8, envMapIntensity 2.6 | same | the yo-yo and its string |
 
-No yellow, no pastel stickers, no gradients on UI. Ember red (`--sticker-ember`) only means "something is wrong".
+No yellow, no pastel stickers. **Flat** (owner, 2026-11-29: "no gradients in the design"): no gradient fills and no
+coloured glows or coloured shadows anywhere — a night block is flat night, a sheet is flat film, the blue is a flat
+colour, a filled track is drawn with an element. `src/styles/flat.test.ts` guards it (What is Yoyo's 3D stage
+aside). Ember red (`--sticker-ember`) only means "something is wrong".
 The old `--sticker-*` names stay as quiet tones so unported pages keep working.
 
 **The blue** is a role, never a page or a card: the chosen tab, chip, segment, date range and filter; counts and
 unread marks; "Your turn" and a deal under way; the current step of a deal; stars and the favourite heart;
-people's avatars (the account in the header is the bar's blue light); focus rings; an underlined link under the
-pointer; the light pooled in a night block. A night block (`moment`) turns it over: ice on night, deep on cream.
+people's avatars (the account in the header is the bar's blue); focus rings; an underlined link under the pointer;
+a chosen filter pill. A night block (`moment`) turns it over: ice on night, deep on cream.
 The main button stays ink.
+
+## One place for each thing (owner, 2026-11-29)
+
+"I don't want repeated things: the catalog is on the home, in the navigation and on its own page." Every block and
+every control lives once at each screen width:
+
+| Thing | Its place |
+|---|---|
+| Categories | `/c` (the header's Catalog and the tab bar's Catalog are plain links to it) |
+| Search | the header; on the home the hero's big box, and the header's box comes in once that one scrolls away |
+| Recently viewed | the home's second slide (the item page only remembers) |
+| Deals, wallet, settings, sign out | the account menu: the avatar on a computer, the tab bar's You sheet on a phone |
+| Messages, notifications | the header (messages: the tab bar on a phone) |
+| Language | the header; a signed-in phone has it in the You sheet |
+| Theme | the header on a computer, the footer on a phone |
+| What is Yoyo | the header on a computer, the footer on a phone |
+| A chosen filter | its own pill in the results' bar |
+| How many | the chip beside the title (a zero is not shown) |
+| Questions | `/faq`, linked from the footer |
+
+**Centred** (same day: "centre the whole design"): page heads, the home's slides, the results' bar, card rows, tab
+tracks, empty states, the footer and pagination are composed on the page's centre axis. Lists, forms and reading
+text inside keep reading from the left.
 
 ## The system (owner, 2026-11-26: "one style, one beautiful grid, the logic worked out")
 
@@ -77,16 +103,16 @@ Slogans are general, never a list of concrete things.
 
 ### Surfaces
 
-- **One sheet** (`components/ui/Sheet`): a film a little lighter than the page (`--sheet-bg`), a lit top edge
-  and a soft fall of shadow (`--sheet-shadow`), both theme tokens. Its edge says its role: `quiet` (1px at
+- **One sheet** (`components/ui/Sheet`): a flat film a little lighter than the page (`--sheet-bg`), a lit top edge
+  and a soft neutral fall of shadow (`--sheet-shadow`), both theme tokens. Its edge says its role: `quiet` (1px at
   15%) for almost everything, `ring` (2px ink) for the one block that waits for you (your turn, the booking
   you are making, the item's price and calendar), `danger` for a dispute. Nothing is nested in a sheet; a list
   inside one is rows between hairlines.
 - **Four corners**: `rounded-tile` 10px (a thumbnail, an icon's square), `rounded-media` 14px (cards, sheets,
   photos, panels, multi-line fields), `rounded-float` 28px (what floats: the tab bar, a bottom bar, a phone
   sheet, a chat bubble), `rounded-pill` (buttons, fields, chips, the header capsule).
-- An empty list is a quiet sheet (`EmptyState`): a small still mark, the title at the block step, one line,
-  the next step at the end of the row.
+- An empty list is a quiet sheet (`EmptyState`, at most 48rem, centred): a small still mark, the title at the block
+  step, one line, the next step under it.
 
 ### Controls
 
@@ -104,10 +130,11 @@ Slogans are general, never a list of concrete things.
 
 ### Page
 
-`PageHeader` is the head of every working page: crumbs (or a way back) above; the thing's picture on the
-left when it has one (a deal, a booking); the title with its count as a chip; badges and facts under it; one
-line on what the page is; the page's actions on the right (`md` buttons, the main one filled); and what works
-on the whole page under it (a search box, chips, a notice). `Section` is a section of a page: its heading at
+`PageHeader` is the head of every working page, on the centre axis: crumbs above; the thing's picture when it
+has one (a deal, a booking); the title with its count as a chip (never a zero); badges and facts under it; one
+line on what the page is; the page's actions under the title (`md` buttons, the main one filled); and what works
+on the whole page under it, full width (chips, a notice). `align="start"` keeps the older left head for a page
+that asks for it. `Section` is a section of a page: its heading at
 the section step, an action on the same line ("See all"), its content below. Scenes (the home, What is
 Yoyo), sign-in and status pages (404) keep their own composition, on the same container and scale.
 
@@ -121,16 +148,17 @@ plain spinners; icons are drawn line icons.
 
 ## Header
 
-A floating capsule on the page's grid: the mark and the wordmark, the catalog and What is Yoyo on the left; the
-search in the middle; theme, country, language, "Lend an item", messages, notifications and the account on the
-right. It hides as you scroll down and comes back as you scroll up. On a phone the capsule keeps the mark, the
-search as a magnifier (it opens the box under the bar), the country, the bell and the account, and the tab bar
-below (Home, Catalog, Lend, Messages, You) never moves.
+A floating capsule on the page's grid: the mark and the wordmark, Catalog (a link to `/c`) and What is Yoyo with a
+blue dot under the current one; the search in the middle; theme, country, language, "Lend an item", messages,
+notifications and the account on the right. It hides as you scroll down and comes back as you scroll up. On a phone
+the capsule keeps the mark, the search as a magnifier (it opens the box under the bar), the country, the language
+(visitors) and the bell; the tab bar below (Home, Catalog, Lend, Messages, You) never moves, and its You opens the
+account sheet (profile, deals, wallet, settings, the languages, sign out).
 
-**The search lives only here** (owner, 2026-11-28): no page has a box of its own. It suggests categories, items
-and people (an `@name` looks only for people); on the results page it holds the words, and the people found
-come as a row of pills above the items. Confirming the email is asked on one's own profile (the first steps,
-then a quiet reminder), never as a strip under the bar.
+**The search** suggests categories, items and people (an `@name` looks only for people); on the results page it
+holds the words, and the people found come as a row of pills above the items. On the home the hero's own box is the
+search (owner, 2026-11-29), and the header's box steps aside until that one has scrolled away (`data-hero-search`,
+`useHeroSearchInView`): one search box in view at a time. Confirming the email is asked on one's own profile.
 
 ## Cursor
 
@@ -140,20 +168,40 @@ Mark the text to fill with `data-cursor-text`.
 
 ## The home
 
-Calm and sure of itself (owner, 2026-11-28: "it still looks cheap"; no yo-yo as decoration):
+Four slides, each at least a full screen (`HomeSlide`: `100svh`, content centred both ways; no snapping — the
+owner turned it down on 2026-11-13), owner 2026-11-29:
 
-1. **The promise** — "Rent it nearby. / It comes back." set as large as the page allows (its longest word
-   always fits, on a 320px phone too), *Browse the catalog* and *Lend one of yours* under it, and the four
-   guarantees below a hairline, each with its own line icon in an ink disc, the title and one line.
-2. **Popular now** — the item grid (personal once the browser knows someone), with an invitation to put
-   yours in the empty places of the last row.
-3. **Categories** — the catalog's quiet index: number, name in display type, the first subcategories, a peek
-   at the newest photos, an arrow.
-4. **Your things can earn** — the night band with the blue light: two sliders and the month's rent.
-5. **Before your first deal** — four questions from the FAQ.
+1. **Search** — "Rent it nearby. / It comes back." as large as the page allows (its longest word always fits), the
+   big search box with suggestions under it, and the four guarantees at the foot of the slide (each its line icon
+   in an ink disc, the title, one line: they say what Yoyo is).
+2. **Recently viewed** — four things this browser opened, with Clear; before it opened anything, what was just
+   added, with All new items. Never an empty slide.
+3. **Your things can earn** — the calculator on the flat night slide: the month as the one big figure, the year
+   under it, two flat sliders (price a day, days a month) with their ends under them. No button: the next slide
+   carries it.
+4. **Start** — Rent (to the catalog) and Lend (to the builder) as two large cards that turn over under the pointer.
 
-Searching is the header's job on every page. The yo-yo's own scenes (three.js, GSAP, Lenis) live on What is
-Yoyo (`/what-is-yoyo`), and only there; as plain markup every scene is complete.
+The categories are the catalog page's; the questions are the FAQ page's. The yo-yo's own scenes (three.js, GSAP,
+Lenis) live on What is Yoyo (`/what-is-yoyo`), and only there.
+
+## Results
+
+Search and category pages: the centred head (crumbs, the title with how many it found, the category's lead, the
+subcategory chips in one row), then **one bar** for everything that works on the results (`FilterBar`): Price,
+Dates and City as pills that open their panel (under the pill from 640px, a bottom sheet on a phone; Escape or a
+click outside closes it and the focus returns), a hairline, the sort as a pill with its orders, then "Tell me about
+new items" and Reset all. A chosen filter shows its value on its own pill, in the blue, with a cross. On a phone
+the pills scroll sideways in one row. Cards run four across from lg (`CardRow`), a short last line centred; the
+pagination under them; an empty result is the quiet sheet with what to loosen in one sentence and what is new.
+
+## Profile
+
+On the page itself, on the centre axis, flat: the blue mark with the initials, the name, where and since when, what
+is confirmed (identity in the blue), the person's few words, then one row of what has happened (deals, rating,
+followers, following, reviews; only what is above zero) between hairlines, and the actions (Follow, Write, Share;
+your own: Edit profile, Share). Nothing the header or the account menu holds. A new account's first steps are one
+sheet: a bar of five, the steps as rows. The tabs are a centred pill track with the sliding blue pill; counts show
+only above zero, and your Following appears once you follow someone.
 
 ## Motion
 
@@ -163,9 +211,9 @@ re-triggered. Everything fits 320–2560 px, centred.
 ## The admin panel
 
 It follows the site's theme and language, with its own switches (owner, 2026-11-26); night is where it
-shines. One light, ice blue (`--admin-light`, a deeper blue on cream), only ever as light: two soft pools
-behind the page, a lit dot for what waits, today's bar, the end of a sparkline. Glass stays faint
-(`.admin-glass`): a thin sheet of paper over the night, a lit top edge, a soft shadow; the same sheet as the
+shines. One blue, ice (`--admin-light`, a deeper blue on cream), flat (2026-11-29: no gradients, so no pools of
+light behind the page): a dot for what waits, today's bar, the end of a sparkline. Glass stays faint
+(`.admin-glass`): a thin flat sheet of paper over the night, a lit top edge, a soft shadow; the same sheet as the
 site's, with the same type roles and corners. Information first:
 
 - Every figure counts up as it arrives (`useCountUp`, `CountUp`); summary rows are `StatCard`s.

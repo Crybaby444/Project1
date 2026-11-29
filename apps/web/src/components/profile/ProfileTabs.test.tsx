@@ -64,12 +64,35 @@ describe('ProfileTabs', () => {
     const { unmount } = renderWithSession(<ProfileTabs listings={[]} name="Me" userId="me-1" />, { client: api.client });
     expect(await screen.findByText('Bosch drill draft')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: new RegExp(`^${en.profile.myItems}`) })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: new RegExp(`^${en.profile.following}`) })).toBeInTheDocument();
     unmount();
 
-    window.history.replaceState(null, '', '/u/me-1?tab=following');
+    window.history.replaceState(null, '', '/u/me-1?tab=favorites');
     renderWithSession(<ProfileTabs listings={[]} name="Me" userId="me-1" />, { client: api.client });
-    expect(await screen.findByRole('tab', { name: en.profile.following, selected: true })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: en.profile.favorites, selected: true })).toBeInTheDocument();
     window.history.replaceState(null, '', '/');
+  });
+
+  it('your own profile shows no zeros and no Following tab until you follow someone (owner, 2026-11-29)', async () => {
+    const me = testUser({ id: 'me-1' });
+    const routes = {
+      ...meRoute(me),
+      'GET /api/v1/me/listings': { status: 200, body: { items: [] } },
+      'GET /api/v1/me/favorites': { status: 200, body: { items: [] } },
+      'GET /api/v1/me/favorites/ids': { status: 200, body: { ids: [] } },
+      'GET /api/v1/me/following/ids': { status: 200, body: { ids: [] } },
+      'GET /api/v1/me/following/feed': { status: 200, body: { items: [], total: 0 } },
+    };
+    const none = fakeApi({ ...routes, 'GET /api/v1/me/following': { status: 200, body: { items: [] } } });
+    const { unmount } = renderWithSession(<ProfileTabs listings={[]} name="Me" userId="me-1" />, { client: none.client });
+    const items = await screen.findByRole('tab', { name: en.profile.myItems });
+    expect(items).toHaveTextContent(en.profile.myItems);
+    await waitFor(() => expect(screen.getByRole('tablist').textContent).not.toMatch(/0/));
+    expect(screen.queryByRole('tab', { name: new RegExp(`^${en.profile.following}`) })).toBeNull();
+    unmount();
+
+    const person = { id: 'p1', name: 'Dris Ozola', username: 'dris', city: 'Rīga', listingCount: 2, followers: 5, rating: null, reviewCount: 0 };
+    const some = fakeApi({ ...routes, 'GET /api/v1/me/following': { status: 200, body: { items: [person] } } });
+    renderWithSession(<ProfileTabs listings={[]} name="Me" userId="me-1" />, { client: some.client });
+    expect(await screen.findByRole('tab', { name: new RegExp(`^${en.profile.following}\\s*1$`) })).toBeInTheDocument();
   });
 });

@@ -48,19 +48,27 @@ export function FirstSteps({ tone = 'night', forUserId }: { tone?: 'night' | 'qu
   if (done === steps.length) return null;
 
   return (
-    <Sheet tone={tone} aria-labelledby="first-steps" className="flex flex-col gap-5" data-first-steps="">
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <h2 id="first-steps" className="type-block">
-          {t('title')}
-        </h2>
-        <span className="border-ink/25 rounded-pill inline-flex min-h-8 -translate-y-1 items-center border px-3 text-sm font-bold tabular-nums">
-          <span aria-hidden="true">
-            {done} / {steps.length}
+    <Sheet tone={tone} aria-labelledby="first-steps" className="mx-auto flex w-full max-w-3xl flex-col gap-5" data-first-steps="">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <div className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-2">
+          <h2 id="first-steps" className="type-block">
+            {t('title')}
+          </h2>
+          <span className="border-ink/25 rounded-pill inline-flex min-h-8 -translate-y-1 items-center border px-3 text-sm font-bold tabular-nums">
+            <span aria-hidden="true">
+              {done} / {steps.length}
+            </span>
+            <span className="sr-only">{t('progress', { done, total: steps.length })}</span>
           </span>
-          <span className="sr-only">{t('progress', { done, total: steps.length })}</span>
+        </div>
+        {/* How far, at a glance: one flat segment per step, the done ones in the blue. */}
+        <span data-progress="" aria-hidden="true" className="grid w-full max-w-sm grid-cols-5 gap-1.5">
+          {steps.map((step) => (
+            <span key={step.key} data-done={step.done ? '' : undefined} className={`h-1.5 rounded-full ${step.done ? 'bg-accent' : 'bg-ink/10'}`} />
+          ))}
         </span>
       </div>
-      <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="border-ink/10 divide-ink/10 m-0 flex list-none flex-col divide-y border-y p-0">
         {steps.map((step) => (
           <li key={step.key} data-step={step.key} data-done={step.done || undefined}>
             <StepRow
@@ -72,8 +80,8 @@ export function FirstSteps({ tone = 'night', forUserId }: { tone?: 'night' | 'qu
           </li>
         ))}
       </ol>
-      <p className="text-ink/80 flex items-start gap-2 text-sm leading-relaxed">
-        <span aria-hidden="true" className="bg-accent mt-1.5 size-2 shrink-0 rounded-full shadow-[0_0_10px_2px_var(--accent)]" />
+      <p className="text-ink/80 flex items-center justify-center gap-2 text-center text-sm leading-relaxed">
+        <span aria-hidden="true" className="bg-accent size-2 shrink-0 rounded-full" />
         {t('welcome')}
       </p>
     </Sheet>
@@ -106,7 +114,7 @@ export function EmailReminder({ forUserId }: { forUserId: string }) {
   // In the first month the first steps ask for it (with the same button).
   if (now.getTime() - new Date(user.createdAt).getTime() <= FIRST_MONTH_MS) return null;
   return (
-    <Sheet pad="sm" aria-label={t('title')} className="flex flex-wrap items-center justify-between gap-3" data-email-reminder="">
+    <Sheet pad="sm" aria-label={t('title')} className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3" data-email-reminder="">
       <p className="m-0 font-bold">{t('title')}</p>
       <ResendButton />
     </Sheet>
@@ -132,15 +140,18 @@ function StepRow({ step, label, hint, action }: { step: Step; label: string; hin
       </span>
     </>
   );
-  const row = 'border-ink/15 rounded-tile flex items-center gap-3 border p-3';
+  const row = 'flex min-h-16 items-center gap-3 py-3';
   return step.done || !step.href ? (
     <div className={`${row} ${action ? 'flex-wrap' : ''}`}>
       {body}
       {action}
     </div>
   ) : (
-    <Link href={step.href} className={`${row} hover:border-ink/50 transition-colors`}>
+    <Link href={step.href} className={`${row} group hover:text-ink transition-colors`}>
       {body}
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="text-ink/45 ease-yoyo size-5 shrink-0 fill-none stroke-current transition-transform duration-200 [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.75] group-hover:translate-x-0.5">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
     </Link>
   );
 }

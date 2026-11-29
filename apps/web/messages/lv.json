@@ -870,7 +870,11 @@
       "district": "Apkaime",
       "anyDistrict": "Jebkura apkaime",
       "pickDates": "Izvēlēties datumus",
-      "city": "Pilsēta"
+      "city": "Pilsēta",
+      "short": {
+        "price": "Cena",
+        "dates": "Datumi"
+      }
     },
     "active": {
       "label": "Aktīvie filtri",
@@ -897,7 +901,7 @@
       "tipText": "lietojiet īsāku vai vispārīgāku vārdu",
       "reset": "Atiestatīt filtrus",
       "allCategories": "Visas kategorijas",
-      "tipCity": "Izmēģiniet citu pilsētu vai jebkuru pilsētu."
+      "tipCity": "izvēlieties citu pilsētu vai jebkuru"
     },
     "error": {
       "title": "Katalogs neielādējās",
@@ -1231,7 +1235,6 @@
     },
     "lend": {
       "title": "Jūsu lietas var pelnīt",
-      "cta": "Izīrēt lietu",
       "price": "Cena dienā",
       "days": "Nomas dienas mēnesī",
       "daysValue": "{count, plural, zero {# dienu} one {# diena} other {# dienas}}",
@@ -1277,6 +1280,19 @@
     "shelf": {
       "title": "Kategorijas",
       "all": "Visas kategorijas"
+    },
+    "start": {
+      "label": "Kā sākt",
+      "rent": {
+        "title": "Īrēt",
+        "body": "Vajadzīgā lieta tuvumā — uz dienu vai nedēļu",
+        "cta": "Atvērt katalogu"
+      },
+      "lend": {
+        "title": "Izīrēt",
+        "body": "Jūsu cena, jūsu brīvās dienas",
+        "cta": "Izīrēt lietu"
+      }
     }
   },
   "mySpace": {

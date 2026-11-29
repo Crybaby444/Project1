@@ -7,7 +7,7 @@ import { Breadcrumbs, type Crumb } from '@/components/catalog/Breadcrumbs';
 import { RentalRules } from '@/components/catalog/RentalRules';
 import { ShareButton } from '@/components/catalog/ShareButton';
 import { ReportButton } from '@/components/reports/ReportButton';
-import { RecentlyViewed, RememberViewed } from '@/components/catalog/RecentlyViewed';
+import { RememberViewed } from '@/components/catalog/RememberViewed';
 import { HeartButton } from '@/components/catalog/HeartButton';
 import { formatEuros } from '@/lib/listings/money';
 import { ListingCard } from '@/components/catalog/ListingCard';
@@ -138,7 +138,6 @@ export default async function ItemPage({ params }: Props) {
           </ul>
         </section>
       )}
-      <RecentlyViewed except={detail.listing.id} />
     </main>
   );
 }

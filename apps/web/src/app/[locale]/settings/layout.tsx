@@ -26,7 +26,8 @@ export default async function SettingsLayout({ params, children }: Props) {
   return (
     <main className="page page-y stack-page">
       <PageHeader title={t('title')} />
-      <div className="layout-rail">
+      {/* The rail and the open section as one block on the centre axis, under the centred title. */}
+      <div className="layout-rail mx-auto w-full max-w-6xl">
         <div className="lg:sticky lg:top-24">
           <SettingsTabs />
         </div>

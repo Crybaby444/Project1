@@ -149,7 +149,7 @@ export function MyListings({
           type="button"
           aria-expanded={showDeleted}
           onClick={() => setShowDeleted((open) => !open)}
-          className="text-ink/75 hover:text-ink self-start text-base font-bold underline decoration-1 underline-offset-4"
+          className="text-ink/60 hover:text-ink self-center text-sm font-bold underline decoration-1 underline-offset-4"
         >
           {showDeleted ? t('deleted.hide') : t('deleted.show')}
         </button>

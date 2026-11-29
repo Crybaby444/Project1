@@ -21,6 +21,19 @@ describe('FirstSteps', () => {
     expect(screen.getByText(en.firstSteps.welcome)).toBeVisible();
   });
 
+  it('reads at a glance on the centre axis: a bar of five steps with the done ones filled, then the steps as rows', async () => {
+    const user = testUser({ emailVerified: true, identityVerified: false, about: null, city: null, createdAt: new Date().toISOString() });
+    const api = fakeApi({ ...meRoute(user), ...routes });
+    const { container } = renderWithSession(<FirstSteps tone="quiet" />, { client: api.client });
+    await screen.findByRole('heading', { name: en.firstSteps.title });
+    const sheet = container.querySelector('[data-first-steps]')!;
+    expect(sheet).toHaveClass('mx-auto', 'max-w-3xl');
+    const segments = sheet.querySelectorAll('[data-progress] > span');
+    expect(segments).toHaveLength(5);
+    expect([...segments].filter((segment) => segment.hasAttribute('data-done'))).toHaveLength(2);
+    expect(sheet.querySelector('ol')).toHaveClass('divide-y');
+  });
+
   it('is gone after the first month', async () => {
     const user = testUser({ emailVerified: false, createdAt: new Date(Date.now() - 40 * 24 * 3600 * 1000).toISOString() });
     const api = fakeApi({ ...meRoute(user), ...routes });

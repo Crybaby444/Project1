@@ -51,7 +51,7 @@ export function CategoryIndex({
                 )}
               </span>
               {/* A peek at what the part holds: its newest photos, stacked; they fan out with the row. */}
-              <span aria-hidden="true" className="mr-1 flex items-center" data-peek={peek.length || undefined}>
+              <span aria-hidden="true" className="mr-1 flex items-center max-[359px]:hidden" data-peek={peek.length || undefined}>
                 {peek.map((src, k) => (
                   // eslint-disable-next-line @next/next/no-img-element -- thumbnails sized by the API's storage
                   <img

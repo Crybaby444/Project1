@@ -1,15 +1,9 @@
 'use client';
 
-import { LOCALES, type Locale } from '@yoyo/shared';
-import { useLocale, useTranslations } from 'next-intl';
-import type { MouseEvent } from 'react';
+import { useTranslations } from 'next-intl';
 import { TransitionLink } from '@/components/motion/TransitionLink';
 import { ThemeSelect } from '@/components/theme/ThemeSelect';
-import { shouldAnimateLanguageChange, switchLanguage } from '@/components/ui/switch-language';
-import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import { prefersReducedMotion } from '@/lib/motion';
 import { CONTACT_EMAIL } from '@/lib/site';
-import { useRememberLocale } from '@/lib/locale/use-locale-choice';
 import { CookieSettingsButton } from '@/components/analytics/ConsentBanner';
 import { GA_ID } from '@/lib/analytics/consent';
 
@@ -25,103 +19,40 @@ const DOCUMENT_LINKS = [
 ] as const;
 
 const LINK =
-  'inline-flex min-h-10 items-center rounded-pill text-base font-bold underline-offset-4 transition-transform duration-150 ease-yoyo hover:-translate-y-0.5 hover:underline';
+  'inline-flex min-h-10 items-center rounded-pill text-sm font-bold text-ink/75 underline-offset-4 transition-colors duration-150 hover:text-ink hover:underline';
 
 /**
- * The language choice of the footer: its own small list (the header has the main switcher), using the
- * same animated switch. After a switch the focus returns to the footer, where the visitor was.
- */
-function FooterLanguages({ label }: { label: string }) {
-  const t = useTranslations('language');
-  const current = useLocale();
-  const pathname = usePathname();
-  const router = useRouter();
-  const remember = useRememberLocale();
-
-  function onClick(event: MouseEvent<HTMLAnchorElement>, locale: string) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (locale === current) return;
-    event.preventDefault();
-    remember(locale as Locale);
-    void switchLanguage({
-      locale,
-      navigate: () => router.push(pathname, { locale, scroll: false }),
-      animate: shouldAnimateLanguageChange(
-        prefersReducedMotion(),
-        typeof document.startViewTransition === 'function',
-      ),
-      afterSwitch: () => {
-        if (document.activeElement && document.activeElement !== document.body) return;
-        document
-          .querySelector<HTMLElement>('[data-footer-language="current"]')
-          ?.focus({ preventScroll: true });
-      },
-    });
-  }
-
-  return (
-    <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-1">
-        {LOCALES.map((locale) => {
-          const active = locale === current;
-          return (
-            <li key={locale}>
-              <Link
-                href={pathname}
-                locale={locale}
-                prefetch={false}
-                hrefLang={locale}
-                lang={locale}
-                aria-current={active ? 'true' : undefined}
-                data-footer-language={active ? 'current' : undefined}
-                onClick={(event) => onClick(event, locale)}
-                className={`rounded-pill inline-flex min-h-10 items-center px-3 text-xs font-bold tracking-[0.03em] uppercase transition-colors duration-200 ${
-                  active ? 'text-ink underline decoration-1 underline-offset-4' : 'text-ink/70 hover:text-ink'
-                }`}
-              >
-                {t(locale)}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
-/**
- * The bottom of every page (v16): the pages in two short lists (the service in the display face, the
- * documents beside them) and the contact address, the wordmark across the width as the sign-off, and
- * one small row for the year, the language and the theme. No tagline, no column headings.
+ * The bottom of every page (v16; owner, 2026-11-29: centred, nothing the header already has). On the
+ * centre axis: the contact address, the service pages in the display face, the documents and the cookie
+ * settings in one quiet row, then the wordmark across the width as the sign-off and the year. What is Yoyo
+ * and the theme are here only on a phone, where the header has no room for them; the language is always
+ * the header's (and the account sheet's on a phone).
  */
 export function SiteFooter() {
   const t = useTranslations('footer');
 
   return (
     <footer data-site-footer className="border-ink/15 bg-canvas text-ink overflow-x-clip border-t">
-      <div className="page grid gap-10 pt-14 pb-6 sm:pt-20 md:grid-cols-[1.3fr_1fr_1fr]">
-        <a
-          href={`mailto:${CONTACT_EMAIL}`}
-          className="group font-display self-start text-display-s leading-none font-black break-all uppercase"
-        >
-          <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-[length:100%_2px]">
+      <div data-footer-body="" className="page flex flex-col items-center gap-8 pt-16 pb-6 text-center sm:pt-24">
+        <a href={`mailto:${CONTACT_EMAIL}`} className="group font-display text-display-m leading-none font-black break-all uppercase">
+          <span className="relative pb-1 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:after:scale-x-100">
             {CONTACT_EMAIL}
           </span>
         </a>
-        <nav aria-label={t('pagesLabel')} className="contents">
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        <nav aria-label={t('pagesLabel')} className="flex flex-col items-center gap-4">
+          <ul className="m-0 flex list-none flex-wrap justify-center gap-x-8 gap-y-1 p-0">
             {SERVICE_LINKS.map(([key, href]) => (
-              <li key={key}>
+              <li key={key} className={key === 'whatIsYoyo' ? 'lg:hidden' : undefined}>
                 <TransitionLink
                   href={href}
-                  className="font-display inline-flex min-h-10 items-center text-display-s leading-none font-black uppercase transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:translate-x-1.5"
+                  className="font-display inline-flex min-h-10 items-center text-display-s leading-none font-black uppercase transition-opacity duration-200 hover:opacity-70"
                 >
                   {t(`links.${key}`)}
                 </TransitionLink>
               </li>
             ))}
           </ul>
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+          <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-6 gap-y-1 p-0">
             {DOCUMENT_LINKS.map(([key, href]) => (
               <li key={key}>
                 <TransitionLink href={href} className={LINK}>
@@ -129,11 +60,19 @@ export function SiteFooter() {
                 </TransitionLink>
               </li>
             ))}
+            {GA_ID && (
+              <li>
+                <CookieSettingsButton gaId={GA_ID} className={LINK} />
+              </li>
+            )}
           </ul>
         </nav>
+        <div data-theme-control className="lg:hidden">
+          <ThemeSelect compact />
+        </div>
       </div>
       {/* The sign-off: only the top half of the wordmark shows, cut off by the bottom bar below it (owner, 2026-11-14). */}
-      <div className="page @container mt-10">
+      <div className="page @container mt-6">
         <div className="h-[21cqw] overflow-hidden">
           <p
             data-footer-wordmark
@@ -145,15 +84,8 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-ink/15 border-t">
-        <div className="page flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
-          <p className="text-ink/75 m-0 text-sm font-medium">{t('copyright', { year: new Date().getFullYear() })}</p>
-          <div className="-mx-3 flex flex-wrap items-center gap-x-6 gap-y-1">
-            <FooterLanguages label={t('languageLabel')} />
-            <CookieSettingsButton gaId={GA_ID} className="text-ink/70 hover:text-ink inline-flex min-h-10 items-center px-3 text-xs font-bold tracking-[0.03em] whitespace-nowrap uppercase" />
-            <div data-theme-control>
-              <ThemeSelect compact />
-            </div>
-          </div>
+        <div className="page flex justify-center py-5 pb-28 lg:pb-5">
+          <p className="text-ink/75 m-0 text-center text-sm font-medium">{t('copyright', { year: new Date().getFullYear() })}</p>
         </div>
       </div>
     </footer>

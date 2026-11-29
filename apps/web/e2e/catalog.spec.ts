@@ -70,18 +70,23 @@ test('catalog → search with suggestions → filter → item → calculator →
   await expect(page.getByRole('heading', { level: 1, name: `“${word}”` })).toBeVisible();
   await expect(page.getByRole('link', { name: drill.title })).toBeVisible();
 
+  // The count is the title's chip; the filters are pills of one bar (owner, 2026-11-29).
+  const bar = page.locator('[data-filter-bar]');
   // A price filter goes to the address, in whole euros, and keeps the item (15 € a day).
-  await page.getByLabel(m.filters.priceFrom).first().fill('10');
-  await page.getByLabel(m.filters.priceTo).first().fill('20');
-  await page.getByLabel(m.filters.priceTo).first().press('Enter');
+  await bar.getByRole('button', { name: m.filters.short.price, exact: true }).click();
+  const panel = page.getByRole('dialog', { name: m.filters.price });
+  await panel.getByLabel(m.filters.priceFrom).fill('10');
+  await panel.getByLabel(m.filters.priceTo).fill('20');
+  await panel.getByLabel(m.filters.priceTo).press('Enter');
   await expect(page).toHaveURL(/price_min=10/);
   await expect(page).toHaveURL(/price_max=20/);
-  await expect(page.getByRole('button', { name: /€10–20 a day/ })).toBeVisible();
+  await expect(bar.getByRole('button', { name: '€10–20 a day', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: drill.title })).toBeVisible();
 
   // Too cheap a range leaves nothing, with a way back, and what is new in the catalog meanwhile.
-  await page.getByLabel(m.filters.priceTo).first().fill('12');
-  await page.getByLabel(m.filters.priceTo).first().press('Enter');
+  await panel.getByLabel(m.filters.priceTo).fill('12');
+  await panel.getByLabel(m.filters.priceTo).press('Enter');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: m.empty.title })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: m.freshInstead })).toBeVisible();
   await page.getByRole('button', { name: m.active.resetAll }).or(page.getByRole('link', { name: m.empty.reset })).first().click();
@@ -168,6 +173,13 @@ test('a visitor who presses the heart is asked to sign in and brought back', asy
   await expect(page).toHaveURL(/\/login\?next=%2Fsearch/);
 });
 
+test('the item page holds no recently viewed strip: those live on the home (owner, 2026-11-29)', async ({ page }) => {
+  await page.goto(`/listings/${drill.id}-${drill.slug}`);
+  await page.goto(`/listings/${drill.id}-${drill.slug}`);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: m.recent.title })).toHaveCount(0);
+});
+
 test('the owner’s public profile lists the item and has no reviews yet', async ({ page }) => {
   await page.goto(`/listings/${drill.id}-${drill.slug}`);
   await page.getByRole('link', { name: /^More from @janis\./ }).click();
@@ -178,12 +190,15 @@ test('the owner’s public profile lists the item and has no reviews yet', async
   await expect(page.getByRole('tabpanel').getByText(en.profile.noReviewsTitle, { exact: true })).toBeVisible();
 });
 
-test('the catalog is reached from the header, not the footer (owner, 2026-11-16)', async ({ page }) => {
+test('the catalog is one page, reached from the header, not the footer (owner, 2026-11-16, 2026-11-29)', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Catalog' })).toHaveCount(0);
-  await page.getByRole('banner').getByRole('button', { name: 'Catalog' }).click();
-  await page.getByRole('link', { name: en.nav.allCategoriesPage }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Catalog' }).click();
   await expect(page).toHaveURL(/\/c$/);
+  // The page is the categories and nothing else: what is new and what was viewed live on the home.
+  await expect(page.getByRole('heading', { level: 2, name: m.fresh })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: m.allCategories })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: m.recent.title })).toHaveCount(0);
   // Every root category is a plain link on /c (for search engines and the keyboard).
   expect(await page.getByRole('main').locator('a[href^="/c/"]').count()).toBeGreaterThanOrEqual(13);
   await page.getByRole('main').locator('a[href="/c/tools"]').first().click();

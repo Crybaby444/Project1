@@ -178,7 +178,7 @@ export function AgreedNotice({ offer, applies, onUseDays }: { offer: OfferView; 
   const lastDay = formatDay(offer.start, locale);
   return (
     <div className="border-ink/15 flex items-start gap-3 border-b pb-5" data-offer-agreed="">
-      <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[var(--glow)] shadow-[0_0_0_4px_rgb(158_210_255/0.28),0_0_14px_var(--glow)]" />
+      <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[var(--glow)] shadow-[0_0_0_4px_rgb(158_210_255/0.28)]" />
       <div className="flex min-w-0 flex-col gap-1">
         <p className="font-bold">{t('agreed', { price: money(offer.dailyCents), name: offer.owner.name })}</p>
         <p className="text-sm">{applies ? t('agreedUntil', { period, day: lastDay }) : t('agreedOnly', { period })}</p>

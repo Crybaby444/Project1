@@ -34,12 +34,6 @@ const PAD = { md: 'p-5 sm:p-6', sm: 'p-4 sm:p-5', none: '' } as const;
 export function Sheet({ as: Tag = 'section', tone = 'quiet', pad = 'md', className = '', children, ...rest }: SheetProps) {
   return (
     <Tag className={`rounded-media ${TONE[tone]} ${PAD[pad]} ${className}`} {...rest}>
-      {tone === 'night' && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-1/2 -right-1/4 -z-10 size-[34rem] rounded-full bg-[radial-gradient(closest-side,rgb(77_124_255/0.42),transparent)]"
-        />
-      )}
       {children}
     </Tag>
   );
