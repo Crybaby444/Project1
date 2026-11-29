@@ -43,6 +43,7 @@
     nedēļu», «Jūsu cena, jūsu brīvās dienas», «Atvērt katalogu», «Kā sākt»), короткие названия фильтров
     («Cena», «Datumi») и подсказка пустого поиска «izvēlieties citu pilsētu vai jebkuru»
     (`apps/web/messages/lv.json`: `market.start`, `catalog.filters.short`, `catalog.empty.tipCity`).
+    Кнопка, которая сворачивает поиск в шапке: «Aizvērt meklēšanu» (`nav.closeSearch`).
   - **Новое за 28.11:** 28 новых примеров объявлений (`apps/api/src/demo/demo-data.ts`); полка
     «Kategorijas» с главной убрана 29.11.
   - **Новое за 26–27.11:**
