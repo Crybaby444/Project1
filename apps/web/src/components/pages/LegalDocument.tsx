@@ -111,13 +111,15 @@ export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: st
   return (
     <main className="flex flex-1 flex-col">
       <PageBanner title={doc.title} stickers={[{ kind: 'shield', size: 96, top: '-14%', right: '4%', rotate: 10, className: 'max-sm:hidden' }]}>
-        <p className="border-ink bg-surface rounded-pill self-start border px-3 py-1.5 type-caption">
+        <p className="border-ink bg-surface rounded-pill self-center border px-3 py-1.5 type-caption">
           {t('effective', { date })}
         </p>
       </PageBanner>
 
       <div className="bg-surface">
-        <div className="page page-y layout-rail">
+        {/* The contents and the text as one block on the centre axis: a line stays a comfortable length to read,
+            and the page has no empty side (owner, 2026-11-29). */}
+        <div className="page page-y layout-rail mx-auto max-w-[66rem]">
           <nav aria-label={t('contents')} className="lg:sticky lg:top-24 lg:self-start">
             <h2 className="type-caption text-ink/70 mb-3">{t('contents')}</h2>
             <ol className="flex flex-col gap-1">
@@ -134,7 +136,7 @@ export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: st
             </ol>
           </nav>
 
-          <article className="flex max-w-[40rem] flex-col gap-12 text-base">
+          <article className="flex max-w-[44rem] flex-col gap-12 text-base">
             <section aria-labelledby="summary" className="border-ink text-ink flex flex-col gap-3 border-t-2 pt-6">
               <h2 id="summary" className="type-block">
                 {t('summary')}

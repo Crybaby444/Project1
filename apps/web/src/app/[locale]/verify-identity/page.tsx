@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { IdentityCheck } from '@/components/identity/IdentityCheck';
 import { Link } from '@/i18n/navigation';
+import { Sheet } from '@/components/ui/Sheet';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { RequireSession } from '@/lib/session/RequireSession';
 import { safeNext } from '@/lib/session/safe-next';
@@ -27,14 +28,15 @@ export default async function VerifyIdentityPage({ params, searchParams }: Props
   return (
     <main className="page page-y stack-page">
       <PageHeader title={t('title')} intro={t('intro')} />
-      <div className="flex max-w-3xl flex-col items-start gap-6">
-        <RequireSession>
+      {/* Across the page's width (owner, 2026-11-29: "the cards are so small"): one sheet, the form or its state. */}
+      <RequireSession>
+        <Sheet className="w-full">
           <IdentityCheck />
-        </RequireSession>
-        <Link href={next} className="text-base font-bold underline underline-offset-4">
-          {t('skip')}
-        </Link>
-      </div>
+        </Sheet>
+      </RequireSession>
+      <Link href={next} className="self-center text-base font-bold underline underline-offset-4">
+        {t('skip')}
+      </Link>
     </main>
   );
 }

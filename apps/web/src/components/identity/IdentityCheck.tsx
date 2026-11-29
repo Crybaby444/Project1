@@ -58,9 +58,25 @@ function PhotoTile({ label, hint, file, onFile, capture, error }: { label: strin
   );
 }
 
+/** A sent check or a confirmed identity: one quiet row, the mark in the blue and the sentence beside it. */
+function StatusRow({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <p role="status" className="m-0 flex items-center gap-4 text-base leading-relaxed sm:text-lg">
+      <span aria-hidden="true" className="bg-accent-soft text-accent grid size-12 shrink-0 place-items-center rounded-full">
+        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          {icon}
+        </svg>
+      </span>
+      <span>{children}</span>
+    </p>
+  );
+}
+
 /**
  * Confirming who you are (owner, 2026-11-16): a document photo and a selfie, looked at by a moderator,
  * needed to lend, to rent and to sign a deal's contract. Said plainly: why, who sees it, when it is erased.
+ * Across a wide column (owner, 2026-11-29: "the cards are so small") the what and why with the sending sit on
+ * the left and the two photos, large, on the right; in a narrow one everything follows in reading order.
  */
 export function IdentityCheck() {
   const t = useTranslations('identityCheck');
@@ -85,19 +101,16 @@ export function IdentityCheck() {
   const { status, refusal: reason, decidedAt, submittedAt } = state.data;
   if (status === 'VERIFIED') {
     return (
-      <p role="status" className="bg-ink text-canvas rounded-media flex items-start gap-3 p-5 leading-relaxed">
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 12l2 2 4-4M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />
-        </svg>
-        <span>{t('verified', { date: decidedAt ? format.dateTime(new Date(decidedAt), { dateStyle: 'medium' }) : '' })}</span>
-      </p>
+      <StatusRow icon={<path d="M9 12l2 2 4-4M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />}>
+        {t('verified', { date: decidedAt ? format.dateTime(new Date(decidedAt), { dateStyle: 'medium' }) : '' })}
+      </StatusRow>
     );
   }
   if (status === 'PENDING') {
     return (
-      <p role="status" className="border-ink/20 rounded-media border p-5 leading-relaxed">
+      <StatusRow icon={<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>}>
         {t('pending', { date: submittedAt ? format.dateTime(new Date(submittedAt), { dateStyle: 'medium' }) : '' })}
-      </p>
+      </StatusRow>
     );
   }
 
@@ -118,7 +131,9 @@ export function IdentityCheck() {
   }
 
   return (
-    <form noValidate onSubmit={send} className="flex flex-col gap-6">
+    <div data-identity-check="" className="@container">
+    <form noValidate onSubmit={send} className="grid gap-6 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @4xl:items-start @4xl:gap-x-10">
+      <div className="flex flex-col gap-6 @4xl:col-start-1 @4xl:row-start-1">
       {status === 'REJECTED' && reason && (
         <p role="alert" className="rounded-media border border-[var(--danger)] p-4 leading-relaxed">
           {t('rejected', { reason })}
@@ -139,10 +154,12 @@ export function IdentityCheck() {
         onChange={setDocumentType}
         error={missing.documentType}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      </div>
+      <div data-identity-photos="" className="grid gap-4 sm:grid-cols-2 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1">
         <PhotoTile label={t('document.label')} hint={t('document.hint')} file={document} onFile={setDocument} capture="environment" error={missing.document} />
         <PhotoTile label={t('selfie.label')} hint={t('selfie.hint')} file={selfie} onFile={setSelfie} capture="user" error={missing.selfie} />
       </div>
+      <div data-identity-send="" className="flex flex-col gap-6 @4xl:col-start-1 @4xl:row-start-2">
       <label className="flex items-start gap-3 text-base leading-relaxed">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-invalid={missing.consent ? true : undefined} className="accent-ink mt-1 size-5 shrink-0" />
         <span>
@@ -158,6 +175,8 @@ export function IdentityCheck() {
       <Button type="submit" size="lg" loading={submit.isPending} className="self-start">
         {t('submit')}
       </Button>
+      </div>
     </form>
+    </div>
   );
 }

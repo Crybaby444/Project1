@@ -54,6 +54,12 @@ every control lives once at each screen width:
 tracks, empty states, the footer and pagination are composed on the page's centre axis. Lists, forms and reading
 text inside keep reading from the left.
 
+**Filled, never narrow** (same day: "the cards are so small — I want them to fill most of the space"): a block
+spans the width of its column. A form lays its fields side by side where there is room (container queries:
+the settings' fields two or three to a row, confirming one's identity with the what and why on the left and the
+two photos on the right); a page to read keeps a comfortable line but sits as one block on the centre axis
+(contents + text). Only a lone sign-in form stays a narrow column.
+
 ## The system (owner, 2026-11-26: "one style, one beautiful grid, the logic worked out")
 
 Every working page is built from the same five things. Utilities live in `apps/web/src/app/globals.css`,
