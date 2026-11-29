@@ -18,14 +18,24 @@ describe('EmptyState', () => {
     expect(screen.getByRole('button', { name: 'Open the catalog' })).toBeInTheDocument();
   });
 
-  it('sits on the centre axis: the mark, the title, the line and the next step under each other (owner, 2026-11-29)', () => {
-    const { container } = render(<EmptyState title="Nothing yet" body="One line." action={<button type="button">Go</button>} />);
-    expect(container.querySelector('[data-empty-state]')).toHaveClass('items-center', 'text-center');
-    expect(screen.getByRole('button', { name: 'Go' }).parentElement).toHaveClass('justify-center');
+  it('fills the width of its column, with no narrow cap (owner, 2026-11-29: "too small in width")', () => {
+    const { container } = render(<EmptyState title="Nothing yet" body="One line." />);
+    const sheet = container.querySelector('[data-empty-state]')!;
+    expect(sheet).toHaveClass('w-full');
+    expect(sheet.className).not.toMatch(/max-w-/);
   });
 
-  it('can span its column instead of the 48rem default (the profile, beside the person’s card)', () => {
-    const { container } = render(<EmptyState title="Nothing yet" wide />);
-    expect(container.querySelector('[data-empty-state]')).not.toHaveClass('max-w-3xl');
+  it('lays itself across the width when there is room — the mark and the words on the left, the next step on the right — and stacks on the centre axis when narrow', () => {
+    const { container } = render(<EmptyState title="Nothing yet" body="One line." action={<button type="button">Go</button>} />);
+    const sheet = container.querySelector('[data-empty-state]')!;
+    expect(sheet).toHaveClass('@container');
+    const row = sheet.firstElementChild!;
+    expect(row).toHaveClass('items-center', 'text-center', '@2xl:flex-row', '@2xl:text-left');
+    expect(screen.getByRole('button', { name: 'Go' }).parentElement).toHaveClass('justify-center', '@2xl:justify-end');
+  });
+
+  it('keeps little air inside: no tall padding around a short message', () => {
+    const { container } = render(<EmptyState title="Nothing yet" />);
+    expect(container.querySelector('[data-empty-state]')!.className).not.toMatch(/py-1[0-9]/);
   });
 });

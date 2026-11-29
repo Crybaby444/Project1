@@ -41,7 +41,7 @@ export function MyShops({ embedded = false }: { embedded?: boolean }) {
           </Button>
         </div>
       </header>
-      {shops.data && shops.data.length === 0 && <EmptyState wide={embedded} headingLevel={2} title={t('noShops')} body={t('noShopsBody')} />}
+      {shops.data && shops.data.length === 0 && <EmptyState headingLevel={2} title={t('noShops')} body={t('noShopsBody')} />}
       <ul className="grid-tiles">
         {shops.data?.map((s) => (
           <li key={s.id} className="sheet border-ink/15 rounded-media flex flex-col gap-3 border p-4 sm:p-5" data-my-shop={s.id}>

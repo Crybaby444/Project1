@@ -120,7 +120,6 @@ export function MyListings({
         </div>
       ) : items.length === 0 ? (
         <EmptyState
-          wide={embedded}
           title={t('emptyTitle')}
           body={t('emptyBody')}
           action={

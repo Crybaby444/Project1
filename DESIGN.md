@@ -115,8 +115,10 @@ Slogans are general, never a list of concrete things.
 - **Four corners**: `rounded-tile` 10px (a thumbnail, an icon's square), `rounded-media` 14px (cards, sheets,
   photos, panels, multi-line fields), `rounded-float` 28px (what floats: the tab bar, a bottom bar, a phone
   sheet, a chat bubble), `rounded-pill` (buttons, fields, chips, the header capsule).
-- An empty list is a quiet sheet (`EmptyState`, at most 48rem, centred): a small still mark, the title at the block
-  step, one line, the next step under it.
+- An empty list is a quiet sheet (`EmptyState`) across the whole width of its column, with little air inside
+  (owner, 2026-11-29: "too small in width", "too much empty space"): where there is room (a container query, from
+  42rem) the small still mark, the title at the block step and one line on the left, the next step on the right;
+  in a narrow column or on a phone the same things stack on the centre axis.
 
 ### Controls
 
@@ -217,7 +219,7 @@ followers, following, reviews; only what is above zero, two to a line) between h
 and Write; your own: Edit profile), Share in the card's corner, Report under the card. The right column: a new
 account's first steps (one sheet across the column: a bar of five, the steps as rows), then the centred pill track
 with the sliding blue pill (counts only above zero; your Following appears once you follow someone) and its panel:
-cards three to a line, empty states across the column.
+cards three to a line.
 
 ## Motion
 
