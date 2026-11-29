@@ -30,8 +30,11 @@ export function ListingCard({
   unavailable = false,
   days,
   dates,
+  shape = 'wide',
 }: {
   item: CatalogItem;
+  /** `square`: a row that has to fill a screen (the home's slide) shows its photo square; 4:3 elsewhere. */
+  shape?: 'wide' | 'square';
   eager?: boolean;
   unavailable?: boolean;
   /** The days the search asks for: the card then also says what the rent comes to for them. */
@@ -48,7 +51,7 @@ export function ListingCard({
   return (
     <div className={`group/card relative h-full ${unavailable ? 'opacity-70' : ''}`}>
       <article className="flex h-full flex-col gap-3">
-        <div className="border-ink/15 bg-mist rounded-media relative aspect-[4/3] overflow-hidden border">
+        <div className={`border-ink/15 bg-mist rounded-media relative overflow-hidden border ${shape === 'square' ? 'aspect-square' : 'aspect-[4/3]'}`}>
           {item.cover ? (
             // eslint-disable-next-line @next/next/no-img-element -- sized by the API's storage, 640×480
             <img

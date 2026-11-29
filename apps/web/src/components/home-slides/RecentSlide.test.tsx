@@ -28,6 +28,8 @@ describe('RecentSlide (the home’s second slide)', () => {
     expect(cards).toHaveLength(4);
     expect(within(slide()).queryByRole('link', { name: /Drill/ })).toBeNull();
     expect(screen.getByRole('link', { name: en.market.fresh.all })).toHaveAttribute('href', '/search?sort=new');
+    // Square photos: the row fills the screen instead of floating in it (owner, 2026-11-29: too much empty space).
+    expect(slide().querySelector('article > div')).toHaveClass('aspect-square');
   });
 
   it('shows the things this browser looked at instead, newest first, up to four, and clears back to what is new', async () => {

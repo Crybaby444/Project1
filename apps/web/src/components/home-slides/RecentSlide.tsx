@@ -30,7 +30,7 @@ export function RecentSlide({ fresh }: { fresh: CatalogItem[] }) {
         <h2 id="home-recent" className="type-hero [overflow-wrap:anywhere]">
           {mine ? tr('title') : tf('title')}
         </h2>
-        <CardRow items={items} />
+        <CardRow items={items} shape="square" />
         {mine ? (
           <button
             type="button"

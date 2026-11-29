@@ -74,11 +74,11 @@ export function SearchBox({
           compact
             ? 'border-ink/25 hover:border-ink/60 min-h-10 gap-2 py-0.5 pr-1 pl-4 transition-colors'
             : hero
-              ? 'border-ink min-h-14 gap-3 border-[1.5px] py-1.5 pr-1.5 pl-5 shadow-[0_24px_48px_-32px_rgb(10_11_14/0.45)] sm:min-h-16 sm:pl-6'
+              ? 'border-ink min-h-14 gap-3 border-[1.5px] py-1.5 pr-1.5 pl-5 shadow-[0_24px_48px_-32px_rgb(10_11_14/0.45)] sm:min-h-[4.5rem] sm:gap-4 sm:pr-2 sm:pl-7'
               : 'border-ink min-h-12 gap-2 py-1 pr-1 pl-4'
         }`}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={`shrink-0 ${hero ? 'size-6' : 'size-5'}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className={`shrink-0 ${hero ? 'size-6 sm:size-7' : 'size-5'}`}>
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
           <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
@@ -101,7 +101,7 @@ export function SearchBox({
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           onBlur={() => setOpen(false)}
-          className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/60 [&::-webkit-search-cancel-button]:hidden ${hero ? 'text-lg' : 'text-base'}`}
+          className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/60 [&::-webkit-search-cancel-button]:hidden ${hero ? 'text-lg sm:text-xl' : 'text-base'}`}
         />
         {text && (
           <button
@@ -122,7 +122,7 @@ export function SearchBox({
           <button
             type="submit"
             className={`bg-cta text-cta-fg border-cta rounded-pill ease-yoyo shrink-0 border font-bold tracking-[0.03em] uppercase transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] ${
-              hero ? 'min-h-11 px-5 text-sm sm:min-h-12 sm:px-7 sm:text-base' : 'min-h-10 px-4 text-sm'
+              hero ? 'min-h-11 px-5 text-sm sm:min-h-14 sm:px-9 sm:text-base' : 'min-h-10 px-4 text-sm'
             }`}
           >
             {t('submit')}

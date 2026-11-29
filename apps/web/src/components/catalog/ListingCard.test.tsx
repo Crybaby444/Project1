@@ -29,6 +29,14 @@ describe('ListingCard', () => {
     expect(photo).toHaveAttribute('height', '480');
   });
 
+  it('can show its photo square, for a row that has to fill a screen (the home), keeping 4:3 elsewhere', () => {
+    const { container, unmount } = renderWithSession(<ListingCard item={catalogItem()} shape="square" />, { client: fakeApi(meRoute(null)).client, hasSession: false });
+    expect(container.querySelector('article > div')).toHaveClass('aspect-square');
+    unmount();
+    const wide = renderWithSession(<ListingCard item={catalogItem()} />, { client: fakeApi(meRoute(null)).client, hasSession: false });
+    expect(wide.container.querySelector('article > div')).toHaveClass('aspect-[4/3]');
+  });
+
   it('with dates chosen, also says what the rent comes to for them, the weekly discount included', async () => {
     const api = fakeApi(meRoute(null));
     renderWithSession(<ListingCard item={catalogItem({ dailyCents: 1000, weeklyDiscountPercent: 10 })} days={7} />, { client: api.client, hasSession: false });
