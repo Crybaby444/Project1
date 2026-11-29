@@ -53,12 +53,14 @@ test('the home: the promise and its own big search; the header has one search bu
   await search.fill('drill');
   await search.press('Enter');
   await expect(page).toHaveURL(/\/search\?q=drill$/);
-  // The results page has no box of its own: the header's search opens with the words in it.
+  // The results page has no box of its own: the header's search stretches out in the bar with the words in it.
   await expect(page.getByRole('main').getByRole('search')).toHaveCount(0);
   await page.getByRole('banner').getByRole('button', { name: main.nav.search }).click();
-  await expect(page.getByRole('dialog', { name: main.nav.search }).getByRole('combobox')).toHaveValue('drill');
+  await expect(page.getByRole('banner').getByRole('combobox', { name: main.nav.search })).toHaveValue('drill');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: main.nav.search })).toHaveCount(0);
+  await expect(page.getByRole('banner').getByRole('combobox')).toHaveCount(0);
+  await expect(page.getByRole('banner').getByRole('button', { name: main.nav.search })).toBeFocused();
   await page.goto('/');
   await expect(page.getByRole('banner').getByRole('navigation', { name: main.nav.main })).toBeVisible();
   await expect(page.getByRole('banner').getByRole('link', { name: main.nav.whatIsYoyo })).toHaveAttribute('href', '/what-is-yoyo');
@@ -84,12 +86,16 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
   });
 }
 
-test('on a phone the header’s magnifier opens the search under the bar, the home too', async ({ page }) => {
+test('on a phone the header’s magnifier stretches out into the field inside the bar, the home too', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('banner').getByRole('button', { name: main.nav.search }).click();
-  const search = page.getByRole('dialog', { name: main.nav.search }).getByRole('combobox');
+  const search = page.getByRole('banner').getByRole('combobox', { name: main.nav.search });
   await expect(search).toBeFocused();
+  // The field takes the bar once it has stretched out: most of the capsule's width, nothing off the screen.
+  const capsule = (await page.locator('[data-header-capsule]').boundingBox())!;
+  await expect.poll(async () => (await search.locator('xpath=ancestor::form').boundingBox())!.width).toBeGreaterThan(capsule.width * 0.6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await search.fill('tent');
   await search.press('Enter');
   await expect(page).toHaveURL(/\/search\?q=tent$/);

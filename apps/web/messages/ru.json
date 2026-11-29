@@ -1210,7 +1210,8 @@
     "you": "Вы",
     "tabs": "Быстрые вкладки",
     "search": "Поиск по Yoyo",
-    "searchShort": "Поиск"
+    "searchShort": "Поиск",
+    "closeSearch": "Закрыть поиск"
   },
   "market": {
     "hero": {

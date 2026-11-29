@@ -39,7 +39,7 @@ every control lives once at each screen width:
 | Thing | Its place |
 |---|---|
 | Categories | `/c` (the header's Catalog and the tab bar's Catalog are plain links to it) |
-| Search | the header; on the home the hero's big box, and the header's box comes in once that one scrolls away |
+| Search | the header's search button, which stretches out into the field inside the bar; on the home also the first slide's big box |
 | Recently viewed | the home's second slide (the item page only remembers) |
 | Deals, wallet, settings, sign out | the account menu: the avatar on a computer, the tab bar's You sheet on a phone |
 | Messages, notifications | the header (messages: the tab bar on a phone) |
@@ -173,10 +173,14 @@ opens the account sheet (profile, deals, wallet, settings, the languages, sign o
 
 **The search** is one button, in the same place on every page, the home too (owner, 2026-11-29: "the search is
 there, then it isn't — make it a button"): a pill with the magnifier, "Search" and a `/` keycap on a computer, the
-magnifier alone on a phone. It opens the search under the bar — a box with suggestions of categories, items and
-people (an `@name` looks only for people) — as do the slash key and Ctrl/⌘ K; Escape, a click outside or a page
-change closes it. On the results page it opens with the words that were searched. The home also has its own big
-box on the first slide. Confirming the email is asked on one's own profile.
+magnifier alone on a phone. Pressed, it **stretches out into the field inside the bar itself** (same day: "not
+opening below — stretching in the navigation"): the links and the preferences step aside, and the field grows from
+the button's side (the right) across the bar in 380 ms (`animate-search-open`; at once with reduced motion), with
+one round × after it that folds it back. The suggestions of categories, items and people (an `@name` looks only for
+people) fall under the field. The slash key and Ctrl/⌘ K open it too; Escape and the × fold it back with the focus
+on the button; a search, a click elsewhere or a page change fold it too. On the results page it opens with the
+words that were searched, selected, so typing replaces them. The home also has its own big box on the first slide.
+Confirming the email is asked on one's own profile.
 
 ## Cursor
 

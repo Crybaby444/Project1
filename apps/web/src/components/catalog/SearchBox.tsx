@@ -19,15 +19,18 @@ export function SearchBox({
   compact = false,
   size = 'regular',
   label,
+  onGo,
 }: {
   initialQuery?: string;
   className?: string;
-  /** The header's slim box: 40px tall, Enter searches (no button). */
+  /** The header's slim box: 40px tall, Enter searches (no button); no × of its own, the header's × folds it. */
   compact?: boolean;
   /** `hero`: the home's own big box (its first slide). */
   size?: 'regular' | 'hero';
   /** Its own accessible name, when another search box is on the page. */
   label?: string;
+  /** Told when it opens a suggestion or searches: the header folds its field back then. */
+  onGo?: () => void;
 }) {
   const hero = size === 'hero' && !compact;
   const t = useTranslations('catalog.search');
@@ -40,6 +43,7 @@ export function SearchBox({
 
   function go(href: string) {
     setOpen(false);
+    onGo?.();
     router.push(href);
   }
 
@@ -71,7 +75,7 @@ export function SearchBox({
       <div
         className={`bg-surface rounded-pill focus-within:outline-accent flex items-center border focus-within:outline-2 focus-within:outline-offset-3 ${
           compact
-            ? 'border-ink/25 hover:border-ink/60 min-h-10 gap-2 py-0.5 pr-1 pl-4 transition-colors'
+            ? 'border-ink/25 hover:border-ink/60 min-h-10 gap-2 overflow-hidden py-0.5 pr-1 pl-4 transition-colors'
             : hero
               ? 'border-ink min-h-14 gap-3 border-[1.5px] py-1.5 pr-1.5 pl-5 shadow-[0_24px_48px_-32px_rgb(10_11_14/0.45)] sm:min-h-[4.5rem] sm:gap-4 sm:pr-2 sm:pl-7'
               : 'border-ink min-h-12 gap-2 py-1 pr-1 pl-4'
@@ -102,7 +106,7 @@ export function SearchBox({
           onBlur={() => setOpen(false)}
           className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/60 [&::-webkit-search-cancel-button]:hidden ${hero ? 'text-lg sm:text-xl' : 'text-base'}`}
         />
-        {text && (
+        {text && !compact && (
           <button
             type="button"
             aria-label={t('clear')}
