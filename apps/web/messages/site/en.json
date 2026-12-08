@@ -5,8 +5,7 @@
       "description": "Rent things for a day or a week from people near you, and earn from what you rarely use. A contract before paying and a deposit that comes back."
     },
     "howItWorks": {
-      "title": "How renting works",
-      "description": "Step by step for both sides: how to rent an item on Yoyo, how to lend yours, and what happens to the deposit."
+      "title": "How renting works"
     },
     "faq": {
       "title": "Questions and answers",
@@ -32,8 +31,6 @@
   "footer": {
     "tagline": "Rent it, use it, bring it back. Things come home like a yo-yo.",
     "pagesLabel": "Site pages",
-    "service": "Yoyo",
-    "documents": "Documents",
     "links": {
       "catalog": "Catalog",
       "whatIsYoyo": "What is Yoyo",
@@ -42,21 +39,12 @@
       "privacy": "Privacy policy",
       "cookies": "Cookies"
     },
-    "contact": "Write to us",
-    "contactLead": "Questions, ideas or a problem with a deal: we read every message.",
-    "settings": "Your settings",
     "languageLabel": "Site language",
     "copyright": "© {year} Yoyo. Rentals between people in the Baltics."
   },
   "landing": {
-    "ctaSignUp": "Create an account",
-    "ctaListItem": "List an item",
-    "ctaHowItWorks": "How it works",
     "hero": {
-      "line": "Rent from people nearby. Lend what you rarely use. Everything comes back.",
-      "find": "Find something",
-      "lend": "Lend an item",
-      "scroll": "Scroll"
+      "line": "Rent from people nearby. Lend what you rarely use. Everything comes back."
     },
     "night": {
       "rent": "Take it",
@@ -67,25 +55,7 @@
     },
     "what": {
       "label": "What is Yoyo",
-      "statement": "Yoyo is a marketplace between people. Take what you need for as long as you need it, lend what you rarely use, and everything finds its way back.",
-      "steps": {
-        "find": {
-          "title": "Find it nearby",
-          "body": "Search the catalog or the map. Every listing is checked by a person before it goes live."
-        },
-        "book": {
-          "title": "Book the days",
-          "body": "Send a request. When the owner accepts, you sign the contract first, then the owner. Only then do you pay."
-        },
-        "meet": {
-          "title": "Meet and check",
-          "body": "Hand it over with photos in the deal’s own chat, so both sides see the state it left in."
-        },
-        "back": {
-          "title": "Bring it back",
-          "body": "The owner checks it, and the deposit goes back to you. Like a yo-yo."
-        }
-      }
+      "statement": "Yoyo is a marketplace between people. Take what you need for as long as you need it, lend what you rarely use, and everything finds its way back."
     },
     "finale": {
       "line1": "It always",

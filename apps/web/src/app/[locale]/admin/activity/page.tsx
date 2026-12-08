@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { ACTIVITY_GROUPS, type ActivityGroup } from '@yoyo/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AdminActivity } from '@/components/admin/panel/AdminActivity';
+import { first } from '@/lib/search-params';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

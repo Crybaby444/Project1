@@ -18,7 +18,7 @@ import { RetryAfterNotice } from './RetryAfterNotice';
 import { linkProblemOf, type LinkProblem } from './VerifyEmailView';
 
 /** The new password twice; the second must match (checked here, the API only sees one). */
-export const NewPasswordSchema = z
+const NewPasswordSchema = z
   .object({ password: PasswordSchema, repeat: z.string().min(1) })
   .refine((value) => value.password === value.repeat, {
     path: ['repeat'],

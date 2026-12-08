@@ -15,8 +15,6 @@ export const SITE_URL = resolveSiteUrl(process.env.SITE_ORIGIN);
 /** Public pages that search engines may index, in the order of the sitemap. */
 export const PAGES = ['/', '/what-is-yoyo', '/faq', '/terms', '/privacy', '/cookies'] as const;
 
-export type SitePage = (typeof PAGES)[number];
-
 /** The one address people write to: support, privacy requests, legal notices. */
 export const CONTACT_EMAIL = 'support@yoyo.rent';
 

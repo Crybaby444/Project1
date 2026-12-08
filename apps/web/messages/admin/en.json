@@ -2,7 +2,6 @@
   "admin": {
     "brand": "Admin",
     "navLabel": "Admin panel",
-    "toSite": "Back to the site",
     "menu": "Menu",
     "nav": {
       "overview": "Overview",
@@ -56,7 +55,6 @@
       "wallets": "In wallets",
       "ledgerOk": "The books balance",
       "ledgerBad": "The ledger audit found a problem",
-      "ledgerOpen": "Open the money page",
       "chart": "Last 14 days",
       "chartUsers": "New users",
       "chartDeals": "New deals",
@@ -326,7 +324,6 @@
       "default": "Default {value}",
       "changed": "Changed",
       "reset": "Back to default",
-      "unsaved": "Unsaved changes",
       "group": {
         "fees": "Fee",
         "deals": "Deal deadlines",

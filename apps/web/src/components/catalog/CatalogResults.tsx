@@ -24,7 +24,7 @@ const DATES_AHEAD = 365;
  * Dates from an old link that are already past (or too far ahead) are dropped instead of answered with
  * an error: a shared link keeps working, only less narrowed.
  */
-export function usableParams(params: CatalogParams, today: string): CatalogParams {
+function usableParams(params: CatalogParams, today: string): CatalogParams {
   if (params.from && (params.from < today || params.from > addDays(today, DATES_AHEAD))) {
     const rest = { ...params };
     delete rest.from;

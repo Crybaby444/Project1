@@ -25,11 +25,7 @@ export default async function FaqPage({ params }: Params) {
   return (
     <main className="flex flex-1 flex-col">
       <JsonLd data={faqPageJsonLd(groups, alternates('/faq', locale as Locale).canonical)} />
-      <PageBanner
-        title={t('title')}
-        lead={t('lead')}
-        stickers={[{ kind: 'star', size: 112, top: '-12%', right: '4%', rotate: 14, className: 'max-sm:hidden' }]}
-      />
+      <PageBanner title={t('title')} lead={t('lead')} />
       <div className="overflow-x-clip">
         <div className="page page-y layout-rail reveal">
           <aside className="sheet border-ink/15 rounded-media text-ink flex flex-col gap-3 self-start border p-5 max-lg:order-last sm:p-6 lg:sticky lg:top-24">

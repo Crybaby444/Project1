@@ -8,7 +8,7 @@ const EDGE = 8;
 /** Letters typed within this time make one type-ahead search. */
 const TYPEAHEAD_MS = 600;
 
-export type MenuPlacement = { left: number; above: boolean; originX: number };
+type MenuPlacement = { left: number; above: boolean; originX: number };
 
 /**
  * The header's small menus — the language and the country (owner, 2026-11-29: "choose the country the same way

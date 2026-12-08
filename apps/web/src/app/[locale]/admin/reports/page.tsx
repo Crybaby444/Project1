@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import { REPORT_STATUSES, type ReportStatus } from '@yoyo/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AdminReports } from '@/components/admin/panel/AdminReports';
+import { first } from '@/lib/search-params';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

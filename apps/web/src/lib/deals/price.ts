@@ -3,13 +3,13 @@ import type { BookingTerms, QuoteView } from '@yoyo/shared';
 import { crossesTaken, type Range } from '@/components/deals/DateRangePicker';
 import { daysBetween } from './dates';
 
-export type RangeProblem = 'tooShort' | 'tooLong' | 'crossesTaken' | null;
+type RangeProblem = 'tooShort' | 'tooLong' | 'crossesTaken' | null;
 
 /**
  * The fee a request sent now would pay: the terms' (a visitor's) unless the signed-in renter is within their
  * first fee-free days (owner, 2026-11-26), worked out with the domain's own rule, as the API will.
  */
-export function feeFor(terms: BookingTerms, renterJoinedAt: string | null, now: Date = new Date()): { percent: number; promoUntil: LocalDate | null } {
+function feeFor(terms: BookingTerms, renterJoinedAt: string | null, now: Date = new Date()): { percent: number; promoUntil: LocalDate | null } {
   if (!renterJoinedAt || !terms.welcomeFeeDays) return { percent: terms.servicePercent, promoUntil: terms.servicePromoUntil as LocalDate | null };
   const settings = { ...DEFAULT_BOOKING_SETTINGS, servicePercent: terms.regularServicePercent, welcomeFeeDays: terms.welcomeFeeDays };
   return serviceFeeAt(settings, now, terms.timeZone, new Date(renterJoinedAt));

@@ -4,7 +4,7 @@ import type { PointerEvent, ReactNode } from 'react';
 import { prefersReducedMotion } from '@/lib/motion';
 
 /** The most a card tips toward the pointer, in degrees. */
-export const MAX_TILT_DEG = 4;
+const MAX_TILT_DEG = 4;
 
 /** Rotation toward a pointer at (x, y) inside a box, as CSS angles (rounded to 0.01°, never -0). */
 export function tiltToward(

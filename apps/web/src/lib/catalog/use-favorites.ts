@@ -8,7 +8,7 @@ import { unwrap } from '@/lib/session/api-error';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
 
 /** Favourites are private: signing out drops these keys with the rest (SessionProvider). */
-export const favoriteKeys = {
+const favoriteKeys = {
   ids: ['favorites', 'ids'] as const,
   list: ['favorites', 'list'] as const,
 };

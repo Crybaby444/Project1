@@ -13,7 +13,7 @@ export const CONTENT_LOCALE_HEADER = 'x-yoyo-content-locale';
  * - category: 301 from another language's slug; `Link` with each language's own slug;
  * - anything else: next-intl's `Link` as it is.
  */
-export type PageDecision =
+type PageDecision =
   | { action: 'redirect'; location: string }
   | { action: 'gone'; locale: Locale }
   | { action: 'render'; link: 'keep' | 'drop' | string; contentLocale?: Locale };

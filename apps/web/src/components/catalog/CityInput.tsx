@@ -7,7 +7,7 @@ import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { unwrap } from '@/lib/session/api-error';
 import { useApiClient } from '@/lib/session/SessionProvider';
 
-export type CityChoice = { name: string; slug: string };
+type CityChoice = { name: string; slug: string };
 
 /**
  * Where, typed (owner, 2026-11-16: every city of the country, with autocomplete; search by city, not

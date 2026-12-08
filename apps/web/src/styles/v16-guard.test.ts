@@ -20,7 +20,6 @@ const PORTED = [
   'components/deals',
   'components/wallet',
   'components/listings',
-  'components/favorites',
   'components/settings',
   'components/pages',
   'components/admin',

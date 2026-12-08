@@ -7,7 +7,7 @@ import { isLocale, LOCALES, type Locale } from '@yoyo/shared';
  * language suggestion (LanguageSuggestion). The API reads it too, to send a failed Google sign-in
  * back to the right language.
  */
-export const LOCALE_COOKIE = 'NEXT_LOCALE';
+const LOCALE_COOKIE = 'NEXT_LOCALE';
 
 /** A choice is kept for a year (the cookie policy says so). */
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;

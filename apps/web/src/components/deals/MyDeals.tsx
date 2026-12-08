@@ -22,7 +22,7 @@ import { DealCover } from './DealView';
 import { OffersBlock } from './Offers';
 
 /** One deal in the list: the whole card is the link (the cover glides into the deal page). */
-export function DealCard({ booking, index }: { booking: BookingView; index: number }) {
+function DealCard({ booking, index }: { booking: BookingView; index: number }) {
   const t = useTranslations('myDeals');
   const td = useTranslations('dealTimeline');
   const locale = useLocale();

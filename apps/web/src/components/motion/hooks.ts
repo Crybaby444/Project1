@@ -23,7 +23,7 @@ export function useReducedMotion(): boolean {
 }
 
 /** Whether the browser runs CSS scroll-driven animations (`animation-timeline: view()`). */
-export function supportsScrollTimeline(): boolean {
+function supportsScrollTimeline(): boolean {
   return (
     typeof CSS !== 'undefined' &&
     typeof CSS.supports === 'function' &&
@@ -54,7 +54,7 @@ export function useHydrated(): boolean {
   );
 }
 
-export type InViewOptions = {
+type InViewOptions = {
   /** Stop watching after the first time the element is seen (reveals). Default true. */
   once?: boolean;
   /** Grows or shrinks the viewport for the test, like IntersectionObserver's rootMargin. */

@@ -7,7 +7,7 @@ import type { Locale } from '@yoyo/shared';
 
 export type Block = { p: string } | { list: string[] } | { table: { head: string[]; rows: string[][] } };
 
-export type LegalSection = { id: string; heading: string; blocks: Block[] };
+type LegalSection = { id: string; heading: string; blocks: Block[] };
 
 export type LegalDoc = {
   title: string;

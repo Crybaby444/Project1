@@ -22,7 +22,7 @@ type ApiFormOptions<Values extends FieldValues, Output> = {
   onSubmit(values: Output): Promise<void>;
 };
 
-export type ApiForm<Values extends FieldValues, Output> = {
+type ApiForm<Values extends FieldValues, Output> = {
   form: UseFormReturn<Values, unknown, Output>;
   submit(event?: React.BaseSyntheticEvent): Promise<void>;
   /** A failure that belongs to no single field (wrong password, network…), in the visitor's words. */

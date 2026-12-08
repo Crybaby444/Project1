@@ -110,7 +110,7 @@ export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: st
 
   return (
     <main className="flex flex-1 flex-col">
-      <PageBanner title={doc.title} stickers={[{ kind: 'shield', size: 96, top: '-14%', right: '4%', rotate: 10, className: 'max-sm:hidden' }]}>
+      <PageBanner title={doc.title}>
         <p className="border-ink bg-surface rounded-pill self-center border px-3 py-1.5 type-caption">
           {t('effective', { date })}
         </p>

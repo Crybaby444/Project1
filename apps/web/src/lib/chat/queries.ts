@@ -6,7 +6,7 @@ import { unwrap } from '@/lib/session/api-error';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
 
 /** Conversations are private: signing out drops these keys with the rest (SessionProvider). */
-export const chatKeys = {
+const chatKeys = {
   all: ['chat'] as const,
   list: ['chat', 'list'] as const,
   unread: ['chat', 'unread'] as const,
@@ -14,8 +14,8 @@ export const chatKeys = {
 };
 
 /** How often an open conversation asks for new lines, and the conversation list for its order. */
-export const THREAD_POLL_MS = 4_000;
-export const UNREAD_POLL_MS = 10_000;
+const THREAD_POLL_MS = 4_000;
+const UNREAD_POLL_MS = 10_000;
 
 /** Messages = personal conversations only (owner, 2026-11-16); a deal's conversation lives in the deal. */
 export function useConversations() {

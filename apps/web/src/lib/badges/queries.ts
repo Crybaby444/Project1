@@ -13,7 +13,7 @@ export const badgeKeys = { all: ['badges'] as const };
  * and after one's own step). One request for the bell, messages and deals together (owner, 2026-11-28:
  * the site must carry 1000+ active people; three requests every 10–15 s each became one every 20 s).
  */
-export const BADGES_POLL_MS = 20_000;
+const BADGES_POLL_MS = 20_000;
 
 /** One shared request; each caller picks the count it shows. */
 export function useBadges<T = Badges>(select?: (badges: Badges) => T, enabled = true) {

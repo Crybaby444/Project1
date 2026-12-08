@@ -15,7 +15,7 @@ const SHIELDS = ['a', 'b', 'c'] as const;
  * protects them. The page tells the deal here and nowhere else. A switch between the two; both panels are in the HTML
  * (the hidden one with `hidden`), so search engines and readers without script get the whole story.
  */
-export type SideSteps = Record<Side, { title: string; body: string }[]>;
+type SideSteps = Record<Side, { title: string; body: string }[]>;
 
 export function TwoSides({ steps }: { steps: SideSteps }) {
   const t = useTranslations('landing.sides');

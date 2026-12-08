@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { MyDeals } from '@/components/deals/MyDeals';
 import { DEAL_ROLES, type DealRole } from '@/lib/deals/status';
 import { RequireSession } from '@/lib/session/RequireSession';
+import { first } from '@/lib/search-params';
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -15,7 +16,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${t('title')} · Yoyo`, robots: { index: false } };
 }
 
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 /** "My deals": as renter and as owner (spec §4.2, §7). Signed-in only (RequireSession). */
 export default async function MyDealsPage({ params, searchParams }: Props) {

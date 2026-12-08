@@ -20,7 +20,7 @@ export const adminKeys = {
   reports: (status: string, page: number) => ['admin', 'reports', status, page] as const,
 };
 
-export type DealFilter = { disputed: boolean; status?: BookingStatus; page: number };
+type DealFilter = { disputed: boolean; status?: BookingStatus; page: number };
 
 /** The overview, also the source of the sidebar's counts; asked again every minute. */
 export function useAdminOverview() {

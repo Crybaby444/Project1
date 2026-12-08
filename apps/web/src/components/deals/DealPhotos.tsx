@@ -10,7 +10,7 @@ import { uploadBookingPhoto } from '@/lib/listings/upload-photo';
 import { Sheet } from '@/components/ui/Sheet';
 
 /** Who may add which photos when (the API's rule, plan 8 Task 9); the API checks it again. */
-export function uploadableKinds(booking: Pick<BookingView, 'status' | 'viewerRole'>): BookingPhotoKind[] {
+function uploadableKinds(booking: Pick<BookingView, 'status' | 'viewerRole'>): BookingPhotoKind[] {
   const kinds: BookingPhotoKind[] = [];
   const owner = booking.viewerRole === 'OWNER';
   const party = booking.viewerRole !== 'ADMIN';

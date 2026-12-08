@@ -98,7 +98,7 @@ type DialogProps = {
   title: string;
 };
 
-export function GalleryDialog({ open, onClose, photos, index, onIndex, title }: DialogProps) {
+function GalleryDialog({ open, onClose, photos, index, onIndex, title }: DialogProps) {
   const t = useTranslations('item.gallery');
   const start = useRef<number | null>(null);
   const count = photos.length;

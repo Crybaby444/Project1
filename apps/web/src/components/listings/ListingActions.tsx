@@ -14,7 +14,7 @@ export type ListingAction = 'hide' | 'unhide' | 'delete';
 type ActionTarget = { status: ListingStatus; publishedAt: string | null };
 
 /** What the owner may do with a listing in this status (the API's transition table). */
-export function actionsFor({ status }: ActionTarget): ListingAction[] {
+function actionsFor({ status }: ActionTarget): ListingAction[] {
   if (status === 'ARCHIVED') return [];
   if (status === 'PUBLISHED') return ['hide', 'delete'];
   if (status === 'HIDDEN') return ['unhide', 'delete'];
@@ -22,7 +22,7 @@ export function actionsFor({ status }: ActionTarget): ListingAction[] {
 }
 
 /** A listing that was never published is deleted with its photos; one that was is archived. */
-export const deletesForGood = ({ publishedAt }: ActionTarget) => publishedAt === null;
+const deletesForGood = ({ publishedAt }: ActionTarget) => publishedAt === null;
 
 /**
  * Hide, show again and delete as buttons (delete asks first, saying whether the listing goes for

@@ -9,9 +9,9 @@ import { PAGES } from './site';
  * the categories with at least 3 items (each language at its own slug), and every item at its one
  * address in its own language. Items and categories carry `loc` and `lastmod` only.
  */
-export const SITEMAPS = ['sitemap-pages.xml', 'sitemap-categories.xml', 'sitemap-listings.xml'] as const;
+const SITEMAPS = ['sitemap-pages.xml', 'sitemap-categories.xml', 'sitemap-listings.xml'] as const;
 
-export type SitemapUrl = { loc: string; lastmod?: string; alternates?: Record<string, string> };
+type SitemapUrl = { loc: string; lastmod?: string; alternates?: Record<string, string> };
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');

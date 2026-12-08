@@ -5,7 +5,7 @@ import { historyItem, testBooking } from '@/test/deals';
 import { daysBetween, formatPeriod } from './dates';
 import { remaining, tickFor } from './deadline';
 import { newIdempotencyKey, useIdempotentMutation } from './idempotency';
-import { isClosed, toneOf } from './status';
+import { toneOf } from './status';
 import { dealTimeline } from './timeline';
 
 describe('useIdempotentMutation (Review Focus 1)', () => {
@@ -73,8 +73,6 @@ describe('statuses', () => {
     expect(toneOf('DISPUTED')).toBe('dispute');
     expect(toneOf('COMPLETED')).toBe('completed');
     expect(toneOf('EXPIRED')).toBe('cancelled');
-    expect(isClosed('DECLINED')).toBe(true);
-    expect(isClosed('RETURNED')).toBe(false);
   });
 });
 

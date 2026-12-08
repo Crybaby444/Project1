@@ -8,9 +8,9 @@ import { api } from '@/lib/api';
 import { ApiError, unwrap } from './api-error';
 import { onSessionLost as appOnSessionLost } from './fetch-with-refresh';
 
-export type SessionStatus = 'loading' | 'authenticated' | 'anonymous';
+type SessionStatus = 'loading' | 'authenticated' | 'anonymous';
 
-export type Session = {
+type Session = {
   status: SessionStatus;
   user: PublicUser | null;
   /** Asks GET /me again (after a profile change elsewhere, a confirmed email…). */
@@ -25,7 +25,7 @@ export type Session = {
   endedAt: number | null;
 };
 
-export const SESSION_QUERY_KEY = ['session', 'me'] as const;
+const SESSION_QUERY_KEY = ['session', 'me'] as const;
 
 type SessionContextValue = Session & { client: ApiClient };
 

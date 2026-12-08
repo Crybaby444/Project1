@@ -12,7 +12,7 @@ import { dealKeys, LIST_POLL_MS } from './queries';
 export type OfferRole = 'renter' | 'owner';
 
 /** Under `deals`: private, dropped on sign-out, and refreshed with every deal step. */
-export const offerKeys = {
+const offerKeys = {
   mine: (role: OfferRole) => [...dealKeys.all, 'offers', role] as const,
 };
 

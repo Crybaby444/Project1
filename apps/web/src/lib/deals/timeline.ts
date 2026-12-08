@@ -5,7 +5,7 @@ import type { BookingHistoryItem, BookingStatus, BookingView } from '@yoyo/share
  * on and what comes next"). A pure function of the deal and its journal; the rules themselves stay in
  * @yoyo/domain, this only reads where the deal is.
  */
-export type StepKey =
+type StepKey =
   | 'request'
   | 'answer'
   | 'sign'
@@ -24,7 +24,7 @@ export type StepKey =
  */
 export type StepState = 'done' | 'current' | 'upcoming' | 'stopped' | 'skipped';
 
-export interface TimelineStep {
+interface TimelineStep {
   key: StepKey;
   state: StepState;
   /** When the step was done (or stopped), when known. */

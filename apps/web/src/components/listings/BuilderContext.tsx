@@ -7,7 +7,7 @@ import { findCategory } from '@/lib/listings/categories';
 import { checkListing, type BuilderStep, type Check } from '@/lib/listings/listing-checks';
 import type { ListingDraft } from '@/lib/listings/use-listing-draft';
 
-export type Builder = {
+type Builder = {
   draft: ListingDraft;
   categories: CategoryNode[];
   /** The chosen category (a top-level one until a subcategory is picked). */

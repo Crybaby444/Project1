@@ -1,14 +1,10 @@
 import type { ReactNode } from 'react';
-import type { PlacedSticker } from '@/components/decor/StickerCluster';
 import { LetterRise } from '@/components/motion/LetterRise';
 import { displayFit } from '@/lib/display-fit';
 
 type PageBannerProps = {
   title: string;
   lead?: ReactNode;
-  stickers?: PlacedSticker[];
-  /** The ribbon belongs to loud banners only; documents (terms, privacy) stay calm. */
-  ribbon?: boolean;
   children?: ReactNode;
 };
 
@@ -17,8 +13,6 @@ type PageBannerProps = {
  * type scale (a reading page opens like a cover), a lead, and what belongs to the document (its date), on the
  * centre axis like every other page's head (owner, 2026-11-29).
  */
-// `stickers` and `ribbon` are still accepted from callers; v16 draws neither (the inflatable ribbon
-// and the stickers belonged to the retired sticker book).
 export function PageBanner({ title, lead, children }: PageBannerProps) {
   return (
     <header className="bg-canvas border-ink/15 relative overflow-x-clip border-b">

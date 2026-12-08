@@ -351,7 +351,6 @@
   "booking": {
     "title": "Book {item}",
     "pageTitle": "Book this item",
-    "back": "Back",
     "from": "From {name}",
     "where": "{district}, {city}",
     "perDay": "{price} a day",
@@ -361,7 +360,6 @@
     "pickStart": "Pick the first day",
     "pickEnd": "Now pick the last day",
     "picked": "{period} · {days, plural, one {# day} other {# days}}",
-    "clear": "Choose other days",
     "taken": "taken",
     "past": "not available",
     "first": "first day",
@@ -458,7 +456,6 @@
     "number": "Card number",
     "expiry": "Expiry (MM / YY)",
     "cvc": "CVC",
-    "cvcHint": "3 digits on the back, 4 on the front for American Express.",
     "holder": "Name on the card",
     "pay": "Pay {amount}",
     "paying": "Paying…",
@@ -540,7 +537,6 @@
     "BOOKING_PARTIAL_REFUND": "Partly refunded"
   },
   "reviews": {
-    "title": "Reviews",
     "stars": "{rating} of 5",
     "count": "{count, plural, one {# review} other {# reviews}}",
     "role": {
@@ -577,7 +573,6 @@
   },
   "chat": {
     "title": "Messages",
-    "menu": "Messages",
     "unread": "{count, plural, one {# unread} other {# unread}}",
     "listLabel": "Conversations",
     "emptyTitle": "No conversations yet",
@@ -602,7 +597,6 @@
     "yesterday": "Yesterday",
     "noMessages": "Say hello and ask what you need to know.",
     "messageOwner": "Message the owner",
-    "messageRenter": "Message the renter",
     "hint": "Keep payments on Yoyo: the deposit protects only deals paid here.",
     "system": {
       "REQUESTED": "Booking requested",

@@ -1,5 +1,5 @@
 /** One entry of Next.js `redirects()`. */
-export interface HostRedirect {
+interface HostRedirect {
   source: string;
   has: { type: 'host'; value: string }[];
   destination: string;

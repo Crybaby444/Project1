@@ -19,7 +19,7 @@ import { DealCover } from './DealView';
  * how long it stays open, and the one-click answers (spec §4.6): the owner accepts or declines, the renter
  * books an accepted one or takes back one still waiting.
  */
-export function OfferCard({ offer, role, flat = false }: { offer: OfferView; role: OfferRole; flat?: boolean }) {
+function OfferCard({ offer, role, flat = false }: { offer: OfferView; role: OfferRole; flat?: boolean }) {
   const t = useTranslations('offers');
   const locale = useLocale();
   const money = useMoney();

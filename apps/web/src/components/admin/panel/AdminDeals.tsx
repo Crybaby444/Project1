@@ -10,7 +10,7 @@ import { formatPeriod } from '@/lib/deals/dates';
 import { useMoney } from '@/lib/deals/money';
 import { AdminEmpty, AdminPageHeader, AdminSelect, Pager, TABLE_CLASS, TD, TH } from './parts';
 
-export type DealsView = { disputed: boolean; status?: BookingStatus; page: number };
+type DealsView = { disputed: boolean; status?: BookingStatus; page: number };
 
 /**
  * Every deal, 50 a page, newest first; "Disputes" shows those waiting for a decision, the longest

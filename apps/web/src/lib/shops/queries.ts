@@ -5,7 +5,7 @@ import type { ShopInput } from '@yoyo/shared';
 import { unwrap } from '@/lib/session/api-error';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
 
-export const shopKeys = {
+const shopKeys = {
   ofUser: (userId: string) => ['shops', 'user', userId] as const,
   one: (id: string) => ['shops', 'one', id] as const,
   mine: ['shops', 'mine'] as const,

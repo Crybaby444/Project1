@@ -5,8 +5,6 @@ import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { SuggestionList, suggestionKey, useSuggestions } from './suggestions';
 
-export { SUGGEST_DELAY_MS } from './suggestions';
-
 /**
  * The catalog's search box with suggestions (WAI-ARIA 1.2 combobox, list autocomplete): categories by
  * their name in any language and items by title, 200 ms after the last key, each new request

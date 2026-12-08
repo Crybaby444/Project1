@@ -1,7 +1,7 @@
 import { ApiErrorBodySchema, type ErrorCode } from '@yoyo/shared';
 
 /** `NETWORK`: the API could not be reached at all (offline, DNS, CORS, aborted). */
-export type ApiErrorCode = ErrorCode | 'NETWORK';
+type ApiErrorCode = ErrorCode | 'NETWORK';
 
 /**
  * A failed API call as the screens see it. The UI picks its text from `errors.<code>`;

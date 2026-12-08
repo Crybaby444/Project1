@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { notificationHref, useMarkNotificationRead, useNotifications } from '@/lib/notifications/queries';
 
 /** A notification in the reader's language; an event the site does not know yet gets a plain line. */
-export function useNotificationText() {
+function useNotificationText() {
   const t = useTranslations('notifications');
   return (n: Notification) => {
     const key = `event.${n.kind}.${n.event}`;
