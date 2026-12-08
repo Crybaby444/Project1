@@ -7,6 +7,10 @@ pnpm-lock.yaml
 apps/api/openapi.json
 packages/api-client/src/schema.d.ts
 
+# Prisma client, generated on install (gitignored in apps/api, which Prettier does not read)
+apps/api/src/generated/
+apps/api/.uploads/
+
 # Database migrations: applied history, never rewritten
 apps/api/prisma/migrations/
 
