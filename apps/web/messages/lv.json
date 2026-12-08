@@ -4,8 +4,7 @@
     "description": "Nomājiet to, kas vajadzīgs, no cilvēkiem tuvumā, un iznomājiet to, ko lietojat reti. Sarakstieties, parakstiet līgumu un maksājiet ar aizsargātu drošības naudu Yoyo."
   },
   "home": {
-    "tagline": "Īrējiet no cilvēkiem sev apkārt, tik ilgi, cik vajag.",
-    "lead": "Nomājiet to, kas vajadzīgs, no cilvēkiem tuvumā. Iznomājiet to, ko lietojat reti. Tas vienmēr atgriežas, gluži kā jojo."
+    "tagline": "Īrējiet no cilvēkiem sev apkārt, tik ilgi, cik vajag."
   },
   "language": {
     "label": "Valoda",
@@ -151,9 +150,7 @@
     "signOut": "Iziet",
     "signedOut": "Sesija ir beigta.",
     "lendItem": "Izīrēt lietu",
-    "myListings": "Manas lietas",
     "moderation": "Administrēšana",
-    "favorites": "Izlase",
     "catalog": {
       "button": "Katalogs",
       "label": "Kataloga kategorijas",
@@ -161,8 +158,6 @@
       "search": "Meklēt",
       "more": "Vēl {count} kategorijā {name}"
     },
-    "following": "Sekoju",
-    "shops": "Mani veikali",
     "messages": "Ziņas",
     "messagesUnread": "Ziņas, nelasītas: {count}"
   },
@@ -239,7 +234,6 @@
   },
   "auth": {
     "fields": {
-      "name": "Vārds",
       "email": "E-pasts",
       "password": "Parole",
       "newPassword": "Jaunā parole",
@@ -273,7 +267,6 @@
     "register": {
       "title": "Reģistrēties",
       "subtitle": "Nomājiet vajadzīgo no cilvēkiem tuvumā un iznomājiet to, ko lietojat reti.",
-      "nameHint": "To redzēs cilvēki, ar kuriem nomāsieties.",
       "passwordHint": "Vismaz 8 rakstzīmes. Labi der daži vārdi pēc kārtas.",
       "submit": "Izveidot kontu",
       "haveAccount": "Jau ir konts?",
@@ -656,8 +649,7 @@
       "leftStep": "{step}: {count, plural, zero {# lauki} one {# lauks} other {# lauki}}",
       "ready": "Viss pārbaudei vajadzīgais ir aizpildīts.",
       "send": "Nosūtīt pārbaudei",
-      "sent": "Nosūtīts pārbaudei. Mēs jums uzrakstīsim.",
-      "notNow": "Jau tiek pārbaudīts."
+      "sent": "Nosūtīts pārbaudei. Mēs jums uzrakstīsim."
     },
     "saveDraft": "Saglabāt melnrakstu un iziet",
     "restored": "Atradām izmaiņas no jūsu pēdējā apmeklējuma, kas vēl nebija saglabātas, un saglabājām tās tagad."
@@ -682,7 +674,6 @@
   "myListings": {
     "title": "Manas lietas",
     "lend": "Izīrēt lietu",
-    "filters": "Rādīt",
     "filter": {
       "ALL": "Visi",
       "DRAFT": "Melnraksti",
@@ -694,7 +685,6 @@
     },
     "emptyTitle": "Vēl nav ko izīrēt",
     "emptyBody": "Pievienojiet pirmo lietu, ko reti lietojat. Tas aizņem dažas minūtes un saglabājas pa ceļam.",
-    "emptyFilter": "Te pagaidām nekā nav.",
     "untitled": "Bez nosaukuma",
     "noPhoto": "Vēl nav foto",
     "perDay": "{price} dienā",
@@ -857,7 +847,6 @@
     "filters": {
       "title": "Filtri",
       "button": "Filtri",
-      "buttonCount": "Filtri · {count}",
       "show": "{count, plural, =0 {Nav ko rādīt} zero {Rādīt # lietas} one {Rādīt # lietu} other {Rādīt # lietas}}",
       "price": "Cena dienā",
       "priceFrom": "No",
@@ -868,8 +857,6 @@
       "datesHint": "Izvēlieties pirmo un pēdējo dienu.",
       "clearDates": "Notīrīt datumus",
       "district": "Apkaime",
-      "anyDistrict": "Jebkura apkaime",
-      "pickDates": "Izvēlēties datumus",
       "city": "Pilsēta",
       "short": {
         "price": "Cena",
@@ -897,7 +884,6 @@
       "body": "Pamēģiniet meklēt plašāk:",
       "tipDates": "izvēlieties citus datumus vai notīriet tos",
       "tipPrice": "paplašiniet cenu robežas",
-      "tipDistrict": "meklējiet visās apkaimēs",
       "tipText": "lietojiet īsāku vai vispārīgāku vārdu",
       "reset": "Atiestatīt filtrus",
       "allCategories": "Visas kategorijas",
@@ -916,7 +902,6 @@
     },
     "inCategory": "{count, plural, =0 {Vēl nav lietu} zero {# lietu} one {# lieta} other {# lietas}}",
     "fresh": "Jaunākais katalogā",
-    "freshAll": "Skatīt visu",
     "freshInstead": "Pa to laiku apskatiet jaunāko katalogā",
     "allCategories": "Visas kategorijas",
     "recent": {
@@ -944,18 +929,12 @@
     "selected": "izvēlēts"
   },
   "favorites": {
-    "title": "Izlase",
     "add": "Pievienot “{title}” izlasei",
     "remove": "Izņemt “{title}” no izlases",
     "addShort": "Saglabāt",
     "removeShort": "Saglabāts",
     "addFailed": "Neizdevās pievienot izlasei.",
-    "removeFailed": "Neizdevās izņemt no izlases.",
-    "loadFailed": "Jūsu izlase neielādējās.",
-    "retry": "Mēģināt vēlreiz",
-    "emptyTitle": "Izlasē vēl nekā nav",
-    "emptyBody": "Pieskarieties sirsniņai pie jebkuras lietas, lai to saglabātu šeit.",
-    "browse": "Apskatīt katalogu"
+    "removeFailed": "Neizdevās izņemt no izlases."
   },
   "item": {
     "untitled": "Lieta bez nosaukuma",
@@ -1004,7 +983,6 @@
       "deals": "{count, plural, =0 {Vēl nav darījumu} zero {# darījumi} one {# darījums} other {# darījumi}}",
       "items": "{count, plural, zero {# lietas} one {# lieta} other {# lietas}}",
       "noReviews": "Vēl nav atsauksmju.",
-      "rating": "Vērtējums {rating} no 5",
       "profile": "Vairāk no {name}",
       "answers": {
         "hour": "Parasti atbild stundas laikā",
@@ -1033,7 +1011,6 @@
     "metaTitle": "{title} nomai: {place}",
     "metaTitleNoPlace": "{title} nomai",
     "demo": {
-      "badge": "Piemērs",
       "title": "Sludinājuma piemērs",
       "body": "Tā izskatās sludinājums Yoyo. To nevar nomāt: īstās lietas ir katalogā, un jūsējā tur var būt pēc dažām minūtēm.",
       "browse": "Skatīt īstās lietas",
@@ -1075,7 +1052,6 @@
     "hero": {
       "cover": "{name} profils",
       "rating": "Vērtējums",
-      "noRating": "Vēl nav vērtējuma",
       "memberSince": "Yoyo kopš {since}"
     },
     "myItems": "Manas lietas",
@@ -1141,13 +1117,7 @@
     "write": "Rakstīt ziņu"
   },
   "identity": {
-    "birthDate": "Dzimšanas datums",
-    "day": "Diena",
-    "month": "Mēnesis",
     "year": "Gads",
-    "dayPlaceholder": "DD",
-    "yearPlaceholder": "GGGG",
-    "birthHint": "Yoyo ir cilvēkiem no 18 gadu vecuma. Citi to neredz.",
     "usernameFree": "@{username} ir brīvs",
     "usernameTaken": "Šis lietotājvārds ir aizņemts",
     "complete": "Pabeidziet profilu, lai nomātu un iznomātu: apstipriniet, ka jums ir 18+, un piekrītiet datu apstrādei.",
@@ -1169,7 +1139,6 @@
     "seeProfile": "Mans profils",
     "create": "Jauns veikals",
     "noShops": "Veikalu vēl nav",
-    "noShopsBody": "Izveidojiet vienu un ielieciet tajā savas lietas.",
     "edit": "Labot",
     "editTitle": "Labot “{name}”",
     "name": "Nosaukums",
@@ -1191,22 +1160,11 @@
     "save": "Saglabāt"
   },
   "nav": {
-    "categories": "Kategorijas",
-    "allIn": "Visas {count} šajā kategorijā",
-    "all": "Skatīt visu",
     "whatIsYoyo": "Kas ir Yoyo",
-    "howItWorks": "Kā tas strādā",
-    "faq": "Jautājumi",
-    "menu": "Izvēlne",
-    "close": "Aizvērt izvēlni",
-    "allCategories": "Visas kategorijas",
-    "more": "+{count} vēl",
     "catalog": "Katalogs",
     "home": "Sākums",
     "homeLabel": "Yoyo, sākumlapa",
     "main": "Galvenā",
-    "allCategoriesPage": "Visas kategorijas vienā lapā",
-    "newest": "Jaunās lietas",
     "you": "Jūs",
     "tabs": "Ātrās cilnes",
     "search": "Meklēt Yoyo",
@@ -1228,12 +1186,7 @@
     },
     "fresh": {
       "title": "Tikko pievienots",
-      "all": "Skatīt visus jaunumus",
-      "spot": {
-        "title": "Šeit varētu būt jūsu lieta",
-        "body": "Urbis, telts, projektors. Ielieciet to dažās minūtēs ar savu cenu un dienām.",
-        "cta": "Izīrēt lietu"
-      }
+      "all": "Skatīt visus jaunumus"
     },
     "lend": {
       "title": "Jūsu lietas var pelnīt",
@@ -1242,15 +1195,7 @@
       "daysValue": "{count, plural, zero {# dienu} one {# diena} other {# dienas}}",
       "month": "Mēnesī varētu nopelnīt",
       "note": "Jūs paturat visu nomas maksu; servisa maksu maksā nomnieks.",
-      "examples": "Piemēram",
-      "year": "Gadā",
-      "example": {
-        "drill": "Urbjmašīna",
-        "tent": "Telts",
-        "projector": "Projektors",
-        "bike": "Velosipēds",
-        "camera": "Kamera"
-      }
+      "year": "Gadā"
     },
     "trust": {
       "label": "Kāpēc tas ir droši",
@@ -1271,18 +1216,6 @@
         "body": "Tikai no pabeigtiem darījumiem."
       }
     },
-    "faq": {
-      "title": "Pirms pirmā darījuma",
-      "all": "Visi jautājumi un atbildes"
-    },
-    "forYou": {
-      "personal": "Jums",
-      "popular": "Populārākais tagad"
-    },
-    "shelf": {
-      "title": "Kategorijas",
-      "all": "Visas kategorijas"
-    },
     "start": {
       "label": "Kā sākt",
       "rent": {
@@ -1299,13 +1232,6 @@
   },
   "mySpace": {
     "label": "Mans profils",
-    "public": "Skatīt manu publisko profilu",
-    "tabs": {
-      "lending": "Manas lietas",
-      "favorites": "Izlase",
-      "following": "Sekoju",
-      "shops": "Mani veikali"
-    },
     "menu": "Mans profils"
   },
   "country": {

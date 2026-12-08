@@ -351,7 +351,6 @@
   "booking": {
     "title": "Забронировать: {item}",
     "pageTitle": "Забронировать вещь",
-    "back": "Назад",
     "from": "Владелец: {name}",
     "where": "{district}, {city}",
     "perDay": "{price} в день",
@@ -361,7 +360,6 @@
     "pickStart": "Выберите первый день",
     "pickEnd": "Теперь выберите последний день",
     "picked": "{period} · {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
-    "clear": "Выбрать другие дни",
     "taken": "занято",
     "past": "недоступно",
     "first": "первый день",
@@ -458,7 +456,6 @@
     "number": "Номер карты",
     "expiry": "Срок (ММ / ГГ)",
     "cvc": "CVC",
-    "cvcHint": "3 цифры на обороте, у American Express — 4 на лицевой стороне.",
     "holder": "Имя на карте",
     "pay": "Оплатить {amount}",
     "paying": "Оплачиваем…",
@@ -540,7 +537,6 @@
     "BOOKING_PARTIAL_REFUND": "Частичный возврат"
   },
   "reviews": {
-    "title": "Отзывы",
     "stars": "{rating} из 5",
     "count": "{count, plural, one {# отзыв} few {# отзыва} many {# отзывов} other {# отзыва}}",
     "role": {
@@ -577,7 +573,6 @@
   },
   "chat": {
     "title": "Сообщения",
-    "menu": "Сообщения",
     "unread": "{count, plural, one {# непрочитанное} few {# непрочитанных} many {# непрочитанных} other {# непрочитанного}}",
     "listLabel": "Разговоры",
     "emptyTitle": "Разговоров пока нет",
@@ -602,7 +597,6 @@
     "yesterday": "Вчера",
     "noMessages": "Поздоровайтесь и спросите, что хотите узнать.",
     "messageOwner": "Написать владельцу",
-    "messageRenter": "Написать арендатору",
     "hint": "Платите через Yoyo: залог защищает только сделки, оплаченные здесь.",
     "system": {
       "REQUESTED": "Отправлен запрос на аренду",

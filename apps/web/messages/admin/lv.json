@@ -2,7 +2,6 @@
   "admin": {
     "brand": "Administrēšana",
     "navLabel": "Administrēšanas panelis",
-    "toSite": "Atpakaļ uz vietni",
     "menu": "Izvēlne",
     "nav": {
       "overview": "Pārskats",
@@ -56,7 +55,6 @@
       "wallets": "Makos",
       "ledgerOk": "Grāmatvedība sakrīt",
       "ledgerBad": "Virsgrāmatas pārbaude atrada problēmu",
-      "ledgerOpen": "Atvērt naudas lapu",
       "chart": "Pēdējās 14 dienas",
       "chartUsers": "Jauni lietotāji",
       "chartDeals": "Jauni darījumi",
@@ -326,7 +324,6 @@
       "default": "Noklusējums {value}",
       "changed": "Mainīts",
       "reset": "Atjaunot noklusējumu",
-      "unsaved": "Nesaglabātas izmaiņas",
       "group": {
         "fees": "Maksa",
         "deals": "Darījuma termiņi",

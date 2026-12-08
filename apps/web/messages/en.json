@@ -4,8 +4,7 @@
     "description": "Rent what you need from people nearby and lend out what you rarely use. Chat, sign and pay with a protected deposit on Yoyo."
   },
   "home": {
-    "tagline": "Rent from the people around you, for as long as you need.",
-    "lead": "Rent what you need from people nearby. Lend what you rarely use. It always comes back, like a yo-yo."
+    "tagline": "Rent from the people around you, for as long as you need."
   },
   "language": {
     "label": "Language",
@@ -151,9 +150,7 @@
     "signOut": "Sign out",
     "signedOut": "You are signed out.",
     "lendItem": "Lend an item",
-    "myListings": "My items",
     "moderation": "Admin panel",
-    "favorites": "Favourites",
     "catalog": {
       "button": "Catalog",
       "label": "Catalog categories",
@@ -161,8 +158,6 @@
       "search": "Search",
       "more": "{count} more in {name}"
     },
-    "following": "Following",
-    "shops": "My shops",
     "messages": "Messages",
     "messagesUnread": "Messages, {count} unread"
   },
@@ -239,7 +234,6 @@
   },
   "auth": {
     "fields": {
-      "name": "Name",
       "email": "Email",
       "password": "Password",
       "newPassword": "New password",
@@ -273,7 +267,6 @@
     "register": {
       "title": "Sign up",
       "subtitle": "Rent what you need from people nearby, and lend what you rarely use.",
-      "nameHint": "People you rent with will see it.",
       "passwordHint": "At least 8 characters. A few words in a row work well.",
       "submit": "Create account",
       "haveAccount": "Already have an account?",
@@ -656,8 +649,7 @@
       "leftStep": "{step}: {count, plural, one {# field} other {# fields}}",
       "ready": "Everything review needs is filled in.",
       "send": "Send for review",
-      "sent": "Sent for review. We will email you.",
-      "notNow": "Already in review."
+      "sent": "Sent for review. We will email you."
     },
     "saveDraft": "Save draft and exit",
     "restored": "We found changes from your last visit that had not been saved yet, and saved them now."
@@ -682,7 +674,6 @@
   "myListings": {
     "title": "My items",
     "lend": "Lend an item",
-    "filters": "Show",
     "filter": {
       "ALL": "All",
       "DRAFT": "Drafts",
@@ -694,7 +685,6 @@
     },
     "emptyTitle": "Nothing to lend yet",
     "emptyBody": "Add the first thing you rarely use. It takes a few minutes, and it saves as you go.",
-    "emptyFilter": "Nothing here right now.",
     "untitled": "Untitled",
     "noPhoto": "No photo yet",
     "perDay": "{price} a day",
@@ -857,7 +847,6 @@
     "filters": {
       "title": "Filters",
       "button": "Filters",
-      "buttonCount": "Filters · {count}",
       "show": "{count, plural, =0 {Nothing to show} one {Show # item} other {Show # items}}",
       "price": "Price a day",
       "priceFrom": "From",
@@ -868,8 +857,6 @@
       "datesHint": "Pick the first and the last day.",
       "clearDates": "Clear the dates",
       "district": "District",
-      "anyDistrict": "Any district",
-      "pickDates": "Choose dates",
       "city": "City",
       "short": {
         "price": "Price",
@@ -897,7 +884,6 @@
       "body": "Try loosening the search:",
       "tipDates": "pick other dates or clear them",
       "tipPrice": "widen the price range",
-      "tipDistrict": "look in every district",
       "tipText": "use a shorter or more general word",
       "reset": "Reset the filters",
       "allCategories": "All categories",
@@ -916,7 +902,6 @@
     },
     "inCategory": "{count, plural, =0 {No items yet} one {# item} other {# items}}",
     "fresh": "New in the catalog",
-    "freshAll": "See all",
     "freshInstead": "Meanwhile, here is what is new",
     "allCategories": "All categories",
     "recent": {
@@ -944,18 +929,12 @@
     "selected": "chosen"
   },
   "favorites": {
-    "title": "Favourites",
     "add": "Add “{title}” to favourites",
     "remove": "Remove “{title}” from favourites",
     "addShort": "Save",
     "removeShort": "Saved",
     "addFailed": "Could not add it to favourites.",
-    "removeFailed": "Could not remove it from favourites.",
-    "loadFailed": "Your favourites did not load.",
-    "retry": "Try again",
-    "emptyTitle": "No favourites yet",
-    "emptyBody": "Tap the heart on any item to keep it here for later.",
-    "browse": "Browse the catalog"
+    "removeFailed": "Could not remove it from favourites."
   },
   "item": {
     "untitled": "Untitled item",
@@ -1004,7 +983,6 @@
       "deals": "{count, plural, =0 {No deals yet} one {# deal} other {# deals}}",
       "items": "{count, plural, one {# item} other {# items}}",
       "noReviews": "No reviews yet.",
-      "rating": "Rated {rating} of 5",
       "profile": "More from {name}",
       "answers": {
         "hour": "Usually answers within an hour",
@@ -1033,7 +1011,6 @@
     "metaTitle": "{title} for rent in {place}",
     "metaTitleNoPlace": "{title} for rent",
     "demo": {
-      "badge": "Example",
       "title": "An example listing",
       "body": "This is how a listing on Yoyo looks. It is not for rent: real items are in the catalog, and yours can be there in a few minutes.",
       "browse": "See real items",
@@ -1075,7 +1052,6 @@
     "hero": {
       "cover": "Profile of {name}",
       "rating": "Rating",
-      "noRating": "No rating yet",
       "memberSince": "On Yoyo since {since}"
     },
     "myItems": "My items",
@@ -1141,13 +1117,7 @@
     "write": "Write a message"
   },
   "identity": {
-    "birthDate": "Date of birth",
-    "day": "Day",
-    "month": "Month",
     "year": "Year",
-    "dayPlaceholder": "DD",
-    "yearPlaceholder": "YYYY",
-    "birthHint": "Yoyo is for people aged 18 and over. Other people don’t see it.",
     "usernameFree": "@{username} is free",
     "usernameTaken": "This username is taken",
     "complete": "Finish your profile to rent and lend: confirm you are 18+ and agree to the processing of your data.",
@@ -1169,7 +1139,6 @@
     "seeProfile": "My profile",
     "create": "New shop",
     "noShops": "No shops yet",
-    "noShopsBody": "Make one and put your items in it.",
     "edit": "Edit",
     "editTitle": "Edit “{name}”",
     "name": "Name",
@@ -1191,22 +1160,11 @@
     "save": "Save"
   },
   "nav": {
-    "categories": "Categories",
-    "allIn": "All {count} in this category",
-    "all": "See all",
     "whatIsYoyo": "What is Yoyo",
-    "howItWorks": "How it works",
-    "faq": "Questions",
-    "menu": "Menu",
-    "close": "Close the menu",
-    "allCategories": "All categories",
-    "more": "+{count} more",
     "catalog": "Catalog",
     "home": "Home",
     "homeLabel": "Yoyo, the home page",
     "main": "Main",
-    "allCategoriesPage": "All categories on one page",
-    "newest": "New items",
     "you": "You",
     "tabs": "Quick tabs",
     "search": "Search Yoyo",
@@ -1228,12 +1186,7 @@
     },
     "fresh": {
       "title": "Just added",
-      "all": "See everything new",
-      "spot": {
-        "title": "Your thing could be here",
-        "body": "The drill, the tent, the projector. List it in a few minutes, with your price and your days.",
-        "cta": "Lend an item"
-      }
+      "all": "See everything new"
     },
     "lend": {
       "title": "Your things can earn",
@@ -1242,15 +1195,7 @@
       "daysValue": "{count, plural, one {# day} other {# days}}",
       "month": "A month could bring",
       "note": "You keep the whole rent; the service fee is paid by the renter.",
-      "examples": "For example",
-      "year": "A year",
-      "example": {
-        "drill": "Drill",
-        "tent": "Tent",
-        "projector": "Projector",
-        "bike": "Bike",
-        "camera": "Camera"
-      }
+      "year": "A year"
     },
     "trust": {
       "label": "Why it is safe",
@@ -1271,18 +1216,6 @@
         "body": "Only from finished deals."
       }
     },
-    "faq": {
-      "title": "Before your first deal",
-      "all": "All questions and answers"
-    },
-    "forYou": {
-      "personal": "For you",
-      "popular": "Popular now"
-    },
-    "shelf": {
-      "title": "Categories",
-      "all": "All categories"
-    },
     "start": {
       "label": "Get started",
       "rent": {
@@ -1299,13 +1232,6 @@
   },
   "mySpace": {
     "label": "My profile",
-    "public": "View my public profile",
-    "tabs": {
-      "lending": "My items",
-      "favorites": "Favourites",
-      "following": "Following",
-      "shops": "My shops"
-    },
     "menu": "My profile"
   },
   "country": {

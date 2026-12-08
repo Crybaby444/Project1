@@ -351,7 +351,6 @@
   "booking": {
     "title": "Rezervēt: {item}",
     "pageTitle": "Rezervēt šo lietu",
-    "back": "Atpakaļ",
     "from": "Īpašnieks: {name}",
     "where": "{district}, {city}",
     "perDay": "{price} dienā",
@@ -361,7 +360,6 @@
     "pickStart": "Izvēlieties pirmo dienu",
     "pickEnd": "Tagad izvēlieties pēdējo dienu",
     "picked": "{period} · {days, plural, zero {# dienas} one {# diena} other {# dienas}}",
-    "clear": "Izvēlēties citas dienas",
     "taken": "aizņemts",
     "past": "nav pieejams",
     "first": "pirmā diena",
@@ -458,7 +456,6 @@
     "number": "Kartes numurs",
     "expiry": "Derīga līdz (MM / GG)",
     "cvc": "CVC",
-    "cvcHint": "3 cipari aizmugurē, American Express — 4 priekšpusē.",
     "holder": "Vārds uz kartes",
     "pay": "Maksāt {amount}",
     "paying": "Maksājam…",
@@ -540,7 +537,6 @@
     "BOOKING_PARTIAL_REFUND": "Daļēji atmaksāts"
   },
   "reviews": {
-    "title": "Atsauksmes",
     "stars": "{rating} no 5",
     "count": "{count, plural, zero {# atsauksmju} one {# atsauksme} other {# atsauksmes}}",
     "role": {
@@ -577,7 +573,6 @@
   },
   "chat": {
     "title": "Ziņas",
-    "menu": "Ziņas",
     "unread": "{count, plural, zero {# nelasītu} one {# nelasīta} other {# nelasītas}}",
     "listLabel": "Sarunas",
     "emptyTitle": "Sarunu vēl nav",
@@ -602,7 +597,6 @@
     "yesterday": "Vakar",
     "noMessages": "Sasveicinieties un pajautājiet, ko vēlaties uzzināt.",
     "messageOwner": "Rakstīt īpašniekam",
-    "messageRenter": "Rakstīt īrniekam",
     "hint": "Maksājiet caur Yoyo: drošības nauda aizsargā tikai šeit apmaksātus darījumus.",
     "system": {
       "REQUESTED": "Nomas pieprasījums nosūtīts",

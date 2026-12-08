@@ -5,8 +5,7 @@
       "description": "Nomājiet lietas uz dienu vai nedēļu no cilvēkiem tuvumā un nopelniet ar to, ko lietojat reti. Līgums pirms maksājuma un depozīts, kas atgriežas."
     },
     "howItWorks": {
-      "title": "Kā notiek noma",
-      "description": "Soli pa solim abām pusēm: kā Yoyo nomāt lietu, kā izīrēt savējo un kas notiek ar depozītu."
+      "title": "Kā notiek noma"
     },
     "faq": {
       "title": "Jautājumi un atbildes",
@@ -32,8 +31,6 @@
   "footer": {
     "tagline": "Paņemiet, izmantojiet, atdodiet. Lietas atgriežas kā jojo.",
     "pagesLabel": "Vietnes lapas",
-    "service": "Yoyo",
-    "documents": "Dokumenti",
     "links": {
       "catalog": "Katalogs",
       "whatIsYoyo": "Kas ir Yoyo",
@@ -42,21 +39,12 @@
       "privacy": "Privātuma politika",
       "cookies": "Sīkdatnes"
     },
-    "contact": "Rakstiet mums",
-    "contactLead": "Jautājumi, idejas vai problēma ar darījumu: mēs izlasām katru vēstuli.",
-    "settings": "Jūsu iestatījumi",
     "languageLabel": "Vietnes valoda",
     "copyright": "© {year} Yoyo. Noma starp cilvēkiem Baltijā."
   },
   "landing": {
-    "ctaSignUp": "Izveidot kontu",
-    "ctaListItem": "Izīrēt lietu",
-    "ctaHowItWorks": "Kā tas strādā",
     "hero": {
-      "line": "Īrējiet no cilvēkiem tuvumā. Izīrējiet to, ko lietojat reti. Viss atgriežas.",
-      "find": "Atrast lietu",
-      "lend": "Izīrēt lietu",
-      "scroll": "Ritini"
+      "line": "Īrējiet no cilvēkiem tuvumā. Izīrējiet to, ko lietojat reti. Viss atgriežas."
     },
     "night": {
       "rent": "Paņemiet",
@@ -67,25 +55,7 @@
     },
     "what": {
       "label": "Kas ir Yoyo",
-      "statement": "Yoyo ir tirgus starp cilvēkiem. Paņemiet, kas vajag, tik ilgi, cik vajag, izīrējiet to, ko lietojat reti, un viss atrod ceļu atpakaļ.",
-      "steps": {
-        "find": {
-          "title": "Atrodiet tuvumā",
-          "body": "Meklējiet katalogā vai kartē. Katru sludinājumu pirms publicēšanas pārbauda cilvēks."
-        },
-        "book": {
-          "title": "Izvēlieties dienas",
-          "body": "Nosūtiet pieprasījumu. Kad īpašnieks piekrīt, līgumu vispirms parakstāt jūs, tad īpašnieks. Tikai tad maksājat."
-        },
-        "meet": {
-          "title": "Satiecieties un pārbaudiet",
-          "body": "Nododiet lietu ar fotogrāfijām darījuma čatā, lai abas puses redz, kādā stāvoklī tā aizgāja."
-        },
-        "back": {
-          "title": "Atnesiet atpakaļ",
-          "body": "Īpašnieks to pārbauda, un depozīts atgriežas pie jums. Kā jojo."
-        }
-      }
+      "statement": "Yoyo ir tirgus starp cilvēkiem. Paņemiet, kas vajag, tik ilgi, cik vajag, izīrējiet to, ko lietojat reti, un viss atrod ceļu atpakaļ."
     },
     "finale": {
       "line1": "Tas vienmēr",
