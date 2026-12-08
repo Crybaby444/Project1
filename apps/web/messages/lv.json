@@ -128,7 +128,10 @@
       "statNeighbours": "kaimiņi aizdod",
       "statDays": "īres dienas šomēnes",
       "sampleNote": "Parauga skaitļi."
-    }
+    },
+    "mascots": "Personāži",
+    "mascotsIntro": "Jo-jo varonis un dzīvās uzlīmes, katrs katrā noskaņojumā. To acis seko kursoram; noklikšķini, un tas palēksies.",
+    "emptyStates": "Tukšie stāvokļi"
   },
   "marquee": {
     "pause": "Apturēt skrejošo tekstu",
@@ -661,7 +664,33 @@
     "view": "Skatīt",
     "loadFailed": "Neizdevās ielādēt tavas lietas.",
     "retry": "Mēģināt vēlreiz",
-    "count": "{count, plural, zero {# lietas} one {# lieta} other {# lietas}}"
+    "count": "{count, plural, zero {# lietas} one {# lieta} other {# lietas}}",
+    "emptyStatus": {
+      "DRAFT": {
+        "title": "Melnrakstu nav",
+        "body": "Sludinājums, ko sāc, bet vēl nenosūti, gaida šeit. Tas saglabājas, kamēr raksti."
+      },
+      "PENDING_REVIEW": {
+        "title": "Nekas netiek pārbaudīts",
+        "body": "Nosūtītie sludinājumi gaida šeit, līdz cilvēks tos pārbauda."
+      },
+      "PUBLISHED": {
+        "title": "Vēl nekas nav publicēts",
+        "body": "Kad sludinājums iztur pārbaudi, tas tiek publicēts un parādās šeit."
+      },
+      "REJECTED": {
+        "title": "Nekas nav noraidīts",
+        "body": "Neviens tavs sludinājums nav noraidīts. Ja tā notiks, šeit redzēsi iemeslu un varēsi to izlabot."
+      },
+      "HIDDEN": {
+        "title": "Nekas nav paslēpts",
+        "body": "Paslēp sludinājumu, lai to uz laiku apturētu. Tas gaidīs šeit, līdz to atkal parādīsi."
+      },
+      "ARCHIVED": {
+        "title": "Nekas nav dzēsts",
+        "body": "Dzēstie sludinājumi paliek šeit tavai uzskaitei."
+      }
+    }
   },
   "moderation": {
     "title": "Moderācija",
@@ -929,6 +958,7 @@
     "reviews": "Atsauksmes",
     "noItems": "{name} pašlaik neko neiznomā.",
     "noReviewsTitle": "Vēl nav atsauksmju",
-    "noReviewsBody": "Atsauksmes parādās šeit pēc pabeigtiem darījumiem."
+    "noReviewsBody": "Atsauksmes parādās šeit pēc pabeigtiem darījumiem.",
+    "noItemsTitle": "Pagaidām tukšs plaukts"
   }
 }

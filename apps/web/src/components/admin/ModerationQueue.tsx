@@ -6,7 +6,7 @@ import { ADMIN_LISTINGS_PAGE_SIZE, type AdminListing } from '@yoyo/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { Sticker } from '@/components/ui/Sticker';
+import { EmptyState } from '@/components/mascots/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 import { useErrorText } from '@/lib/forms/error-text';
 import { Link } from '@/i18n/navigation';
@@ -158,11 +158,9 @@ export function ModerationQueue({ page, queue = 'review' }: { page: number; queu
           </Button>
         </div>
       ) : items.length === 0 ? (
-        <section className="border-ink bg-surface rounded-card-xl flex flex-col items-center gap-4 border px-6 py-14 text-center">
-          <Sticker kind="check" size={88} />
-          <h2 className="text-2xl font-bold">{queue === 'other' ? t('otherEmptyTitle') : t('emptyTitle')}</h2>
-          <p className="max-w-[52ch] leading-relaxed">{queue === 'other' ? t('otherEmptyBody') : t('emptyBody')}</p>
-        </section>
+        <EmptyState mascot="check" mood="celebrate" title={queue === 'other' ? t('otherEmptyTitle') : t('emptyTitle')}>
+          {queue === 'other' ? t('otherEmptyBody') : t('emptyBody')}
+        </EmptyState>
       ) : (
         <>
           <p role="status" className="text-sm font-bold">

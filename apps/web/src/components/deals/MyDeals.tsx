@@ -6,9 +6,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { TransitionLink } from '@/components/motion/TransitionLink';
 import { Reveal } from '@/components/motion/Reveal';
+import { EmptyState } from '@/components/mascots/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
-import { Sticker } from '@/components/ui/Sticker';
 import { displayFit } from '@/lib/display-fit';
 import { formatPeriod } from '@/lib/deals/dates';
 import { useDeadline } from '@/lib/deals/deadline';
@@ -104,22 +104,45 @@ function Page({ role, group, page, onTotal }: { role: DealRole; group: DealGroup
   );
 }
 
+/** Shown under "Waiting for me" when nothing needs this person's step. */
+function NothingWaits() {
+  const t = useTranslations('myDeals');
+  return (
+    <EmptyState mascot="check" mood="wink" title={t('empty.actionTitle')}>
+      {t('empty.actionBody')}
+    </EmptyState>
+  );
+}
+
 function Empty({ role, group }: { role: DealRole; group: DealGroup }) {
   const t = useTranslations('myDeals');
-  if (group !== 'open') {
-    return <p className="border-ink/40 rounded-card border border-dashed p-8 text-center">{t(`empty.${group}`)}</p>;
+  if (group === 'action') return <NothingWaits />;
+  if (group === 'closed') {
+    return (
+      <EmptyState mascot="bolt" mood="sleep" title={t('empty.closedTitle')}>
+        {t('empty.closedBody')}
+      </EmptyState>
+    );
   }
   return (
-    <section className="border-ink bg-surface rounded-card-xl flex flex-col items-center gap-5 border px-6 py-14 text-center">
-      <Sticker kind={role === 'renter' ? 'tag' : 'yoyo'} size={88} />
-      <h2 className="text-2xl font-bold">{t(`empty.${role}`)}</h2>
-      <p className="max-w-[52ch] leading-relaxed">{t(`empty.${role}Body`)}</p>
-      {role === 'owner' && (
-        <Button href="/listings/new" size="lg">
-          {t('lend')}
-        </Button>
-      )}
-    </section>
+    <EmptyState
+      mascot={role === 'renter' ? 'tag' : 'yoyo'}
+      mood="wave"
+      title={t(`empty.${role}`)}
+      actions={
+        role === 'owner' ? (
+          <Button href="/listings/new" size="lg">
+            {t('lend')}
+          </Button>
+        ) : (
+          <Button href="/c" size="lg">
+            {t('browse')}
+          </Button>
+        )
+      }
+    >
+      {t(`empty.${role}Body`)}
+    </EmptyState>
   );
 }
 
@@ -237,9 +260,7 @@ export function MyDeals({ initialRole, initialGroup }: { initialRole: DealRole; 
                 />
               ))}
             </ul>
-            {group === 'action' && total !== undefined && waiting(role) === 0 && summary.data && (
-              <p className="border-ink/40 rounded-card border border-dashed p-8 text-center">{t('empty.action')}</p>
-            )}
+            {group === 'action' && total !== undefined && waiting(role) === 0 && summary.data && <NothingWaits />}
             {!loadedAll && (
               <Button variant="ghost" className="self-center" onClick={() => setPages((p) => p + 1)}>
                 {t('more')}

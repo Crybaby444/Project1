@@ -60,5 +60,5 @@ test('a published listing can be hidden and shown again', async ({ page, browser
   await page.getByRole('button', { name: m.filter.HIDDEN }).click();
   await expect(page).toHaveURL(/status=HIDDEN/);
   await card.getByRole('button', { name: en.listingActions.unhide }).click();
-  await expect(page.getByText(m.emptyFilter)).toBeVisible();
+  await expect(page.getByRole('heading', { name: m.emptyStatus.HIDDEN.title })).toBeVisible();
 });

@@ -56,6 +56,15 @@
         ],
         "createdAt": "2026-11-03T14:48:44.133Z",
         "reason": "Throwaway brainstorm mockup; flagged child is the full-bleed decorative ribbon SVG, which DESIGN.md specifies as full-bleed; the wordmark text itself is centred with wide inset"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/design/concept-v13.html"
+        ],
+        "createdAt": "2026-11-13T15:44:14.387Z",
+        "reason": "Claude triage: .intro/.night are full-bleed stages whose children are absolutely inset by --gutter or are marquee rows meant to bleed; .step/.fact already have 24px/12px inset next to their hairline dividers (detector misreads the sibling-combinator padding)"
       }
     ]
   }

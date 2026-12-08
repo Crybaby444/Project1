@@ -243,10 +243,15 @@
       "owner": "Tavas lietas vēl neviens nav prasījis",
       "ownerBody": "Pieprasījumi tavām lietām parādīsies šeit. Iznomā kaut ko, lai saņemtu pirmo.",
       "action": "Nekas tevi negaida. Lieliski.",
-      "closed": "Noslēgtu darījumu vēl nav."
+      "closed": "Noslēgtu darījumu vēl nav.",
+      "actionTitle": "Nekas tevi negaida",
+      "actionBody": "Kad darījumam vajadzēs tavu soli, tas parādīsies šeit pirmais. Izbaudi mieru.",
+      "closedTitle": "Vēl nav slēgtu darījumu",
+      "closedBody": "Pabeigtie darījumi nonāk šeit, katrs ar savu līgumu un visiem soļiem."
     },
     "lend": "Iznomāt lietu",
-    "myItems": "Manas lietas"
+    "myItems": "Manas lietas",
+    "browse": "Atvērt katalogu"
   },
   "booking": {
     "title": "Rezervēt: {item}",
@@ -386,7 +391,10 @@
     "retry": "Mēģināt vēlreiz",
     "previous": "Jaunāki",
     "next": "Vecāki",
-    "page": "{page}. lapa no {pages}"
+    "page": "{page}. lapa no {pages}",
+    "emptyAllTitle": "Kustību vēl nav",
+    "emptyAllBody": "Papildini maku vai iznomā kādu lietu: katrs maksājums un izmaksa parādīsies šeit.",
+    "emptyTitle": "Šāda veida kustību vēl nav"
   },
   "ledgerKind": {
     "TOP_UP": "Papildināts no kartes",

@@ -128,7 +128,10 @@
       "statNeighbours": "neighbours lending",
       "statDays": "days rented this month",
       "sampleNote": "Sample numbers."
-    }
+    },
+    "mascots": "Mascots",
+    "mascotsIntro": "The yo-yo hero and the living stickers, every one in every mood. Their eyes follow the pointer; click one to make it bounce.",
+    "emptyStates": "Empty states"
   },
   "marquee": {
     "pause": "Pause the scrolling text",
@@ -661,7 +664,33 @@
     "view": "View",
     "loadFailed": "We could not load your items.",
     "retry": "Try again",
-    "count": "{count, plural, one {# item} other {# items}}"
+    "count": "{count, plural, one {# item} other {# items}}",
+    "emptyStatus": {
+      "DRAFT": {
+        "title": "No drafts",
+        "body": "A listing you start but haven't sent yet waits here. It saves as you type."
+      },
+      "PENDING_REVIEW": {
+        "title": "Nothing in review",
+        "body": "Listings you send wait here until a person checks them."
+      },
+      "PUBLISHED": {
+        "title": "Nothing published yet",
+        "body": "Once a listing passes the check, it goes live and shows up here."
+      },
+      "REJECTED": {
+        "title": "Nothing rejected",
+        "body": "No listing of yours was turned down. If one ever is, you will see why here and can fix it."
+      },
+      "HIDDEN": {
+        "title": "Nothing hidden",
+        "body": "Hide a listing to pause it for a while. It waits here until you show it again."
+      },
+      "ARCHIVED": {
+        "title": "Nothing deleted",
+        "body": "Deleted listings stay here for your records."
+      }
+    }
   },
   "moderation": {
     "title": "Moderation",
@@ -929,6 +958,7 @@
     "reviews": "Reviews",
     "noItems": "{name} has nothing for rent right now.",
     "noReviewsTitle": "No reviews yet",
-    "noReviewsBody": "Reviews appear here after finished deals."
+    "noReviewsBody": "Reviews appear here after finished deals.",
+    "noItemsTitle": "An empty shelf for now"
   }
 }

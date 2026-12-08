@@ -81,7 +81,7 @@ describe('MyListings', () => {
     await user.click(await screen.findByRole('button', { name: m.filter.ARCHIVED }));
     await waitFor(() => expect(calls.some((c) => c.query === 'status=ARCHIVED')).toBe(true));
     expect(screen.getByRole('button', { name: m.filter.ARCHIVED })).toHaveAttribute('aria-pressed', 'true');
-    expect(await screen.findByText(m.emptyFilter)).toBeVisible();
+    expect(await screen.findByRole('heading', { name: m.emptyStatus.ARCHIVED.title })).toBeVisible();
   });
 
   it('hides a published listing', async () => {

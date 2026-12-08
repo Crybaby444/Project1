@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { displayFit } from '@/lib/display-fit';
+import { StatusCode } from '@/components/mascots/StatusCode';
 
 type ErrorViewProps = {
   title: string;
@@ -14,13 +14,7 @@ type ErrorViewProps = {
 export function ErrorView({ title, body, retryLabel, onRetry, backLink }: ErrorViewProps) {
   return (
     <main className="@container mx-auto flex min-h-dvh max-w-[1440px] flex-col items-center justify-center gap-6 px-4 py-16 text-center">
-      <p
-        aria-hidden="true"
-        style={displayFit('500', { min: '3rem', max: '10rem' })}
-        className="font-display text-display-fit leading-[0.8] font-black"
-      >
-        500
-      </p>
+      <StatusCode left="5" right="0" kind="coin" mood="sad" />
       <h1 className="text-3xl font-bold">{title}</h1>
       <p className="max-w-[46ch] leading-relaxed">{body}</p>
       <div className="flex flex-wrap items-center justify-center gap-3">

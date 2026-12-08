@@ -4,14 +4,13 @@ import { useTranslations } from 'next-intl';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Button } from '@/components/ui/Button';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
-import { LogoMark } from '@/components/ui/LogoMark';
-import { Wordmark } from '@/components/ui/Wordmark';
 import { Link } from '@/i18n/navigation';
 import { useSession } from '@/lib/session/SessionProvider';
 import type { MenuRoot } from '@/lib/catalog/menu';
 import { CatalogMenu } from './CatalogMenu';
 import { UserMenu } from './UserMenu';
 import { VerifyEmailBanner } from './VerifyEmailBanner';
+import { LogoCompact } from '@/components/brand/Logo';
 
 /**
  * The bar on every page: the wordmark home on the left; language, theme and the account on the right.
@@ -30,8 +29,7 @@ export function SiteHeader({ catalog = [] }: { catalog?: MenuRoot[] }) {
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-8">
           <div className="flex min-w-0 items-center gap-0.5 sm:gap-3">
             <Link href="/" className="rounded-pill inline-flex shrink-0 items-center gap-2">
-              <LogoMark size={36} className="hidden sm:block" />
-              <Wordmark className="text-[24px] sm:text-[28px]" />
+              <LogoCompact />
             </Link>
             <CatalogMenu roots={catalog} />
           </div>

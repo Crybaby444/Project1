@@ -1,467 +1,166 @@
-# Slush — Style Reference
-> inflatable sticker universe on pastel paper
-
-**Theme:** light
-
-Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
-
-Slush runs on a sticker-book logic: pastel paper canvas, huge inflated 3D ribbons in electric blue, and a full rainbow of vivid sticker accents scattered like confetti. Display type is enormous and crushed (Lateral 800 at 200–640px, line-height 0.75–0.80) so the words become sculptural objects, not sentences. The six saturated brand colors function as a shared sticker palette — every color appears as a filled sticker, a card surface, or a decorative wash, never as a restrained accent. Components are rounded to the point of softness (20–40px on cards, pill-shaped on nav) and outlined in black for a hand-cut feel. The result reads less like a fintech landing page and more like a physical collage pinned to a pale wall.
-
-## Tokens — Colors
-
-| Name | Value | Token | Role |
-|------|-------|-------|------|
-| Carbon | `#000000` | `--color-carbon` | Primary text, card borders, filled CTA background, logo mark — creates the hand-cut sticker outline effect against pastel surfaces |
-| Paper White | `#ffffff` | `--color-paper-white` | Page canvas, card surfaces, outlined button fills, text on dark fills |
-| Sky Wash | `#dceeff` | `--color-sky-wash` | Hero section background, light blue pastel ground |
-| Concrete Gray | `#cccccc` | `--color-concrete-gray` | Secondary section background, neutral interlude surface |
-| Soft Mist | `#e9e9e9` | `--color-soft-mist` | Subtle button and surface tints, disabled states |
-| Electric Blue | `#4da2ff` | `--color-electric-blue` | Dominant brand color — 3D ribbon sculptures, body backgrounds, card washes, the visual signature that anchors every screen |
-| Mint Pop | `#55db9c` | `--color-mint-pop` | Green wash for highlight backgrounds, decorative bands, and soft emphasis behind content |
-| Lavender | `#e9ccff` | `--color-lavender` | Soft accent wash for cards, tags, sticker fills — the gentlest color in the palette |
-| Ember | `#fb4903` | `--color-ember` | Hot accent for sticker icons, badge fills, rocket body — warmest hit in the rainbow |
-| Sunburst | `#ffd731` | `--color-sunburst` | Sticker coin fills, highlight accents, yellow sticker decorations — never used for text backgrounds |
-| Voltage Violet | `#5c4ade` | `--color-voltage-violet` | Deep accent for wallet stickers, QR download cards, secondary CTAs — the anchor purple in the sticker set |
-
-## Tokens — Typography
-
-### Lateral — Display headlines only — the wordmark 'SLUSH' and section banners like 'ALL THINGS SUI' sit at 200–640px with crushed 0.75–0.80 line-height so the letters stack into sculptural blocks. This is anti-convention display: no other site pairs an 800-weight display face with line-height under 0.85, and the effect makes text behave like a physical object that wraps behind 3D ribbons. · `--font-lateral`
-- **Substitute:** Druk, Bowlby One, Antonio
-- **Weights:** 800
-- **Sizes:** 70px, 110px, 160px, 200px, 281px, 640px
-- **Line height:** 0.75–0.80
-- **Letter spacing:** normal
-- **Role:** Display headlines only — the wordmark 'SLUSH' and section banners like 'ALL THINGS SUI' sit at 200–640px with crushed 0.75–0.80 line-height so the letters stack into sculptural blocks. This is anti-convention display: no other site pairs an 800-weight display face with line-height under 0.85, and the effect makes text behave like a physical object that wraps behind 3D ribbons.
-
-### Aeonik Pro — All UI, body, nav, buttons, subheads. Weight 500 for body and metadata (12–16px), weight 700 for subheads and nav labels (24–30px), and a 64px 700-weight step for large supporting headlines. Tight letter-spacing (-0.010em) tightens the 14–16px body; slight opening (0.030–0.032em) on nav/button labels gives pill controls breathing room. · `--font-aeonik-pro`
-- **Substitute:** Inter, Satoshi, General Sans
-- **Weights:** 500, 700
-- **Sizes:** 12px, 13px, 14px, 15px, 16px, 24px, 30px, 64px
-- **Line height:** 1.00–1.56
-- **Letter spacing:** -0.010em body, 0.030em nav/buttons, 0.032em uppercase labels
-- **OpenType features:** `"ss01" on, "tnum"`
-- **Role:** All UI, body, nav, buttons, subheads. Weight 500 for body and metadata (12–16px), weight 700 for subheads and nav labels (24–30px), and a 64px 700-weight step for large supporting headlines. Tight letter-spacing (-0.010em) tightens the 14–16px body; slight opening (0.030–0.032em) on nav/button labels gives pill controls breathing room.
-
-### Type Scale
-
-| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
-|------|--------|--------|------|-------------|----------------|-------|
-| caption | — | — | 12px | 1.56 | -0.01px | `--text-caption` |
-| body-lg | — | — | 15px | 1.39 | -0.01px | `--text-body-lg` |
-| subheading | — | — | 24px | 1.2 | -0.01px | `--text-subheading` |
-| heading-sm | — | — | 30px | 1.1 | -0.01px | `--text-heading-sm` |
-| heading | — | — | 64px | 1 | -0.01px | `--text-heading` |
-| display | — | — | 200px | 0.8 | 0px | `--text-display` |
-| display-lg | — | — | 640px | 0.75 | 0px | `--text-display-lg` |
-
-## Tokens — Spacing & Shapes
-
-**Base unit:** 4px
-
-**Density:** comfortable
-
-### Spacing Scale
-
-| Name | Value | Token |
-|------|-------|-------|
-| 4 | 4px | `--spacing-4` |
-| 8 | 8px | `--spacing-8` |
-| 12 | 12px | `--spacing-12` |
-| 16 | 16px | `--spacing-16` |
-| 20 | 20px | `--spacing-20` |
-| 24 | 24px | `--spacing-24` |
-| 28 | 28px | `--spacing-28` |
-| 32 | 32px | `--spacing-32` |
-| 40 | 40px | `--spacing-40` |
-| 44 | 44px | `--spacing-44` |
-| 48 | 48px | `--spacing-48` |
-| 60 | 60px | `--spacing-60` |
-| 80 | 80px | `--spacing-80` |
-| 128 | 128px | `--spacing-128` |
-| 180 | 180px | `--spacing-180` |
-| 224 | 224px | `--spacing-224` |
-
-### Border Radius
-
-| Element | Value |
-|---------|-------|
-| nav | 1600px |
-| body | 30px |
-| cards | 20px |
-| pills | 1600px |
-| buttons | 1600px |
-| wallet-icon | 16px |
-| cards-elevated | 40px |
-
-### Layout
-
-- **Page max-width:** 1440px
-- **Section gap:** 48px
-- **Card padding:** 24px
-- **Element gap:** 4-12px
-
-## Components
-
-### Pill Nav Button
-**Role:** Top navigation links
-
-1600px border-radius, 1px solid #000000 border, #ffffff fill, Aeonik Pro 700 at 12–14px with 0.032em letter-spacing, 15px vertical padding, 12px horizontal padding. Sits inline in the nav bar with 4px gaps.
-
-### Filled CTA Button
-**Role:** Primary action — 'Launch App'
-
-40px border-radius, #000000 background, #ffffff text, Aeonik Pro 700 at 13–14px, 10px vertical and 12px horizontal padding, 1px solid #000000 border (invisible against fill). Used for the single highest-priority action per screen.
-
-### Outlined Ghost Button
-**Role:** Secondary action — 'Launch Web App', 'Download for Chrome'
-
-1600px border-radius, 1px solid #000000 border, #ffffff background, #000000 text, Aeonik Pro 700 at 13–14px with 0.032em letter-spacing, 10px vertical and 12px horizontal padding. Pairs beside or below the filled CTA.
-
-### Logo Mark
-**Role:** Brand identifier in nav
-
-Circular black-outlined 'S' badge, 1600px radius, 1px #000000 border on #ffffff fill. Sits top-left at fixed position across all sections.
-
-### Plus Menu Button
-**Role:** Overflow/navigation trigger
-
-Circular icon button, 1600px radius, 1px #000000 border, #ffffff fill, contains a + glyph in Aeonik Pro 700.
-
-### QR Download Card
-**Role:** App download prompt
-
-20px border-radius card, #5c4ade background, split into QR code panel (white) and label panel (#5c4ade with white Aeonik Pro 700 'DOWNLOAD' text). Black hairline border on the QR panel.
-
-### Sticker Decoration
-**Role:** Playful visual accent floating around display text
-
-Flat illustrated stickers (rocket, coin, wallet, checkmark) with 1px #000000 outline, 16–20px radius, filled with one of the six brand colors. Positioned as overlapping, rotated decorative elements around display type — never grid-aligned.
-
-### Marquee Banner
-**Role:** Scrolling announcement strip
-
-Full-bleed horizontal band at page top, #000000 background, #ffffff Aeonik Pro 700 uppercase text at 12–13px with 0.032em letter-spacing, repeating message. Separates from the page edge with no padding.
-
-### Display Headline Block
-**Role:** Hero/section sculptural text
-
-Lateral 800 at 200–640px, line-height 0.75–0.80, #000000 fill. Treated as a physical object that the 3D blue ribbon wraps behind. Always paired with a smaller Aeonik Pro tagline below.
-
-### Tagline Subhead
-**Role:** Supporting line under display text
-
-Aeonik Pro 500 at 24–64px, #000000, sits centered or left-aligned directly below the Lateral display block. The size step (24–64px) keeps it readable without competing with the display.
-
-### 3D Ribbon Element
-**Role:** Signature visual motif — inflatable curved tube
-
-Rendered 3D blue (#4da2ff) tubular form with a rough/grainy surface texture, full-bleed, wrapping behind display text. Functions as a brand symbol more than decoration — appears in every section.
-
-### Section Background Panel
-**Role:** Full-bleed section ground
-
-Alternates between #dceeff (light blue), #ffffff (white), and #cccccc (gray) across scroll. No border or shadow — sections are defined purely by color bands.
-
-## Do's and Don'ts
-
-### Do
-- Use Lateral 800 at 200–640px with line-height 0.75–0.80 for any display headline; the crushed leading is non-negotiable for the sculptural text effect.
-- Apply the six-color sticker palette (Electric Blue, Mint Pop, Lavender, Ember, Sunburst, Voltage Violet) as a shared set — use multiple colors per screen, never pick one as 'the' accent.
-- Set all interactive elements (nav, buttons, cards) to 1px solid #000000 borders; the hand-cut outline is part of the visual language, not a fallback.
-- Round nav, buttons, and tags to 1600px (pill shape) and cards to 20–40px; softness is the system default.
-- Pair every display headline with a 3D blue ribbon or sticker cluster — display type never appears alone on a flat background.
-- Use Aeonik Pro 700 with 0.030–0.032em letter-spacing for all nav, button, and uppercase label text to give pill controls breathing room.
-- Alternate section backgrounds across #dceeff, #ffffff, and #cccccc to create visible scroll rhythm without dividers or shadows.
-
-### Don't
-- Do not use any border-radius under 16px for cards or under 1600px for buttons/tags; sharp corners break the soft sticker-book feel.
-- Do not set line-height above 0.85 on Lateral display text — the crushed leading is what makes the type sculptural rather than typographic.
-- Do not use blue (#4da2ff) as a CTA fill or link color; it is a decorative/brand surface color, not an action color. CTAs are black-fill or outlined-black only.
-- Do not add box-shadows to cards, buttons, or surfaces; elevation is communicated through color bands and black outlines, never shadows.
-- Do not use green (#55db9c) as a success state color — it is a sticker accent, not a semantic state. Reserve it for decorative/checkmark stickers.
-- Do not constrain the page to a max-width under 1280px; the inflated display type and 3D ribbons need horizontal room to breathe.
-- Do not use gradients anywhere; the 3D ribbons carry all dimensional weight, and flat color fills preserve the sticker/paper aesthetic.
-
-## Surfaces
-
-| Level | Name | Value | Purpose |
-|-------|------|-------|---------|
-| 1 | Sky Wash | `#dceeff` | Hero and primary section background — pale blue pastel |
-| 2 | Paper White | `#ffffff` | Card surfaces, nav, outlined button fills |
-| 3 | Concrete Gray | `#cccccc` | Secondary section interlude, neutral breathing band |
-| 4 | Sticker Surfaces | `#e9ccff` | Accent card fills — lavender pastel |
-
-## Imagery
-
-The visual language is dominated by 3D-rendered blue ribbons — a single signature motif that appears as a grainy, inflatable tubular form in Electric Blue (#4da2ff), wrapping around or behind display text in every section. Decorative 2D stickers (rocket, gold coin, green checkmark, purple wallet) float around headlines like physical cut-outs pinned to a board, each with a 1px black outline. No photography appears anywhere. No traditional illustration grids — everything is collage-like and asymmetrically placed. The 3D ribbons do the heavy atmospheric lifting; stickers add playfulness; the rest is type and color.
-
-## Layout
-
-Full-bleed scroll-based layout with no sidebar or persistent container. The marquee banner and a minimal top nav (logo left, pill nav center, filled CTA right) persist at the top. Each section is a full-viewport color band (#dceeff → #ffffff → #cccccc) with oversized Lateral display text centered or left-aligned, wrapped by 3D blue ribbons. Content arrangement is deliberately loose and collage-like rather than grid-locked: stickers overlap display type, ribbons cross behind text, and the QR card sits off-center in the secondary section. Vertical rhythm is generous (48px section gaps) but horizontal composition is intentionally asymmetric. The page reads top-to-bottom as three large color bands, each a self-contained poster.
-
-## Agent Prompt Guide
-
-Quick Color Reference:
-- text: #000000
-- background: #ffffff / #dceeff / #cccccc (section-dependent)
-- border: #000000 (1px outlines everywhere)
-- accent: #4da2ff (3D ribbon blue — decorative only)
-- sticker palette: #55db9c, #e9ccff, #fb4903, #ffd731, #5c4ade
-- primary action: #ffffff (filled action)
-
-Example Component Prompts:
-1. Create a Primary Action Button: #ffffff background, #000000 text, 9999px radius, compact pill padding. Use this filled treatment for the main CTA.
-
-2. Build a hero section: #dceeff full-bleed background. Centered Lateral 800 200px #000000 display headline with line-height 0.80. A 3D Electric Blue (#4da2ff) grainy tubular ribbon wrapping behind the text. Tagline below: Aeonik Pro 500 24px #000000, letter-spacing -0.01em. Two ghost buttons beneath: 'Launch Web App' and 'Download for Chrome' — both 1600px radius, 1px #000000 border, #ffffff fill, Aeonik Pro 700 13px 0.032em #000000 text, 10px/12px padding. Decorative stickers (rocket in Ember #fb4903, coin in Sunburst #ffd731, wallet in Voltage Violet #5c4ade) floating around the headline with 1px #000000 outlines, 20px radius, slight rotation.
-
-3. Build a QR download card: 20px radius, #5c4ade background, 1px #000000 border. Split layout — left half is a #ffffff QR code square with 8px internal padding; right half shows 'DOWNLOAD' in Aeonik Pro 700 14px 0.032em #ffffff text centered vertically.
-
-4. Build a marquee strip: #000000 full-bleed background, 1px top and bottom #000000 border. Scrolling Aeonik Pro 700 12px 0.032em #ffffff uppercase text repeating a promotional message. No padding inside — text sits flush to the band edges.
-
-5. Build a secondary section: #cccccc full-bleed background. Asymmetric placement: Lateral 800 281px #000000 display text at 0.76 line-height on the left, with a 3D #4da2ff ribbon arcing across the top. A green checkmark sticker (#55db9c fill, 1px #000000 border, 20px radius) on the far left, and a purple wallet sticker (#5c4ade fill, 1px #000000 border, 16px radius) on the far right, both overlapping the display type.
-
-## Gradient System
-
-No gradients. The 3D ribbon elements carry all dimensional weight, and all flat surfaces (backgrounds, cards, buttons, stickers) use solid fills. This is a hard rule — gradients would undermine the sticker-on-paper aesthetic.
-
-## Animation Philosophy
-
-The marquee strip scrolls horizontally on a continuous loop. The 3D ribbons are static 3D renders, not animated. Sticker decorations are static. The site reads as a printed collage, not a kinetic experience — motion is restricted to the marquee and minimal hover transitions on buttons.
-
-## Similar Brands
-
-- **Rainbow.me** — Same sticker-on-pastel approach with a multi-color accent palette and rounded pill buttons, though Rainbow leans darker
-- **Phantom Wallet** — Similar pastel hero with oversized display type and decorative 3D elements wrapping behind text
-- **Backpack Wallet** — Shared vivid multi-color sticker palette, rounded card surfaces, and playful 3D decorative elements on a light canvas
-- **Magic Eden** — Same bold display typography with tight leading and full-bleed colored section bands, though Magic Eden uses more photography
-
-## Quick Start
-
-### CSS Custom Properties
+# Yoyo design book — "Heavy metal, one light"
+
+The single source for how Yoyo looks, moves and speaks. Use it for every UI task: the marketing intro (`docs/design/concept-v11.html`), the product screens in `apps/web`, emails, and anything else that carries the brand. Retired: the Slush "Sticker" reference (`docs/design/DESIGN-slush-retired.md`) and the particle "city of light" of concepts v7–v9.
+
+Status: direction as of 2026-11-13 (concept v11; v10's hanging plates, phone and toy physics were rejected as cardboard). The owner approved the dark hero and asked for the page to follow the weblove reference in concept and motion, never in colour: one heavy chrome object, chains that thread the page, short uppercase lines, plates that hang on chains. Values below are the ones shipped in the concept; change them here first, then in code.
+
+## 1. Direction
+
+- **Product.** Yoyo lets people in Riga rent things from neighbours for a day or a week. A deposit is held and always comes back.
+- **Character.** Heavy, exact, playful under the surface.
+- **World.** A workshop at night: dark chrome, steel chain, one ice-blue light. Everything on the page is either metal, ink, or light.
+- **Moments.** One continuous scene behind the whole page: a big chrome yo-yo in studio light that turns slowly and leans toward the pointer, a chain from above into it, two chains crossing the frame with real perspective. The scroll moves the object through the page (aside for the steps, small behind the catalog where the second chain lights up, out before the facts, back to the centre for the last word). Everything else is typography.
+- **Signature.** The chain. It hangs the yo-yo, crosses the page, and over the catalog turns into light. It always comes back.
+
+What this is not: pastel sticker tiles, cartoon faces, die-cut outlines, particles, glowing grids, yellow or any second hue, eyebrow labels above headings, cards as page structure. All tried and rejected.
+
+## 2. Colour
+
+One tinted neutral ramp plus one accent. Everything is built from these.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--night` | `#0b0c10` | Page background, ink on light surfaces |
+| `--night-2` | `#13151c` | Raised panels: cards, cells, nav |
+| `--night-3` | `#1b1e27` | Hover step of a panel |
+| `--cream` | `#f4f1e6` | Primary text, primary button, the string, the mark |
+| `--muted` | `rgba(244,241,230,.4)` | Secondary and muted text, labels |
+| `--line` | `rgba(244,241,230,.12)` | Hairlines and borders |
+| `--glow` | `#9ed2ff` | The accent, an ice-blue light: key words, step numbers, the picked thing, the route, success states, "comes back" |
+| `--blue` | `#4da2ff` | "You" on the map, the brand mark, the body of the yo-yo of light |
+
+Rules
+- Text roles are three: cream, `rgba(244,241,230,.72)` for body on dark, `--muted` for labels. Not more.
+- Glow appears once or twice per screen as text, a line or a light. It never fills a surface bigger than a chip.
+- There is no yellow, green, violet or orange anywhere. Success is glow, not green. Errors use `#ff6b57` only inside product forms.
+- Blue is reserved for the user's own position, the mark and the yo-yo. Never for buttons.
+- Light surfaces (the booking card) use cream with `--night` text; they float over the scene with one soft neutral shadow `0 24px 60px rgba(0,0,0,.5)`.
+- No hue gradients, no coloured glows, no coloured borders. Depth comes from surface steps and hairlines. The only gradients are night → transparent veils that make text readable over a scene.
+- Chrome is one material everywhere: `MeshPhysicalMaterial` color `#3b3f49`, metalness 1, roughness 0.22, clearcoat 0.6, env map intensity 1.3 (RoomEnvironment), lit by a white key `(6, 9, 10)`, an ice-blue rim `(-9, -2, -6)` at 3.2 and a faint cream fill. The glowing chain is the same material with emissive `#9ed2ff` up to 1.6.
+- Plates (CSS): `linear-gradient(160deg, #1d2029, #0f1116 60%)`, hairline `rgba(244,241,230,.14)`, inner top highlight 1px, shadow `0 30px 50px -20px rgba(0,0,0,.8)`, a chrome rivet at the top where the chain strip meets them.
+
+## 3. Type
+
+Two families, loaded from Google Fonts until the project buys its own.
+
+- **Sofia Sans Extra Condensed 900** — display only. Uppercase, `line-height: 0.8`, `letter-spacing: -0.005em`. The wordmark, section headlines, step titles, row names, big numbers.
+- **Onest** — everything else. Latin Extended and Cyrillic covered, so LV and RU set in the same face.
+
+| Role | Family | Size | Weight | Notes |
+| --- | --- | --- | --- | --- |
+| Wordmark | Sofia | `clamp(9rem, 32vw, 40rem)` | 900 | Hero only, cut off at the bottom edge like a sign |
+| Section headline | Sofia | `clamp(4.5rem, 13vw, 13rem)` | 900 | Two short lines |
+| Step title / row name | Sofia | `clamp(2.8rem, 6vw, 6.2rem)` | 900 | |
+| Big number | Sofia | `clamp(5rem, 9vw, 9rem)` | 900 | `tabular-nums` |
+| Statement | Onest | `clamp(2.1rem, 5.2vw, 5.6rem)` | 700 | `letter-spacing: -0.04em`, `line-height: 1.04` |
+| Subhead | Onest | `clamp(1.8rem, 3.6vw, 3.6rem)` | 700 | `letter-spacing: -0.035em` |
+| Lede | Onest | 17–23px | 500 | `line-height: 1.4`, max 24em |
+| Body | Onest | 15–17px | 500 | `line-height: 1.45` |
+| Label | Onest | 14px | 600 | Sentence case, `letter-spacing: 0.01em`, muted, a 22px rule before it |
+| Button | Onest | 13–15px | 700 | Uppercase, `letter-spacing: 0.04em` (the one place caps live outside display) |
+| Meta / caption | Onest | 12–13px | 500 | Never negative tracking |
+
+Rules
+- Sentence case everywhere except display headlines and buttons.
+- Headlines, labels, buttons and captions have no trailing period. Paragraphs keep theirs.
+- Numbers use `font-variant-numeric: tabular-nums` and one format: `€12/day`, `€40`, `400 m`, `4.9 of 5`.
+- No italics for emphasis; use glow colour or weight 700.
+
+## 4. Spacing, radius, layout
+
+- 4px grid. Common steps: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 96.
+- Page gutter `clamp(16px, 4vw, 56px)`. Content max width 1180px for the nav, full bleed for scenes.
+- Section rhythm: `12–14vh` top padding, `10–12vh` bottom. Scenes (hero, map, final) are `100vh`.
+- Radius by size, nested radius = outer − padding, never below 4:
+  - chips and small pills 14–16 (height 32: radius 16)
+  - buttons 22 (height 44), big buttons 28 (height 56)
+  - nav 32, booking card 24, panels and cells 24–32
+  - no `9999px`; write the real half-height so it animates.
+- Hairline borders `1px solid var(--line)`.
+- Phone: everything stacks in reading order, scenes keep 100vh, copy sits on top of the scene with a stronger veil, widgets pin to the bottom edge.
+
+## 5. Components
+
+Each one exists in `docs/design/concept-v11.html`; copy the CSS from there.
+
+- **Nav.** Fixed, no background, full width with the page gutter: mark + wordmark left, links with an ice-blue underline on hover and on the active section, then `Log in` (ghost) and `Sign up` (solid). On phones: mark, `Sign up`, `Menu`.
+- **Mark.** Flat, one colour: a filled circle with a dark slot across the middle and a short string above. Lives in the nav, the scroll string and favicons. Never a face, never a gradient.
+- **Buttons.** Pills with a 1px cream border. `solid` = cream on night, `ghost` = cream outline. Big variant for heroes. Magnetic on hover (±22% of the pointer offset), press scales 0.96.
+- **Label.** 14px 600 muted with a 22px rule before it. Sentence case.
+- **Statement.** Two display lines, each revealed from below on scroll; the last phrase in glow. Then the four steps as a hairline list (number in glow, display title, body on the right); the row in view is at full strength, the rest at 32%.
+- **Plates.** Category cards that hang on chain strips (`.chain-strip`: a repeating SVG link pattern) with a chrome rivet; staggered vertical offsets; they swing with scroll velocity and lean toward the pointer. First-row plates sit above second-row chains.
+- **Phone.** A dark plate with a 9:19 screen hanging on a chain; it swings with the scroll. The screen is a vector night map (SVG: streets, avenues, a river, a park, lit windows), nine pins with price tags, a route drawn with `stroke-dashoffset`, and the booking sheet, status feed, wallet and rating as DOM over it. Five scenes scrubbed by scroll, captions on the left.
+- **Scene captions.** Step number in glow, display title, one-sentence body. One caption at a time, crossfade; the captions stack in one grid cell so nothing overlaps the progress line.
+- **Screen widgets.** Price tags cream 11px 700; the picked one glow; `You` blue. Booking sheet cream, radius 22, slides up from the bottom edge. Status feed: dark pills with a glow check, latest full, previous at 45%, older hidden. Wallet pill cream → glow when the deposit returns.
+- **Facts.** Four hairline columns: big display number (the lead in glow), subhead, one line. Also three of them sit in the hero at the right, counting up on load.
+- **Line icons.** 160×160 symbols, stroke 4–5, round joins and caps, `fill: none`, `stroke: currentColor` set on the `<svg>` so `<use>` inherits it; accent parts carry `stroke="#9ed2ff"` as an attribute. No fills, no die-cut outline.
+- **Chains.** Two instanced chains (`TorusGeometry` links stretched 1.5×, alternating 90°, laid along Catmull-Rom curves) in a fixed canvas behind the page. They slide with the scroll, sway slowly, the second one lights up over the catalog, both leave before the phone section. The hero yo-yo hangs on a chain laid along the Verlet rope every frame. The yo-yo returns on its chain in the final section.
+
+## 6. Scenes (3D)
+
+- Two canvases: the hero (yo-yo + its chain) and the world (fixed, chains + the returning yo-yo). Each renderer builds its own PMREM environment; a texture from one WebGL context is black in another.
+- The yo-yo: a lathe from the profile in the code, two halves with a 0.12R gap, a chrome axle and a thin ice-blue light ring inside the gap. Hung at three quarters (`rotation Y 0.7, X -0.25`), it spins on its axis as the chain winds, leans with the chain, and turns slightly toward the pointer.
+- Chain links: `TorusGeometry(0.16, 0.048)` scaled 1.5× along the tangent, pitch 0.3 × scale, alternating 90° plus a slow twist along the curve. Hero chain scale 0.95, world chains 1.2–1.35.
+- Camera: fov 30 at z 20–22; the composition is a fixed shot, motion comes from the objects.
+- Performance: pixel ratio capped at 1.5; one `gsap.ticker` for every canvas and for the DOM swings; loops return early when their scene is off screen; no backdrop blur over canvases; no SVG filters; the map is SVG, not WebGL.
+
+## 7. Motion
+
+- Easing: `--ease: cubic-bezier(0.2, 0.8, 0.2, 1)` for almost everything; `--spring: cubic-bezier(0.3, 1.5, 0.5, 1)` only for small chips popping in.
+- Durations: 0.2–0.3s feedback, 0.45–0.6s state changes, 0.8–1.1s entrances, `expo.out` for anything that slams in.
+- Scroll drives the scenes; time drives only idle life (twinkle, drift, flow).
+- Page intro, in order: the yo-yo drops on its chain and bounces once → the background chain slides in and starts to sway → the wordmark slams letter by letter from below → the headline rises word by word → facts count up, buttons and nav fade in. About 2.5 s, skippable by scrolling.
+- Entrances on scroll: one fade-and-rise with a small stagger per section. No parallax, no floating loops, no pulsing on things that are not live.
+- `prefers-reduced-motion`: scenes render their final state, sticky scenes become static screens, nothing moves on scroll.
+- Always keep layout stable: animate transform and opacity only.
+
+## 8. Copy
+
+- English default, Latvian at `/lv`, Russian at `/ru`. Plain words, no hype, no exclamation marks.
+- Headlines say what Yoyo does for whom: "Rent anything from people nearby. It always comes back."
+- Numbers that appear in UI are plausible and specific: `9 nearby`, `400 m`, `€12/day`, `3 days`, `€36`, `€40 deposit`, `48h`.
+- Buttons are verbs: Find something, Lend an item, Open the catalog, Request to book, Log in, Sign up.
+- Section labels: What is Yoyo, Catalog, The map, How it works, Safety.
+
+## 9. Accessibility
+
+- Contrast: cream on night 15:1; muted text stays at or above 4.5:1 for anything that must be read (use `rgba(244,241,230,.72)` for body, muted only for labels); glow on night 12:1; night on glow 12:1.
+- Visible focus ring: `outline: 2px solid var(--glow); outline-offset: 3px` on every interactive element.
+- Canvases are `aria-hidden`; every scene has its copy in the DOM (captions, steps) so the story reads without WebGL.
+- Phone checks at 320 and 390px; no text under 11px; no horizontal scroll.
+
+## 10. Quick start
 
 ```css
 :root {
-  /* Colors */
-  --color-carbon: #000000;
-  --color-paper-white: #ffffff;
-  --color-sky-wash: #dceeff;
-  --color-concrete-gray: #cccccc;
-  --color-soft-mist: #e9e9e9;
-  --color-electric-blue: #4da2ff;
-  --color-mint-pop: #55db9c;
-  --color-lavender: #e9ccff;
-  --color-ember: #fb4903;
-  --color-sunburst: #ffd731;
-  --color-voltage-violet: #5c4ade;
-
-  /* Typography — Font Families */
-  --font-lateral: 'Lateral', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-aeonik-pro: 'Aeonik Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-  /* Typography — Scale */
-  --text-caption: 12px;
-  --leading-caption: 1.56;
-  --tracking-caption: -0.01px;
-  --text-body-lg: 15px;
-  --leading-body-lg: 1.39;
-  --tracking-body-lg: -0.01px;
-  --text-subheading: 24px;
-  --leading-subheading: 1.2;
-  --tracking-subheading: -0.01px;
-  --text-heading-sm: 30px;
-  --leading-heading-sm: 1.1;
-  --tracking-heading-sm: -0.01px;
-  --text-heading: 64px;
-  --leading-heading: 1;
-  --tracking-heading: -0.01px;
-  --text-display: 200px;
-  --leading-display: 0.8;
-  --tracking-display: 0px;
-  --text-display-lg: 640px;
-  --leading-display-lg: 0.75;
-  --tracking-display-lg: 0px;
-
-  /* Typography — Weights */
-  --font-weight-medium: 500;
-  --font-weight-bold: 700;
-  --font-weight-extrabold: 800;
-
-  /* Spacing */
-  --spacing-unit: 4px;
-  --spacing-4: 4px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
-  --spacing-16: 16px;
-  --spacing-20: 20px;
-  --spacing-24: 24px;
-  --spacing-28: 28px;
-  --spacing-32: 32px;
-  --spacing-40: 40px;
-  --spacing-44: 44px;
-  --spacing-48: 48px;
-  --spacing-60: 60px;
-  --spacing-80: 80px;
-  --spacing-128: 128px;
-  --spacing-180: 180px;
-  --spacing-224: 224px;
-
-  /* Layout */
-  --page-max-width: 1440px;
-  --section-gap: 48px;
-  --card-padding: 24px;
-  --element-gap: 4-12px;
-
-  /* Border Radius */
-  --radius-2xl: 16px;
-  --radius-2xl-2: 20px;
-  --radius-3xl: 30px;
-  --radius-3xl-2: 40px;
-  --radius-full: 1440px;
-  --radius-full-2: 1500px;
-  --radius-full-3: 1600px;
-
-  /* Named Radii */
-  --radius-nav: 1600px;
-  --radius-body: 30px;
-  --radius-cards: 20px;
-  --radius-pills: 1600px;
-  --radius-buttons: 1600px;
-  --radius-wallet-icon: 16px;
-  --radius-cards-elevated: 40px;
-
-  /* Surfaces */
-  --surface-sky-wash: #dceeff;
-  --surface-paper-white: #ffffff;
-  --surface-concrete-gray: #cccccc;
-  --surface-sticker-surfaces: #e9ccff;
+  --night: #0b0c10; --night-2: #13151c; --night-3: #1b1e27;
+  --cream: #f4f1e6; --muted: rgba(244,241,230,.4); --line: rgba(244,241,230,.12);
+  --glow: #9ed2ff; --blue: #4da2ff; --ink: #0b0c10;
+  --font-display: 'Sofia Sans Extra Condensed', sans-serif; --font-ui: 'Onest', system-ui, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --r-chip: 16px; --r-button: 22px; --r-card: 24px; --r-panel: 32px;
 }
 ```
 
-### Tailwind v4
+Tailwind v4 (`apps/web/src/app/globals.css`):
 
 ```css
 @theme {
-  /* Colors */
-  --color-carbon: #000000;
-  --color-paper-white: #ffffff;
-  --color-sky-wash: #dceeff;
-  --color-concrete-gray: #cccccc;
-  --color-soft-mist: #e9e9e9;
-  --color-electric-blue: #4da2ff;
-  --color-mint-pop: #55db9c;
-  --color-lavender: #e9ccff;
-  --color-ember: #fb4903;
-  --color-sunburst: #ffd731;
-  --color-voltage-violet: #5c4ade;
-
-  /* Typography */
-  --font-lateral: 'Lateral', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-aeonik-pro: 'Aeonik Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-  /* Typography — Scale */
-  --text-caption: 12px;
-  --leading-caption: 1.56;
-  --tracking-caption: -0.01px;
-  --text-body-lg: 15px;
-  --leading-body-lg: 1.39;
-  --tracking-body-lg: -0.01px;
-  --text-subheading: 24px;
-  --leading-subheading: 1.2;
-  --tracking-subheading: -0.01px;
-  --text-heading-sm: 30px;
-  --leading-heading-sm: 1.1;
-  --tracking-heading-sm: -0.01px;
-  --text-heading: 64px;
-  --leading-heading: 1;
-  --tracking-heading: -0.01px;
-  --text-display: 200px;
-  --leading-display: 0.8;
-  --tracking-display: 0px;
-  --text-display-lg: 640px;
-  --leading-display-lg: 0.75;
-  --tracking-display-lg: 0px;
-
-  /* Spacing */
-  --spacing-4: 4px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
-  --spacing-16: 16px;
-  --spacing-20: 20px;
-  --spacing-24: 24px;
-  --spacing-28: 28px;
-  --spacing-32: 32px;
-  --spacing-40: 40px;
-  --spacing-44: 44px;
-  --spacing-48: 48px;
-  --spacing-60: 60px;
-  --spacing-80: 80px;
-  --spacing-128: 128px;
-  --spacing-180: 180px;
-  --spacing-224: 224px;
-
-  /* Border Radius */
-  --radius-2xl: 16px;
-  --radius-2xl-2: 20px;
-  --radius-3xl: 30px;
-  --radius-3xl-2: 40px;
-  --radius-full: 1440px;
-  --radius-full-2: 1500px;
-  --radius-full-3: 1600px;
+  --color-night: #0b0c10; --color-night-2: #13151c; --color-night-3: #1b1e27;
+  --color-cream: #f4f1e6; --color-glow: #9ed2ff; --color-blue: #4da2ff;
+  --font-display: 'Sofia Sans Extra Condensed', sans-serif; --font-ui: 'Onest', system-ui, sans-serif;
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 ```
 
----
+Light theme for product screens: invert the ramp (cream page, night text, `rgba(11,12,16,.12)` hairlines, `#ebe8dd` panels), keep glow as the accent (darken it to `#2f7fd0` when it is used as text on cream) and blue for "you". Scenes stay dark in both themes.
 
-## Project adaptations — Project1 (P2P rental marketplace)
+## 11. Agent prompt guide
 
-The reference above is the base design system. The rules below extend it and, where they conflict, take precedence. Agreed with the project owner on 2026-11-03.
+When building any Yoyo screen: "Dark night ramp, cream text, dark chrome, one ice-blue light accent, no yellow. Sofia Sans Extra Condensed 900 uppercase for display, Onest for UI. Hairlines, radius by size, 4px grid. One bright moment per screen; the rest quiet. The string is the signature. Motion: `--ease`, transform and opacity only, scroll-driven scenes, reduced-motion fallback. No stickers, faces, gradients, glows, emoji or die-cut outlines. Copy in sentence case, verbs on buttons, plausible numbers. Check 320/390px and both themes."
 
-1. **Motion: a collage that comes alive as you scroll.** Revised with the project owner on 2026-11-05; supersedes the "still at rest" rule of 2026-11-03. The primitives live in `apps/web/src/components/motion/`, the CSS in `apps/web/src/styles/motion.css`, and the plan in `docs/superpowers/plans/2026-11-05-yoyo-motion.md`.
-   - **Scroll:** the page background morphs between soft sticker tones section by section, big statements fill from pale to ink word by word, "how it works" cards pin and stack, and stickers and large rounded shapes drift at their own speeds (parallax, lighter on touch screens).
-   - **Load:** hero and title letters rise in with a stagger, the auth card rises in, and hero stickers bob gently. Bobbing and the marquee are the only loops, and they run only while on screen.
-   - **Pointer:** every pill and button lifts on hover and presses to `scale(.96)`. Bento cards tilt toward a mouse (at most 4°, never on touch) and lift off a hard ink shadow (`0 4px 0`, drawn as a layer under the card, so it is a transform). Their sticker icon bounces, pill stickers wobble like a spring, stickers spin on click, the favourite heart pops, and the theme switch uses a circular reveal.
-   - **Marquee:** rows of big uppercase words in pills, alternately outlined and sticker-filled, run in opposite directions. They pause on hover and focus, and one button pauses all of them.
-   - **Transitions:** page changes and the language switch are one View Transition each: the old page fades out of focus and the new one comes into focus (opacity and a soft blur only, nothing moves or resizes, so Safari and Chrome play it the same). The header stays perfectly still.
-   - **Counters:** numbers tick up the first time they are seen.
-   - **Rules:** only `transform` and `opacity` animate (no layout shift). Scroll effects use CSS scroll-driven animations, with an IntersectionObserver or frame-loop fallback. Single motions last 150–450 ms with easing `cubic-bezier(.2,.8,.2,1)`. Scroll-linked effects follow the scroll, a count lasts up to ~1 s, and a bob loop takes ~4 s.
-   - **Reduced motion:** under `prefers-reduced-motion` everything is still and fully readable. Section tones become flat bands, the marquee wraps into a still block, words are ink, and cards are an ordinary list.
-   - **Exception:** the hard tilt shadow is the one exception to the "no box-shadows" rule, and it appears only while a card is lifted.
-2. **Dark theme is required alongside light.** The default follows the OS, and users can switch at any time.
-   | Light | Dark |
-   |-------|------|
-   | Sky Wash `#dceeff` (canvas) | `#0d0e16` |
-   | Paper White `#ffffff` (surfaces) | `#171823` |
-   | Concrete Gray `#cccccc` (band) | `#1f2030` |
-   | Soft Mist `#e9e9e9` | `#2a2b3a` |
-   | Carbon `#000000` (text, borders) | `#ffffff` |
-   | Primary CTA: black fill, white text | white fill, black text |
-   | Marquee: black band, white text | white band, black text |
-   The sticker palette is unchanged in both themes. Stickers keep their black outline and get a thin white die-cut edge in dark mode. The ribbon stays Electric Blue.
-3. **Photography.** Allowed only for user-uploaded item photos (listing cards, galleries, chat item previews). Photos always sit inside a 1px outlined frame with a radius of at least 14px. Marketing and hero sections keep the original rule: type, ribbon and stickers only.
-4. **Statuses and feedback.** A status is a pill badge with an icon and a text label, so colour is never the only signal. Mapping from the sticker palette:
-   - Requested: Sunburst
-   - Active / in progress: Electric Blue
-   - Deposit frozen: Lavender
-   - Dispute: Ember
-   - Completed: Voltage Violet, with white text
-   - Cancelled: Soft Mist
-   Mint Pop stays decorative and is not a "success" colour. Form errors use an Ember icon plus text.
-5. **Fonts.** Lateral and Aeonik Pro are commercial, so free substitutes are used.
-   - Every font must cover Latin Extended (Latvian: ā č ē ģ ī ķ ļ ņ š ū ž) **and Cyrillic** (Russian). Bowlby One, Satoshi and General Sans fail this, so they are out.
-   - Display: a heavy display face with Cyrillic at line-height 0.78–0.85. Candidate: Unbounded (OFL). The final pick is made in the design phase.
-   - UI and body: an Aeonik-like grotesk with Cyrillic. Candidates: Onest or Manrope (OFL), with `system-ui` as the fallback.
-   - The weight (500/700) and letter-spacing rules from the reference still apply.
-   - Once licences are bought (budget permitting), swap in the real Lateral and Aeonik Pro, after checking they include Cyrillic. Fonts are wired through a single token file, so the swap is a config change.
-6. **Ribbon.** Built as vector (SVG) tubes. Shading comes from layered flat strokes (a darker underside and a lighter highlight) plus a grain texture for the inflatable material. Gradient fills are still not allowed. The SVG ribbons can be swapped for pre-rendered 3D images later.
-7. **App screens** (catalog, item page, booking and deal flow, chat, dashboard, admin) use the same tokens: colours, 1px outlines, pills and radii, with no shadows. They do not use display-size type, ribbons or sticker clusters, for usability. Those are reserved for the landing page, section banners and empty states.
-8. **Borders.** 1px solid Carbon (white in dark mode) on all interactive elements and cards, as in the reference.
-9. **Accessibility.**
-   - Text meets WCAG AA contrast.
-   - The focus ring is always visible: a 2px outline with a 3px offset, Carbon in light mode and white in dark mode.
-   - Body text on app screens is at least 14px.
-   - Touch targets are at least 40px.
-10. **Languages.** English is the default, plus Latvian and Russian, with i18n built in from day one. Layouts must tolerate longer Latvian and Russian strings.
-11. **Brand.** The product is called **Yoyo** (planned domain `yoyo.rent`), and the idea is that a rented item always comes back.
-   - Wordmark: "YOYO" in the display face.
-   - Logo mark: a circular 1px-outlined badge showing a yo-yo / "Y", replacing the reference's "S" badge.
-   - Motif: the Electric Blue ribbon doubles as the yo-yo string.
+## 12. Do / Don't
+
+Do: one accent of light · dark chrome · hairlines · big display type · particles for scenes · pin widgets to what they describe · sentence case · tabular numbers · magnetic buttons · the string.
+
+Don't: yellow or any second hue · pastel tiles · cartoon faces · die-cut stickers · gradient text · coloured glows on chrome · backdrop blur over canvases · SVG filters · `9999px` radii · uppercase tracked labels · emoji · exclamation marks.

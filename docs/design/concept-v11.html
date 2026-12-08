@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoyo concept v11</title>
+<meta name="description" content="Yoyo is a rental marketplace between neighbours in Riga. Rent a thing for a day or a week; the deposit always comes back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0a0b0e; --cream: #f4f1e6; --body: rgba(244, 241, 230, 0.72); --muted: rgba(244, 241, 230, 0.42); --line: rgba(244, 241, 230, 0.12);
+    --glow: #9ed2ff; --ink: #0a0b0e; --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --out: cubic-bezier(0.16, 1, 0.3, 1); --gutter: clamp(20px, 5vw, 72px);
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: rgba(244, 241, 230, 0.25) var(--night); }
+  html, body { margin: 0; background: var(--night); color: var(--cream); }
+  body { font-family: 'Onest', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
+  ::selection { background: var(--glow); color: var(--ink); }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
+  .display { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.005em; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* The scene fills the window; the page scrolls over it. Grain and a vignette sit between. */
+  #scene { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+  .film { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%); }
+  .film::after { content: ''; position: absolute; inset: -50%; opacity: 0.07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); animation: grain 0.6s steps(3) infinite; }
+  @keyframes grain { 0% { transform: translate(0, 0); } 33% { transform: translate(-2%, 1%); } 66% { transform: translate(1%, -2%); } 100% { transform: translate(0, 0); } }
+  main { position: relative; z-index: 2; }
+
+  .nav { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 18px var(--gutter); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: 30px; line-height: 1; margin-right: auto; }
+  .brand svg { width: 26px; height: 26px; }
+  .links { display: flex; gap: 2px; }
+  .links a { position: relative; font-weight: 600; font-size: 14px; padding: 10px 14px; color: var(--body); transition: color 0.2s; }
+  .links a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 1px; background: var(--glow); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.35s var(--ease); }
+  .links a:hover, .links a.on { color: var(--cream); }
+  .links a:hover::after, .links a.on::after { transform: scaleX(1); }
+  .pill { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--cream); white-space: nowrap; transition: background-color 0.3s, color 0.3s; will-change: transform; }
+  .pill.solid { background: var(--cream); color: var(--ink); }
+  .pill.ghost { color: var(--cream); } .pill.ghost:hover { background: rgba(244, 241, 230, 0.08); }
+  .pill.big { font-size: 15px; height: 56px; padding: 0 28px; border-radius: 28px; }
+  .pill i { width: 10px; height: 10px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 0 0 rgba(158, 210, 255, 0.5); transition: box-shadow 0.4s; }
+  .pill:hover i { box-shadow: 0 0 0 5px rgba(158, 210, 255, 0.25); }
+  .actions { display: flex; gap: 8px; margin-left: 12px; }
+  .menu-btn { display: none; }
+
+  section { position: relative; }
+  .hero { height: 100vh; min-height: 680px; }
+  .hero, .hero *, .nav, .nav * { user-select: none; -webkit-user-select: none; }
+  .word { position: absolute; left: 50%; bottom: -0.08em; translate: -50% 0; margin: 0; font-size: clamp(9rem, 31vw, 40rem); white-space: nowrap; display: flex; color: var(--cream); mix-blend-mode: screen; }
+  .word span { display: inline-block; clip-path: inset(-10% -10% 100% -10%); }
+  .hero-copy { position: absolute; left: var(--gutter); top: 50%; translate: 0 -50%; max-width: 24em; }
+  .hero-copy p { margin: 0 0 24px; font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.35; font-weight: 500; color: var(--cream); }
+  .hero-copy p .l { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  .hero-copy p .l i { display: inline-block; font-style: normal; transform: translateY(110%); }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-facts { position: absolute; right: var(--gutter); top: 112px; display: grid; gap: 22px; text-align: right; }
+  .hero-facts b { display: block; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: clamp(2.6rem, 4.4vw, 4.6rem); line-height: 0.85; }
+  .hero-facts span { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 4px; max-width: 16em; margin-left: auto; }
+  .fade-in { opacity: 0; }
+
+  .what { padding: 22vh var(--gutter) 16vh; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; }
+  .what h2 { margin: 0; font-size: clamp(3.6rem, 8.6vw, 9.6rem); max-width: 7.5em; position: sticky; top: 18vh; }
+  .what h2 .line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+  .what h2 .line i { display: block; font-style: normal; transform: translateY(105%); }
+  .what h2 em { font-style: normal; color: var(--glow); }
+  .steps { border-top: 1px solid var(--line); margin-top: 1.2vh; }
+  .step { padding: 30px 0; border-bottom: 1px solid var(--line); opacity: 0.3; transition: opacity 0.5s; }
+  .step.on { opacity: 1; }
+  .step h3 { margin: 0 0 10px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(2.4rem, 4.2vw, 4.4rem); line-height: 0.85; display: flex; gap: 0.3em; align-items: baseline; }
+  .step h3 small { font-size: 0.42em; color: var(--glow); }
+  .step p { margin: 0; font-size: 1.05rem; line-height: 1.45; color: var(--body); max-width: 30em; }
+
+  .catalog { padding: 14vh var(--gutter) 14vh; }
+  .catalog h2 { margin: 0 0 8vh; font-size: clamp(3.6rem, 8.6vw, 9.6rem); }
+  .rows { border-top: 1px solid var(--line); }
+  .row { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .row h3 { margin: 0; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(3rem, 7.6vw, 8.4rem); line-height: 0.84; transition: transform 0.5s var(--out), color 0.3s; }
+  .row:hover h3 { transform: translateX(18px); color: var(--glow); }
+  .row span { font-size: 15px; font-weight: 500; color: var(--muted); text-align: right; max-width: 24em; transition: color 0.3s; }
+  .row:hover span { color: var(--body); }
+  .row.more h3 { font-size: clamp(1.8rem, 3vw, 3rem); color: var(--muted); } .row.more:hover h3 { color: var(--cream); }
+
+  .facts { padding: 10vh var(--gutter) 14vh; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .fact { padding: 28px 24px 0 0; border-right: 1px solid var(--line); }
+  .fact:last-child { border-right: 0; } .fact:not(:first-child) { padding-left: 24px; }
+  .fact b { display: block; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: clamp(4rem, 7vw, 7.5rem); line-height: 0.82; }
+  .fact.lead b { color: var(--glow); }
+  .fact h3 { margin: 16px 0 6px; font-size: clamp(1.1rem, 1.5vw, 1.4rem); letter-spacing: -0.02em; line-height: 1.1; font-weight: 700; }
+  .fact p { margin: 0; color: var(--body); font-size: 14px; line-height: 1.45; }
+
+  .final { height: 100vh; min-height: 620px; display: grid; align-content: end; justify-items: center; text-align: center; padding: 0 var(--gutter) 12vh; }
+  .final h2 { margin: 0 0 28px; font-size: clamp(4rem, 11vw, 12rem); }
+  .final h2 em { font-style: normal; color: var(--glow); }
+  .final .cta { justify-content: center; }
+  footer { position: relative; z-index: 2; padding: 24px var(--gutter); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-weight: 500; font-size: 13px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 900px) {
+    .links, .actions .ghost { display: none; } .menu-btn { display: inline-flex; }
+    .hero { min-height: 100svh; }
+    .word { font-size: 38vw; bottom: 24px; }
+    .hero-copy { top: auto; translate: none; bottom: calc(24px + 36vw); left: 16px; right: 16px; max-width: none; }
+    .hero-facts { display: none; }
+    .what { grid-template-columns: 1fr; padding: 16vh 16px 10vh; gap: 24px; } .what h2 { position: static; }
+    .step { padding: 20px 0; }
+    .catalog { padding: 10vh 16px; } .row { grid-template-columns: 1fr; gap: 6px; } .row span { text-align: left; }
+    .facts { grid-template-columns: 1fr 1fr; padding: 6vh 16px 10vh; } .fact { border-right: 0; padding: 20px 12px 20px 0; } .fact:not(:first-child) { padding-left: 0; }
+    .final { min-height: 100svh; padding-bottom: 14vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .word span { clip-path: none; } .hero-copy p .l i, .what h2 .line i { transform: none; } .fade-in { opacity: 1; } .step { opacity: 1; } .film::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M12 1v4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="14" r="8.6" fill="currentColor"/><path d="M4.2 14h15.6" stroke="#0a0b0e" stroke-width="2"/></symbol>
+</defs></svg>
+<header class="nav fade-in">
+  <a class="brand" href="#top" aria-label="Yoyo home"><svg aria-hidden="true"><use href="#mark"/></svg>YOYO</a>
+  <nav class="links" aria-label="Pages"><a href="#what">What is Yoyo</a><a href="#catalog">Catalog</a><a href="#facts">Safety</a></nav>
+  <div class="actions"><a class="pill ghost" href="#">Log in</a><a class="pill solid" href="#">Sign up</a></div>
+  <a class="pill ghost menu-btn" href="#">Menu</a>
+</header>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="film" aria-hidden="true"></div>
+<main>
+  <section class="hero" id="top">
+    <p class="word display" aria-hidden="true"><span>Y</span><span>O</span><span>Y</span><span>O</span></p>
+    <div class="hero-copy">
+      <p data-lines>Rent anything from people nearby, for a day or a week. The deposit is held until you bring it back, and it always comes back.</p>
+      <div class="cta fade-in"><a class="pill solid big magnetic" href="#catalog"><i></i>Find something</a><a class="pill ghost big magnetic" href="#what">Lend an item</a></div>
+    </div>
+    <div class="hero-facts fade-in">
+      <div><b class="num" data-count="0" data-suffix="%">0%</b><span>service fee for the first three months</span></div>
+      <div><b class="num" data-count="48" data-suffix="h">48h</b><span>and the deposit comes back by itself</span></div>
+      <div><b class="num" data-count="100" data-suffix="%">100%</b><span>of listings checked by a person</span></div>
+    </div>
+  </section>
+
+  <section class="what" id="what">
+    <h2 class="display"><span class="line"><i>You don't need</i></span><span class="line"><i>to own it.</i></span><span class="line"><i>You need it</i></span><span class="line"><i><em>for a weekend.</em></i></span></h2>
+    <div class="steps">
+      <div class="step"><h3><small>01</small>Find it nearby</h3><p>Search the catalog or the map. Every listing was checked by a person before it went live, and most things are within a few hundred metres.</p></div>
+      <div class="step"><h3><small>02</small>Book the days</h3><p>Pick the dates and send a request. Nothing is charged until the owner accepts and you both sign the contract.</p></div>
+      <div class="step"><h3><small>03</small>Meet and check</h3><p>Hand it over with photos in the deal, so both sides see the state it left in.</p></div>
+      <div class="step"><h3><small>04</small>Bring it back</h3><p>Return it, the owner checks it, and the deposit goes back to you. Like a yo-yo.</p></div>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog">
+    <h2 class="display">Everything gets<br>a second life</h2>
+    <div class="rows">
+      <a class="row" href="#"><h3>Tools</h3><span>Drills &amp; drivers · Saws · Sanders · Ladders</span></a>
+      <a class="row" href="#"><h3>Electronics</h3><span>Consoles · Projectors · Drones · Speakers</span></a>
+      <a class="row" href="#"><h3>Camping</h3><span>Tents · Sleeping bags · Stoves · Coolers</span></a>
+      <a class="row" href="#"><h3>Sports</h3><span>Bikes · Boards · Skis · Kayaks</span></a>
+      <a class="row" href="#"><h3>Photo &amp; video</h3><span>Cameras · Lenses · Tripods · Lights</span></a>
+      <a class="row" href="#"><h3>Events &amp; parties</h3><span>Tents · Tables &amp; chairs · Sound &amp; light</span></a>
+      <a class="row more" href="#"><h3>All thirteen categories, from the garden to the garage</h3><span>Open the catalog</span></a>
+    </div>
+  </section>
+
+  <section class="facts" id="facts">
+    <div class="fact lead"><b class="num">0%</b><h3>Service fee for the first three months</h3><p>Then 10%, shown before you book.</p></div>
+    <div class="fact"><b class="num">1</b><h3>Contract for every deal</h3><p>Signed by both sides before any money moves.</p></div>
+    <div class="fact"><b class="num">48h</b><h3>To check the return</h3><p>Then the deposit goes back by itself.</p></div>
+    <div class="fact"><b class="num">3</b><h3>Languages</h3><p>English, Latviešu and Русский, everywhere on the site.</p></div>
+  </section>
+
+  <section class="final" id="final">
+    <h2 class="display">It always<br><em>comes back.</em></h2>
+    <div class="cta"><a class="pill solid big magnetic" href="#catalog"><i></i>Find something</a><a class="pill ghost big magnetic" href="#">Lend an item</a></div>
+  </section>
+</main>
+<footer><span>© 2026 Yoyo · Rentals between people</span><span>Concept v11 prototype</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 900px)').matches;
+const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
+gsap.registerPlugin(ScrollTrigger);
+let lenis = null;
+if (!reduce && window.Lenis) {
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.85, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const id = a.getAttribute('href'); if (id.length < 2) return; e.preventDefault(); lenis.scrollTo(id, { duration: 1.6 }); }));
+}
+
+/* ============================== One scene: a studio, a chrome yo-yo, chains ============================== */
+const canvas = document.getElementById('scene');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+// A studio made of light: a wide soft bar above, a cold blue strip on the left, a faint warm one on the right, darkness elsewhere.
+{
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#07080a'; g.fillRect(0, 0, 1024, 512);
+  const bar = (x, y, w, h, color, blur) => { g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = color; g.fillRect(x, y, w, h); g.restore(); };
+  bar(60, 40, 900, 110, 'rgba(255,255,255,1)', 22);        // the key: a long softbox above
+  bar(380, 200, 300, 40, 'rgba(255,255,255,0.9)', 18);      // a second strip at eye level: the sharp highlight
+  bar(0, 120, 230, 300, 'rgba(158,210,255,1)', 34);         // cold light from the left
+  bar(830, 160, 194, 240, 'rgba(255,236,210,0.5)', 36);     // a warm bounce on the right
+  bar(240, 380, 540, 60, 'rgba(255,255,255,0.6)', 26);      // the floor
+  const tex = new THREE.CanvasTexture(c); tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromEquirectangular(tex).texture; pm.dispose(); scene.environmentIntensity = 2.2;
+}
+scene.add(new THREE.AmbientLight(0xffffff, 0.08));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 10, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9ed2ff, 2.4); rim.position.set(-10, 2, -4); scene.add(rim);
+const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100); cam.position.set(0, 0, 16);
+const chrome = (rough = 0.18) => new THREE.MeshPhysicalMaterial({ color: 0x8e939e, metalness: 1, roughness: rough, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 1.4 });
+
+const PROFILE = [[0.001, 0], [0.18, 0], [0.2, 0.06], [0.55, 0.1], [0.86, 0.2], [0.99, 0.34], [1, 0.42], [0.94, 0.5], [0.7, 0.545], [0.3, 0.555], [0.001, 0.555]];
+function makeYoyo(r) {
+  const g = new THREE.Group(); const body = new THREE.Group(); body.rotation.x = Math.PI / 2; g.add(body);
+  const half = new THREE.LatheGeometry(PROFILE.map(([x, y]) => new THREE.Vector2(x * r, y * r)), 160); const mat = chrome(0.16);
+  const a = new THREE.Mesh(half, mat); a.position.y = 0.06 * r; body.add(a);
+  const b = new THREE.Mesh(half, mat); b.scale.y = -1; b.position.y = -0.06 * r; body.add(b);
+  body.add(new THREE.Mesh(new THREE.CylinderGeometry(0.17 * r, 0.17 * r, 0.14 * r, 64), chrome(0.3)));
+  const light = new THREE.Mesh(new THREE.TorusGeometry(0.2 * r, 0.014 * r, 8, 96), new THREE.MeshBasicMaterial({ color: 0xbfe3ff })); light.rotation.x = Math.PI / 2; body.add(light);
+  return { group: g, body };
+}
+const LINK = new THREE.TorusGeometry(0.16, 0.056, 12, 32); LINK.scale(1.5, 1, 1);
+const PITCH = 0.3;
+function chain(count, mat) { const m = new THREE.InstancedMesh(LINK, mat, count); m.count = 0; m.frustumCulled = false; return m; }
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _t = new THREE.Vector3(), _n = new THREE.Vector3(), _b = new THREE.Vector3(), _up = new THREE.Vector3(0, 0, 1), _y = new THREE.Vector3(), _z = new THREE.Vector3();
+function layChain(mesh, curve, scale = 1, offset = 0, max = mesh.instanceMatrix.count) {
+  const len = curve.getLength(); const n = Math.min(max, Math.floor(len / (PITCH * scale)));
+  for (let i = 0; i < n; i++) {
+    const u = ((i + 0.5 + offset) % n + n) % n / n;
+    curve.getPointAt(u, _p); curve.getTangentAt(u, _t).normalize();
+    _n.crossVectors(_t, _up).normalize(); if (_n.lengthSq() < 1e-6) _n.set(1, 0, 0); _b.crossVectors(_t, _n).normalize();
+    const a = (i % 2) * Math.PI / 2 + u * 0.6; const ca = Math.cos(a), sa = Math.sin(a);
+    _y.copy(_n).multiplyScalar(ca).addScaledVector(_b, sa); _z.copy(_n).multiplyScalar(-sa).addScaledVector(_b, ca);
+    _m.makeBasis(_t.clone().multiplyScalar(scale), _y.multiplyScalar(scale), _z.multiplyScalar(scale)); _m.setPosition(_p); mesh.setMatrixAt(i, _m);
+  }
+  mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
+}
+const YR = mobile ? 1.5 : 2.3;
+const yo = makeYoyo(YR); scene.add(yo.group);
+const hang = chain(60, chrome(0.22)); scene.add(hang);
+const glowMat = chrome(0.22); glowMat.emissive = new THREE.Color(0x9ed2ff); glowMat.emissiveIntensity = 0;
+const chainA = chain(320, chrome(0.22)), chainB = chain(320, glowMat); scene.add(chainA, chainB);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// Two chains with real perspective: they come from behind the yo-yo and pass close to the lens.
+const curveA = new THREE.CatmullRomCurve3([V(-14, 7, -9), V(-6, 3, -5), V(1, -1, 0), V(6, -4, 5), V(10, -8, 10)], false, 'catmullrom', 0.5);
+const curveB = new THREE.CatmullRomCurve3([V(14, 9, -10), V(7, 4, -6), V(0, 0, -2), V(-7, -5, 3), V(-12, -9, 9)], false, 'catmullrom', 0.5);
+// Everything the scroll and the pointer may drive.
+const S = { x: mobile ? 0 : 1.4, y: mobile ? 1.8 : 0.5, z: 0, scale: 1, rotY: 0.55, rotX: -0.25, spin: 0, chainA: 0, chainB: 0, glow: 0, slide: 0, sway: 1, hangTop: 14, visible: 1 };
+const P = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener('pointermove', (e) => { P.tx = (e.clientX / innerWidth) * 2 - 1; P.ty = -((e.clientY / innerHeight) * 2 - 1); });
+function size() { const w = canvas.clientWidth, h = canvas.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+size(); addEventListener('resize', size);
+let spin = 0;
+function frame() {
+  const t = performance.now() / 1000;
+  P.x = lerp(P.x, P.tx, 0.04); P.y = lerp(P.y, P.ty, 0.04);
+  spin += 0.004 + S.spin;
+  const sw = S.sway * (mobile ? 0.5 : 1);
+  yo.group.visible = S.visible > 0.01;
+  yo.group.position.set(S.x + Math.sin(t * 0.5) * 0.08 * sw, S.y + Math.sin(t * 0.8) * 0.12 * sw, S.z);
+  yo.group.scale.setScalar(S.scale * S.visible);
+  yo.group.rotation.set(S.rotX + P.y * 0.18 + Math.sin(t * 0.6) * 0.03 * sw, S.rotY + P.x * 0.3 + Math.sin(t * 0.4) * 0.05 * sw, 0, 'YXZ');
+  yo.body.rotation.y = spin;
+  // The hanging chain: from above the frame down to the top of the yo-yo, with a lazy sway.
+  const top = yo.group.position.y + YR * S.scale * S.visible * 0.1;
+  const c = new THREE.CatmullRomCurve3([V(yo.group.position.x + Math.sin(t * 0.5) * 0.3 * sw, S.hangTop, yo.group.position.z), V(yo.group.position.x + Math.sin(t * 0.5) * 0.12 * sw, (S.hangTop + top) / 2, yo.group.position.z), V(yo.group.position.x, top, yo.group.position.z)]);
+  hang.visible = yo.group.visible; if (hang.visible) layChain(hang, c, 0.9 * S.scale, 0);
+  chainA.visible = S.chainA > 0.01; chainB.visible = S.chainB > 0.01;
+  chainA.position.set(P.x * 0.6, Math.sin(t * 0.45) * 0.25 * sw + P.y * 0.4, 0); chainB.position.set(-P.x * 0.4, Math.cos(t * 0.38) * 0.25 * sw - P.y * 0.3, 0);
+  if (chainA.visible) layChain(chainA, curveA, 1.25, S.slide * 8, Math.round(320 * S.chainA));
+  if (chainB.visible) layChain(chainB, curveB, 1.2, -S.slide * 6, Math.round(320 * S.chainB));
+  glowMat.emissiveIntensity = S.glow * 1.8;
+  R.render(scene, cam);
+}
+gsap.ticker.add(frame);
+
+/* ============================== Intro ============================== */
+document.querySelectorAll('[data-lines]').forEach((h) => { h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => `<span class="l"><i>${w}</i></span>`).join(' '); });
+const counters = [...document.querySelectorAll('[data-count]')];
+const countUp = () => counters.forEach((el) => { const to = +el.dataset.count, suf = el.dataset.suffix; const o = { v: 0 }; gsap.to(o, { v: to, duration: 1.6, ease: 'power3.out', onUpdate: () => (el.textContent = Math.round(o.v) + suf) }); });
+if (reduce) { S.chainA = S.chainB = 1; gsap.set('.word span', { clipPath: 'none' }); document.querySelectorAll('.fade-in').forEach((n) => (n.style.opacity = 1)); }
+else {
+  S.y = 16; S.sway = 0;
+  gsap.timeline()
+    .to(S, { y: mobile ? 1.8 : 0.5, duration: 2.0, ease: 'power4.out' }, 0.1)      // it comes down heavy and settles
+    .to(S, { sway: 1, duration: 2, ease: 'power2.out' }, 1.4)
+    .to(S, { chainA: 1, duration: 1.6, ease: 'power3.out' }, 0.5)
+    .to(S, { chainB: 1, duration: 1.6, ease: 'power3.out' }, 0.9)
+    .fromTo(S, { slide: -2 }, { slide: 0, duration: 2.6, ease: 'power3.out' }, 0.5)
+    .to('.word span', { clipPath: 'inset(-10% -10% -10% -10%)', stagger: 0.07, duration: 1.0, ease: 'expo.out' }, 1.0)
+    .fromTo('.word span', { yPercent: 22 }, { yPercent: 0, stagger: 0.07, duration: 1.0, ease: 'expo.out' }, 1.0)
+    .to('.hero-copy p .l i', { y: 0, stagger: 0.035, duration: 0.8, ease: 'expo.out' }, 1.4)
+    .to('.fade-in', { opacity: 1, duration: 0.8, stagger: 0.08 }, 1.7)
+    .call(countUp, null, 1.8);
+
+  // Scroll choreography: one timeline for the whole page.
+  const sc = gsap.timeline({ scrollTrigger: { trigger: 'main', start: 'top top', end: 'bottom bottom', scrub: 1.4 } });
+  const total = document.querySelector('main').offsetHeight - innerHeight;
+  const at = (el, v = 0) => clamp((el.offsetTop - innerHeight * v) / total, 0, 1); // page progress when the element's top sits at v of the viewport height
+  const what = document.querySelector('.what'), cat = document.querySelector('.catalog'), facts = document.querySelector('.facts'), fin = document.querySelector('.final');
+  const t0 = at(what, 0.9), t1 = at(what, 0.2), t2 = at(cat, 0.9), t3 = at(cat, 0.3), t4 = at(facts, 0.9), t5 = at(facts, 0.2), t6 = at(fin, 1), t7 = at(fin, 0.4);
+  sc.to(S, { x: mobile ? 0 : 5.6, y: mobile ? 3.4 : 1.4, scale: 0.78, rotY: 1.1, rotX: -0.1, duration: t1 }, 0)
+    .to(S, { slide: 3, duration: t1 }, 0)
+    .to(S, { x: mobile ? 0 : 6.2, y: -1, scale: 0.6, rotY: 1.6, duration: t2 - t1 }, t1)
+    .to(S, { glow: 1, chainA: 0.35, slide: 6, duration: t3 - t2 }, t2)
+    .to(S, { y: 18, scale: 0.6, duration: t5 - t4 }, t4)                              // winds up and leaves
+    .to(S, { glow: 0, chainA: 0, chainB: 0, duration: t5 - t4 }, t4)
+    .set(S, { x: 0, rotY: 0.55, rotX: -0.25, scale: mobile ? 1 : 1.2 }, t5)
+    .to(S, { y: mobile ? 3.6 : 2.9, duration: Math.max(0.02, t7 - t6), ease: 'power2.out' }, t6)   // and comes back for the last word
+    .to(S, { chainA: 0.8, chainB: 0.8, slide: 9, duration: Math.max(0.02, 1 - t6) }, t6);
+
+  gsap.to('.word', { yPercent: 40, opacity: 0, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.what h2 .line i', { y: 0, stagger: 0.12, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.what', start: 'top 70%' } });
+  document.querySelectorAll('.step').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 65%', end: 'bottom 35%', onToggle: (st) => s.classList.toggle('on', st.isActive) }));
+  gsap.from('.row', { y: 50, opacity: 0, stagger: 0.07, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.rows', start: 'top 85%' } });
+  gsap.utils.toArray('.catalog h2, .final h2').forEach((h) => gsap.from(h, { yPercent: 30, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } }));
+  gsap.from('.fact', { y: 40, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: '.facts', start: 'top 80%' } });
+  document.querySelectorAll('.magnetic, .nav .pill').forEach((n) => {
+    n.addEventListener('pointermove', (e) => { const r = n.getBoundingClientRect(); gsap.to(n, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4, ease: 'power3.out' }); });
+    n.addEventListener('pointerleave', () => gsap.to(n, { x: 0, y: 0, duration: 0.6, ease: 'power3.out' }));
+  });
+  ['what', 'catalog', 'facts'].forEach((id) => ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => document.querySelector(`.links a[href="#${id}"]`)?.classList.toggle('on', s.isActive) }));
+}
+</script>
+</body>
+</html>

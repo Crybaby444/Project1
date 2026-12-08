@@ -7,7 +7,8 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
-import { Sticker } from '@/components/ui/Sticker';
+import type { MascotKind, MascotMood } from '@/components/mascots/cast';
+import { EmptyState } from '@/components/mascots/EmptyState';
 import { useErrorText } from '@/lib/forms/error-text';
 import { useMyListings } from '@/lib/listings/queries';
 import { unwrap } from '@/lib/session/api-error';
@@ -17,6 +18,16 @@ import { MyListingCard } from './MyListingCard';
 
 export type MyListingsFilter = ListingStatus | 'ALL';
 const FILTERS: MyListingsFilter[] = ['ALL', ...LISTING_STATUSES];
+
+/** Who keeps each empty filter company, and in what mood. */
+const EMPTY_MASCOT: Record<ListingStatus, { kind: MascotKind; mood: MascotMood }> = {
+  DRAFT: { kind: 'key', mood: 'sleep' },
+  PENDING_REVIEW: { kind: 'shield', mood: 'wink' },
+  PUBLISHED: { kind: 'tag', mood: 'sad' },
+  REJECTED: { kind: 'check', mood: 'celebrate' },
+  HIDDEN: { kind: 'star', mood: 'happy' },
+  ARCHIVED: { kind: 'bolt', mood: 'sleep' },
+};
 
 /**
  * "My items" (spec §4.2): every listing of the owner with its state, filtered by status (kept in
@@ -106,18 +117,22 @@ export function MyListings({ initialStatus }: { initialStatus: MyListingsFilter 
         </div>
       ) : items.length === 0 ? (
         status === 'ALL' ? (
-          <section className="border-ink bg-surface rounded-card-xl flex flex-col items-center gap-5 border px-6 py-14 text-center">
-            <Sticker kind="yoyo" size={96} />
-            <h2 className="text-2xl font-bold">{t('emptyTitle')}</h2>
-            <p className="max-w-[52ch] leading-relaxed">{t('emptyBody')}</p>
-            <Button href="/listings/new" size="lg">
-              {t('lend')}
-            </Button>
-          </section>
+          <EmptyState
+            mascot="yoyo"
+            mood="wave"
+            title={t('emptyTitle')}
+            actions={
+              <Button href="/listings/new" size="lg">
+                {t('lend')}
+              </Button>
+            }
+          >
+            {t('emptyBody')}
+          </EmptyState>
         ) : (
-          <p className="border-ink/40 rounded-card border border-dashed p-8 text-center">
-            {t('emptyFilter')}
-          </p>
+          <EmptyState compact mascot={EMPTY_MASCOT[status].kind} mood={EMPTY_MASCOT[status].mood} title={t(`emptyStatus.${status}.title`)}>
+            {t(`emptyStatus.${status}.body`)}
+          </EmptyState>
         )
       ) : (
         <>

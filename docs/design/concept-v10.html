@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoyo concept v10</title>
+<meta name="description" content="Yoyo is a rental marketplace between neighbours in Riga. Rent a thing for a day or a week; the deposit always comes back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0b0c10; --night-2: #12141a; --night-3: #1a1d25; --cream: #f4f1e6; --body: rgba(244, 241, 230, 0.74); --muted: rgba(244, 241, 230, 0.42); --line: rgba(244, 241, 230, 0.12);
+    --glow: #9ed2ff; --blue: #4da2ff; --ink: #0b0c10;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --out: cubic-bezier(0.16, 1, 0.3, 1);
+    --gutter: clamp(16px, 4vw, 56px);
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: rgba(244, 241, 230, 0.25) var(--night); }
+  html, body { margin: 0; background: var(--night); color: var(--cream); }
+  body { font-family: 'Onest', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
+  ::selection { background: var(--glow); color: var(--ink); }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
+  .display { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.005em; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Navigation */
+  .nav { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 16px var(--gutter); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: 30px; line-height: 1; margin-right: auto; }
+  .brand svg { width: 28px; height: 28px; }
+  .links { display: flex; gap: 2px; }
+  .links a { position: relative; font-weight: 600; font-size: 14px; padding: 10px 14px; color: var(--body); transition: color 0.2s; }
+  .links a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 1px; background: var(--glow); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.35s var(--ease); }
+  .links a:hover, .links a.on { color: var(--cream); }
+  .links a:hover::after, .links a.on::after { transform: scaleX(1); }
+  .pill { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--cream); white-space: nowrap; transition: background-color 0.3s, color 0.3s, border-color 0.3s; will-change: transform; }
+  .pill.solid { background: var(--cream); color: var(--ink); }
+  .pill.ghost { color: var(--cream); }
+  .pill.ghost:hover { background: rgba(244, 241, 230, 0.08); }
+  .pill.big { font-size: 15px; height: 56px; padding: 0 28px; border-radius: 28px; }
+  .pill i { width: 10px; height: 10px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 0 0 rgba(158, 210, 255, 0.5); transition: box-shadow 0.4s; }
+  .pill:hover i { box-shadow: 0 0 0 5px rgba(158, 210, 255, 0.25); }
+  .actions { display: flex; gap: 8px; margin-left: 12px; }
+  .menu-btn { display: none; }
+
+  /* The world: one fixed canvas with the chains behind everything. */
+  #world { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+  main { position: relative; z-index: 1; }
+  section { position: relative; }
+
+  /* Hero */
+  .hero { height: 100vh; min-height: 680px; overflow: hidden; }
+  .hero, .hero *, .nav, .nav * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .hero .word { position: absolute; left: 50%; bottom: -0.1em; translate: -50% 0; margin: 0; font-size: clamp(9rem, 32vw, 40rem); white-space: nowrap; display: flex; color: var(--cream); }
+  .hero .word span { display: inline-block; clip-path: inset(-10% -10% 100% -10%); }
+  #yoyo3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .grab { position: absolute; left: 0; top: 0; z-index: 5; border-radius: 50%; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .grab:active { cursor: grabbing; }
+  .hero-copy { position: absolute; z-index: 4; left: var(--gutter); top: 50%; translate: 0 -50%; max-width: 20em; pointer-events: none; }
+  .hero-copy > * { pointer-events: auto; }
+  .hero-copy h1 { margin: 0 0 24px; font-size: clamp(1.9rem, 3vw, 3.1rem); line-height: 0.9; }
+  .hero-copy h1 .l { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .hero-copy h1 .l i { display: inline-block; font-style: normal; transform: translateY(110%); }
+  .hero-copy h1 em { font-style: normal; color: var(--glow); }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-facts { position: absolute; z-index: 4; right: var(--gutter); top: 50%; translate: 0 -50%; display: grid; gap: 22px; text-align: right; }
+  .hero-facts b { display: block; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: clamp(2.4rem, 4vw, 4rem); line-height: 0.85; }
+  .hero-facts span { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+  .hint { margin: 20px 0 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .fade-in { opacity: 0; }
+
+  /* Hanging plates: a chain strip from the top edge down to the plate. */
+  .chain-strip { position: absolute; left: 50%; translate: -50% 0; top: -100vh; height: 100vh; width: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='44' viewBox='0 0 26 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23262a33'/%3E%3Cstop offset='.5' stop-color='%23b9bec9'/%3E%3Cstop offset='1' stop-color='%23262a33'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='5' y='2' width='16' height='30' rx='8' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Crect x='9.5' y='24' width='7' height='22' rx='3.5' fill='none' stroke='%23565c69' stroke-width='3.5'/%3E%3C/svg%3E") repeat-y center top; }
+
+  /* What is Yoyo: two statement lines and the four steps, like a studio's service list. */
+  .what { padding: 18vh var(--gutter) 10vh; }
+  .what h2 { margin: 0 0 12vh; font-size: clamp(3.4rem, 9.6vw, 10.5rem); max-width: 10em; }
+  .what h2 .line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+  .what h2 .line i { display: block; font-style: normal; transform: translateY(105%); }
+  .what h2 em { font-style: normal; color: var(--glow); }
+  .steps { border-top: 1px solid var(--line); }
+  .step { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: baseline; padding: 32px 0; border-bottom: 1px solid var(--line); opacity: 0.32; transition: opacity 0.5s; }
+  .step.on { opacity: 1; }
+  .step h3 { margin: 0; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(2.8rem, 6.4vw, 6.6rem); line-height: 0.85; display: flex; gap: 0.3em; align-items: baseline; }
+  .step h3 small { font-size: 0.42em; color: var(--glow); font-variant-numeric: tabular-nums; }
+  .step p { margin: 0; font-size: clamp(1rem, 1.3vw, 1.2rem); line-height: 1.45; color: var(--body); max-width: 30em; }
+
+  /* Catalog: plates hanging on chains. */
+  .catalog { padding: 14vh 0 12vh; overflow: hidden; }
+  .cat-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding: 0 var(--gutter); margin-bottom: 8vh; }
+  .catalog h2 { margin: 0; font-size: clamp(3.4rem, 9vw, 9.5rem); }
+  .cat-head p { margin: 0 0 8px; max-width: 24em; font-size: clamp(1rem, 1.3vw, 1.2rem); line-height: 1.45; color: var(--body); }
+  .plates { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(12px, 2vw, 28px); padding: 0 var(--gutter); align-items: start; }
+  .plate { position: relative; grid-column: span 2; display: block; aspect-ratio: 0.92; border-radius: 18px; background: linear-gradient(160deg, #1d2029, #0f1116 60%); border: 1px solid rgba(244, 241, 230, 0.14); box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(244, 241, 230, 0.12); padding: 22px; display: flex; flex-direction: column; justify-content: space-between; transform-origin: 50% -60vh; overflow: visible; transform-style: preserve-3d; }
+  .plate:nth-child(-n+3) { z-index: 2; }
+  .plate:nth-child(2) { margin-top: 10vh; } .plate:nth-child(3) { margin-top: 3vh; } .plate:nth-child(5) { margin-top: 8vh; } .plate:nth-child(6) { margin-top: 2vh; }
+  .plate .chain-strip { top: calc(-100vh - 40vh); height: calc(100vh + 40vh); z-index: -1; }
+  .plate::before { content: ''; position: absolute; left: 50%; top: -14px; width: 28px; height: 28px; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c9ced8, #3a3e48 55%, #15171d); border: 1px solid #0b0c10; }
+  .plate .ico { width: 38%; color: var(--glow); }
+  .plate .ico svg { width: 100%; height: auto; display: block; fill: none; stroke: currentColor; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  .plate h3 { margin: 0; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(2rem, 3.2vw, 3.4rem); line-height: 0.85; }
+  .plate p { margin: 8px 0 0; font-size: 13px; font-weight: 500; color: var(--muted); line-height: 1.4; }
+  .plate .arrow { position: absolute; right: 18px; top: 18px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(244, 241, 230, 0.3); display: grid; place-items: center; transition: background-color 0.3s, color 0.3s, transform 0.45s var(--ease); }
+  .plate .arrow svg { width: 16px; height: 16px; }
+  .plate:hover .arrow { background: var(--cream); color: var(--ink); transform: rotate(-45deg); }
+  .plate.more { background: none; border-style: dashed; box-shadow: none; justify-content: center; align-items: center; text-align: center; }
+  .plate.more::before, .plate.more .chain-strip { display: none; }
+  .plate.more h3 { color: var(--muted); font-size: clamp(1.6rem, 2.4vw, 2.6rem); }
+  .plate.more:hover h3 { color: var(--cream); }
+
+  /* The deal: a phone plate on a chain, five scenes on its screen. */
+  .deal { height: 560vh; }
+  .deal .stick { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; grid-template-columns: minmax(300px, 0.9fr) 1.1fr; align-items: center; gap: 24px; padding: 96px var(--gutter) 32px; }
+  .deal h2 { margin: 0 0 32px; font-size: clamp(3rem, 6.4vw, 6.6rem); max-width: 7em; }
+  .caps { display: grid; }
+  .cap { grid-area: 1 / 1; opacity: 0; transform: translateY(16px); transition: opacity 0.4s, transform 0.6s var(--ease); }
+  .cap.on { opacity: 1; transform: none; transition-delay: 0.1s; }
+  .cap h3 { margin: 0 0 12px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(2.4rem, 4.6vw, 4.8rem); line-height: 0.85; display: flex; gap: 0.3em; align-items: baseline; }
+  .cap h3 small { font-size: 0.42em; color: var(--glow); }
+  .cap p { margin: 0; font-size: 1.05rem; line-height: 1.45; color: var(--body); max-width: 24em; }
+  .deal-bar { margin-top: 28px; width: min(360px, 100%); height: 2px; background: rgba(244, 241, 230, 0.14); overflow: hidden; }
+  .deal-bar i { display: block; height: 100%; background: var(--glow); transform-origin: 0 50%; transform: scaleX(0); }
+  .phone-wrap { position: relative; height: 100%; display: grid; place-items: center; perspective: 1400px; }
+  .phone { position: relative; width: min(360px, 78vw); aspect-ratio: 9 / 19; border-radius: 44px; background: #0d0f14; border: 1px solid rgba(244, 241, 230, 0.2); box-shadow: 0 60px 80px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(244, 241, 230, 0.16), inset 0 0 0 6px #111318; padding: 14px; transform-origin: 50% -80vh; }
+  .phone .chain-strip { top: calc(-100vh - 10vh); height: calc(100vh + 10vh); z-index: -1; }
+  .phone::before { content: ''; position: absolute; left: 50%; top: -16px; width: 32px; height: 32px; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c9ced8, #3a3e48 55%, #15171d); border: 1px solid #0b0c10; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: #0b0d12; }
+  .screen svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .screen .top { position: absolute; left: 14px; right: 14px; top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--body); }
+  .screen .top b { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-size: 18px; font-weight: 900; color: var(--cream); display: flex; gap: 6px; align-items: center; }
+  .screen .top b svg { width: 16px; height: 16px; }
+  .screen .count { background: rgba(244, 241, 230, 0.1); border: 1px solid var(--line); padding: 4px 10px; border-radius: 13px; opacity: 0; transition: opacity 0.3s; }
+  .screen .count.on { opacity: 1; }
+  .ptag { position: absolute; translate: -50% -100%; background: var(--cream); color: var(--ink); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 11px; white-space: nowrap; opacity: 0; transform: translateY(6px) scale(0.8); transition: opacity 0.3s, transform 0.45s var(--out), background-color 0.3s; }
+  .ptag.on { opacity: 1; transform: none; }
+  .ptag.on.dim { opacity: 0.25; }
+  .ptag.on.pick { background: var(--glow); transform: scale(1.12); }
+  .ptag.you { background: var(--blue); color: #fff; }
+  .sheet { position: absolute; left: 10px; right: 10px; bottom: 10px; background: var(--cream); color: var(--ink); border-radius: 22px; padding: 14px; transform: translateY(115%); transition: transform 0.6s var(--out); }
+  .sheet.on { transform: none; }
+  .sheet .row { display: flex; align-items: center; gap: 10px; }
+  .sheet .row b { display: block; font-size: 14px; }
+  .sheet .row small { display: block; font-size: 11px; color: rgba(11, 12, 16, 0.6); margin-top: 2px; }
+  .sheet .price { margin-left: auto; font-weight: 700; font-size: 16px; }
+  .sheet .price small { font-size: 11px; font-weight: 500; color: rgba(11, 12, 16, 0.55); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); margin: 12px 0 6px; }
+  .cal span { display: grid; place-items: center; gap: 1px; padding: 5px 0; font-size: 10px; font-weight: 500; color: rgba(11, 12, 16, 0.5); transition: background-color 0.25s, color 0.25s; }
+  .cal span b { font-size: 13px; font-weight: 600; color: var(--ink); transition: color 0.25s; }
+  .cal span.sel { background: var(--ink); color: rgba(244, 241, 230, 0.7); } .cal span.sel b { color: var(--cream); }
+  .cal span.first { border-radius: 10px 0 0 10px; } .cal span.last { border-radius: 0 10px 10px 0; }
+  .sum { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; padding: 6px 2px; border-top: 1px dashed rgba(11, 12, 16, 0.22); opacity: 0.3; transition: opacity 0.3s; }
+  .sum b { font-weight: 700; } .sheet.sum .sum { opacity: 1; }
+  .btn { position: relative; margin-top: 6px; height: 38px; border-radius: 19px; background: var(--ink); color: var(--cream); font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; font-size: 11px; display: grid; place-items: center; overflow: hidden; transition: background-color 0.3s, color 0.3s, transform 0.2s; }
+  .btn span { grid-area: 1 / 1; transition: transform 0.4s var(--ease), opacity 0.3s; }
+  .btn .b2 { transform: translateY(130%); opacity: 0; }
+  .sheet.press .btn { transform: scale(0.96); }
+  .sheet.booked .btn { background: var(--glow); color: var(--ink); }
+  .sheet.booked .btn .b1 { transform: translateY(-130%); opacity: 0; } .sheet.booked .btn .b2 { transform: none; opacity: 1; }
+  .feed { position: absolute; left: 10px; right: 10px; top: 52px; display: flex; flex-direction: column; gap: 6px; }
+  .feed div { display: flex; align-items: center; gap: 8px; background: rgba(20, 22, 29, 0.92); border: 1px solid var(--line); color: var(--cream); padding: 5px 12px 5px 5px; border-radius: 16px; font-weight: 600; font-size: 12px; line-height: 20px; opacity: 0; transform: translateY(-8px); transition: opacity 0.35s, transform 0.5s var(--ease); }
+  .feed div.on { opacity: 1; transform: none; }
+  .feed div.on:not(.latest):not(.prev) { display: none; }
+  .feed div.on.prev { opacity: 0.45; }
+  .feed svg { width: 20px; height: 20px; flex: none; }
+  .wallet { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 10px; background: var(--cream); color: var(--ink); padding: 8px 14px 8px 8px; border-radius: 22px; font-weight: 600; font-size: 13px; opacity: 0; transform: translateY(16px); transition: opacity 0.4s, transform 0.5s var(--ease), background-color 0.4s; }
+  .wallet.on { opacity: 1; transform: none; }
+  .wallet .lock { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--cream); display: grid; place-items: center; flex: none; }
+  .wallet .lock svg { width: 14px; height: 14px; }
+  .wallet b { font-weight: 700; } .wallet .w2 { display: none; }
+  .wallet.back { background: var(--glow); } .wallet.back .w1 { display: none; } .wallet.back .w2 { display: inline; }
+  .rate { position: absolute; left: 10px; right: 10px; bottom: 58px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--cream); font-weight: 600; font-size: 13px; opacity: 0; transition: opacity 0.4s; }
+  .rate.on { opacity: 1; }
+  .rate .stars { display: inline-flex; gap: 2px; color: var(--glow); } .rate .stars svg { width: 14px; height: 14px; }
+
+  /* Facts */
+  .facts { padding: 12vh var(--gutter); display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .fact { padding: 28px 24px 28px 0; border-right: 1px solid var(--line); }
+  .fact:last-child { border-right: 0; }
+  .fact:not(:first-child) { padding-left: 24px; }
+  .fact b { display: block; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: clamp(4rem, 7vw, 7.5rem); line-height: 0.82; }
+  .fact.lead b { color: var(--glow); }
+  .fact h3 { margin: 16px 0 6px; font-size: clamp(1.1rem, 1.5vw, 1.4rem); letter-spacing: -0.02em; line-height: 1.1; font-weight: 700; }
+  .fact p { margin: 0; color: var(--body); font-size: 14px; line-height: 1.45; }
+
+  /* Final */
+  .final { height: 100vh; min-height: 620px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 24px; padding: 96px var(--gutter) 40px; overflow: hidden; }
+  .final .tag { display: none; }
+  .final h2 { margin: 0 0 32px; font-size: clamp(4rem, 9.5vw, 10rem); }
+  .final h2 em { font-style: normal; color: var(--glow); }
+  .final .tag { position: relative; justify-self: center; width: min(300px, 70vw); aspect-ratio: 0.72; border-radius: 26px; background: linear-gradient(160deg, #1d2029, #0f1116 60%); border: 1px solid rgba(244, 241, 230, 0.16); box-shadow: 0 50px 70px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(244, 241, 230, 0.12); padding: 26px; display: flex; flex-direction: column; justify-content: space-between; transform-origin: 50% -70vh; }
+  .final .tag .chain-strip { top: calc(-100vh - 10vh); height: calc(100vh + 10vh); z-index: -1; }
+  .final .tag::before { content: ''; position: absolute; left: 50%; top: -16px; width: 32px; height: 32px; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c9ced8, #3a3e48 55%, #15171d); border: 1px solid #0b0c10; }
+  .final .tag .mark { width: 46%; color: var(--glow); align-self: center; margin-top: 10%; }
+  .final .tag .mark svg { width: 100%; height: auto; display: block; }
+  .final .tag b { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: 2.6rem; line-height: 0.85; }
+  .final .tag small { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  footer { position: relative; z-index: 1; padding: 28px var(--gutter); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-weight: 500; font-size: 13px; border-top: 1px solid var(--line); background: var(--night); }
+
+  @media (max-width: 900px) {
+    .links, .actions .ghost { display: none; }
+    .menu-btn { display: inline-flex; }
+    .hero { min-height: 100svh; }
+    .hero .word { font-size: 38vw; bottom: 32px; }
+    .hero-copy { top: auto; translate: none; bottom: calc(32px + 40vw); left: 16px; right: 16px; max-width: none; }
+    .hero-facts { display: none; }
+    .hint { display: none; }
+    .what { padding: 14vh 16px 8vh; }
+    .step { grid-template-columns: 1fr; gap: 10px; padding: 22px 0; }
+    .cat-head { flex-direction: column; align-items: flex-start; }
+    .plates { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .plate, .plate:nth-child(n) { grid-column: span 1; margin-top: 0; padding: 16px; aspect-ratio: 0.95; }
+    .plate:nth-child(even) { margin-top: 40px; }
+    .deal { height: 520vh; }
+    .deal .stick { grid-template-columns: 1fr; align-content: start; gap: 12px; padding: 84px 16px 16px; }
+    .deal h2 { font-size: 2rem; margin-bottom: 12px; max-width: none; }
+    .cap h3 { font-size: 2rem; } .cap p { font-size: 0.95rem; } .deal-bar { display: none; }
+    .phone-wrap { height: auto; }
+    .phone { width: min(300px, 70vw); transform-origin: 50% -40vh; }
+    .phone .chain-strip { display: none; }
+    .facts { grid-template-columns: 1fr 1fr; padding: 8vh 16px; }
+    .fact { padding: 20px 12px 20px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+    .fact:not(:first-child) { padding-left: 0; }
+    .final { grid-template-columns: 1fr; align-content: end; min-height: 100svh; padding-bottom: 12vh; }
+    .final .tag { width: min(240px, 60vw); }
+    .final .tag .chain-strip { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero .word span { clip-path: none; }
+    .hero-copy h1 .l i, .what h2 .line i { transform: none; }
+    .fade-in { opacity: 1; }
+    .deal { height: auto; } .deal .stick { position: relative; height: auto; min-height: 100vh; }
+    .step { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="0 0 24 24"><path d="M12 1v4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="14" r="8.6" fill="currentColor"/><path d="M4.2 14h15.6" stroke="#0b0c10" stroke-width="2"/></symbol>
+    <symbol id="mark-line" viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M60 6v18"/><circle cx="60" cy="68" r="44"/><circle cx="60" cy="68" r="22"/><path d="M16 68h88"/></g></symbol>
+    <symbol id="arrow" viewBox="0 0 20 20"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="check" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#9ed2ff"/><path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#0b0c10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="star" viewBox="0 0 16 16"><path d="M8 1.5l1.9 4.1 4.5.5-3.3 3 .9 4.4L8 11.3l-3.9 2.2.9-4.4-3.3-3 4.5-.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 160 160"><g><path d="M56 92L46 134a8 8 0 0 0 8 10h22a8 8 0 0 0 8-9L80 92Z"/><rect x="34" y="132" width="60" height="18" rx="7"/><rect x="18" y="50" width="100" height="44" rx="20"/><rect x="116" y="59" width="20" height="26" rx="6"/><path d="M136 72H154" stroke-width="7"/><path d="M36 62H80"/><path d="M96 64v16M105 64v16"/></g></symbol>
+    <symbol id="i-elec" viewBox="0 0 160 160"><g><path d="M46 54h68c18 0 28 10 32 26l9 36c4 18-17 28-29 14l-16-18H50l-16 18c-12 14-33 4-29-14l9-36c4-16 14-26 32-26Z"/><path d="M50 72v24M38 84h24" stroke-width="7"/><circle cx="112" cy="72" r="6"/><circle cx="126" cy="86" r="6"/><circle cx="98" cy="86" r="6"/><circle cx="112" cy="100" r="6"/></g></symbol>
+    <symbol id="i-camp" viewBox="0 0 160 160"><g><path d="M80 18V34"/><path d="M80 18l20 7-20 7Z"/><path d="M80 34L144 138H16Z"/><path d="M80 72L101 138H59Z"/><path d="M8 140H152"/></g></symbol>
+    <symbol id="i-sport" viewBox="0 0 160 160"><g><circle cx="40" cy="104" r="28"/><circle cx="120" cy="104" r="28"/><path d="M40 104L66 58H106L120 104M66 58L84 104H40M84 104L106 58"/><path d="M60 46H80"/><path d="M100 44l10-4"/></g></symbol>
+    <symbol id="i-photo" viewBox="0 0 160 160"><g><path d="M52 52l9-17h38l9 17Z"/><rect x="14" y="50" width="132" height="90" rx="22"/><circle cx="80" cy="95" r="32"/><circle cx="80" cy="95" r="18"/><rect x="114" y="62" width="20" height="11" rx="3"/></g></symbol>
+    <symbol id="i-party" viewBox="0 0 160 160"><g><path d="M98 16c22 0 34 18 30 38-4 18-18 30-30 30s-26-12-30-30c-4-20 8-38 30-38Z"/><path d="M98 92c-6 14 6 24 0 46"/><path d="M56 40c22 0 34 18 30 38-4 18-18 30-30 30s-26-12-30-30c-4-20 8-38 30-38Z"/><path d="M56 116c-6 12 6 20 0 34"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="nav fade-in" id="nav">
+  <a class="brand" href="#top" aria-label="Yoyo home"><svg aria-hidden="true"><use href="#mark"/></svg>YOYO</a>
+  <nav class="links" aria-label="Pages"><a href="#what">What is Yoyo</a><a href="#catalog">Catalog</a><a href="#deal">One rental</a><a href="#facts">Safety</a></nav>
+  <div class="actions"><a class="pill ghost" href="#">Log in</a><a class="pill solid" href="#">Sign up</a></div>
+  <a class="pill ghost menu-btn" href="#">Menu</a>
+</header>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<main>
+  <section class="hero" id="top">
+    <p class="word display" aria-hidden="true"><span>Y</span><span>O</span><span>Y</span><span>O</span></p>
+    <canvas id="yoyo3d" aria-hidden="true"></canvas>
+    <div class="grab" id="grab" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <h1 class="display" data-lines>Rent anything from people nearby. <em>It always comes back.</em></h1>
+      <div class="cta fade-in"><a class="pill solid big magnetic" href="#catalog"><i></i>Find something</a><a class="pill ghost big magnetic" href="#deal">Lend an item</a></div>
+      <p class="hint fade-in">Grab the yo-yo and pull it anywhere. Click it for a trick</p>
+    </div>
+    <div class="hero-facts fade-in">
+      <div><b class="num" data-count="0" data-suffix="%">0%</b><span>service fee, first three months</span></div>
+      <div><b class="num" data-count="48" data-suffix="h">48h</b><span>and the deposit comes back by itself</span></div>
+      <div><b class="num" data-count="100" data-suffix="%">100%</b><span>of listings checked by a person</span></div>
+    </div>
+  </section>
+
+  <section class="what" id="what">
+    <h2 class="display"><span class="line"><i>You don't need to own it.</i></span><span class="line"><i>You need it <em>for a weekend.</em></i></span></h2>
+    <div class="steps">
+      <div class="step"><h3><small>01</small>Find it nearby</h3><p>Search the catalog or the map. Every listing was checked by a person before it went live, and most things are within a few hundred metres.</p></div>
+      <div class="step"><h3><small>02</small>Book the days</h3><p>Pick the dates and send a request. Nothing is charged until the owner accepts and you both sign the contract.</p></div>
+      <div class="step"><h3><small>03</small>Meet and check</h3><p>Hand it over with photos in the deal, so both sides see the state it left in.</p></div>
+      <div class="step"><h3><small>04</small>Bring it back</h3><p>Return it, the owner checks it, and the deposit goes back to you. Like a yo-yo.</p></div>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog">
+    <div class="cat-head">
+      <h2 class="display">Everything gets<br>a second life</h2>
+      <p>Thirteen categories, from the garden to the garage. Find what you need in seconds, and lend what you rarely use.</p>
+    </div>
+    <div class="plates" id="plates">
+      <a class="plate" href="#"><span class="chain-strip" aria-hidden="true"></span><span class="arrow"><svg><use href="#arrow"/></svg></span><span class="ico"><svg><use href="#i-tools"/></svg></span><div><h3>Tools</h3><p>Drills &amp; drivers · Saws · Sanders · Ladders</p></div></a>
+      <a class="plate" href="#"><span class="chain-strip" aria-hidden="true"></span><span class="arrow"><svg><use href="#arrow"/></svg></span><span class="ico"><svg><use href="#i-elec"/></svg></span><div><h3>Electronics</h3><p>Consoles · Projectors · Drones · Speakers</p></div></a>
+      <a class="plate" href="#"><span class="chain-strip" aria-hidden="true"></span><span class="arrow"><svg><use href="#arrow"/></svg></span><span class="ico"><svg><use href="#i-camp"/></svg></span><div><h3>Camping</h3><p>Tents · Sleeping bags · Stoves · Coolers</p></div></a>
+      <a class="plate" href="#"><span class="chain-strip" aria-hidden="true"></span><span class="arrow"><svg><use href="#arrow"/></svg></span><span class="ico"><svg><use href="#i-sport"/></svg></span><div><h3>Sports</h3><p>Bikes · Boards · Skis · Kayaks</p></div></a>
+      <a class="plate" href="#"><span class="chain-strip" aria-hidden="true"></span><span class="arrow"><svg><use href="#arrow"/></svg></span><span class="ico"><svg><use href="#i-photo"/></svg></span><div><h3>Photo &amp; video</h3><p>Cameras · Lenses · Tripods · Lights</p></div></a>
+      <a class="plate" href="#"><span class="chain-strip" aria-hidden="true"></span><span class="arrow"><svg><use href="#arrow"/></svg></span><span class="ico"><svg><use href="#i-party"/></svg></span><div><h3>Events &amp; parties</h3><p>Tents · Tables &amp; chairs · Sound &amp; light</p></div></a>
+    </div>
+  </section>
+
+  <section class="deal" id="deal">
+    <div class="stick">
+      <div>
+        <h2 class="display">One rental, start to finish</h2>
+        <div class="caps">
+          <div class="cap"><h3><small>01</small>Things near you</h3><p>Open the map. Home is the blue dot, and nine neighbours are lending within 400 metres.</p></div>
+          <div class="cap"><h3><small>02</small>Pick one</h3><p>A drill for €12 a day, 400 metres away, rated 4.9 of 5 by people who rented it before.</p></div>
+          <div class="cap"><h3><small>03</small>Book the days</h3><p>Three days, €36, and a €40 deposit held safely until it comes back.</p></div>
+          <div class="cap"><h3><small>04</small>Pick it up</h3><p>Request accepted, contract signed, picked up. The route is lit for you.</p></div>
+          <div class="cap"><h3><small>05</small>Bring it back</h3><p>Returned, checked, €40 back to you. Then rate your neighbour.</p></div>
+        </div>
+        <div class="deal-bar"><i></i></div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone" id="phone"><span class="chain-strip" aria-hidden="true"></span>
+          <div class="screen" id="screen">
+            <svg class="map" viewBox="0 0 360 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="360" height="760" fill="#0b0d12"/>
+              <rect x="62" y="122" width="86" height="96" rx="10" fill="rgba(158,210,255,0.06)"/>
+              <path d="M-10 604C100 586 200 636 370 610" fill="none" stroke="rgba(77,162,255,0.22)" stroke-width="30"/>
+              <g stroke="rgba(244,241,230,0.16)" stroke-width="1.2"><path d="M60 0v760M240 0v760M320 0v760M0 120h360M0 220h360M0 320h360M0 520h360M0 700h360"/></g>
+              <g stroke="rgba(244,241,230,0.34)" stroke-width="2"><path d="M150 0v760M0 420h360M0 620h360"/></g>
+              <g id="win" fill="rgba(244,241,230,0.18)"></g>
+              <path id="route" d="M150 420H240V470H262" fill="none" stroke="#9ed2ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+              <g id="pins"></g>
+              <circle id="ring1" cx="150" cy="420" r="18" fill="none" stroke="rgba(77,162,255,0.6)" stroke-width="1.5" opacity="0"/>
+              <circle id="ring2" cx="150" cy="420" r="18" fill="none" stroke="rgba(77,162,255,0.6)" stroke-width="1.5" opacity="0"/>
+              <circle id="you" cx="150" cy="420" r="7" fill="#4da2ff" stroke="#0b0d12" stroke-width="2"/>
+            </svg>
+            <div class="top"><b><svg><use href="#mark"/></svg>YOYO</b><span class="count num" id="count">0 nearby</span></div>
+            <div class="feed" id="feed">
+              <div data-at="6.95"><svg><use href="#check"/></svg>Request accepted</div>
+              <div data-at="7.15"><svg><use href="#check"/></svg>Contract signed</div>
+              <div data-at="8.15"><svg><use href="#check"/></svg>Picked up</div>
+              <div data-at="10.95"><svg><use href="#check"/></svg>Returned</div>
+              <div data-at="12.4"><svg><use href="#check"/></svg>Deposit back</div>
+            </div>
+            <div class="sheet" id="sheet">
+              <div class="row"><div><b>Cordless drill</b><small>400 m away · 4.9 of 5</small></div><span class="price num">€12<small>/day</small></span></div>
+              <div class="cal" id="cal"><span>Mon<b>11</b></span><span>Tue<b>12</b></span><span>Wed<b>13</b></span><span>Thu<b>14</b></span><span>Fri<b>15</b></span><span>Sat<b>16</b></span><span>Sun<b>17</b></span></div>
+              <div class="sum num"><span>3 days</span><b>€36</b></div>
+              <div class="sum num"><span>Deposit, held safely</span><b>€40</b></div>
+              <div class="btn"><span class="b1">Request to book</span><span class="b2">Booked</span></div>
+            </div>
+            <div class="wallet num" id="wallet"><span class="lock"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="w1">Deposit <b>€40</b> held</span><span class="w2"><b>€40</b> back to you</span></div>
+            <div class="rate" id="rate"><span class="stars"><svg viewBox="0 0 16 16"><use href="#star"/></svg><svg viewBox="0 0 16 16"><use href="#star"/></svg><svg viewBox="0 0 16 16"><use href="#star"/></svg><svg viewBox="0 0 16 16"><use href="#star"/></svg><svg viewBox="0 0 16 16"><use href="#star"/></svg></span>Rate your neighbour</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts" id="facts">
+    <div class="fact lead"><b class="num">0%</b><h3>Service fee for the first three months</h3><p>Then 10%, shown before you book.</p></div>
+    <div class="fact"><b class="num">1</b><h3>Contract for every deal</h3><p>Signed by both sides before any money moves.</p></div>
+    <div class="fact"><b class="num">48h</b><h3>To check the return</h3><p>Then the deposit goes back by itself.</p></div>
+    <div class="fact"><b class="num">3</b><h3>Languages</h3><p>English, Latviešu and Русский, everywhere on the site.</p></div>
+  </section>
+
+  <section class="final" id="final">
+    <div>
+      <h2 class="display">It always<br><em>comes back.</em></h2>
+      <div class="cta"><a class="pill solid big magnetic" href="#catalog"><i></i>Find something</a><a class="pill ghost big magnetic" href="#">Lend an item</a></div>
+    </div>
+  </section>
+</main>
+<footer><span>© 2026 Yoyo · Rentals between people</span><span>Concept v10 prototype</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 900px)').matches;
+const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
+gsap.registerPlugin(ScrollTrigger);
+
+let lenis = null;
+if (!reduce && window.Lenis) {
+  lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 0.8, touchMultiplier: 1, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href'); if (id.length < 2) return; e.preventDefault(); lenis.scrollTo(id, { duration: 1.6 });
+  }));
+}
+
+/* ============================== Shared kit: chrome, chains, the yo-yo ============================== */
+function renderer(canvas) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; return r;
+}
+function stage(r) { // an environment map belongs to the context that made it
+  const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); scene.environmentIntensity = 0.9;
+  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(6, 9, 10); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x9ed2ff, 3.2); rim.position.set(-9, -2, -6); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xf4f1e6, 0.5); fill.position.set(-4, 6, 8); scene.add(fill);
+  return scene;
+}
+const chromeMat = () => new THREE.MeshPhysicalMaterial({ color: 0x3b3f49, metalness: 1, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 1.3 });
+const LINK_GEO = new THREE.TorusGeometry(0.16, 0.048, 10, 28); LINK_GEO.scale(1.5, 1, 1);
+const PITCH = 0.3;
+function chain(count, mat) { const m = new THREE.InstancedMesh(LINK_GEO, mat, count); m.count = 0; m.frustumCulled = false; return m; }
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _t = new THREE.Vector3(), _n = new THREE.Vector3(), _b = new THREE.Vector3(), _up = new THREE.Vector3(0, 0, 1), _s = new THREE.Vector3();
+/** Lays links along a curve, alternating 90 degrees, sliding by `offset` in links. */
+function layChain(mesh, curve, scale = 1, offset = 0, max = mesh.instanceMatrix.count) {
+  const len = curve.getLength(); const n = Math.min(max, Math.floor(len / (PITCH * scale)));
+  for (let i = 0; i < n; i++) {
+    const u = ((i + 0.5 + offset) % n + n) % n / n;
+    curve.getPointAt(u, _p); curve.getTangentAt(u, _t).normalize();
+    _n.crossVectors(_t, _up).normalize(); if (_n.lengthSq() < 1e-6) _n.set(1, 0, 0); _b.crossVectors(_t, _n).normalize();
+    const a = (i % 2) * Math.PI / 2 + u * 0.4; const ca = Math.cos(a), sa = Math.sin(a);
+    const y = _n.clone().multiplyScalar(ca).addScaledVector(_b, sa), z = _n.clone().multiplyScalar(-sa).addScaledVector(_b, ca);
+    _m.makeBasis(_t.clone().multiplyScalar(scale), y.multiplyScalar(scale), z.multiplyScalar(scale)); _m.setPosition(_p);
+    mesh.setMatrixAt(i, _m);
+  }
+  mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
+}
+/** A chrome yo-yo of radius R with a light in the gap; axis along z. */
+const PROFILE = [[0.001, 0], [0.18, 0], [0.2, 0.06], [0.55, 0.1], [0.86, 0.2], [0.99, 0.34], [1, 0.42], [0.94, 0.5], [0.7, 0.545], [0.3, 0.555], [0.001, 0.555]];
+function makeYoyo(R) {
+  const g = new THREE.Group(); const body = new THREE.Group(); body.rotation.x = Math.PI / 2; g.add(body);
+  const half = new THREE.LatheGeometry(PROFILE.map(([x, y]) => new THREE.Vector2(x * R, y * R)), 128); const mat = chromeMat();
+  const a = new THREE.Mesh(half, mat); a.position.y = 0.06 * R; body.add(a);
+  const b = new THREE.Mesh(half, mat); b.scale.y = -1; b.position.y = -0.06 * R; body.add(b);
+  body.add(new THREE.Mesh(new THREE.CylinderGeometry(0.17 * R, 0.17 * R, 0.14 * R, 48), chromeMat()));
+  const light = new THREE.Mesh(new THREE.TorusGeometry(0.19 * R, 0.012 * R, 8, 64), new THREE.MeshBasicMaterial({ color: 0x9ed2ff })); light.rotation.x = Math.PI / 2; body.add(light);
+  return { group: g, body };
+}
+
+/* ============================== Hero: the chrome yo-yo on a real chain ============================== */
+const hero = document.querySelector('.hero');
+const yCanvas = document.getElementById('yoyo3d');
+const yR = renderer(yCanvas); const yScene = stage(yR);
+const yCam = new THREE.PerspectiveCamera(30, 1, 0.1, 100); yCam.position.set(0, 0, 20);
+const SCALE = mobile ? 0.9 : 1.55; const R = SCALE;
+const hy = makeYoyo(R); yScene.add(hy.group);
+const heroChain = chain(140, chromeMat()); yScene.add(heroChain);
+const LINK_S = mobile ? 0.7 : 0.95;
+const halo = new THREE.PointLight(0x9ed2ff, 0, 6, 2); yScene.add(halo);
+
+const halfH = () => Math.tan(THREE.MathUtils.degToRad(yCam.fov / 2)) * yCam.position.z;
+const halfW = () => halfH() * yCam.aspect;
+const anchor = () => ({ x: mobile ? 0 : halfW() * 0.18, y: halfH() + 0.8 });
+const restY = () => (mobile ? 2.4 : 0.9);
+const floorY = () => (mobile ? 0.6 : -2.2);
+const ceilY = () => halfH() - 1.2;
+function size() {
+  const w = yCanvas.clientWidth, h = yCanvas.clientHeight; yR.setSize(w, h, false); yCam.aspect = w / h; yCam.updateProjectionMatrix();
+}
+size(); addEventListener('resize', size);
+
+const N = 26, LAST = N - 1;
+const px = new Float32Array(N), py = new Float32Array(N), ox = new Float32Array(N), oy = new Float32Array(N);
+const rope = { L: 0.02, L0: 1, drag: false, tx: 0, ty: 0, gx: 0, gy: 0, strain: 0, spin: 0, spinV: 0, yaw: 0, prevL: 0.02, onFloor: false, busy: false };
+function resetRope() { const a = anchor(); for (let i = 0; i < N; i++) { px[i] = ox[i] = a.x; py[i] = oy[i] = a.y - (rope.L * i) / LAST; } }
+rope.L0 = anchor().y - restY(); resetRope();
+addEventListener('resize', () => { rope.L0 = anchor().y - restY(); if (!rope.busy && !rope.drag) gsap.to(rope, { L: rope.L0, duration: 0.4 }); });
+const G = -24, DT = 1 / 120;
+function collide(i) {
+  if (i !== LAST) { if (py[i] < floorY() - R) py[i] = floorY() - R; return; }
+  const f = floorY() + R, w = halfW() - R, c = ceilY();
+  rope.onFloor = false;
+  if (py[i] < f) { const v = py[i] - oy[i]; py[i] = f; oy[i] = f + v * 0.42; rope.onFloor = true; if (v < -0.06) bump(); }
+  if (py[i] > c) { const v = py[i] - oy[i]; py[i] = c; oy[i] = c + v * 0.4; }
+  if (px[i] > w) { const v = px[i] - ox[i]; px[i] = w; ox[i] = w + v * 0.5; }
+  if (px[i] < -w) { const v = px[i] - ox[i]; px[i] = -w; ox[i] = -w + v * 0.5; }
+}
+function physics() {
+  const a = anchor(); px[0] = ox[0] = a.x; py[0] = oy[0] = a.y;
+  for (let i = 1; i < N; i++) {
+    if (i === LAST && rope.drag) continue;
+    const damp = i === LAST ? (rope.onFloor ? 0.992 : 0.9985) : 0.985;
+    const vx = (px[i] - ox[i]) * damp, vy = (py[i] - oy[i]) * damp;
+    ox[i] = px[i]; oy[i] = py[i]; px[i] += vx; py[i] += vy + G * DT * DT * (i === LAST ? 1 : 0.7);
+  }
+  if (rope.drag) { ox[LAST] = px[LAST]; oy[LAST] = py[LAST]; px[LAST] += (rope.tx - px[LAST]) * 0.38; py[LAST] += (rope.ty - py[LAST]) * 0.38; }
+  const seg = rope.L / LAST; const heavy = rope.drag ? 0 : 0.25;
+  for (let k = 0; k < 28; k++) {
+    for (let i = 0; i < LAST; i++) {
+      const j = i + 1; const dx = px[j] - px[i], dy = py[j] - py[i]; const d = Math.hypot(dx, dy) || 1e-6;
+      if (d <= seg) continue;
+      const wi = i === 0 ? 0 : 1, wj = j === LAST ? heavy : 1, w = wi + wj; if (w === 0) continue;
+      const f = (d - seg) / d / w; px[i] += dx * f * wi; py[i] += dy * f * wi; px[j] -= dx * f * wj; py[j] -= dy * f * wj;
+    }
+    collide(LAST); for (let i = 1; i < LAST; i++) collide(i);
+  }
+}
+function bump() { if (rope.busy || rope.drag) return; gsap.fromTo(halo, { intensity: 14 }, { intensity: 0, duration: 0.5 }); }
+const pointer = { x: 0, y: 0, inside: false };
+function toWorld(e) { const r = hero.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width * 2 - 1) * halfW(), y: -((e.clientY - r.top) / r.height * 2 - 1) * halfH() }; }
+let press = null;
+function aim(w) {
+  let tx = w.x - rope.gx, ty = w.y - rope.gy; const a = anchor(); const dx = tx - a.x, dy = ty - a.y; const d = Math.hypot(dx, dy);
+  if (d > rope.L) { const over = d - rope.L; const reach = Math.min(rope.L + over * 0.2, rope.L * 1.1); tx = a.x + (dx / d) * reach; ty = a.y + (dy / d) * reach; rope.strain = clamp(over / 3, 0, 1); }
+  else rope.strain = 0;
+  rope.tx = clamp(tx, -halfW() + R, halfW() - R); rope.ty = clamp(ty, floorY() + R, ceilY());
+}
+const grab = document.getElementById('grab');
+hero.addEventListener('pointermove', (e) => { const w = toWorld(e); pointer.x = w.x; pointer.y = w.y; pointer.inside = true; });
+hero.addEventListener('pointerleave', () => { pointer.inside = false; });
+hero.addEventListener('dragstart', (e) => e.preventDefault());
+grab.addEventListener('pointerdown', (e) => {
+  if (reduce || rope.busy) return; e.preventDefault(); const w = toWorld(e);
+  rope.drag = true; rope.gx = w.x - px[LAST]; rope.gy = w.y - py[LAST]; aim(w);
+  press = { at: performance.now(), moved: 0 }; grab.setPointerCapture(e.pointerId);
+});
+grab.addEventListener('pointermove', (e) => { if (!rope.drag) return; aim(toWorld(e)); press.moved += Math.abs(e.movementX) + Math.abs(e.movementY); });
+function release(e) {
+  if (!rope.drag) return; rope.drag = false; rope.strain = 0; try { grab.releasePointerCapture(e.pointerId); } catch {}
+  if (performance.now() - press.at < 260 && press.moved < 10) { ox[LAST] = px[LAST]; oy[LAST] = py[LAST]; trick(); }
+}
+grab.addEventListener('pointerup', release); grab.addEventListener('pointercancel', release); grab.addEventListener('lostpointercapture', release);
+const tricks = [sleeper, walkTheDog, toss, topSpin]; let next = 0;
+function trick() { if (rope.busy) return; rope.busy = true; tricks[next++ % tricks.length]().eventCallback('onComplete', () => { rope.busy = false; }); }
+function sleeper() { const drop = Math.max(0.6, py[LAST] - (floorY() + R) - 0.15);
+  return gsap.timeline().to(rope, { L: '+=' + drop, duration: 0.36, ease: 'power2.in' }).call(() => { rope.spinV += 0.9; }).to({}, { duration: 0.9 }).to(rope, { L: () => rope.L0, duration: 0.6, ease: 'power3.out' }).to({}, { duration: 0.3 }); }
+function walkTheDog() { const a = anchor(); const dir = px[LAST] > 0 ? -1 : 1; const reach = Math.hypot(px[LAST] - a.x, floorY() + R - a.y) + 1.4;
+  return gsap.timeline().to(rope, { L: reach, duration: 0.45, ease: 'power2.in' }).call(() => { ox[LAST] = px[LAST] - dir * 0.05; }, null, '+=0.25').to({}, { duration: 1.9 }).to(rope, { L: () => rope.L0, duration: 0.75, ease: 'power3.inOut' }).to({}, { duration: 0.3 }); }
+function toss() { return gsap.timeline().call(() => { oy[LAST] = py[LAST] - 0.15; ox[LAST] = px[LAST] - (Math.random() - 0.5) * 0.06; }).to({}, { duration: 1.7 }); }
+function topSpin() { return gsap.timeline().to(rope, { yaw: '+=' + Math.PI * 6, duration: 1.2, ease: 'power2.inOut' }).to({}, { duration: 0.6 }); }
+
+let heroOn = true; new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; }).observe(hero);
+let acc = 0, lastT = performance.now(); const ropePts = Array.from({ length: N }, () => new THREE.Vector3());
+const TILT_Y = 0.7, TILT_X = -0.25;
+function heroFrame(now) {
+  const dt = clamp((now - lastT) / 1000, 0, 0.05); lastT = now; const t = now / 1000;
+  if (!heroOn) return;
+  const prevX = px[LAST];
+  if (reduce) { const a = anchor(); for (let i = 0; i < N; i++) { px[i] = a.x; py[i] = a.y - (rope.L * i) / LAST; } }
+  else { acc += dt; while (acc >= DT) { physics(); acc -= DT; } }
+  const dL = rope.L - rope.prevL; rope.prevL = rope.L;
+  rope.spinV = lerp(rope.spinV, 0, 0.015) + (dL / R) * 0.5;
+  if (rope.onFloor) rope.spinV = -(px[LAST] - prevX) / R;
+  rope.spin += rope.spinV;
+  const c = { x: px[LAST], y: py[LAST] };
+  hy.group.position.set(c.x, c.y, 0);
+  const sAng = Math.atan2(px[LAST - 1] - c.x, py[LAST - 1] - c.y);
+  const look = pointer.inside && !rope.drag ? clamp((pointer.x - c.x) / 8, -0.25, 0.25) : 0;
+  hy.group.rotation.set(TILT_X + clamp(-sAng * 0.25, -0.3, 0.3), TILT_Y + rope.yaw + look, 0, 'YXZ');
+  hy.body.rotation.y = rope.spin;
+  halo.position.set(c.x, c.y, 1.2);
+  { const r = hero.getBoundingClientRect(); const k = r.height / (2 * halfH()); const d = R * 2.3 * k;
+    grab.style.width = grab.style.height = d + 'px';
+    grab.style.transform = `translate(${(c.x / halfW() + 1) / 2 * r.width - d / 2}px, ${(1 - c.y / halfH()) / 2 * r.height - d / 2}px)`; }
+  // The chain follows the rope, down to the top of the yo-yo.
+  for (let i = 0; i < N; i++) ropePts[i].set(px[i], py[i], -0.1);
+  ropePts[LAST].y += R * 0.1;
+  layChain(heroChain, new THREE.CatmullRomCurve3(ropePts, false, 'catmullrom', 0.3), LINK_S, 0);
+  yR.render(yScene, yCam);
+}
+
+/* ============================== The world: chains behind the page, and the yo-yo that returns at the end ============================== */
+const wCanvas = document.getElementById('world');
+const wR = renderer(wCanvas); const wScene = stage(wR);
+const wCam = new THREE.PerspectiveCamera(30, 1, 0.1, 100); wCam.position.set(0, 0, 22);
+const WV = (x, y, z) => new THREE.Vector3(x, y, z);
+const curveA = new THREE.CatmullRomCurve3([WV(-19, 9, -6), WV(-9, 2.5, -2), WV(0, -1.5, 0), WV(9, -4.5, -1), WV(19, -9.5, -5)], false, 'catmullrom', 0.5);
+const curveB = new THREE.CatmullRomCurve3([WV(-19, -12, -4), WV(-8, -7, -1), WV(2, -3.5, 1), WV(11, 0.5, -1), WV(19, 5, -5)], false, 'catmullrom', 0.5);
+const glowMat = chromeMat(); glowMat.emissive = new THREE.Color(0x9ed2ff); glowMat.emissiveIntensity = 0;
+const chainA = chain(260, chromeMat()), chainB = chain(260, glowMat); wScene.add(chainA, chainB);
+const W = { slide: 0, y: 0, a: 1, b: 0, glow: 0, sway: 0 };
+const wy = makeYoyo(mobile ? 1.0 : 1.7); wy.group.visible = false; wScene.add(wy.group);
+const wChain = chain(80, chromeMat()); wScene.add(wChain);
+const Y = { drop: 0, on: 0 };
+function wSize() { const w = wCanvas.clientWidth, h = wCanvas.clientHeight; wR.setSize(w, h, false); wCam.aspect = w / h; wCam.updateProjectionMatrix(); }
+wSize(); addEventListener('resize', wSize);
+let worldOn = true;
+function worldFrame(now) {
+  if (!worldOn) return; const t = now / 1000;
+  chainA.visible = W.a > 0.01; chainB.visible = W.b > 0.01;
+  const sway = Math.sin(t * 0.6) * 0.25 * W.sway, sway2 = Math.cos(t * 0.5) * 0.25 * W.sway;
+  chainA.position.set(0, W.y + sway, 0); chainB.position.set(0, -W.y * 0.6 + sway2, 0);
+  layChain(chainA, curveA, 1.35, W.slide * 10, Math.round(260 * W.a));
+  layChain(chainB, curveB, 1.2, -W.slide * 14, Math.round(260 * W.b));
+  glowMat.emissiveIntensity = W.glow * 1.6;
+  wy.group.visible = Y.on > 0.01;
+  if (wy.group.visible) {
+    const yy = 16 - Y.drop * (mobile ? 11 : 15.5) + Math.sin(t * 1.2) * 0.1, xx = mobile ? 0 : 5.8;
+    wy.group.position.set(xx, yy, 0); wy.group.rotation.set(-0.2, 0.7 + Math.sin(t * 0.4) * 0.15, 0, 'YXZ'); wy.body.rotation.y = t * 1.5 * Y.drop + Y.drop * 40;
+    const top = yy + 1.6 * 0.1;
+    layChain(wChain, new THREE.CatmullRomCurve3([WV(xx, 22, 0), WV(xx + Math.sin(t * 1.2) * 0.1, top + 4, 0), WV(xx, top, 0)]), 1.1, 0);
+    wChain.visible = true;
+  } else wChain.visible = false;
+  wR.render(wScene, wCam);
+}
+
+/* ============================== Intro ============================== */
+document.querySelectorAll('[data-lines]').forEach((h) => {
+  h.innerHTML = h.innerHTML.replace(/<em>|<\/em>/g, (m) => m === '<em>' ? '\u0001' : '\u0002');
+  let em = false;
+  h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => {
+    let open = '', close = '';
+    if (w.includes('\u0001')) { em = true; w = w.replace('\u0001', ''); }
+    if (w.includes('\u0002')) { w = w.replace('\u0002', ''); close = '</em>'; open = '<em>'; }
+    const inner = em ? `<em>${w}</em>` : w; if (close) em = false;
+    return `<span class="l"><i>${inner}</i></span>`;
+  }).join(' ');
+});
+const counters = [...document.querySelectorAll('[data-count]')];
+function countUp() { counters.forEach((el) => { const to = +el.dataset.count, suf = el.dataset.suffix; const o = { v: 0 }; gsap.to(o, { v: to, duration: 1.4, ease: 'power3.out', onUpdate: () => (el.textContent = Math.round(o.v) + suf) }); }); }
+if (reduce) { rope.L = rope.L0; resetRope(); gsap.set('.hero .word span', { clipPath: 'none' }); document.querySelectorAll('.fade-in').forEach((n) => (n.style.opacity = 1)); W.sway = 1; }
+else {
+  gsap.timeline()
+    .to(rope, { L: () => rope.L0 * 1.06, duration: 1.1, ease: 'power2.in' }, 0.2)
+    .to(rope, { L: () => rope.L0, duration: 0.5, ease: 'power2.out' })
+    .to(W, { slide: 1.2, a: 1, sway: 1, duration: 2.2, ease: 'power3.out' }, 0.3)
+    .to('.hero .word span', { clipPath: 'inset(-10% -10% -10% -10%)', stagger: 0.07, duration: 0.9, ease: 'expo.out' }, 0.9)
+    .fromTo('.hero .word span', { yPercent: 22 }, { yPercent: 0, stagger: 0.07, duration: 0.9, ease: 'expo.out' }, 0.9)
+    .to('.hero-copy h1 .l i', { y: 0, stagger: 0.05, duration: 0.8, ease: 'expo.out' }, 1.3)
+    .to('.fade-in', { opacity: 1, duration: 0.8, stagger: 0.08 }, 1.5)
+    .call(countUp, null, 1.6)
+    .from('.nav', { y: -30, duration: 0.8, ease: 'power3.out' }, 1.5);
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: true,
+    onUpdate: (st) => { if (!rope.busy && !rope.drag) rope.L = Math.max(0.02, rope.L0 * (1 - st.progress)); } });
+  gsap.to('.hero .word', { yPercent: 30, opacity: 0.1, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  // The chains slide with the scroll; the second one lights up over the catalog; both leave before the deal.
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (st) => { W.slide = 1.2 + st.scroll() * 0.0022; } });
+  gsap.timeline({ scrollTrigger: { trigger: '.what', start: 'top 80%', endTrigger: '.deal', end: 'top 60%', scrub: 1 } })
+    .to(W, { y: 3, duration: 1 }, 0).to(W, { b: 1, duration: 0.5 }, 0.2).to(W, { glow: 1, duration: 0.6 }, 0.9).to(W, { a: 0, duration: 0.4 }, 1.6).to(W, { b: 0, glow: 0, duration: 0.5 }, 2.2);
+  ScrollTrigger.create({ trigger: '.deal', start: 'top 60%', endTrigger: '.final', end: 'top 90%', onToggle: (s) => { worldOn = !s.isActive || true; } });
+  // The yo-yo comes back for the last word.
+  gsap.timeline({ scrollTrigger: { trigger: '.final', start: 'top 85%', end: 'top 10%', scrub: 1 } })
+    .set(Y, { on: 1 }, 0).to(Y, { drop: 1, duration: 1, ease: 'power2.out' }, 0);
+}
+
+/* ============================== What is Yoyo ============================== */
+if (!reduce) {
+  gsap.to('.what h2 .line i', { y: 0, stagger: 0.12, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.what h2', start: 'top 80%' } });
+  document.querySelectorAll('.step').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 70%', end: 'bottom 40%', onToggle: (st) => s.classList.toggle('on', st.isActive) }));
+} else document.querySelectorAll('.what h2 .line i').forEach((i) => (i.style.transform = 'none'));
+
+/* ============================== Catalog: plates swing with the scroll and lean toward the pointer ============================== */
+const plates = [...document.querySelectorAll('.plate')];
+if (!reduce) {
+  gsap.from(plates, { y: 120, opacity: 0, stagger: 0.08, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.plates', start: 'top 85%' } });
+  let vel = 0; ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (st) => { vel = clamp(st.getVelocity() / 2500, -1, 1); } });
+  const swing = plates.map(() => ({ a: 0 }));
+  gsap.ticker.add(() => { plates.forEach((p, i) => { const s = swing[i]; s.a = lerp(s.a, vel * (i % 2 ? -3 : 3), 0.05); p.style.rotate = s.a.toFixed(3) + 'deg'; }); vel = lerp(vel, 0, 0.04); });
+  if (matchMedia('(hover: hover)').matches) plates.forEach((p) => {
+    p.addEventListener('pointermove', (e) => { const r = p.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; gsap.to(p, { rotateX: -y * 8, rotateY: x * 10, transformPerspective: 900, duration: 0.5, ease: 'power3.out' }); });
+    p.addEventListener('pointerleave', () => gsap.to(p, { rotateX: 0, rotateY: 0, duration: 0.8, ease: 'power3.out' }));
+  });
+}
+
+/* ============================== The deal: five scenes on the phone ============================== */
+const screen = document.getElementById('screen');
+const PINS = [[105, 170], [195, 270], [285, 170], [105, 470], [285, 370], [195, 570], [105, 660], [285, 660], [285, 470]];
+const PRICES = [5, 9, 18, 7, 15, 20, 6, 10, 12], TARGET = 8;
+const pinsG = document.getElementById('pins'), winG = document.getElementById('win');
+let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+{ // windows: a few lit dots per block
+  let s = '';
+  for (let bx = 0; bx < 4; bx++) for (let by = 0; by < 8; by++) for (let k = 0; k < 7; k++) { const x0 = [0, 60, 150, 240][bx] + 8, w = [52, 82, 82, 80][bx]; const y0 = [0, 120, 220, 320, 420, 520, 620, 700][by] + 8, h = [112, 92, 92, 92, 92, 92, 72, 60][by]; s += `<rect x="${(x0 + rnd() * w).toFixed(1)}" y="${(y0 + rnd() * h).toFixed(1)}" width="2.2" height="2.2"/>`; }
+  winG.innerHTML = s;
+}
+const pinEls = PINS.map(([x, y], k) => {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.innerHTML = `<circle cx="${x}" cy="${y}" r="6" fill="#f4f1e6" stroke="#0b0d12" stroke-width="2"/>`; g.style.opacity = 0; g.style.transition = 'opacity .3s'; pinsG.appendChild(g);
+  const tag = document.createElement('span'); tag.className = 'ptag num'; tag.textContent = `€${PRICES[k]}`; tag.style.left = (x / 360 * 100) + '%'; tag.style.top = (y / 760 * 100 - 1.5) + '%'; screen.appendChild(tag);
+  return { g, tag, dot: g.firstElementChild };
+});
+const youTag = document.createElement('span'); youTag.className = 'ptag you'; youTag.textContent = 'You'; youTag.style.left = (150 / 360 * 100) + '%'; youTag.style.top = (420 / 760 * 100 - 1.5) + '%'; screen.appendChild(youTag);
+const ui = { count: document.getElementById('count'), sheet: document.getElementById('sheet'), cal: [...document.querySelectorAll('#cal span')], feed: [...document.querySelectorAll('#feed div')], wallet: document.getElementById('wallet'), rate: document.getElementById('rate'), route: document.getElementById('route'), you: document.getElementById('you'), ring1: document.getElementById('ring1'), ring2: document.getElementById('ring2') };
+const caps = [...document.querySelectorAll('.cap')], bar = document.querySelector('.deal-bar i'), phone = document.getElementById('phone');
+const D = { rings: 0, route: 0, pos: 0, swing: 0 };
+const STARTS = [0, 2.2, 4.2, 6.8, 9.6];
+const film = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
+film.to(D, { rings: 1, duration: 1.6, ease: 'power1.out' }, 0.3)
+  .to(D, { route: 1, duration: 0.8 }, 5.95)
+  .to(D, { pos: 1, duration: 1.0, ease: 'none' }, 7.2)
+  .to(D, { pos: 0, duration: 0.9, ease: 'none' }, 8.55)
+  .to(D, { pos: 1, duration: 0.9, ease: 'none' }, 9.95)
+  .to(D, { pos: 0, duration: 0.9, ease: 'none' }, 11.5)
+  .to(D, { route: 0, duration: 0.5 }, 12.5)
+  .to({}, { duration: 1.2 }, 13.5);
+if (reduce) film.time(6.2); else ScrollTrigger.create({ trigger: '.deal', start: 'top top', end: 'bottom bottom', animation: film, scrub: 1.2 });
+const setOn = (el, cls, on) => { if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on); };
+const routeEl = ui.route, routeLen = routeEl.getTotalLength();
+let dealOn = false, lastStep = -2; new IntersectionObserver(([e]) => { dealOn = e.isIntersecting; }).observe(phone);
+let phoneVel = 0; if (!reduce) ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (st) => { phoneVel = clamp(st.getVelocity() / 3000, -1, 1); } });
+function dealFrame(now) {
+  if (!dealOn) return; const t = now / 1000, ft = film.time();
+  D.swing = lerp(D.swing, phoneVel * 2.5, 0.06); phoneVel = lerp(phoneVel, 0, 0.04);
+  phone.style.transform = `rotate(${(D.swing + Math.sin(t * 0.9) * 0.4).toFixed(3)}deg)`;
+  [ui.ring1, ui.ring2].forEach((r, k) => { const ph = (D.rings * 1.4 + k * 0.5) % 1; r.setAttribute('r', (18 + ph * 150).toFixed(1)); r.setAttribute('opacity', D.rings > 0.001 && D.rings < 0.999 ? ((1 - ph) * 0.8).toFixed(2) : 0); });
+  const n = Math.round(clamp((ft - 2.3) / 0.85, 0, 1) * PINS.length);
+  if (ui.count.dataset.n !== String(n)) { ui.count.dataset.n = String(n); ui.count.textContent = `${n} nearby`; } setOn(ui.count, 'on', n > 0);
+  const focus = ft >= 4.3 && ft < 12.5;
+  pinEls.forEach((p, k) => {
+    const on = ft >= 2.35 + k * 0.09; p.g.style.opacity = on ? (focus && k !== TARGET ? 0.3 : 1) : 0;
+    p.dot.setAttribute('fill', focus && k === TARGET ? '#9ed2ff' : '#f4f1e6'); p.dot.setAttribute('r', focus && k === TARGET ? 8 : 6);
+    setOn(p.tag, 'on', on); setOn(p.tag, 'dim', focus && k !== TARGET); setOn(p.tag, 'pick', focus && k === TARGET);
+  });
+  routeEl.setAttribute('stroke-dashoffset', (1 - D.route).toFixed(3));
+  const pt = routeEl.getPointAtLength(routeLen * clamp(D.pos, 0, 1)); ui.you.setAttribute('cx', pt.x.toFixed(1)); ui.you.setAttribute('cy', pt.y.toFixed(1));
+  youTag.style.left = (pt.x / 360 * 100) + '%'; youTag.style.top = (pt.y / 760 * 100 - 1.5) + '%'; setOn(youTag, 'on', ft >= 0.6);
+  setOn(ui.sheet, 'on', ft >= 4.6 && ft < 6.8);
+  const days = [5.05, 5.2, 5.35].filter((a) => ft >= a).length;
+  ui.cal.forEach((d, k) => { const sel = k >= 4 && k < 4 + days; setOn(d, 'sel', sel); setOn(d, 'first', sel && k === 4); setOn(d, 'last', sel && k === 3 + days); });
+  setOn(ui.sheet, 'sum', ft >= 5.45); setOn(ui.sheet, 'press', ft >= 5.7 && ft < 5.82); setOn(ui.sheet, 'booked', ft >= 5.82);
+  let latest = null, prev = null; ui.feed.forEach((f) => { const on = ft >= Number(f.dataset.at); setOn(f, 'on', on); if (on) { prev = latest; latest = f; } });
+  ui.feed.forEach((f) => { setOn(f, 'latest', f === latest); setOn(f, 'prev', f === prev); });
+  setOn(ui.wallet, 'on', ft >= 6.85); setOn(ui.wallet, 'back', ft >= 12.4);
+  setOn(ui.rate, 'on', ft >= 12.85);
+  const step = STARTS.reduce((acc, s, i) => (ft >= s - 0.02 ? i : acc), 0);
+  if (step !== lastStep) { lastStep = step; caps.forEach((c, k) => c.classList.toggle('on', k === step)); }
+  bar.style.transform = `scaleX(${film.progress().toFixed(4)})`;
+}
+
+/* ============================== The rest ============================== */
+if (!reduce) {
+  gsap.utils.toArray('.catalog h2, .deal h2, .final h2').forEach((h) => gsap.from(h, { yPercent: 30, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } }));
+  gsap.from('.fact', { y: 40, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: '.facts', start: 'top 80%' } });
+  document.querySelectorAll('.magnetic, .nav .pill').forEach((n) => {
+    n.addEventListener('pointermove', (e) => { const r = n.getBoundingClientRect(); gsap.to(n, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4, ease: 'power3.out' }); });
+    n.addEventListener('pointerleave', () => gsap.to(n, { x: 0, y: 0, duration: 0.6, ease: 'power3.out' }));
+  });
+  ['what', 'catalog', 'deal', 'facts'].forEach((id) => ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => document.querySelector(`.links a[href="#${id}"]`)?.classList.toggle('on', s.isActive) }));
+}
+gsap.ticker.add(() => { const now = performance.now(); heroFrame(now); worldFrame(now); dealFrame(now); });
+</script>
+</body>
+</html>

@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoyo concept v8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Sofia+Sans+Extra+Condensed:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0b0c10; --night-2: #13151c; --night-3: #1b1e27; --cream: #f4f1e6; --muted: rgba(244, 241, 230, 0.4); --line: rgba(244, 241, 230, 0.12);
+    --sun: #ffd731; --blue: #4da2ff; --mint: #55db9c; --ink: #0b0c10;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--night); color: var(--cream); }
+  body { font-family: 'Onest', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
+  a { color: inherit; text-decoration: none; }
+  .display { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; line-height: 0.8; letter-spacing: -0.005em; }
+  .label { font-weight: 600; font-size: 14px; letter-spacing: 0.01em; color: var(--muted); margin: 0 0 22px; display: flex; gap: 10px; align-items: center; }
+  .label::before { content: ''; width: 22px; height: 1px; background: currentColor; }
+
+  /* Navigation: quiet, solid, no blur (blur over WebGL stutters in Safari). */
+  .nav { position: fixed; z-index: 50; top: 14px; left: 50%; translate: -50% 0; width: min(1180px, calc(100% - 24px)); display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 32px;
+    background: rgba(13, 14, 19, 0.86); border: 1px solid var(--line); transition: background-color 0.35s, border-color 0.35s, color 0.35s; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 0 8px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: 32px; line-height: 1; }
+  .brand svg { width: 30px; height: 30px; }
+  .links { display: flex; gap: 2px; margin-right: auto; }
+  .links a { position: relative; font-weight: 600; font-size: 14px; padding: 11px 14px; border-radius: 20px; color: rgba(244, 241, 230, 0.72); transition: color 0.2s; }
+  .links a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 7px; height: 1px; background: var(--sun); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.35s var(--ease); }
+  .links a:hover, .links a.on { color: var(--cream); }
+  .links a:hover::after, .links a.on::after { transform: scaleX(1); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; padding: 12px 18px; border-radius: 22px; border: 1px solid var(--cream); white-space: nowrap; transition: background-color 0.3s, color 0.3s, border-color 0.3s; will-change: transform; }
+  .pill.solid { background: var(--cream); color: var(--ink); }
+  .pill.ghost { color: var(--cream); }
+  .pill.ghost:hover { background: rgba(244, 241, 230, 0.08); }
+  .pill.sun { background: var(--sun); color: var(--ink); border-color: var(--sun); }
+  .pill.big { font-size: 15px; padding: 17px 26px; border-radius: 28px; }
+  .actions { display: flex; gap: 6px; }
+  .menu-btn { display: none; margin-left: auto; }
+
+  /* Hero: a yo-yo of light on a real string, a dark chrome ribbon, the wordmark. */
+  .hero { position: relative; height: 100vh; min-height: 640px; overflow: hidden; display: grid; place-items: center; touch-action: pan-y; }
+  .hero, .hero *, .nav, .nav * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .dots { position: absolute; inset: 0; z-index: 0; opacity: 0; background-image: radial-gradient(rgba(244, 241, 230, 0.16) 1px, transparent 1.4px); background-size: 28px 28px; background-position: 14px 14px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%); }
+  .grab { position: absolute; left: 0; top: 0; justify-self: start; align-self: start; z-index: 5; border-radius: 50%; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .grab:active { cursor: grabbing; }
+  #ribbon, #yoyo3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #ribbon { z-index: 1; opacity: 0; }
+  #yoyo3d { z-index: 3; }
+  .word { position: relative; z-index: 2; margin: 0; font-size: clamp(7rem, 37vw, 46rem); display: flex; color: var(--cream); translate: 0 -4vh; }
+  .word span { display: inline-block; clip-path: inset(-10% -10% 100% -10%); }
+  .word.shine span { background: linear-gradient(110deg, var(--cream) 40%, #fff 50%, var(--cream) 60%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 1.4s var(--ease) 1; }
+  @keyframes shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  .hero-copy { position: absolute; z-index: 4; left: 0; right: 0; bottom: 6vh; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 0 clamp(16px, 4vw, 56px); pointer-events: none; }
+  .hero-copy > * { pointer-events: auto; }
+  .hero-copy h2 { margin: 0; font-size: clamp(1.8rem, 3.6vw, 3.6rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; max-width: 12em; }
+  .hero-copy h2 .l { display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .hero-copy h2 .l i { display: inline-block; font-style: normal; transform: translateY(110%); }
+  .kicker { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; letter-spacing: 0.01em; color: rgba(244, 241, 230, 0.7); margin: 0 0 14px; }
+  .kicker i { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hint { position: absolute; z-index: 4; left: 50%; bottom: 2.4vh; translate: -50% 0; font-size: 13px; font-weight: 500; color: rgba(244, 241, 230, 0.45); pointer-events: none; }
+  .fade-in { opacity: 0; }
+
+  /* Statement */
+  .statement { position: relative; height: 380vh; }
+  .statement .stick { position: sticky; top: 0; height: 100vh; display: grid; align-content: center; padding: 0 clamp(16px, 6vw, 120px); }
+  .statement p[data-words] { margin: 0; max-width: min(15em, 86vw); font-size: clamp(2.1rem, 5.2vw, 5.6rem); line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; }
+  .statement .w { opacity: 0.16; transition: opacity 0.3s; }
+  .statement .w.lit { opacity: 1; }
+  .statement .tag { position: relative; display: inline-block; transition: color 0.35s; }
+  .statement .tag::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.04em; height: 0.06em; background: var(--sun); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.5s var(--ease); }
+  .statement .tag.lit { color: var(--sun); }
+  .statement .tag.lit::after { transform: scaleX(1); }
+
+  /* Kinetic band: each phrase rests in the middle; the key words glow sun. */
+  .kinetic { position: relative; z-index: 1; height: 720vh; }
+  .kinetic .stick { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 4vh; }
+  .track { display: flex; align-items: center; gap: 0.3em; width: max-content; white-space: nowrap; font-weight: 700; letter-spacing: -0.045em; font-size: clamp(4rem, 12vw, 13rem); line-height: 1; padding: 0 6vw; will-change: transform; }
+  .track .chip { position: relative; display: inline-block; padding: 0 0.06em; color: var(--sun); transform-origin: 50% 60%; }
+  .track .chip::after { content: ''; position: absolute; left: 0.06em; right: 0.06em; bottom: 0.02em; height: 0.045em; background: var(--sun); transform: scaleX(0); transform-origin: 0 50%; }
+  .track.two { font-size: clamp(2.4rem, 6vw, 6rem); color: rgba(244, 241, 230, 0.2); padding-left: 0; }
+  .kin-progress { position: absolute; left: 50%; bottom: 9vh; translate: -50% 0; display: flex; gap: 8px; }
+  .kin-progress i { width: 38px; height: 2px; border-radius: 2px; background: rgba(244, 241, 230, 0.16); overflow: hidden; }
+  .kin-progress b { display: block; height: 100%; background: var(--cream); transform: scaleX(0); transform-origin: 0 50%; }
+
+  /* Catalog: a list of big names, lit by the pointer, with a line icon per row. */
+  .catalog { position: relative; padding: 14vh clamp(16px, 4vw, 56px) 12vh; }
+  .cat-head { display: grid; grid-template-columns: 1.35fr 1fr; gap: 32px; align-items: end; margin-bottom: 40px; }
+  .catalog h2 { margin: 0; font-size: clamp(4.4rem, 11.5vw, 12.5rem); }
+  .cat-side { display: grid; gap: 22px; justify-items: start; }
+  .catalog .lede { font-size: clamp(1.1rem, 1.5vw, 1.45rem); font-weight: 500; line-height: 1.4; max-width: 24em; margin: 0; color: rgba(244, 241, 230, 0.8); }
+  .rows { position: relative; border-top: 1px solid var(--line); --mx: -1000px; --my: -1000px; }
+  .rows::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(420px 420px at var(--mx) var(--my), rgba(255, 215, 49, 0.09), transparent 70%); }
+  .row { position: relative; display: grid; grid-template-columns: 64px 1fr auto 72px; align-items: center; gap: 24px; padding: 22px 8px; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .row::before { content: ''; position: absolute; inset: 0; background: rgba(244, 241, 230, 0.05); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.45s var(--ease); }
+  .row:hover::before { transform: scaleY(1); }
+  .row > * { position: relative; }
+  .row .n { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: 1.6rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row h3 { margin: 0; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(2.8rem, 6vw, 6.2rem); line-height: 0.85; transition: transform 0.45s var(--ease), color 0.3s; }
+  .row:hover h3 { transform: translateX(14px); color: var(--sun); }
+  .row .subs { font-weight: 500; font-size: 15px; color: rgba(244, 241, 230, 0.6); text-align: right; max-width: 28em; }
+  .row .ico { width: 72px; height: 72px; justify-self: end; color: var(--cream); opacity: 0; transform: translateX(16px) rotate(-10deg); transition: opacity 0.35s, transform 0.5s var(--spring); }
+  .row:hover .ico { opacity: 1; transform: none; }
+  .row .ico svg { width: 100%; height: 100%; display: block; }
+  .row .ico svg { fill: none; stroke: currentColor; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  .row.more h3 { font-size: clamp(2rem, 3.6vw, 3.6rem); color: var(--muted); }
+  .row.more:hover h3 { color: var(--cream); }
+  .row .arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--cream); display: grid; place-items: center; justify-self: end; transition: background-color 0.3s, color 0.3s, transform 0.45s var(--ease); }
+  .row .arrow svg { width: 18px; height: 18px; }
+  .row:hover .arrow { background: var(--cream); color: var(--ink); transform: rotate(-45deg); }
+
+  /* The map film: a city of light, full bleed, with the app drawn on the scene. */
+  .film { position: relative; height: 1100vh; }
+  .film-stick { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--night); }
+  .film-stick canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .film-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(11, 12, 16, 0.86) 0%, rgba(11, 12, 16, 0.45) 30%, rgba(11, 12, 16, 0) 52%), linear-gradient(180deg, rgba(11, 12, 16, 0.55), rgba(11, 12, 16, 0) 20%, rgba(11, 12, 16, 0) 82%, rgba(11, 12, 16, 0.5)); }
+  .film-copy { position: absolute; z-index: 3; left: clamp(16px, 4vw, 56px); top: 50%; translate: 0 -50%; width: min(460px, 36%); pointer-events: none; }
+  .film .label { margin-bottom: 14px; }
+  .film h2 { margin: 0 0 28px; font-size: clamp(2.2rem, 3.4vw, 3.6rem); color: rgba(244, 241, 230, 0.5); }
+  .caps { position: relative; height: 15rem; }
+  .cap { position: absolute; left: 0; right: 0; top: 0; opacity: 0; transform: translateY(18px); transition: opacity 0.4s, transform 0.6s var(--ease); }
+  .cap.on { opacity: 1; transform: none; transition-delay: 0.1s; }
+  .cap b { display: block; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: 1.6rem; color: var(--sun); margin-bottom: 8px; }
+  .cap h3 { margin: 0 0 12px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(3rem, 5.6vw, 6rem); line-height: 0.84; }
+  .cap p { margin: 0; font-size: 1.05rem; font-weight: 500; line-height: 1.45; color: rgba(244, 241, 230, 0.7); max-width: 22em; }
+  .film-bar { margin-top: 20px; height: 2px; border-radius: 2px; background: rgba(244, 241, 230, 0.14); overflow: hidden; }
+  .film-bar i { display: block; height: 100%; background: var(--sun); transform-origin: 0 50%; transform: scaleX(0); }
+  .ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; font-family: 'Onest', sans-serif; }
+  .pt { position: absolute; left: 0; top: 0; z-index: 1; will-change: transform; }
+  .chip3d { display: inline-flex; align-items: center; gap: 6px; background: var(--cream); color: var(--ink); font-weight: 700; font-size: 14px; line-height: 18px; padding: 7px 12px; border-radius: 16px; white-space: nowrap;
+    opacity: 0; transform: translateY(8px) scale(0.7); transition: opacity 0.3s, transform 0.45s var(--spring), background-color 0.3s; }
+  .chip3d small { font-size: 12px; font-weight: 500; opacity: 0.6; }
+  .chip3d.on { opacity: 1; transform: none; }
+  .chip3d.on.dim { opacity: 0.22; }
+  .chip3d.on.pick { background: var(--sun); transform: scale(1.14); }
+  .chip3d.you { background: var(--blue); }
+  .chip3d.like { background: var(--sun); font-size: 16px; line-height: 20px; padding: 9px 16px; border-radius: 19px; }
+  .w-feed { display: flex; flex-direction: column-reverse; gap: 8px; align-items: flex-start; translate: 26px -100%; }
+  .w-feed div { display: flex; align-items: center; gap: 8px; background: rgba(20, 22, 29, 0.92); border: 1px solid rgba(244, 241, 230, 0.16); color: var(--cream); padding: 6px 14px 6px 6px; border-radius: 19px; font-weight: 600; font-size: 14px; line-height: 24px;
+    opacity: 0; transform: translateX(-12px); transition: opacity 0.35s, transform 0.5s var(--ease); }
+  .w-feed div.on { opacity: 1; transform: none; }
+  .w-feed div.on:not(.latest) { display: none; } .w-feed div.on.prev { display: flex; opacity: 0.45; }
+  .w-feed svg { width: 24px; height: 24px; flex: none; }
+  .w-card { width: 320px; translate: 28px -50%; background: var(--cream); color: var(--ink); border-radius: 24px; padding: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    opacity: 0; transform: translateX(14px) scale(0.96); transition: opacity 0.4s, transform 0.6s var(--ease); }
+  .w-card.on { opacity: 1; transform: none; }
+  .pt.flip .w-card { translate: calc(-100% - 28px) -50%; }
+  .pt.flip .w-feed { translate: -26px -100%; align-items: flex-end; }
+  .pt.flip .w-feed div { transform: translateX(12px); } .pt.flip .w-feed div.on { transform: none; }
+  .w-head { display: flex; align-items: center; gap: 12px; }
+  .w-ico { width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--sun); display: grid; place-items: center; }
+  .w-ico svg { width: 26px; height: 26px; }
+  .w-head b { display: block; font-size: 16px; font-weight: 700; }
+  .w-head small { display: block; font-size: 12px; font-weight: 500; color: rgba(11, 12, 16, 0.6); margin-top: 2px; }
+  .w-price { margin-left: auto; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .w-price small { font-size: 12px; font-weight: 500; color: rgba(11, 12, 16, 0.55); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); margin: 16px 0 8px; }
+  .cal span { display: grid; place-items: center; gap: 2px; padding: 6px 0; font-size: 11px; font-weight: 500; color: rgba(11, 12, 16, 0.5); transition: background-color 0.25s, color 0.25s; }
+  .cal span b { font-size: 15px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; transition: color 0.25s; }
+  .cal span.sel { background: var(--ink); color: rgba(244, 241, 230, 0.7); }
+  .cal span.sel b { color: var(--cream); }
+  .cal span.first { border-radius: 12px 0 0 12px; } .cal span.last { border-radius: 0 12px 12px 0; }
+  .w-sum { display: flex; justify-content: space-between; font-weight: 500; font-size: 14px; padding: 8px 2px; border-top: 1px dashed rgba(11, 12, 16, 0.22); opacity: 0.25; transition: opacity 0.3s; font-variant-numeric: tabular-nums; }
+  .w-sum b { font-weight: 700; }
+  .w-card.sum .w-sum { opacity: 1; }
+  .w-btn { position: relative; margin-top: 8px; height: 44px; border-radius: 22px; background: var(--ink); color: var(--cream); font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; font-size: 13px; overflow: hidden; display: grid; place-items: center; transition: background-color 0.3s, color 0.3s, transform 0.2s; }
+  .w-btn span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; transition: transform 0.4s var(--ease), opacity 0.3s; }
+  .w-btn svg { width: 16px; height: 16px; }
+  .w-btn .b2 { transform: translateY(130%); opacity: 0; }
+  .w-card.press .w-btn { transform: scale(0.96); }
+  .w-card.booked .w-btn { background: var(--mint); color: var(--ink); }
+  .w-card.booked .w-btn .b1 { transform: translateY(-130%); opacity: 0; }
+  .w-card.booked .w-btn .b2 { transform: none; opacity: 1; }
+  .w-wallet { translate: -50% 28px; display: flex; align-items: center; gap: 10px; background: var(--cream); color: var(--ink); padding: 7px 16px 7px 7px; border-radius: 23px; font-weight: 600; font-size: 15px; line-height: 30px; white-space: nowrap;
+    opacity: 0; transform: translateY(10px); transition: opacity 0.4s, transform 0.5s var(--ease), background-color 0.4s; }
+  .w-wallet.on { opacity: 1; transform: none; }
+  .w-wallet .w-lock { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--cream); display: grid; place-items: center; }
+  .w-wallet .w-lock svg { width: 16px; height: 16px; }
+  .w-wallet b { font-weight: 700; }
+  .w-wallet .w2 { display: none; }
+  .w-wallet.back { background: var(--mint); }
+  .w-wallet.back .w1 { display: none; } .w-wallet.back .w2 { display: inline; }
+  .w-rate { translate: -50% 84px; display: flex; align-items: center; gap: 10px; background: rgba(20, 22, 29, 0.92); border: 1px solid rgba(244, 241, 230, 0.16); color: var(--cream); padding: 8px 16px 8px 12px; border-radius: 23px; font-weight: 600; font-size: 14px; line-height: 30px; white-space: nowrap;
+    opacity: 0; transform: translateY(10px); transition: opacity 0.4s, transform 0.55s var(--spring); }
+  .w-rate .stars { display: inline-flex; gap: 2px; color: var(--sun); }
+  .w-rate .stars svg { width: 16px; height: 16px; }
+  .w-rate.on { opacity: 1; transform: none; }
+  .ui.wound .w-feed div, .ui.wound .w-wallet, .ui.wound .w-rate, .ui.wound .chip3d:not(.like) { opacity: 0; transform: translateY(10px); }
+
+  /* How it works: four quiet panels, a number in sun, a line icon. */
+  .how { position: relative; padding: 14vh clamp(16px, 4vw, 56px) 10vh; }
+  .how h2 { margin: 0 0 6vh; font-size: clamp(4.5rem, 13vw, 13rem); }
+  .card { position: sticky; top: 14vh; min-height: 70vh; border-radius: 32px; border: 1px solid var(--line); background: var(--night-2); color: var(--cream); padding: clamp(28px, 4vw, 56px); margin-bottom: 4vh; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: end; transform-origin: 50% 0; }
+  .card .num { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: clamp(8rem, 20vw, 20rem); line-height: 0.75; color: var(--sun); }
+  .card h3 { margin: 0 0 14px; font-size: clamp(2rem, 3.6vw, 3.6rem); letter-spacing: -0.035em; line-height: 1; font-weight: 700; }
+  .card p { margin: 0; font-size: clamp(1rem, 1.3vw, 1.25rem); font-weight: 500; max-width: 28em; color: rgba(244, 241, 230, 0.72); }
+  .card .ico { position: absolute; right: clamp(20px, 4vw, 56px); top: clamp(20px, 4vw, 48px); width: clamp(90px, 14vw, 160px); color: var(--cream); opacity: 0.9; transform: rotate(-6deg); transition: transform 0.6s var(--ease); }
+  .card:hover .ico { transform: rotate(2deg) translateY(-6px); }
+  .card .ico svg { width: 100%; height: auto; display: block; }
+  .card .ico svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; aspect-ratio: 1; }
+
+  /* Safety: numbers in cream, the first in sun. */
+  .trust { padding: 12vh clamp(16px, 4vw, 56px); min-height: 100vh; }
+  .trust h2 { margin: 0 0 6vh; font-size: clamp(4.5rem, 13vw, 13rem); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cell { background: var(--night-2); border: 1px solid var(--line); border-radius: 24px; padding: 28px; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.3s, background-color 0.3s; }
+  .cell:hover { border-color: rgba(244, 241, 230, 0.3); background: var(--night-3); }
+  .cell.span2 { grid-column: span 2; }
+  .cell .big { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: clamp(5rem, 9vw, 9rem); line-height: 0.8; }
+  .cell.lead .big { color: var(--sun); }
+  .cell h3 { margin: 0; font-size: clamp(1.3rem, 1.8vw, 1.8rem); letter-spacing: -0.03em; line-height: 1.08; font-weight: 700; }
+  .cell p { margin: 10px 0 0; color: rgba(244, 241, 230, 0.6); font-weight: 500; }
+
+  .final { position: relative; height: 100vh; display: grid; place-items: center; text-align: center; overflow: hidden; }
+  .final h2 { margin: 0; font-size: clamp(5rem, 17vw, 18rem); }
+  .final h2 em { font-style: normal; color: var(--sun); }
+  .final .cta { justify-content: center; margin-top: 34px; }
+  footer { padding: 34px clamp(16px, 4vw, 56px); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: rgba(244, 241, 230, 0.5); font-weight: 500; font-size: 14px; border-top: 1px solid var(--line); }
+
+  /* The string: the yo-yo mark rides down it as you scroll, and winds back up at the end. */
+  .string { position: fixed; z-index: 49; top: 0; bottom: 0; right: 30px; width: 1px; pointer-events: none; --p: 0; }
+  .string::before { content: ''; position: absolute; inset: 0; background: rgba(244, 241, 230, 0.14); }
+  .string b { position: absolute; left: 0; top: 0; width: 1px; height: calc(var(--p) * (100% - 72px) + 36px); background: var(--cream); }
+  .string i { position: absolute; left: 50%; top: calc(var(--p) * (100% - 72px) + 36px); width: 20px; height: 20px; translate: -50% -50%; rotate: calc(var(--p) * 2160deg); color: var(--cream); }
+  .string i svg { display: block; width: 100%; height: 100%; }
+
+  @media (max-width: 900px) {
+    .links, .actions .ghost { display: none; }
+    .menu-btn { display: inline-flex; }
+    .word { font-size: 47vw; }
+    .hero-copy { flex-direction: column; align-items: flex-start; bottom: 7vh; }
+    .hint { display: none; }
+    .cat-head { grid-template-columns: 1fr; gap: 18px; margin-bottom: 24px; }
+    .row { grid-template-columns: 40px 1fr 44px; gap: 12px; padding: 16px 4px; }
+    .row .subs { display: none; }
+    .row .ico { display: none; }
+    .film-veil { background: linear-gradient(180deg, rgba(11, 12, 16, 0.88) 0%, rgba(11, 12, 16, 0.55) 30%, rgba(11, 12, 16, 0) 48%, rgba(11, 12, 16, 0) 80%, rgba(11, 12, 16, 0.6)); }
+    .film-copy { left: 12px; right: 12px; top: 84px; translate: none; width: auto; }
+    .film h2 { font-size: 1.6rem; margin-bottom: 12px; }
+    .caps { height: 9rem; }
+    .cap h3 { font-size: 2.6rem; } .cap p { font-size: 0.95rem; } .film-bar { display: none; }
+    .chip3d { font-size: 12px; padding: 5px 9px; border-radius: 14px; }
+    .chip3d.like { font-size: 13px; line-height: 18px; padding: 6px 12px; border-radius: 15px; }
+    .w-feed div { font-size: 12px; line-height: 20px; }
+    .w-feed div.on.prev { display: none; }
+    #w-card, #w-feed, #w-wallet, #w-rate { transform: none !important; top: auto !important; visibility: visible !important; }
+    #w-card { left: 50%; bottom: 16px; } .w-card, .pt.flip .w-card { translate: -50% 0; }
+    #w-feed { left: auto; right: 12px; bottom: 16px; } .w-feed, .pt.flip .w-feed { translate: 0 0; align-items: flex-end; }
+    #w-wallet { left: 12px; bottom: 16px; } .w-wallet { translate: 0 0; }
+    #w-rate { left: 12px; bottom: 64px; } .w-rate { translate: 0 0; }
+    .w-card { width: min(280px, 72vw); padding: 12px; border-radius: 20px; }
+    .w-head b { font-size: 14px; } .w-price { font-size: 16px; } .w-ico { width: 36px; height: 36px; border-radius: 10px; } .w-ico svg { width: 22px; height: 22px; }
+    .cal { margin: 10px 0 6px; } .cal span b { font-size: 13px; }
+    .w-sum { font-size: 12px; padding: 5px 2px; } .w-btn { height: 36px; border-radius: 18px; font-size: 11px; }
+    .w-wallet, .w-rate { font-size: 12px; }
+    .card { grid-template-columns: 1fr; }
+    .card .ico { width: 80px; right: 18px; top: 18px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .string { right: 9px; }
+  }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+    .cell.span2 { grid-column: span 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .word span { clip-path: none; }
+    .hero-copy h2 .l i { transform: none; }
+    .fade-in, #ribbon, .dots { opacity: 1; }
+    .kinetic, .film, .statement { height: auto; }
+    .kinetic .stick, .statement .stick { position: relative; height: auto; min-height: 100vh; }
+    .film-stick { position: relative; }
+    .track { flex-wrap: wrap; white-space: normal; width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="0 0 24 24"><path d="M12 1v4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="14" r="8.6" fill="currentColor"/><path d="M4.2 14h15.6" stroke="#0b0c10" stroke-width="2"/></symbol>
+    <symbol id="arrow" viewBox="0 0 20 20"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="check" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#55db9c"/><path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#0b0c10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="star" viewBox="0 0 16 16"><path d="M8 1.5l1.9 4.1 4.5.5-3.3 3 .9 4.4L8 11.3l-3.9 2.2.9-4.4-3.3-3 4.5-.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 160 160"><g><path d="M56 92L46 134a8 8 0 0 0 8 10h22a8 8 0 0 0 8-9L80 92Z"/><rect x="34" y="132" width="60" height="18" rx="7"/><rect x="18" y="50" width="100" height="44" rx="20"/><rect x="116" y="59" width="20" height="26" rx="6"/><path d="M136 72H154" stroke-width="7"/><path d="M36 62H80"/><path d="M96 64v16M105 64v16"/></g></symbol>
+    <symbol id="i-elec" viewBox="0 0 160 160"><g><path d="M46 54h68c18 0 28 10 32 26l9 36c4 18-17 28-29 14l-16-18H50l-16 18c-12 14-33 4-29-14l9-36c4-16 14-26 32-26Z"/><path d="M50 72v24M38 84h24" stroke-width="7"/><circle cx="112" cy="72" r="6"/><circle cx="126" cy="86" r="6"/><circle cx="98" cy="86" r="6"/><circle cx="112" cy="100" r="6"/></g></symbol>
+    <symbol id="i-camp" viewBox="0 0 160 160"><g><path d="M80 18V34"/><path d="M80 18l20 7-20 7Z"/><path d="M80 34L144 138H16Z"/><path d="M80 72L101 138H59Z"/><path d="M8 140H152"/></g></symbol>
+    <symbol id="i-sport" viewBox="0 0 160 160"><g><circle cx="40" cy="104" r="28"/><circle cx="120" cy="104" r="28"/><path d="M40 104L66 58H106L120 104M66 58L84 104H40M84 104L106 58"/><path d="M60 46H80"/><path d="M100 44l10-4"/></g></symbol>
+    <symbol id="i-photo" viewBox="0 0 160 160"><g><path d="M52 52l9-17h38l9 17Z"/><rect x="14" y="50" width="132" height="90" rx="22"/><circle cx="80" cy="95" r="32"/><circle cx="80" cy="95" r="18"/><rect x="114" y="62" width="20" height="11" rx="3"/></g></symbol>
+    <symbol id="i-party" viewBox="0 0 160 160"><g><path d="M98 16c22 0 34 18 30 38-4 18-18 30-30 30s-26-12-30-30c-4-20 8-38 30-38Z"/><path d="M98 92c-6 14 6 24 0 46"/><path d="M56 40c22 0 34 18 30 38-4 18-18 30-30 30s-26-12-30-30c-4-20 8-38 30-38Z"/><path d="M56 116c-6 12 6 20 0 34"/></g></symbol>
+    <symbol id="i-pin" viewBox="0 0 160 160"><g><path d="M80 142C80 142 34 94 34 60a46 46 0 0 1 92 0c0 34-46 82-46 82Z"/><circle cx="80" cy="60" r="20" stroke="#ffd731"/><circle cx="80" cy="60" r="6"/></g></symbol>
+    <symbol id="i-cal" viewBox="0 0 160 160"><g><rect x="18" y="30" width="124" height="112" rx="18"/><path d="M18 66h124"/><path d="M50 18v22M110 18v22"/><rect x="86" y="80" width="18" height="18" rx="5" stroke="#ffd731" fill="#ffd731"/><rect x="112" y="80" width="18" height="18" rx="5" stroke="#ffd731" fill="#ffd731"/><rect x="34" y="108" width="18" height="18" rx="5" stroke="#ffd731" fill="#ffd731"/><rect x="60" y="80" width="18" height="18" rx="5"/><rect x="34" y="80" width="18" height="18" rx="5"/><rect x="60" y="108" width="18" height="18" rx="5"/><rect x="86" y="108" width="18" height="18" rx="5"/><rect x="112" y="108" width="18" height="18" rx="5"/></g></symbol>
+    <symbol id="i-box" viewBox="0 0 160 160"><g><path d="M28 56l52-26 52 26v60l-52 26-52-26Z"/><path d="M28 56l52 26 52-26M80 82v60"/><path d="M54 43l52 26" stroke="#ffd731" stroke-width="7"/><circle cx="122" cy="118" r="22"/><path d="M111 118l8 8 15-16" stroke="#ffd731"/></g></symbol>
+    <symbol id="i-yoyo" viewBox="0 0 160 160"><g><path d="M92 12c-2 26-34 30-30 56"/><circle cx="68" cy="106" r="42"/><circle cx="68" cy="106" r="22"/><path d="M26 106h84"/><circle cx="124" cy="52" r="22" stroke="#ffd731"/><path d="M132 42c-10-5-18 2-18 10s8 15 18 10M110 49h14M110 55h14" stroke="#ffd731" stroke-width="3.5"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="nav fade-in" id="nav">
+  <a class="brand" href="#top" aria-label="Yoyo home"><svg aria-hidden="true"><use href="#mark"/></svg>YOYO</a>
+  <nav class="links" aria-label="Pages"><a href="#what">What is Yoyo</a><a href="#catalog">Catalog</a><a href="#map">Map</a><a href="#how">How it works</a><a href="#trust">Safety</a></nav>
+  <div class="actions"><a class="pill ghost" href="#">Log in</a><a class="pill solid" href="#">Sign up</a></div>
+  <a class="pill ghost menu-btn" href="#">Menu</a>
+</header>
+<div class="string" aria-hidden="true"><b></b><i><svg><use href="#mark"/></svg></i></div>
+
+<main>
+  <section class="hero" id="top">
+    <div class="dots" aria-hidden="true"></div>
+    <canvas id="ribbon" aria-hidden="true"></canvas>
+    <h1 class="word display" aria-label="Yoyo"><span>Y</span><span>O</span><span>Y</span><span>O</span></h1>
+    <canvas id="yoyo3d" aria-hidden="true"></canvas>
+    <div class="grab" id="grab" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <div>
+        <p class="kicker fade-in"><i></i>Rentals between people, in Riga</p>
+        <h2 data-lines>Rent anything from people nearby. It always comes back.</h2>
+      </div>
+      <div class="cta fade-in"><a class="pill solid big magnetic" href="#catalog">Find something</a><a class="pill ghost big magnetic" href="#how">Lend an item</a></div>
+    </div>
+    <p class="hint fade-in">Grab the yo-yo and pull it anywhere. Click it for a trick</p>
+  </section>
+
+  <section class="statement" id="what">
+    <div class="stick">
+      <p class="label">What is Yoyo</p>
+      <p data-words>Yoyo is where people [share] what they own. The things you need [now and then] are already [around you], with someone happy to lend them for a day or a week, and they always [come back] when you are done.</p>
+    </div>
+  </section>
+
+  <section class="kinetic" id="kinetic">
+    <div class="stick">
+      <div class="track" id="track1">
+        <span>Rent</span><span class="chip">what you need</span>
+        <span>lend</span><span class="chip">what you don't</span>
+        <span>earn from</span><span class="chip">what you own</span>
+        <span>and bring it</span><span class="chip">back</span>
+      </div>
+      <div class="track two" id="track2">Share more · Buy less · Meet the neighbours · Save money · Waste less · Share more · Buy less · Meet the neighbours · Save money ·</div>
+      <div class="kin-progress" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog">
+    <div class="cat-head">
+      <h2 class="display">Everything gets<br>a second life</h2>
+      <div class="cat-side">
+        <p class="lede">Every kind of thing, sorted so you find what you need in seconds, and lend what you rarely use.</p>
+        <a class="pill solid big magnetic" href="#">Open the catalog <svg width="18" height="18"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="rows" id="rows">
+      <a class="row" href="#"><span class="n">01</span><h3>Tools</h3><span class="subs">Drills &amp; drivers · Saws · Sanders · Ladders</span><span class="ico"><svg><use href="#i-tools"/></svg></span></a>
+      <a class="row" href="#"><span class="n">02</span><h3>Electronics</h3><span class="subs">Consoles · Projectors · Drones · Speakers</span><span class="ico"><svg><use href="#i-elec"/></svg></span></a>
+      <a class="row" href="#"><span class="n">03</span><h3>Camping</h3><span class="subs">Tents · Sleeping bags · Stoves · Coolers</span><span class="ico"><svg><use href="#i-camp"/></svg></span></a>
+      <a class="row" href="#"><span class="n">04</span><h3>Sports</h3><span class="subs">Bikes · Boards · Skis · Kayaks</span><span class="ico"><svg><use href="#i-sport"/></svg></span></a>
+      <a class="row" href="#"><span class="n">05</span><h3>Photo &amp; video</h3><span class="subs">Cameras · Lenses · Tripods · Lights</span><span class="ico"><svg><use href="#i-photo"/></svg></span></a>
+      <a class="row" href="#"><span class="n">06</span><h3>Events &amp; parties</h3><span class="subs">Tents · Tables &amp; chairs · Sound &amp; light</span><span class="ico"><svg><use href="#i-party"/></svg></span></a>
+      <a class="row more" href="#"><span class="n">13</span><h3>All categories, from the garden to the garage</h3><span class="subs"></span><span class="arrow"><svg><use href="#arrow"/></svg></span></a>
+    </div>
+  </section>
+
+  <section class="film" id="map">
+    <div class="film-stick">
+      <canvas id="city3d" aria-hidden="true"></canvas>
+      <div class="film-veil" aria-hidden="true"></div>
+      <div class="film-copy">
+        <p class="label">The map</p>
+        <h2 class="display">One rental, from the map to the money back</h2>
+        <div class="caps">
+          <div class="cap"><b>01 / 05</b><h3>Your neighbourhood, as a map</h3><p>The yo-yo unwinds into the streets around you. Home is the blue circle.</p></div>
+          <div class="cap"><b>02 / 05</b><h3>Things show up around you</h3><p>Nine neighbours are lending within 400 metres, each with a price per day.</p></div>
+          <div class="cap"><b>03 / 05</b><h3>Pick one and book the days</h3><p>Three days, €36, and a €40 deposit held safely until it comes back.</p></div>
+          <div class="cap"><b>04 / 05</b><h3>Meet up and take it home</h3><p>Request accepted, contract signed, picked up. The route is lit for you.</p></div>
+          <div class="cap"><b>05 / 05</b><h3>Bring it back, get the deposit</h3><p>Returned, checked, €40 back to you. Then rate your neighbour.</p></div>
+        </div>
+        <div class="film-bar"><i></i></div>
+      </div>
+      <div class="ui" aria-hidden="true">
+        <span class="pt" id="w-feed"><div class="w-feed">
+          <div data-at="6.95"><svg><use href="#check"/></svg>Request accepted</div>
+          <div data-at="7.15"><svg><use href="#check"/></svg>Contract signed</div>
+          <div data-at="8.15"><svg><use href="#check"/></svg>Picked up</div>
+          <div data-at="10.95"><svg><use href="#check"/></svg>Returned</div>
+          <div data-at="12.4"><svg><use href="#check"/></svg>Deposit back</div>
+        </div></span>
+        <span class="pt" id="w-card"><div class="w-card">
+          <div class="w-head">
+            <span class="w-ico"><svg viewBox="0 0 40 40"><path d="M6 20L20 6h14v14L20 34Z" fill="#fff" stroke="#0b0c10" stroke-width="2.4" stroke-linejoin="round"/><circle cx="28" cy="12" r="3" fill="#0b0c10"/></svg></span>
+            <div><b>Your pick</b><small>400 m away · 4.9 of 5</small></div>
+            <span class="w-price">€12<small>/day</small></span>
+          </div>
+          <div class="cal"><span>Mon<b>11</b></span><span>Tue<b>12</b></span><span>Wed<b>13</b></span><span>Thu<b>14</b></span><span>Fri<b>15</b></span><span>Sat<b>16</b></span><span>Sun<b>17</b></span></div>
+          <div class="w-sum"><span>3 days</span><b>€36</b></div>
+          <div class="w-sum"><span>Deposit, held safely</span><b>€40</b></div>
+          <div class="w-btn"><span class="b1">Request to book</span><span class="b2"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Booked</span></div>
+        </div></span>
+        <span class="pt" id="w-wallet"><div class="w-wallet"><span class="w-lock"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="w1">Deposit <b>€40</b> held</span><span class="w2"><b>€40</b> back to you</span></div></span>
+        <span class="pt" id="w-rate"><div class="w-rate"><span class="stars"><svg viewBox="0 0 16 16"><use href="#star"/></svg><svg viewBox="0 0 16 16"><use href="#star"/></svg><svg viewBox="0 0 16 16"><use href="#star"/></svg><svg viewBox="0 0 16 16"><use href="#star"/></svg><svg viewBox="0 0 16 16"><use href="#star"/></svg></span><span>Rate your neighbour</span></div></span>
+        <span class="pt" id="tag-you"><span class="chip3d you">You</span></span>
+        <span class="pt" id="tag-like"><span class="chip3d like">Like a yo-yo</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2 class="display">How it<br>works</h2>
+    <div class="card"><div class="num">01</div><div><h3>Find it nearby</h3><p>Search the catalog or the map. Every listing was checked by a person before it went live.</p></div><span class="ico"><svg><use href="#i-pin"/></svg></span></div>
+    <div class="card"><div class="num">02</div><div><h3>Book the days</h3><p>Pick the dates and send a request. Nothing is charged until the owner accepts and you both sign the contract.</p></div><span class="ico"><svg><use href="#i-cal"/></svg></span></div>
+    <div class="card"><div class="num">03</div><div><h3>Meet and check</h3><p>Hand it over with photos in the deal, so both sides see the state it left in.</p></div><span class="ico"><svg><use href="#i-box"/></svg></span></div>
+    <div class="card"><div class="num">04</div><div><h3>Bring it back</h3><p>Return it, the owner checks it, and the deposit goes back to you. Like a yo-yo.</p></div><span class="ico"><svg><use href="#i-yoyo"/></svg></span></div>
+  </section>
+
+  <section class="trust" id="trust">
+    <h2 class="display">Safe by<br>design</h2>
+    <div class="grid">
+      <div class="cell span2 lead"><div class="big">0%</div><div><h3>Service fee for the first three months</h3><p>Then 10%, shown before you book.</p></div></div>
+      <div class="cell"><div class="big">1</div><div><h3>Contract for every deal</h3><p>Signed by both sides before any money moves.</p></div></div>
+      <div class="cell"><div class="big">48h</div><div><h3>To check the return</h3><p>Then the deposit goes back by itself.</p></div></div>
+      <div class="cell"><div class="big">100%</div><div><h3>Of listings checked</h3><p>A person reviews each one before it goes live.</p></div></div>
+      <div class="cell span2"><div class="big">3</div><div><h3>Languages</h3><p>English, Latviešu and Русский, everywhere on the site.</p></div></div>
+      <div class="cell"><div class="big">€</div><div><h3>Deposit held safely</h3><p>Frozen until the deal closes.</p></div></div>
+    </div>
+  </section>
+
+  <section class="final" id="final">
+    <div>
+      <h2 class="display">It always<br><em>comes back</em></h2>
+      <div class="cta"><a class="pill solid big magnetic" href="#catalog">Find something</a><a class="pill ghost big magnetic" href="#">Lend an item</a></div>
+    </div>
+  </section>
+</main>
+<footer><span>© 2026 Yoyo · Rentals between people</span><span>Concept v8 prototype: a city of light</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 900px)').matches;
+const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
+gsap.registerPlugin(ScrollTrigger);
+
+// Calm, readable scrolling.
+let lenis = null;
+if (!reduce && window.Lenis) {
+  lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 0.75, touchMultiplier: 1, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href'); if (id.length < 2) return; e.preventDefault(); lenis.scrollTo(id, { duration: 1.6 });
+  }));
+}
+
+/* ============================== Shared 3D kit ============================== */
+function renderer(canvas, antialias = true) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, powerPreference: 'high-performance' });
+  r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.0; return r;
+}
+let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+/** Points on the surface of a yo-yo of radius RY, axis along z, with a shade per point (bright rim, lit front). */
+const PROFILE = [[0.001, 0], [0.18, 0], [0.2, 0.06], [0.55, 0.1], [0.86, 0.2], [0.99, 0.34], [1, 0.42], [0.94, 0.5], [0.7, 0.545], [0.3, 0.555], [0.001, 0.555]];
+const segW = []; let segTotal = 0;
+for (let k = 1; k < PROFILE.length; k++) { const [r0, d0] = PROFILE[k - 1], [r1, d1] = PROFILE[k]; const w = Math.hypot(r1 - r0, d1 - d0) * (r0 + r1) / 2; segTotal += w; segW.push(segTotal); }
+function onBody(out, RY) {
+  const u = rnd() * segTotal; let k = 0; while (segW[k] < u) k++;
+  const [r0, d0] = PROFILE[k], [r1, d1] = PROFILE[k + 1]; const t = rnd(); const r = lerp(r0, r1, t), d = lerp(d0, d1, t), a = rnd() * Math.PI * 2, side = rnd() < 0.5 ? 1 : -1;
+  out[0] = Math.cos(a) * r * RY; out[1] = Math.sin(a) * r * RY; out[2] = side * (0.06 + d) * RY;
+  return (0.3 + 0.7 * r * r) * (d > 0.3 && d < 0.5 ? 1.35 : 1) * (side > 0 ? 1.1 : 0.7);
+}
+const tiltOf = (yaw, pitch) => new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationY(yaw).multiply(new THREE.Matrix4().makeRotationX(pitch)));
+const circleDisc = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,0.9)'); r.addColorStop(0.4, 'rgba(255,255,255,0.25)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+})();
+
+/* ============================== Hero: a yo-yo of light on a real string, a dark chrome ribbon ============================== */
+const hero = document.querySelector('.hero');
+const ribbonCanvas = document.getElementById('ribbon');
+const rR = renderer(ribbonCanvas);
+const rScene = new THREE.Scene();
+{ const pm = new THREE.PMREMGenerator(rR); rScene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; rScene.environmentIntensity = 0.5; }
+rScene.add(new THREE.HemisphereLight(0xdceeff, 0x0b0c10, 0.5));
+{ const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(5, 8, 10); rScene.add(key);
+  const rim = new THREE.DirectionalLight(0x4da2ff, 2.2); rim.position.set(-8, -3, -6); rScene.add(rim);
+  const rim2 = new THREE.DirectionalLight(0xffd731, 0.8); rim2.position.set(8, -6, -4); rScene.add(rim2); }
+const rCam = new THREE.PerspectiveCamera(30, 1, 0.1, 100); rCam.position.set(0, 0, 22);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const ribbonCurve = new THREE.CatmullRomCurve3([V(-15, 0.5, -3), V(-9.5, 4.3, 0), V(-4.5, -2.3, 2), V(0.5, 3.9, -1.5), V(5, -2.4, 1.5), V(9.5, 3.6, -1), V(15, 0, -3)], false, 'catmullrom', 0.6);
+const ribbon = new THREE.Mesh(new THREE.TubeGeometry(ribbonCurve, 420, 0.95, 40, false), new THREE.MeshPhysicalMaterial({ color: 0x171a22, metalness: 0.9, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.18 }));
+rScene.add(ribbon);
+
+const yCanvas = document.getElementById('yoyo3d');
+const yR = renderer(yCanvas, false); const yScene = new THREE.Scene();
+const yCam = new THREE.PerspectiveCamera(30, 1, 0.1, 100); yCam.position.set(0, 0, 20);
+const SCALE = mobile ? 0.62 : 1; const R = SCALE;
+// The yo-yo: 9000 points of light that gather from the dot field.
+const HN = mobile ? 5000 : 9000;
+const hPos = new Float32Array(HN * 3), hDust = new Float32Array(HN * 3), hSeed = new Float32Array(HN), hShade = new Float32Array(HN), tb = [0, 0, 0];
+for (let k = 0; k < HN; k++) {
+  hShade[k] = onBody(tb, R); hPos.set(tb, k * 3); hSeed[k] = rnd();
+  hDust.set([(rnd() - 0.5) * 24, (rnd() - 0.5) * 14, (rnd() - 0.5) * 6], k * 3);
+}
+const hGeo = new THREE.BufferGeometry();
+hGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3)); hGeo.setAttribute('aDust', new THREE.BufferAttribute(hDust, 3));
+hGeo.setAttribute('aSeed', new THREE.BufferAttribute(hSeed, 1)); hGeo.setAttribute('aShade', new THREE.BufferAttribute(hShade, 1));
+const HU = { uForm: { value: 0 }, uSpin: { value: 0 }, uTime: { value: 0 }, uPx: { value: 1 }, uScale: { value: 1 }, uLit: { value: 1 }, uPos: { value: new THREE.Vector3() }, uTilt: { value: tiltOf(0.75, -0.2) } };
+const hPts = new THREE.Points(hGeo, new THREE.ShaderMaterial({
+  uniforms: HU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `
+    uniform float uForm, uSpin, uTime, uPx, uScale, uLit; uniform vec3 uPos; uniform mat3 uTilt;
+    attribute vec3 aDust; attribute float aSeed, aShade; varying float vA; varying vec3 vC;
+    vec2 rot(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+    void main() {
+      vec3 l = position; l.xy = rot(l.xy, uSpin); vec3 y = uPos + uTilt * l;
+      float m = clamp((uForm - aSeed * 0.5) / 0.5, 0.0, 1.0); m = m * m * (3.0 - 2.0 * m);
+      vec3 d = aDust + vec3(sin(uTime * 0.4 + aSeed * 20.0), cos(uTime * 0.3 + aSeed * 15.0), 0.0) * 0.3;
+      vec3 p = mix(d, y, m) + vec3(0.0, sin(m * 3.1416) * aSeed * 1.5, 0.0);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
+      gl_PointSize = clamp((0.9 + 0.5 * aSeed) * uPx * uScale / -mv.z, 1.0, 14.0);
+      vA = mix(0.2, 0.8, m) * (0.75 + 0.25 * sin(uTime * 2.0 + aSeed * 6.283));
+      vC = vec3(0.30, 0.64, 1.0) * aShade * (0.8 + 0.4 * aSeed) * uLit;
+    }`,
+  fragmentShader: `varying float vA; varying vec3 vC; void main() { vec2 q = gl_PointCoord - 0.5; float d = length(q); if (d > 0.5) discard; gl_FragColor = vec4(vC, smoothstep(0.5, 0.3, d) * vA); }`,
+}));
+hPts.frustumCulled = false; yScene.add(hPts);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: circleDisc, color: 0x4da2ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); halo.scale.setScalar(R * 4.2); yScene.add(halo);
+const lineMat = new LineMaterial({ color: 0xf4f1e6, linewidth: mobile ? 1.6 : 2, worldUnits: false });
+const lineGeo = new LineGeometry(); const line = new Line2(lineGeo, lineMat); yScene.add(line);
+
+const halfH = () => Math.tan(THREE.MathUtils.degToRad(yCam.fov / 2)) * yCam.position.z;
+const halfW = () => halfH() * yCam.aspect;
+const anchor = () => ({ x: 0, y: halfH() + 0.5 });
+const restY = () => (mobile ? 2.0 : 0.55);
+const floorY = () => (mobile ? 0.25 : -2.05);
+const ceilY = () => halfH() - 1.1;
+function size() {
+  for (const [r, cam, canvas] of [[rR, rCam, ribbonCanvas], [yR, yCam, yCanvas]]) {
+    const w = canvas.clientWidth, h = canvas.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  }
+  lineMat.resolution.set(yCanvas.clientWidth, yCanvas.clientHeight);
+  HU.uPx.value = yR.getPixelRatio(); HU.uScale.value = (0.05 * yCanvas.clientHeight * 0.5) / Math.tan(THREE.MathUtils.degToRad(yCam.fov / 2));
+}
+size(); addEventListener('resize', size);
+
+// The string: 26 points joined by links that can go slack but never stretch (Verlet). The last point is the yo-yo, heavy.
+const N = 26, LAST = N - 1;
+const px = new Float32Array(N), py = new Float32Array(N), ox = new Float32Array(N), oy = new Float32Array(N);
+const rope = { L: 0.02, L0: 1, drag: false, tx: 0, ty: 0, gx: 0, gy: 0, strain: 0, spin: 0, spinV: 0, yaw: 0, prevL: 0.02, onFloor: false, busy: false };
+function resetRope() { const a = anchor(); for (let i = 0; i < N; i++) { px[i] = ox[i] = a.x; py[i] = oy[i] = a.y - (rope.L * i) / LAST; } }
+rope.L0 = anchor().y - restY(); resetRope();
+addEventListener('resize', () => { rope.L0 = anchor().y - restY(); if (!rope.busy && !rope.drag) gsap.to(rope, { L: rope.L0, duration: 0.4 }); });
+const G = -24, DT = 1 / 120;
+function collide(i) {
+  if (i !== LAST) { if (py[i] < floorY() - R) py[i] = floorY() - R; return; }
+  const f = floorY() + R, w = halfW() - R, c = ceilY();
+  rope.onFloor = false;
+  if (py[i] < f) { const v = py[i] - oy[i]; py[i] = f; oy[i] = f + v * 0.42; rope.onFloor = true; if (v < -0.06) bump(); }
+  if (py[i] > c) { const v = py[i] - oy[i]; py[i] = c; oy[i] = c + v * 0.4; }
+  if (px[i] > w) { const v = px[i] - ox[i]; px[i] = w; ox[i] = w + v * 0.5; }
+  if (px[i] < -w) { const v = px[i] - ox[i]; px[i] = -w; ox[i] = -w + v * 0.5; }
+}
+function physics() {
+  const a = anchor(); px[0] = ox[0] = a.x; py[0] = oy[0] = a.y;
+  for (let i = 1; i < N; i++) {
+    if (i === LAST && rope.drag) continue;
+    const damp = i === LAST ? (rope.onFloor ? 0.992 : 0.9985) : 0.982;
+    const vx = (px[i] - ox[i]) * damp, vy = (py[i] - oy[i]) * damp;
+    ox[i] = px[i]; oy[i] = py[i]; px[i] += vx; py[i] += vy + G * DT * DT * (i === LAST ? 1 : 0.6);
+  }
+  if (rope.drag) { ox[LAST] = px[LAST]; oy[LAST] = py[LAST]; px[LAST] += (rope.tx - px[LAST]) * 0.38; py[LAST] += (rope.ty - py[LAST]) * 0.38; }
+  const seg = rope.L / LAST; const heavy = rope.drag ? 0 : 0.25;
+  for (let k = 0; k < 28; k++) {
+    for (let i = 0; i < LAST; i++) {
+      const j = i + 1; const dx = px[j] - px[i], dy = py[j] - py[i]; const d = Math.hypot(dx, dy) || 1e-6;
+      if (d <= seg) continue;
+      const wi = i === 0 ? 0 : 1, wj = j === LAST ? heavy : 1, w = wi + wj; if (w === 0) continue;
+      const f = (d - seg) / d / w; px[i] += dx * f * wi; py[i] += dy * f * wi; px[j] -= dx * f * wj; py[j] -= dy * f * wj;
+    }
+    collide(LAST); for (let i = 1; i < LAST; i++) collide(i);
+  }
+}
+// A bump on the floor flashes the halo.
+function bump() { if (rope.busy || rope.drag) return; gsap.fromTo(halo.material, { opacity: 0.6 }, { opacity: 0.18, duration: 0.5 }); }
+
+// Pointer: grab the yo-yo anywhere and pull it in any direction; a quick click is a trick.
+const pointer = { x: 0, y: 0, inside: false };
+function toWorld(e) { const r = hero.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width * 2 - 1) * halfW(), y: -((e.clientY - r.top) / r.height * 2 - 1) * halfH() }; }
+let press = null;
+function aim(w) {
+  let tx = w.x - rope.gx, ty = w.y - rope.gy; const a = anchor(); const dx = tx - a.x, dy = ty - a.y; const d = Math.hypot(dx, dy);
+  if (d > rope.L) { const over = d - rope.L; const reach = Math.min(rope.L + over * 0.2, rope.L * 1.1); tx = a.x + (dx / d) * reach; ty = a.y + (dy / d) * reach; rope.strain = clamp(over / 3, 0, 1); }
+  else rope.strain = 0;
+  rope.tx = clamp(tx, -halfW() + R, halfW() - R); rope.ty = clamp(ty, floorY() + R, ceilY());
+}
+const grab = document.getElementById('grab');
+hero.addEventListener('pointermove', (e) => { const w = toWorld(e); pointer.x = w.x; pointer.y = w.y; pointer.inside = true; });
+hero.addEventListener('pointerleave', () => { pointer.inside = false; });
+hero.addEventListener('dragstart', (e) => e.preventDefault());
+grab.addEventListener('pointerdown', (e) => {
+  if (reduce || rope.busy) return; e.preventDefault(); const w = toWorld(e);
+  rope.drag = true; rope.gx = w.x - px[LAST]; rope.gy = w.y - py[LAST]; aim(w);
+  press = { at: performance.now(), moved: 0 }; grab.setPointerCapture(e.pointerId);
+});
+grab.addEventListener('pointermove', (e) => { if (!rope.drag) return; const w = toWorld(e); aim(w); press.moved += Math.abs(e.movementX) + Math.abs(e.movementY); });
+function release(e) {
+  if (!rope.drag) return; rope.drag = false; rope.strain = 0; try { grab.releasePointerCapture(e.pointerId); } catch {}
+  const quick = performance.now() - press.at < 260 && press.moved < 10;
+  if (quick) { ox[LAST] = px[LAST]; oy[LAST] = py[LAST]; trick(); }
+}
+grab.addEventListener('pointerup', release); grab.addEventListener('pointercancel', release); grab.addEventListener('lostpointercapture', release);
+
+// Tricks, through the same string: sleeper, walk the dog, toss, spin like a top.
+const tricks = [sleeper, walkTheDog, toss, topSpin];
+let next = 0;
+function trick() { if (rope.busy) return; rope.busy = true; tricks[next++ % tricks.length]().eventCallback('onComplete', () => { rope.busy = false; }); }
+function sleeper() {
+  const drop = Math.max(0.6, py[LAST] - (floorY() + R) - 0.15);
+  return gsap.timeline().to(rope, { L: '+=' + drop, duration: 0.36, ease: 'power2.in' })
+    .call(() => { rope.spinV += 0.9; }).to({}, { duration: 0.9 })
+    .to(rope, { L: () => rope.L0, duration: 0.6, ease: 'power3.out' }).to({}, { duration: 0.3 });
+}
+function walkTheDog() {
+  const a = anchor(); const dir = px[LAST] > 0 ? -1 : 1;
+  const reach = Math.hypot(px[LAST] - a.x, floorY() + R - a.y) + 1.4;
+  return gsap.timeline().to(rope, { L: reach, duration: 0.45, ease: 'power2.in' })
+    .call(() => { ox[LAST] = px[LAST] - dir * 0.05; }, null, '+=0.25').to({}, { duration: 1.9 })
+    .to(rope, { L: () => rope.L0, duration: 0.75, ease: 'power3.inOut' }).to({}, { duration: 0.3 });
+}
+function toss() { return gsap.timeline().call(() => { oy[LAST] = py[LAST] - 0.15; ox[LAST] = px[LAST] - (Math.random() - 0.5) * 0.06; }).to({}, { duration: 1.7 }); }
+function topSpin() { return gsap.timeline().to(rope, { yaw: '+=' + Math.PI * 6, duration: 1.2, ease: 'power2.inOut' }).to({}, { duration: 0.6 }); }
+
+let heroOn = true; new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; }).observe(hero);
+let acc = 0, lastT = performance.now(); const linePts = new Float32Array(N * 3);
+function heroFrame(now) {
+  const dt = clamp((now - lastT) / 1000, 0, 0.05); lastT = now; const t = now / 1000;
+  if (!heroOn) return;
+  ribbon.rotation.y = Math.sin(t * 0.25) * 0.06; ribbon.rotation.x = Math.sin(t * 0.2) * 0.04; ribbon.position.y = Math.sin(t * 0.5) * 0.15;
+  rR.render(rScene, rCam);
+  const prevX = px[LAST];
+  if (reduce) { const a = anchor(); for (let i = 0; i < N; i++) { px[i] = a.x; py[i] = a.y - (rope.L * i) / LAST; } }
+  else { acc += dt; while (acc >= DT) { physics(); acc -= DT; } }
+  const dL = rope.L - rope.prevL; rope.prevL = rope.L;
+  rope.spinV = lerp(rope.spinV, 0, 0.015) + (dL / R) * 0.5;
+  if (rope.onFloor) rope.spinV = -(px[LAST] - prevX) / R;
+  rope.spin += rope.spinV;
+  const c = { x: px[LAST], y: py[LAST] };
+  HU.uPos.value.set(c.x, c.y, 0); HU.uSpin.value = rope.spin; HU.uTime.value = t;
+  const sAng = Math.atan2(px[LAST - 1] - c.x, py[LAST - 1] - c.y);
+  HU.uTilt.value = tiltOf(0.75 + rope.yaw + (pointer.inside ? clamp((pointer.x - c.x) / 8, -0.3, 0.3) : 0), -0.2 + clamp(-sAng * 0.3, -0.3, 0.3));
+  halo.position.set(c.x, c.y, -0.2); halo.material.opacity = lerp(halo.material.opacity, rope.drag ? 0.35 : 0.14, 0.08);
+  { const r = hero.getBoundingClientRect(); const k = r.height / (2 * halfH()); const d = R * 2.3 * k;
+    grab.style.width = grab.style.height = d + 'px';
+    grab.style.transform = `translate(${(c.x / halfW() + 1) / 2 * r.width - d / 2}px, ${(1 - c.y / halfH()) / 2 * r.height - d / 2}px)`; }
+  for (let i = 0; i < N; i++) { linePts[i * 3] = px[i]; linePts[i * 3 + 1] = py[i]; linePts[i * 3 + 2] = -0.15; }
+  lineGeo.setPositions(linePts); line.computeLineDistances();
+  yR.render(yScene, yCam);
+}
+
+// Intro: the dot field gathers into a yo-yo as it drops on its string; the wordmark slams in; the chrome ribbon sweeps behind.
+document.querySelectorAll('[data-lines]').forEach((h) => { h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => `<span class="l"><i>${w}</i></span>`).join(' '); });
+if (reduce) { rope.L = rope.L0; resetRope(); HU.uForm.value = 1; gsap.set('.word span', { clipPath: 'none' }); document.querySelectorAll('.fade-in').forEach((n) => (n.style.opacity = 1)); }
+else {
+  gsap.timeline()
+    .to('.dots', { opacity: 1, duration: 1.4, ease: 'power2.out' }, 0)
+    .to(HU.uForm, { value: 1, duration: 1.2, ease: 'power2.inOut' }, 0.1)
+    .to(rope, { L: () => rope.L0 * 1.06, duration: 1.05, ease: 'power2.in' }, 0.15)
+    .to(rope, { L: () => rope.L0, duration: 0.5, ease: 'power2.out' })
+    .to('.word span', { clipPath: 'inset(-10% -10% -10% -10%)', stagger: 0.08, duration: 0.9, ease: 'expo.out' }, 0.95)
+    .fromTo('.word span', { yPercent: 18 }, { yPercent: 0, stagger: 0.08, duration: 0.9, ease: 'expo.out' }, 0.95)
+    .call(() => document.querySelector('.word').classList.add('shine'), null, 1.6)
+    .to('#ribbon', { opacity: 1, duration: 1.4, ease: 'power2.out' }, 1.0)
+    .fromTo(ribbon.scale, { x: 0.8, y: 0.8, z: 0.8 }, { x: 1, y: 1, z: 1, duration: 1.6, ease: 'expo.out' }, 1.0)
+    .fromTo(ribbon.rotation, { z: -0.22 }, { z: 0, duration: 1.8, ease: 'expo.out' }, 1.0)
+    .to('.hero-copy h2 .l i', { y: 0, stagger: 0.06, duration: 0.8, ease: 'expo.out' }, 1.45)
+    .to('.fade-in', { opacity: 1, duration: 0.8, stagger: 0.08 }, 1.55)
+    .from('.nav', { y: -40, duration: 0.8, ease: 'power3.out' }, 1.55);
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom 15%', scrub: true,
+    onUpdate: (st) => { if (!rope.busy && !rope.drag) rope.L = Math.max(0.02, rope.L0 * (1 - st.progress)); } });
+  gsap.to('.word', { scale: 0.88, opacity: 0.12, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.dots', { opacity: 1 }, { opacity: 0, immediateRender: false, scrollTrigger: { trigger: '.hero', start: '40% top', end: 'bottom top', scrub: true } });
+}
+
+/* ============================== Statement ============================== */
+const para = document.querySelector('[data-words]');
+para.innerHTML = para.textContent.replace(/\[([^\]]+)\]|(\S+)/g, (m, tag, word) => (tag ? `<span class="w tag">${tag}</span>` : `<span class="w">${word}</span>`));
+const words = [...para.querySelectorAll('.w')];
+if (reduce) words.forEach((w) => w.classList.add('lit'));
+else ScrollTrigger.create({ trigger: '.statement', start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (self) => {
+  const lit = Math.round(clamp(self.progress * 1.25, 0, 1) * words.length); words.forEach((w, i) => w.classList.toggle('lit', i < lit)); } });
+
+/* ============================== Kinetic band ============================== */
+const kin = document.querySelector('.kinetic');
+const track = document.getElementById('track1'), track2 = document.getElementById('track2');
+const chips = [...track.querySelectorAll('.chip')];
+const kinBars = [...document.querySelectorAll('.kin-progress b')];
+const pairs = chips.map((chip) => [chip.previousElementSibling, chip]);
+function fitTrack() {
+  track.style.fontSize = '';
+  const base = parseFloat(getComputedStyle(track).fontSize);
+  const widest = Math.max(...pairs.map(([a, c]) => c.offsetLeft + c.offsetWidth - a.offsetLeft));
+  track.style.fontSize = base * Math.min(1, (innerWidth * 0.88) / widest) + 'px';
+}
+fitTrack();
+if (!reduce) {
+  ScrollTrigger.addEventListener('refreshInit', fitTrack);
+  const centre = (i) => { const [a, c] = pairs[i]; return innerWidth / 2 - (a.offsetLeft + (c.offsetLeft + c.offsetWidth - a.offsetLeft) / 2); };
+  const kt = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: kin, start: 'top top', end: 'bottom bottom', scrub: 1.4, invalidateOnRefresh: true } });
+  kt.to({}, { duration: 0.6 });
+  chips.forEach((chip, i) => {
+    const lastOne = i === chips.length - 1;
+    kt.to(track, { x: () => centre(i), duration: 1.3 })
+      .to(chip, { '--u': 1, duration: 0.5, ease: 'power2.out' }, '-=0.3')
+      .to(kinBars[i], { scaleX: 1, duration: 0.5, ease: 'none' }, '<')
+      .to({}, { duration: lastOne ? 2.2 : 0.95 });
+  });
+  gsap.fromTo(track2, { x: () => -(track2.scrollWidth - innerWidth) * 0.6 }, { x: () => -innerWidth * 0.1, ease: 'none',
+    scrollTrigger: { trigger: kin, start: 'top top', end: 'bottom bottom', scrub: 1.4, invalidateOnRefresh: true } });
+}
+chips.forEach((c) => c.style.setProperty('--u', reduce ? 1 : 0));
+
+/* ============================== Catalog: rows lit by the pointer ============================== */
+const rows = document.getElementById('rows');
+rows.addEventListener('pointermove', (e) => { const r = rows.getBoundingClientRect(); rows.style.setProperty('--mx', (e.clientX - r.left) + 'px'); rows.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+rows.addEventListener('pointerleave', () => { rows.style.setProperty('--mx', '-1000px'); });
+if (!reduce) gsap.from('.row', { y: 40, opacity: 0, stagger: 0.07, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: '.rows', start: 'top 82%' } });
+
+/* ============================== The map: a city of light that winds itself back into a yo-yo ============================== */
+const stick = document.querySelector('.film-stick');
+const cityCanvas = document.getElementById('city3d');
+const fR = renderer(cityCanvas, false);
+const NIGHT = 0x0b0c10;
+const city = new THREE.Scene();
+city.background = new THREE.Color(NIGHT);
+const fCam = new THREE.PerspectiveCamera(24, 1, 0.5, 400);
+
+// The kit: a grid of streets, a park, a river with three bridges, nine things, and home in the middle.
+const CELL = 3.2, NI = 7, NJ = 5, HALF_X = (NI + 0.5) * CELL, HALF_Z = (NJ + 0.5) * CELL;
+const DENS = mobile ? 0.5 : 1;
+const PARK = { x: [2.5 * CELL, 4.5 * CELL], z: [-3.5 * CELL, -1.5 * CELL] };
+const inPark = (x, z) => x > PARK.x[0] && x < PARK.x[1] && z > PARK.z[0] && z < PARK.z[1];
+const riverZ = (x) => 2.6 * CELL + Math.sin(x * 0.16 + 0.8) * 1.6;
+const RIVER_W = 1.6; const inRiver = (x, z) => Math.abs(z - riverZ(x)) < RIVER_W;
+const BRIDGES = [-2, 0, 2];
+const PIN_BLOCKS = [[-1, -2], [2, -3], [4, 0], [-2, 1], [0, 2], [5, 1], [-1, 4], [2, 4], [3, 2]];
+const TARGET = 8, PRICES = [5, 9, 18, 7, 15, 20, 6, 10, 12];
+
+const P = []; // per point: x y z  r g b  role index size face
+const col = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
+const C_STREET = col(0xf4f1e6), C_BLOCK = col(0x8d9bc9), C_PARK = col(0x55db9c), C_RIVER = col(0x4da2ff), C_HOME = col(0x4da2ff), C_ROUTE = col(0xffd731);
+const add = (x, y, z, c, k, role, index = 0, size = 1, face = 0) => P.push(x, y, z, c[0] * k, c[1] * k, c[2] * k, role, index, size, face);
+const STEP = 0.075 / DENS;
+const AVENUE = (n) => n % 3 === 0; // every third street is wider and brighter
+// Streets: two lanes of light, skipping the water except on the bridges.
+for (let i = -NI - 1; i <= NI; i++) { const x = (i + 0.5) * CELL, bridge = BRIDGES.includes(i), av = AVENUE(i), lanes = av ? [-0.16, 0, 0.16] : [-0.1, 0.1];
+  for (let z = -HALF_Z; z <= HALF_Z; z += STEP) { if (inRiver(x, z) && !bridge) continue;
+    for (const lane of lanes) add(x + lane + (rnd() - 0.5) * 0.05, 0.02, z + (rnd() - 0.5) * STEP, C_STREET, (av ? 0.92 : 0.7) + rnd() * 0.18, 0, 0, (av ? 1.1 : 0.85) + rnd() * 0.4); } }
+for (let j = -NJ - 1; j <= NJ; j++) { const z = (j + 0.5) * CELL, av = AVENUE(j), lanes = av ? [-0.16, 0, 0.16] : [-0.1, 0.1];
+  for (let x = -HALF_X; x <= HALF_X; x += STEP) { if (inRiver(x, z)) continue;
+    for (const lane of lanes) add(x + (rnd() - 0.5) * STEP, 0.02, z + lane + (rnd() - 0.5) * 0.05, C_STREET, (av ? 0.92 : 0.7) + rnd() * 0.18, 0, 0, (av ? 1.1 : 0.85) + rnd() * 0.4); } }
+// Blocks: two to four houses each, drawn by their lit windows, taller toward the middle of town.
+const C_WARM = col(0xffd9a0), C_COOL = col(0x9fb6e8);
+for (let i = -NI; i <= NI; i++) for (let j = -NJ; j <= NJ; j++) {
+  const cx = i * CELL, cz = j * CELL; if ((i === 0 && j === 0) || inPark(cx, cz)) continue;
+  const tall = 0.35 + Math.max(0, 1 - Math.hypot(i, j) / 5.5) * 0.9;
+  const houses = 2 + Math.floor(rnd() * 3);
+  for (let hh = 0; hh < houses; hh++) {
+    const w = 0.5 + rnd() * 0.5, d = 0.5 + rnd() * 0.5, hx = cx + (rnd() - 0.5) * (2.1 - w), hz = cz + (rnd() - 0.5) * (2.1 - d), h = (0.3 + rnd() * 0.7) * tall;
+    if (inRiver(hx, hz)) continue;
+    const tint = rnd() < 0.6 ? C_WARM : C_COOL, lit = 0.55 * DENS;
+    for (let y = 0.14; y < h; y += 0.17) for (const [sx, sz, ax, az] of [[-1, 0, 0, 1], [1, 0, 0, 1], [0, -1, 1, 0], [0, 1, 1, 0]]) {
+      const len = ax ? w : d;
+      for (let u = -len / 2 + 0.08; u < len / 2; u += 0.17) if (rnd() < lit) add(hx + sx * w / 2 + ax * u, y, hz + sz * d / 2 + az * u, tint, 0.78 + rnd() * 0.4, 1, 0, 0.95 + rnd() * 0.3);
+    }
+    for (let u = 0; u < 14 * w * d * DENS; u++) add(hx + (rnd() - 0.5) * w, h, hz + (rnd() - 0.5) * d, C_BLOCK, 0.5 + rnd() * 0.3, 1, 0, 0.9); // roof
+  }
+}
+// The park and the river.
+for (let k = 0; k < 2600 * DENS; k++) add(PARK.x[0] + rnd() * (PARK.x[1] - PARK.x[0]), 0.04 + rnd() * 0.3, PARK.z[0] + rnd() * (PARK.z[1] - PARK.z[0]), C_PARK, 0.65 + rnd() * 0.4, 2, 0, 1.0 + rnd() * 0.5);
+for (let x = -HALF_X; x <= HALF_X; x += 0.06 / DENS) for (let q = 0; q < 7; q++) { const w = rnd() * 2 - 1; add(x, 0.01, riverZ(x) + w * RIVER_W * 0.95, C_RIVER, 0.65 + 0.6 * (1 - Math.abs(w)), 3, 0, 1.0 + rnd() * 0.5); }
+// Home: a round plaza, and two radar rings that sweep out from it.
+for (let k = 0; k < 260; k++) { const a = rnd() * Math.PI * 2; add(Math.cos(a) * 1.05, 0.03, Math.sin(a) * 1.05, C_HOME, 0.7, 5, 0, 1.1); }
+for (let k = 0; k < 160; k++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.9; add(Math.cos(a) * r, 0.02, Math.sin(a) * r, C_HOME, 0.3, 5, 0, 0.8); }
+for (let ring = 0; ring < 2; ring++) for (let k = 0; k < 240; k++) add(0, 0.05, 0, C_STREET, 0.8, 7, ring, 1.0, 0); // placed by the shader
+// Things: nine beacons, a ring on the ground and a column of light with a bright head.
+const beacons = PIN_BLOCKS.map(([i, j], k) => {
+  const x = i * CELL, z = j * CELL;
+  for (let q = 0; q < 90; q++) { const a = rnd() * Math.PI * 2; add(x + Math.cos(a) * 0.42, 0.03, z + Math.sin(a) * 0.42, C_STREET, 0.8, 4, k, 1.0); }
+  for (let q = 0; q < 150 * DENS; q++) { const a = rnd() * Math.PI * 2, r = rnd() * 0.1; add(x + Math.cos(a) * r, 0.1 + rnd() * 1.4, z + Math.sin(a) * r, C_STREET, 0.7 + rnd() * 0.3, 4, k, 1.0 + rnd() * 0.5); }
+  for (let q = 0; q < 90; q++) { const a = rnd() * Math.PI * 2, b = rnd() * Math.PI, r = Math.cbrt(rnd()) * 0.24; add(x + Math.sin(b) * Math.cos(a) * r, 1.5 + Math.cos(b) * r, z + Math.sin(b) * Math.sin(a) * r, C_STREET, 1.0, 4, k, 2.2); }
+  return new THREE.Vector3(x, 0, z);
+});
+const target = beacons[TARGET];
+// The route: points that stream along the street from home to the thing.
+function roundedPath(points, r) {
+  const path = new THREE.CurvePath(); let prev = points[0].clone();
+  for (let k = 1; k < points.length; k++) {
+    const a = points[k - 1], b = points[k], c = points[k + 1];
+    if (!c) { path.add(new THREE.LineCurve3(prev, b.clone())); break; }
+    const ab = b.clone().sub(a), bc = c.clone().sub(b); const rr = Math.min(r, ab.length() / 2, bc.length() / 2);
+    const p1 = b.clone().sub(ab.normalize().multiplyScalar(rr)), p2 = b.clone().add(bc.normalize().multiplyScalar(rr));
+    path.add(new THREE.LineCurve3(prev, p1)); path.add(new THREE.QuadraticBezierCurve3(p1, b.clone(), p2)); prev = p2;
+  }
+  return path;
+}
+const V3 = (x, z, y = 0.08) => new THREE.Vector3(x, y, z);
+const routePath = roundedPath([V3(0, 0), V3(1.6, 0), V3(1.6, 4.8), V3(8.0, 4.8), V3(8.6, 5.4)], 0.7);
+const routeLen = routePath.getLength();
+const ROUTE_N = 1024, routeData = new Float32Array(ROUTE_N * 4), rp = new THREE.Vector3();
+for (let k = 0; k < ROUTE_N; k++) { routePath.getPointAt(k / (ROUTE_N - 1), rp); routeData.set([rp.x, rp.y, rp.z, 1], k * 4); }
+const routeTex = new THREE.DataTexture(routeData, ROUTE_N, 1, THREE.RGBAFormat, THREE.FloatType);
+routeTex.minFilter = routeTex.magFilter = THREE.NearestFilter; routeTex.needsUpdate = true;
+for (let k = 0; k < 2200 * DENS; k++) add((rnd() - 0.5) * 0.16, rnd() * 0.1, (rnd() - 0.5) * 0.16, C_ROUTE, 0.9 + rnd() * 0.1, 6, 0, 1.0 + rnd() * 0.4);
+// You, the thing and the deposit: three small bodies of light, placed by the frame (a ball, a box, a coin).
+for (let k = 0; k < 340; k++) { const a = rnd() * Math.PI * 2, b = Math.acos(rnd() * 2 - 1), r = Math.cbrt(rnd()) * 0.36; add(Math.sin(b) * Math.cos(a) * r, Math.cos(b) * r, Math.sin(b) * Math.sin(a) * r, C_HOME, 0.9 + rnd() * 0.3, 8, 0, 1.3 + rnd() * 0.8); }
+for (let k = 0; k < 200; k++) { const f = Math.floor(rnd() * 6), u = rnd() - 0.5, v = rnd() - 0.5, sd = f % 2 ? 0.5 : -0.5; const c = f < 2 ? [sd, u, v] : f < 4 ? [u, sd, v] : [u, v, sd]; add(c[0] * 0.44, c[1] * 0.44, c[2] * 0.44, C_ROUTE, 1.0, 9, 0, 1.2 + rnd() * 0.5); }
+for (let k = 0; k < 150; k++) { const a = rnd() * Math.PI * 2, r = (k < 60 ? 1 : Math.sqrt(rnd())) * 0.3; add(Math.cos(a) * r, Math.sin(a) * r, (rnd() - 0.5) * 0.05, C_ROUTE, 1.0, 10, 0, 1.2 + rnd() * 0.5); }
+
+// Where every point starts (dust above the town) and where it ends (a yo-yo, face toward us, on its string).
+const COUNT = P.length / 10;
+const pos = new Float32Array(COUNT * 3), colors = new Float32Array(COUNT * 3), dust = new Float32Array(COUNT * 3), yoyoPos = new Float32Array(COUNT * 3);
+const seeds = new Float32Array(COUNT), roles = new Float32Array(COUNT), idx = new Float32Array(COUNT), sizes = new Float32Array(COUNT), faces = new Float32Array(COUNT), shades = new Float32Array(COUNT);
+const RY = 5.6;
+const FACE_Z = (0.06 + 0.555) * RY + 0.12, tmpB = [0, 0, 0];
+let faceLeft = Math.round(1300 * DENS);
+const faceSpots = [];
+let faceI = 0;
+for (let k = 0; k < COUNT; k++) {
+  const o = k * 10;
+  pos.set([P[o], P[o + 1], P[o + 2]], k * 3); colors.set([P[o + 3], P[o + 4], P[o + 5]], k * 3);
+  roles[k] = P[o + 6]; idx[k] = P[o + 7]; sizes[k] = P[o + 8]; seeds[k] = rnd();
+  const a = rnd() * Math.PI * 2, r = Math.cbrt(rnd()) * 36; dust.set([Math.cos(a) * r, 5 + rnd() * 16, Math.sin(a) * r * 0.8], k * 3);
+  const u = rnd();
+  if (roles[k] === 0 && faceI < faceSpots.length && rnd() < 0.09) { const f = faceSpots[faceI++]; yoyoPos.set([f[0], f[1], f[2]], k * 3); faces[k] = f[3]; }
+  else if (u < 0.05) { yoyoPos.set([(rnd() - 0.5) * 0.08, RY * 0.96 + rnd() * 5.3 * RY, (rnd() - 0.5) * 0.08], k * 3); faces[k] = 3; shades[k] = 1; }
+  else if (u < 0.07) { const b = rnd() * Math.PI * 2; yoyoPos.set([Math.cos(b) * 0.17 * RY, Math.sin(b) * 0.17 * RY, (rnd() - 0.5) * 0.12 * RY], k * 3); shades[k] = 1.2; }
+  else { shades[k] = onBody(tmpB, RY); yoyoPos.set(tmpB, k * 3); }
+}
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+geo.setAttribute('aDust', new THREE.BufferAttribute(dust, 3)); geo.setAttribute('aYoyo', new THREE.BufferAttribute(yoyoPos, 3));
+geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1)); geo.setAttribute('aRole', new THREE.BufferAttribute(roles, 1));
+geo.setAttribute('aIndex', new THREE.BufferAttribute(idx, 1)); geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1)); geo.setAttribute('aFace', new THREE.BufferAttribute(faces, 1)); geo.setAttribute('aShade', new THREE.BufferAttribute(shades, 1));
+const YOYO_AT = new THREE.Vector3(0, 8, 0), END_CAM = new THREE.Vector3(0, 23, 47);
+const tilt = tiltOf(0.85, -0.3);
+const U = {
+  uMorph: { value: 1 }, uWind: { value: 1 }, uTime: { value: 0 }, uFocus: { value: 0 }, uRoute: { value: 0 }, uFlow: { value: 0 }, uRings: { value: 0 }, uSpin: { value: 0 },
+  uPx: { value: 1 }, uScale: { value: 1 }, uPointerOn: { value: 0 }, uPointer: { value: new THREE.Vector3(0, 0, 0) }, uYoyoPos: { value: YOYO_AT }, uYoyoMat: { value: tilt },
+  uBeacon: { value: new Float32Array(9) }, uRouteTex: { value: routeTex },
+  uYou: { value: new THREE.Vector3() }, uYouS: { value: 0 }, uItem: { value: new THREE.Vector3() }, uItemS: { value: 0 }, uCoin: { value: new THREE.Vector3() }, uCoinS: { value: 0 },
+};
+const pts = new THREE.Points(geo, new THREE.ShaderMaterial({
+  uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `
+    uniform float uMorph, uWind, uTime, uFocus, uRoute, uFlow, uRings, uSpin, uPx, uScale, uPointerOn;
+    uniform vec3 uPointer, uYoyoPos, uYou, uItem, uCoin; uniform float uYouS, uItemS, uCoinS; uniform mat3 uYoyoMat; uniform float uBeacon[9]; uniform sampler2D uRouteTex;
+    attribute vec3 aDust, aYoyo, aColor; attribute float aSeed, aRole, aIndex, aSize, aFace, aShade;
+    varying vec3 vColor; varying float vAlpha;
+    const vec3 SUN = vec3(1.0, 0.843, 0.19), BLUE = vec3(0.30, 0.64, 1.0), CREAM = vec3(0.96, 0.95, 0.90), EMBER = vec3(0.98, 0.29, 0.01);
+    float ease(float x) { x = clamp(x, 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
+    vec2 rot(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+    void main() {
+      int role = int(aRole + 0.5);
+      vec3 p = position; vec3 c = aColor; float alpha = 1.0; float size = aSize;
+      float dim = 1.0 - 0.6 * uFocus;
+      if (role == 0 || role == 1 || role == 2 || role == 3) c *= dim;
+      if (role == 1) alpha *= 0.6 + 0.4 * sin(uTime * 0.7 + aSeed * 40.0);
+      if (role == 2) p.y += sin(uTime * 0.8 + aSeed * 30.0) * 0.03;
+      if (role == 3) { p.x += sin(uTime * 0.5 + aSeed * 50.0) * 0.12; alpha *= 0.6 + 0.4 * sin(uTime * 1.3 + aSeed * 80.0); }
+      if (role == 4) {
+        float b = uBeacon[int(aIndex + 0.5)]; float isPick = step(7.5, aIndex); float pick = isPick * uFocus;
+        p.y *= b * (1.0 + 0.3 * pick); alpha *= b; size *= 0.7 + 0.3 * b + 0.6 * pick;
+        c = mix(c * (1.0 - 0.6 * uFocus * (1.0 - isPick)), SUN, pick);
+      }
+      if (role == 5) alpha *= 0.85 + 0.15 * sin(uTime * 2.0 + aSeed * 6.283);
+      if (role == 6) {
+        float f = fract(aSeed + uFlow); float t = f * uRoute;
+        p = texture2D(uRouteTex, vec2(t, 0.5)).xyz + position;
+        alpha *= smoothstep(0.0, 0.03, uRoute) * (0.3 + 0.7 * f * f);
+      }
+      if (role == 7) {
+        float ph = fract(uRings * 1.4 + aIndex * 0.5); float rr = 1.1 + ph * 9.0;
+        p = vec3(cos(aSeed * 6.283) * rr, 0.05, sin(aSeed * 6.283) * rr);
+        alpha *= (uRings > 0.001 && uRings < 0.999) ? (1.0 - ph) * 0.9 : 0.0;
+      }
+      if (role == 8) { p = uYou + position * uYouS * (1.0 + 0.06 * sin(uTime * 6.0 + aSeed * 6.283)); alpha *= step(0.01, uYouS); }
+      if (role == 9) { p = uItem + position * uItemS; alpha *= step(0.01, uItemS); }
+      if (role == 10) { vec3 q = position; q.xz = rot(q.xz, uTime * 4.0); p = uCoin + q * uCoinS; alpha *= step(0.01, uCoinS); }
+      // A soft mound of light rises under the pointer.
+      float d = distance(p.xz, uPointer.xz); float lift = uPointerOn * (1.0 - smoothstep(0.0, 3.0, d));
+      p.y += lift * (0.6 + 0.3 * sin(uTime * 3.0 + aSeed * 6.283)); c += lift * 0.45; size += lift * 0.8;
+      // Dust settles into the map, the centre first.
+      float m = ease((uMorph - aSeed * 0.35 - length(position.xz) / 90.0) / 0.45);
+      vec3 drift = aDust + vec3(sin(uTime * 0.3 + aSeed * 20.0), sin(uTime * 0.2 + aSeed * 13.0), cos(uTime * 0.25 + aSeed * 17.0)) * 0.4;
+      p = mix(drift, p, m); alpha *= 0.3 + 0.7 * m;
+      // Then the whole town winds itself up into a yo-yo, the far streets first.
+      float w = ease((uWind - aSeed * 0.3 - (1.0 - min(length(position.xz) / 30.0, 1.0)) * 0.35) / 0.35);
+      if (w > 0.0) {
+        vec3 y;
+        if (aFace > 2.5) y = uYoyoPos + aYoyo;
+        else { vec3 l = aYoyo; if (aFace < 0.5) l.xy = rot(l.xy, uSpin); y = uYoyoPos + uYoyoMat * l; }
+        p = mix(p, y, w) + vec3(0.0, sin(w * 3.1416) * (3.0 + aSeed * 5.0), 0.0);
+        vec3 yc = aFace < 0.5 ? BLUE * aShade * (0.8 + 0.4 * aSeed) : (aFace < 1.5 ? CREAM : (aFace < 2.5 ? EMBER : CREAM * 0.9));
+        c = mix(c, yc, w); alpha = mix(alpha, aFace > 0.5 && aFace < 2.5 ? 1.0 : 0.7, w); size = mix(size, aFace > 0.5 && aFace < 2.5 ? 1.6 : 1.15, w);
+      }
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = clamp(size * uPx * uScale / -mv.z, 1.0, 30.0);
+      vColor = c; vAlpha = alpha;
+    }`,
+  fragmentShader: `
+    varying vec3 vColor; varying float vAlpha;
+    void main() { vec2 q = gl_PointCoord - 0.5; float d = length(q); if (d > 0.5) discard; float a = smoothstep(0.5, 0.3, d); gl_FragColor = vec4(vColor, a * vAlpha); }`,
+}));
+pts.frustumCulled = false; city.add(pts);
+console.info('city of light:', COUNT, 'points');
+
+let bw = 1, bh = 1;
+function sizeFilm() {
+  bw = stick.clientWidth; bh = stick.clientHeight; fR.setSize(bw, bh, false); fCam.aspect = bw / bh;
+  if (!mobile) fCam.setViewOffset(bw, bh, -bw * 0.22, 0, bw, bh); else fCam.clearViewOffset(); // the town sits right of the copy
+  fCam.updateProjectionMatrix();
+  U.uPx.value = fR.getPixelRatio(); U.uScale.value = (0.064 * bh * 0.5) / Math.tan(THREE.MathUtils.degToRad(fCam.fov / 2));
+}
+sizeFilm(); new ResizeObserver(sizeFilm).observe(stick);
+
+// Halos under the bodies of light.
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,0.9)'); r.addColorStop(0.4, 'rgba(255,255,255,0.25)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+})();
+const glow = (color, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 })); sp.scale.setScalar(s); city.add(sp); return sp; };
+const youGlow = glow(0x4da2ff, 3.4), itemGlow = glow(0xffd731, 2.2);
+
+// The story, played by the scroll. Every scene acts, then rests so it can be read.
+const S = { pos: 0, box: 0, boxAt: 0, squash: 0, coin: 0, coinAt: 0, toys: 1 };
+const SHOTS = { wide: [2, 58, 24, 2, 0, 1.2], near: [6, 44, 22, 5, 0, 2.2], pick: [9.5, 25, 12.5, 7, 0, 3.8], trip: [7, 28, 14, 5.4, 0, 3.4], back: [6, 30, 15, 5, 0, 3.2], end: [END_CAM.x, END_CAM.y, END_CAM.z, 0, 7.6, 0] };
+const TX = mobile ? 0.4 : 1; // on a phone the town sits under the copy, not beside it
+const shot = (k) => { const [px, py, pz, tx, ty, tz] = SHOTS[k]; return { px: px * TX, py, pz, tx: tx * TX, ty, tz }; };
+const C = shot('end');
+const beacon = Array.from({ length: 9 }, () => ({ v: 0 }));
+const STARTS = [0, 2.0, 4.2, 6.8, 9.6];
+const film = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
+film.fromTo(U.uWind, { value: 1 }, { value: 0, duration: 1.8, ease: 'power1.inOut' }, 0.05)
+  .fromTo(U.uSpin, { value: Math.PI * 3 }, { value: 0, duration: 2.0, ease: 'power2.out' }, 0.05)
+  .to(C, { ...shot('wide'), duration: 1.6 }, 0.1)
+  .to(C, { ...shot('near'), duration: 1.0 }, 2.0)
+  .to(U.uRings, { value: 1, duration: 1.3, ease: 'power1.out' }, 2.15);
+beacon.forEach((b, k) => film.to(b, { v: 1, duration: 0.5, ease: 'back.out(2.2)' }, 2.3 + k * 0.09));
+film.to(C, { ...shot('pick'), duration: 1.0 }, 4.2)
+  .to(U.uFocus, { value: 1, duration: 0.4 }, 4.3)
+  .to(U.uRoute, { value: 1, duration: 0.7, ease: 'power1.inOut' }, 5.95)
+  .to(C, { ...shot('trip'), duration: 1.0 }, 6.8)
+  .to(S, { pos: 1, duration: 0.95, ease: 'none' }, 7.2)
+  .to(S, { squash: 1, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.out' }, 8.15)
+  .to(S, { box: 1, duration: 0.2, ease: 'back.out(2.5)' }, 8.15)
+  .to(S, { boxAt: 1, duration: 0.2 }, 8.35)
+  .to(S, { pos: 0, duration: 0.85, ease: 'none' }, 8.55)
+  .to(S, { boxAt: 2, duration: 0.2 }, 9.4)
+  .to(C, { ...shot('back'), duration: 1.0 }, 9.6)
+  .to(S, { boxAt: 1, duration: 0.2 }, 9.7)
+  .to(S, { pos: 1, duration: 0.85, ease: 'none' }, 9.95)
+  .to(S, { boxAt: 0, duration: 0.2 }, 10.8)
+  .to(S, { box: 0, duration: 0.15, ease: 'power2.in' }, 10.95)
+  .to(S, { squash: 1, duration: 0.08, yoyo: true, repeat: 1 }, 10.95)
+  .to(S, { coin: 1, duration: 0.2, ease: 'back.out(2.5)' }, 11.1)
+  .to(S, { coinAt: 1, duration: 0.2 }, 11.3)
+  .to(S, { pos: 0, duration: 0.85, ease: 'none' }, 11.5)
+  .to(S, { coin: 0, duration: 0.2, ease: 'power2.in' }, 12.38)
+  .to(U.uFocus, { value: 0, duration: 0.3 }, 12.5)
+  .to(U.uRoute, { value: 0, duration: 0.4 }, 12.5)
+  .to(C, { ...shot('end'), duration: 1.5 }, 12.9)
+  .to(S, { toys: 0, duration: 0.3, ease: 'power2.in' }, 13.0)
+  .to(U.uWind, { value: 1, duration: 1.9, ease: 'power1.inOut' }, 13.1)
+  .to(U.uSpin, { value: Math.PI * 4, duration: 2.8, ease: 'power2.out' }, 13.1)
+  .to({}, { duration: 1.4 }, 15.0);
+if (reduce) film.time(6.2);
+else ScrollTrigger.create({ trigger: '.film', start: 'top top', end: 'bottom bottom', animation: film, scrub: 1.2 });
+
+// The pointer: where it points on the ground, the town lights up.
+const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
+const want = { on: 0 }; const par = { x: 0, y: 0 };
+stick.addEventListener('pointermove', (e) => {
+  if (mobile || reduce) return; const r = stick.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  par.x = ndc.x; par.y = ndc.y; ray.setFromCamera(ndc, fCam);
+  if (ray.ray.intersectPlane(ground, hit)) { U.uPointer.value.copy(hit); want.on = 1; }
+});
+stick.addEventListener('pointerleave', () => { want.on = 0; });
+
+// The app layer: every widget is pinned to the thing it is about.
+const uiLayer = stick.querySelector('.ui');
+const ui = {
+  feedWrap: document.getElementById('w-feed'), feed: [...uiLayer.querySelectorAll('.w-feed div')],
+  cardWrap: document.getElementById('w-card'), card: uiLayer.querySelector('.w-card'), cal: [...uiLayer.querySelectorAll('.cal span')],
+  walletWrap: document.getElementById('w-wallet'), wallet: uiLayer.querySelector('.w-wallet'),
+  rateWrap: document.getElementById('w-rate'), rate: uiLayer.querySelector('.w-rate'),
+  you: document.getElementById('tag-you'), like: document.getElementById('tag-like'),
+};
+const priceTags = beacons.map((_, k) => {
+  const wrap = document.createElement('span'); wrap.className = 'pt';
+  wrap.innerHTML = `<span class="chip3d">€${PRICES[k]}<small>/day</small></span>`;
+  uiLayer.appendChild(wrap); return { wrap, chip: wrap.firstElementChild };
+});
+const caps = [...document.querySelectorAll('.cap')], bar = document.querySelector('.film-bar i');
+const setOn = (el, cls, on) => { if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on); };
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp3 = new THREE.Vector3(), carried = new THREE.Vector3(), pinTop = new THREE.Vector3(), homeSide = new THREE.Vector3(0.9, 0.29, 0.5), lookAtV = new THREE.Vector3();
+const hops = Math.max(4, Math.round(routeLen / 0.7));
+function placeTag(wrap, v, centred = true, room = 0) {
+  tmp2.copy(v).project(fCam); const x = ((tmp2.x + 1) / 2) * bw, y = ((1 - tmp2.y) / 2) * bh;
+  wrap.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)` + (centred ? ' translate(-50%, -100%)' : ''); wrap.style.visibility = tmp2.z < 1 ? '' : 'hidden';
+  if (room) setOn(wrap, 'flip', x + room > bw - 16); // no space on the right: hang it on the left
+}
+let filmOn = false, lastStep = -2;
+new IntersectionObserver(([e]) => { filmOn = e.isIntersecting; }).observe(stick);
+function filmFrame(now) {
+  if (!filmOn) return;
+  const t = now / 1000, ft = film.time();
+  // Camera: the scripted shot, a slow drift, a nudge toward the pointer, farther back on narrow screens.
+  const far = clamp(1.25 / (bw / bh), 1, mobile ? 1.4 : 2.0);
+  lookAtV.set(C.tx, C.ty, C.tz);
+  fCam.position.set(C.tx + (C.px - C.tx) * far + Math.sin(t * 0.17) * 0.5 + par.x * 0.8, C.ty + (C.py - C.ty) * far + par.y * 0.5, C.tz + (C.pz - C.tz) * far + Math.cos(t * 0.13) * 0.5);
+  fCam.lookAt(lookAtV);
+  U.uTime.value = t; U.uFlow.value = (t * 0.22) % 1;
+  for (let k = 0; k < 9; k++) U.uBeacon.value[k] = beacon[k].v;
+  U.uPointerOn.value = lerp(U.uPointerOn.value, U.uWind.value > 0.01 ? 0 : want.on, 0.08);
+  // You: a ball of light that hops along the route.
+  const u = clamp(S.pos, 0, 1); routePath.getPointAt(u, tmp);
+  const h = Math.abs(Math.sin(u * hops * Math.PI)); const away = u > 0.001 && u < 0.999 ? 1 : 0;
+  const you = U.uYou.value.set(tmp.x, 0.42 + h * 0.5 * away + (away ? 0 : Math.sin(t * 2) * 0.04), tmp.z);
+  U.uYouS.value = S.toys * (1 - 0.18 * S.squash);
+  youGlow.position.set(you.x, 0.16, you.z); youGlow.material.opacity = 0.55 * S.toys * (1 - 0.3 * h * away) * (1 - U.uWind.value);
+  // The thing: lifts out of its beacon, rides with you, waits at home, goes back.
+  pinTop.set(target.x, 1.7, target.z + 0.35);
+  carried.set(you.x, you.y + 0.8 + Math.sin(t * 4) * 0.04, you.z);
+  if (S.box > 0.001) {
+    const k = S.boxAt;
+    if (k <= 1) { tmp.lerpVectors(pinTop, carried, k); tmp.y += Math.sin(k * Math.PI) * 0.9; }
+    else { const w2 = k - 1; tmp.lerpVectors(carried, homeSide, w2); tmp.y += Math.sin(w2 * Math.PI) * 0.6; }
+    U.uItem.value.copy(tmp); U.uItemS.value = S.box; itemGlow.position.set(tmp.x, 0.16, tmp.z); itemGlow.material.opacity = 0.45 * S.box * (1 - U.uWind.value);
+  } else { U.uItemS.value = 0; itemGlow.material.opacity = 0; }
+  // The deposit: a coin of light that flies home with you.
+  if (S.coin > 0.001) {
+    tmp.set(target.x, 2.6, target.z).lerp(tmp3.set(you.x, you.y + 0.8, you.z), S.coinAt);
+    tmp.y += Math.sin(S.coinAt * Math.PI) * 1.2; U.uCoin.value.copy(tmp); U.uCoinS.value = S.coin;
+  } else U.uCoinS.value = 0;
+  // The app on top, pinned to the scene.
+  const wound = ft >= 13.0 || ft < 0.7;
+  setOn(uiLayer, 'wound', wound);
+  beacons.forEach((b, k) => {
+    const tag = priceTags[k]; tmp.set(b.x, 1.5 * beacon[k].v * (k === TARGET ? 1 + 0.3 * U.uFocus.value : 1) + 0.5, b.z); placeTag(tag.wrap, tmp);
+    setOn(tag.chip, 'on', ft >= 2.35 + k * 0.09); setOn(tag.chip, 'dim', U.uFocus.value > 0.5 && k !== TARGET); setOn(tag.chip, 'pick', k === TARGET && ft >= 4.45 && ft < 12.5);
+  });
+  tmp.copy(you); tmp.y += 0.72; placeTag(ui.you, tmp); setOn(ui.you.firstElementChild, 'on', ft >= 1.6);
+  tmp.copy(you); tmp.y += 0.4; placeTag(ui.feedWrap, tmp, false, 240);
+  tmp.set(target.x, 1.0, target.z); placeTag(ui.cardWrap, tmp, false, 360);
+  tmp.set(0, 0, 0.9); placeTag(ui.walletWrap, tmp, false); placeTag(ui.rateWrap, tmp, false);
+  if (mobile) tmp.set(0, YOYO_AT.y - RY - 1.6, 0); else tmp.set(RY + 1.4, YOYO_AT.y + 1.2, 0); placeTag(ui.like, tmp); setOn(ui.like.firstElementChild, 'on', ft >= 14.4 || ft < 0.4);
+  setOn(ui.card, 'on', ft >= 4.6 && ft < 6.8);
+  const days = [5.05, 5.2, 5.35].filter((a) => ft >= a).length;
+  ui.cal.forEach((d, k) => { const sel = k >= 4 && k < 4 + days; setOn(d, 'sel', sel); setOn(d, 'first', sel && k === 4); setOn(d, 'last', sel && k === 3 + days); });
+  setOn(ui.card, 'sum', ft >= 5.45); setOn(ui.card, 'press', ft >= 5.7 && ft < 5.82); setOn(ui.card, 'booked', ft >= 5.82);
+  let latest = null, prev = null; ui.feed.forEach((f) => { const on = ft >= Number(f.dataset.at); setOn(f, 'on', on); if (on) { prev = latest; latest = f; } });
+  ui.feed.forEach((f) => { setOn(f, 'latest', f === latest); setOn(f, 'prev', f === prev); });
+  setOn(ui.wallet, 'on', ft >= 6.85); setOn(ui.wallet, 'back', ft >= 12.4);
+  setOn(ui.rate, 'on', ft >= 12.85);
+  const step = ft >= 13.0 ? -1 : STARTS.reduce((acc, s, i) => (ft >= s - 0.02 ? i : acc), 0);
+  if (step !== lastStep) { lastStep = step; caps.forEach((c, k) => c.classList.toggle('on', k === step)); }
+  bar.style.transform = `scaleX(${film.progress().toFixed(4)})`;
+  fR.render(city, fCam);
+}
+
+/* ============================== The string: it always comes back ============================== */
+const string = document.querySelector('.string'); const windUp = { v: 0 }; let strP = 0;
+const setString = () => string.style.setProperty('--p', (strP * (1 - windUp.v)).toFixed(4));
+ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (st) => { strP = st.progress; setString(); } });
+if (!reduce) ScrollTrigger.create({ trigger: '.final', start: 'top 55%',
+  onEnter: () => gsap.to(windUp, { v: 1, duration: 1.3, ease: 'power3.inOut', onUpdate: setString }),
+  onLeaveBack: () => gsap.to(windUp, { v: 0, duration: 0.7, ease: 'power2.out', onUpdate: setString }) });
+
+/* ============================== The rest of the page ============================== */
+if (!reduce) {
+  gsap.utils.toArray('.card').forEach((card, i, all) => { if (i === all.length - 1) return;
+    gsap.to(card, { scale: 0.92, opacity: 0.55, ease: 'none', scrollTrigger: { trigger: all[i + 1], start: 'top bottom', end: 'top 14%', scrub: true } }); });
+  gsap.from('.cell', { y: 60, opacity: 0, stagger: 0.07, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: '.grid', start: 'top 80%' } });
+  gsap.utils.toArray('.catalog h2, .how h2, .trust h2, .final h2').forEach((h) => gsap.from(h, { yPercent: 30, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } }));
+  document.querySelectorAll('.magnetic, .nav .pill').forEach((n) => {
+    n.addEventListener('pointermove', (e) => { const r = n.getBoundingClientRect(); gsap.to(n, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4, ease: 'power3.out' }); });
+    n.addEventListener('pointerleave', () => gsap.to(n, { x: 0, y: 0, duration: 0.6, ease: 'power3.out' }));
+  });
+  ['what', 'catalog', 'map', 'how', 'trust'].forEach((id) => ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => document.querySelector(`.links a[href="#${id}"]`)?.classList.toggle('on', s.isActive) }));
+}
+
+// One clock for everything that draws.
+gsap.ticker.add(() => { const now = performance.now(); heroFrame(now); filmFrame(now); });
+</script>
+</body>
+</html>

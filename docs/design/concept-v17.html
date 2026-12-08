@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoyo concept v17</title>
+<meta name="description" content="Yoyo is a rental marketplace between people in Riga. Rent what you need for as long as you need it; it always comes back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  /* One style: cream paper, black type, chrome objects, one ice-blue dot of light. Nothing else. */
+  :root {
+    --cream: #f4f1e6; --paper: #ece8db; --ink: #0a0b0e; --glow: #9ed2ff;
+    --body: rgba(10, 11, 14, 0.74); --muted: rgba(10, 11, 14, 0.62); --line: rgba(10, 11, 14, 0.14);
+    --out: cubic-bezier(0.16, 1, 0.3, 1); --gutter: clamp(16px, 3.4vw, 48px);
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: rgba(10, 11, 14, 0.3) var(--cream); }
+  html, body { margin: 0; background: var(--cream); color: var(--ink); }
+  body { font-family: 'Onest', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
+  body.locked { overflow: hidden; }
+  ::selection { background: var(--ink); color: var(--cream); }
+  a, button { color: inherit; text-decoration: none; font: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+  .display { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.01em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .label { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+  .label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 0 1px rgba(10, 11, 14, 0.12); }
+  /* The one motion for text, everywhere: words rise out of a mask. */
+  .m { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .m > i { display: inline-block; font-style: normal; will-change: transform; }
+
+  #bg { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }   /* the tube: under the page */
+  #gl { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }   /* the yo-yo and the word: over it */
+  main, footer { position: relative; z-index: 1; }
+  body.ov-open #gl { z-index: 45; }
+
+  .loader { position: fixed; inset: 0; z-index: 100; background: var(--cream); display: grid; place-items: center; }
+  .loader .mk { width: 40px; height: 40px; animation: turn 1.1s linear infinite; }
+  .loader .pc { position: absolute; left: var(--gutter); bottom: 22px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: 64px; line-height: 0.8; font-variant-numeric: tabular-nums; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+
+  .nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 16px var(--gutter); opacity: 0; }
+  .links { display: flex; gap: 2px; margin-left: -12px; }
+  .links a { position: relative; font-size: 13px; font-weight: 600; padding: 12px; }
+  .links a::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.45s var(--out); }
+  .links a:hover::after, .links a.on::after { transform: scaleX(1); transform-origin: 0 50%; }
+  .menu { display: none; width: 44px; height: 44px; place-items: center; position: relative; }
+  .menu i { position: absolute; width: 22px; height: 2px; background: currentColor; border-radius: 1px; transition: transform 0.5s var(--out); }
+  .menu i:first-child { transform: translateY(-4px); } .menu i:last-child { transform: translateY(4px); }
+  .brand { display: flex; align-items: center; gap: 8px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: 28px; line-height: 1; }
+  .brand svg { width: 24px; height: 24px; transition: transform 0.8s var(--out); } .brand:hover svg { transform: rotate(360deg); }
+  .actions { display: flex; gap: 8px; justify-self: end; align-items: center; }
+  .lang { font-size: 12px; font-weight: 700; height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
+  .lang svg { width: 10px; height: 10px; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 12px; letter-spacing: 0.03em; text-transform: uppercase; height: 40px; padding: 0 18px; border-radius: 20px; border: 1.5px solid var(--ink); white-space: nowrap; transition: background-color 0.3s, color 0.3s; will-change: transform; }
+  .pill.solid { background: var(--ink); color: var(--cream); }
+  .pill:not(.solid):hover { background: var(--ink); color: var(--cream); }
+  .pill.big { height: 54px; padding: 0 26px; border-radius: 27px; font-size: 14px; }
+  .pill i { width: 9px; height: 9px; border-radius: 50%; background: var(--glow); }
+
+  section { position: relative; }
+  /* Hero */
+  .hero { height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; }
+  .word { position: absolute; left: 0; right: 0; top: 47%; translate: 0 -50%; margin: 0; display: flex; justify-content: center; font-size: clamp(9rem, 43vw, 56rem); white-space: nowrap; }
+  .word b { display: inline-block; font-weight: 900; }
+  .word .yo { display: inline-block; overflow: hidden; padding-top: 0.04em; }
+  body.gl-word .word b { color: transparent; }
+  .slot { position: absolute; left: 50%; top: 58%; width: min(25vh, 19vw); aspect-ratio: 1; translate: -50% -50%; }
+  .hero-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 26px; display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  .hero-foot p { margin: 0; max-width: 22em; font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.35; font-weight: 500; }
+  .hero-foot .cta { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* What is Yoyo — the yo-yo lands in the indent of the first line */
+  .what { padding: 22vh var(--gutter) 16vh; }
+  .statement { position: relative; margin: 3vh 0 0; font-size: clamp(2.6rem, 6.2vw, 7.2rem); max-width: 15em; }
+  .statement .first { display: inline-block; width: 1.3em; position: relative; vertical-align: top; height: 0.82em; }
+  .what-slot { position: absolute; left: 0; top: 50%; width: 1.1em; aspect-ratio: 1; translate: 0 -50%; }
+  .steps { margin-top: 14vh; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1.5px solid var(--ink); }
+  .step { padding: 22px 24px 0 0; }
+  .step + .step { padding-left: 24px; border-left: 1px solid var(--line); }
+  .step b { display: block; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: clamp(2.6rem, 4vw, 4.4rem); line-height: 0.8; }
+  .step h3 { margin: 18px 0 8px; font-size: 1.1rem; letter-spacing: -0.01em; font-weight: 700; }
+  .step p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--body); max-width: 22em; }
+
+  /* Catalog — a quiet index; the yo-yo waits under the heading and spins when you point at a category */
+  .catalog { padding: 16vh var(--gutter) 14vh; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 5vw; align-items: start; border-top: 1px solid var(--line); }
+  .cat-head { position: sticky; top: 14vh; display: grid; gap: 26px; justify-items: start; }
+  .cat-head h2 { margin: 0; font-size: clamp(2.8rem, 4.6vw, 5.8rem); white-space: nowrap; }
+  .cat-slot { width: clamp(90px, 9vw, 150px); aspect-ratio: 1; margin-top: 2vh; }
+  .lines { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(24px, 3vw, 56px); border-top: 1px solid var(--line); }
+  .line { position: relative; display: grid; grid-template-columns: 2.2em 1fr 22px; align-items: center; gap: 12px; padding: 20px 0 18px; border-bottom: 1px solid var(--line); }
+  .line::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1.5px; background: var(--ink); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.6s var(--out); }
+  .line:hover::after, .line:focus-visible::after { transform: scaleX(1); transform-origin: 0 50%; }
+  .line .num { align-self: start; padding-top: 0.5em; font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .line .txt { display: grid; gap: 6px; min-width: 0; transition: transform 0.6s var(--out); }
+  .line .name { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(1.7rem, 2.3vw, 2.6rem); line-height: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 0.35s; }
+  .line .subs { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line svg { width: 18px; height: 18px; transition: transform 0.5s var(--out); }
+  .line:hover .txt, .line:focus-visible .txt { transform: translateX(10px); }
+  .line:hover svg, .line:focus-visible svg { transform: rotate(-45deg); }
+  .line:hover .num::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--glow); margin-right: 6px; box-shadow: 0 0 0 1px rgba(10, 11, 14, 0.12); }
+  .line:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .lines:hover .line:not(:hover) .name { opacity: 0.35; }
+
+  /* Final — the yo-yo rolls away under the words and comes back */
+  .final { border-top: 1px solid var(--line); }
+  .comeback { height: 110vh; display: grid; place-items: center; padding: 0 var(--gutter); }
+  .stack { position: relative; text-align: center; width: 100%; }
+  .stack h2 { margin: 0; font-size: clamp(5rem, 17vw, 21rem); }
+  .stack h2 > span { display: block; }
+  .stack h2 em { font-style: normal; color: transparent; -webkit-text-stroke: 2px var(--ink); }
+  .roll { position: relative; margin: 5vh auto 0; height: clamp(84px, 9vw, 150px); }
+  .final-slot { position: absolute; left: 50%; bottom: 0; height: 100%; aspect-ratio: 1; translate: -50% 0; }
+  .roll .shadow { position: absolute; left: 50%; bottom: -10px; width: clamp(70px, 7.5vw, 124px); height: 20px; margin-left: calc(clamp(70px, 7.5vw, 124px) / -2); border-radius: 50%; background: radial-gradient(closest-side, rgba(10, 11, 14, 0.34), rgba(10, 11, 14, 0.08) 60%, transparent); opacity: 0; }
+  .final .cta { display: flex; gap: 10px; justify-content: center; margin-top: 7vh; }
+  footer { padding: 22px var(--gutter); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px; font-weight: 500; border-top: 1px solid var(--line); }
+
+  /* Category sheet — paper slides up over the page; the same yo-yo flies into it */
+  .ov { position: fixed; inset: 0; z-index: 40; background: var(--paper); clip-path: inset(100% 0 0 0); visibility: hidden; overflow: hidden; }
+  .ov-title { position: absolute; left: 0; top: 50%; translate: 0 -50%; display: flex; white-space: nowrap; font-size: clamp(7rem, 24vw, 30rem); will-change: transform; }
+  .ov-title span { flex: none; padding-right: 0.25em; }
+  .ov-slot { position: absolute; left: 50%; top: 50%; width: min(44vmin, 440px); aspect-ratio: 1; translate: -50% -50%; }
+  .ov-back { position: absolute; top: 18px; left: var(--gutter); }
+  .ov-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 26px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
+  .ov-foot ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; max-width: 40em; }
+  .ov-foot li { font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--cream); }
+  .ov-foot p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; max-width: 24em; color: var(--body); }
+  .ov-foot .r { display: grid; justify-items: end; text-align: right; }
+
+  .cursor { position: fixed; z-index: 60; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--ink); pointer-events: none; display: grid; place-items: center; transition: width 0.4s var(--out), height 0.4s var(--out), margin 0.4s var(--out); opacity: 0; }
+  .cursor span { font-size: 12px; font-weight: 700; color: var(--cream); opacity: 0; transition: opacity 0.2s; text-transform: uppercase; letter-spacing: 0.03em; }
+  .cursor.big { width: 72px; height: 72px; margin: -36px 0 0 -36px; } .cursor.big span { opacity: 1; }
+  @media (pointer: fine) { body.has-cursor, body.has-cursor a, body.has-cursor button { cursor: none; } }
+
+  @media (max-width: 900px) {
+    .nav { grid-template-columns: auto 1fr auto; } .brand { justify-self: center; } .links, .actions .ghost { display: none; } .menu { display: grid; }
+    .word { font-size: 46vw; top: 38%; } .slot { top: 44%; width: 24vw; }
+    .hero-foot { flex-direction: column; align-items: start; bottom: 20px; } .hero-foot .cta { justify-content: flex-start; }
+    .what { padding: 14vh 16px 10vh; }
+    .steps { grid-template-columns: 1fr 1fr; } .step, .step + .step { padding: 18px 12px 18px 0; border-left: 0; } .step:nth-child(even) { padding-left: 12px; border-left: 1px solid var(--line); }
+    .catalog { grid-template-columns: 1fr; padding: 10vh 16px 8vh; gap: 5vh; } .cat-head { position: static; } .lines { grid-template-columns: 1fr; } .line .name { font-size: 2rem; }
+    .ov-foot { grid-template-columns: 1fr; } .ov-foot .r { justify-items: start; text-align: left; }
+    .comeback { height: 100svh; } .stack h2 { font-size: 22vw; }
+  }
+  @media (prefers-reduced-motion: reduce) { .loader { display: none; } .nav { opacity: 1; } .loader .mk { animation: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M12 1v4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="14" r="8.6" fill="currentColor"/><path d="M4.2 14h15.6" stroke="#f4f1e6" stroke-width="2"/></symbol>
+</defs></svg>
+
+<div class="loader" aria-hidden="true"><svg class="mk"><use href="#mark"/></svg><span class="pc">0</span></div>
+
+<header class="nav">
+  <div><nav class="links" aria-label="Main"><a href="#catalog">Catalog</a><a href="#what">How it works</a><a href="#">Lend an item</a><a href="#">Help</a></nav><button class="menu" aria-label="Menu"><i></i><i></i></button></div>
+  <a class="brand" href="#top" aria-label="Yoyo home"><svg aria-hidden="true"><use href="#mark"/></svg>YOYO</a>
+  <div class="actions"><button class="lang" type="button" aria-label="Language: English">EN<svg viewBox="0 0 10 10" fill="none"><path d="M2 3.5 5 6.5 8 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><a class="pill ghost" href="#">Log in</a><a class="pill solid" href="#">Sign up</a></div>
+</header>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"><span>Open</span></div>
+
+<main>
+  <section class="hero" id="top" data-stop="0">
+    <h1 class="word display" aria-label="Yoyo: rent from the people around you"><span class="yo" aria-hidden="true"><b>Y</b><b>O</b><b>Y</b><b>O</b></span></h1>
+    <div class="slot" aria-hidden="true"></div>
+    <div class="hero-foot">
+      <p data-m>Rent from the people around you, for as long as you need.</p>
+      <div class="cta"><a class="pill solid big magnetic" href="#catalog"><i></i>Find something</a><a class="pill big magnetic" href="#">Lend an item</a></div>
+    </div>
+  </section>
+
+  <section class="what" id="what" data-stop="1">
+    <p class="label">What is Yoyo</p>
+    <h2 class="statement display"><span class="first" aria-hidden="true"><i class="what-slot"></i></span><span data-m>Yoyo is a rental marketplace between people. Take what you need for as long as you need it, share what you rarely use, and everything finds its way back.</span></h2>
+    <div class="steps">
+      <div class="step"><b>01</b><h3>Find it nearby</h3><p>Search the catalog or the map. Every listing is checked by a person before it goes live.</p></div>
+      <div class="step"><b>02</b><h3>Book the days</h3><p>Pick the dates and send a request. Nothing is charged until the owner accepts and you both sign the contract.</p></div>
+      <div class="step"><b>03</b><h3>Meet and check</h3><p>Hand it over with photos in the deal, so both sides see the state it left in.</p></div>
+      <div class="step"><b>04</b><h3>Bring it back</h3><p>The owner checks it, and the deposit goes back to you. Like a yo-yo.</p></div>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog" data-stop="2">
+    <div class="cat-head">
+      <p class="label">Catalog</p>
+      <h2 class="display"><span data-m>Everything gets</span><br><span data-m>a second life</span></h2>
+      <a class="pill solid big magnetic" href="#"><i></i>Open the full catalog</a>
+      <div class="cat-slot" aria-hidden="true"></div>
+    </div>
+    <nav class="lines" aria-label="Categories"></nav>
+  </section>
+
+  <section class="final" id="final" data-stop="3">
+    <div class="comeback">
+      <div class="stack">
+        <h2 class="display"><span><span data-m>It always</span></span><span><em data-m>comes back.</em></span></h2>
+        <div class="roll" aria-hidden="true"><div class="final-slot"></div><i class="shadow"></i></div>
+        <div class="cta"><a class="pill solid big magnetic" href="#catalog"><i></i>Find something</a><a class="pill big magnetic" href="#">Lend an item</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><span>© 2026 Yoyo · Rentals between people · Test mode: payments are simulated</span><span>Concept v17 prototype</span></footer>
+
+<div class="ov" role="dialog" aria-modal="true" aria-label="Category">
+  <div class="ov-title display" aria-hidden="true"></div>
+  <div class="ov-slot"></div>
+  <button class="pill ov-back magnetic" type="button">← Back</button>
+  <div class="ov-foot"><ul></ul><div class="r"><p>Every listing here was checked by a person before it went live. Pay the owner per day; the deposit comes back after the return.</p><a class="pill solid big" href="#"><i></i>See listings</a></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 900px)').matches;
+const fine = matchMedia('(pointer: fine)').matches;
+const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const EASE = 'expo.out';                     // the one ease for text; flights use power3.inOut
+gsap.registerPlugin(ScrollTrigger);
+let lenis = null;
+if (!reduce && window.Lenis) {
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const id = a.getAttribute('href'); if (id.length < 2) return; e.preventDefault(); lenis.scrollTo(id, { duration: 1.6 }); }));
+}
+
+/* ============================== The set ============================== */
+const canvas = $('#gl');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+const bgCanvas = $('#bg');
+const R2 = new THREE.WebGLRenderer({ canvas: bgCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+R2.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R2.outputColorSpace = THREE.SRGBColorSpace; R2.toneMapping = THREE.ACESFilmicToneMapping;
+const bgScene = new THREE.Scene();
+bgScene.fog = new THREE.Fog(0xf4f1e6, 22, 52);            // pushes the tube into the paper
+function studio(renderer, sc) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#16181d'; g.fillRect(0, 0, 1024, 512);
+  const bar = (x, y, w, h, color, blur) => { g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = color; g.fillRect(x, y, w, h); g.restore(); };
+  bar(60, 30, 900, 120, '#ffffff', 22); bar(380, 205, 300, 36, 'rgba(255,255,255,0.95)', 16); bar(0, 120, 230, 300, '#9ed2ff', 34);
+  bar(820, 150, 204, 250, 'rgba(244,241,230,0.8)', 34); bar(200, 380, 620, 90, 'rgba(244,241,230,0.65)', 28);
+  const tex = new THREE.CanvasTexture(c); tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer); sc.environment = pm.fromEquirectangular(tex).texture; pm.dispose(); sc.environmentIntensity = 1.9;   // one env per renderer (a shared one renders black)
+  sc.add(new THREE.AmbientLight(0xffffff, 0.15));
+  const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(4, 10, 8); sc.add(key);
+  const rim = new THREE.DirectionalLight(0x9ed2ff, 2.2); rim.position.set(-10, 2, -4); sc.add(rim);
+}
+studio(R, scene); studio(R2, bgScene);
+const FOV = 30, CZ = 20;
+const cam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200); cam.position.set(0, 0, CZ);
+const VH = 2 * CZ * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+let W = 1, H = 1;
+function size() { W = canvas.clientWidth; H = canvas.clientHeight; R.setSize(W, H, false); R2.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+const wpp = () => VH / H;
+function place(el, out) { const r = el.getBoundingClientRect(), k = wpp(); out.x = (r.left + r.width / 2 - W / 2) * k; out.y = -(r.top + r.height / 2 - H / 2) * k; out.s = r.width * k; out.r = r; return out; }
+
+const chrome = new THREE.MeshPhysicalMaterial({ color: 0xbfc4cc, metalness: 1, roughness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 2.6 });
+const PROFILE = [[0.001, 0], [0.18, 0], [0.2, 0.06], [0.55, 0.1], [0.86, 0.2], [0.99, 0.34], [1, 0.42], [0.94, 0.5], [0.7, 0.545], [0.3, 0.555], [0.001, 0.555]];
+const HALF = new THREE.LatheGeometry(PROFILE.map(([x, y]) => new THREE.Vector2(x * 0.5, y * 0.5)), 128);
+function makeYoyo() {
+  const g = new THREE.Group(), body = new THREE.Group(); body.rotation.x = Math.PI / 2; g.add(body);
+  const a = new THREE.Mesh(HALF, chrome); a.position.y = 0.03; body.add(a);
+  const b = new THREE.Mesh(HALF, chrome); b.scale.y = -1; b.position.y = -0.03; body.add(b);
+  body.add(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.07, 48), chrome));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.007, 8, 64), new THREE.MeshBasicMaterial({ color: 0xbfe3ff })); ring.rotation.x = Math.PI / 2; body.add(ring);
+  const slitMat = new THREE.MeshPhysicalMaterial({ color: 0x0a0b0e, roughness: 0.3, clearcoat: 1 });
+  for (const y of [0.31, -0.31]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.012, 0.035), slitMat); s.position.y = y; body.add(s); }   // the line from the logo
+  return { g, body };
+}
+function Tube(K, Mr, mat) {
+  const geo = new THREE.BufferGeometry(), n = K * (Mr + 1);
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), idx = [];
+  for (let i = 0; i < K - 1; i++) for (let j = 0; j < Mr; j++) { const a = i * (Mr + 1) + j, b = a + Mr + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage)); geo.setIndex(idx);
+  const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false;
+  const C = new Float32Array(K * 3), Rr = new Float32Array(K), T = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3(), Q = new THREE.Vector3();
+  function build() {
+    N.set(0, 0, 1);
+    for (let i = 0; i < K; i++) {
+      const a = Math.max(0, i - 1) * 3, b = Math.min(K - 1, i + 1) * 3;
+      T.set(C[b] - C[a], C[b + 1] - C[a + 1], C[b + 2] - C[a + 2]).normalize();
+      N.addScaledVector(T, -N.dot(T)); if (N.lengthSq() < 1e-6) N.set(T.y, -T.x, 0); N.normalize(); B.crossVectors(T, N);
+      for (let j = 0; j <= Mr; j++) {
+        const th = (j / Mr) * Math.PI * 2; Q.copy(N).multiplyScalar(Math.cos(th)).addScaledVector(B, Math.sin(th));
+        const v = (i * (Mr + 1) + j) * 3;
+        nor[v] = Q.x; nor[v + 1] = Q.y; nor[v + 2] = Q.z;
+        pos[v] = C[i * 3] + Q.x * Rr[i]; pos[v + 1] = C[i * 3 + 1] + Q.y * Rr[i]; pos[v + 2] = C[i * 3 + 2] + Q.z * Rr[i];
+      }
+    }
+    geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
+  }
+  return { mesh, C, R: Rr, build, K };
+}
+
+/* ============================== Cast: one yo-yo, one tube, the word ============================== */
+const yo = makeYoyo(); scene.add(yo.g);
+const yoLight = new THREE.PointLight(0xffffff, 0, 0, 1.4); scene.add(yoLight);
+const tube = Tube(mobile ? 260 : 420, mobile ? 20 : 32, chrome.clone()); bgScene.add(tube.mesh);
+const letters = $$('.word b').map((el) => {
+  const c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.02, depthWrite: true, toneMapped: false, fog: false }));
+  m.renderOrder = -2; scene.add(m);
+  return { el, c, tex, m };
+});
+function paintLetters() {
+  letters.forEach((L) => {
+    const r = L.el.getBoundingClientRect(), cs = getComputedStyle(L.el), dpr = Math.min(devicePixelRatio, 2);
+    L.c.width = Math.max(2, Math.round(r.width * dpr)); L.c.height = Math.max(2, Math.round(r.height * dpr));
+    const g = L.c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, r.width, r.height);
+    g.font = `900 ${cs.fontSize} 'Sofia Sans Extra Condensed'`; g.fillStyle = '#0a0b0e'; g.textAlign = 'center';
+    const mt = g.measureText(L.el.textContent); g.fillText(L.el.textContent, r.width / 2, r.height / 2 + (mt.actualBoundingBoxAscent - mt.actualBoundingBoxDescent) / 2);
+    L.tex.needsUpdate = true;
+  });
+}
+
+const CATS = [
+  ['Tools', 'Drills & drivers', 'Rotary hammers', 'Grinders & sanders', 'Saws'],
+  ['Electronics', 'Game consoles', 'Laptops & tablets', 'Projectors & screens', 'Drones'],
+  ['Photo & video', 'Cameras', 'Action cameras', 'Lenses & flashes', 'Tripods & lights'],
+  ['Construction', 'Plate compactors', 'Concrete mixers', 'Generators', 'Dehumidifiers'],
+  ['Garden & yard', 'Lawn mowers', 'Pressure washers', 'Snow blowers', 'Garden furniture'],
+  ['Home & kitchen', 'Vacuum cleaners', 'Fans & heaters', 'Kitchen appliances'],
+  ['Sports', 'Bikes', 'E-scooters', 'Skates & boards', 'Skis'],
+  ['Camping & outdoors', 'Tents', 'Sleeping bags', 'Camping furniture', 'Stoves & coolers'],
+  ['Kids', 'Strollers', 'Car seats', 'Balance bikes', 'Playhouses'],
+  ['Events & parties', 'Event tents', 'Tables & chairs', 'Sound & light', 'Costumes'],
+  ['Music', 'Instruments', 'DJ equipment'],
+  ['Car & travel', 'Roof boxes', 'Bike carriers', 'Dashcams & GPS', 'Chargers'],
+  ['Other', 'Everything that fits nowhere else'],
+].map(([name, ...subs]) => ({ name, subs }));
+{
+  const arrow = '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $('.lines').innerHTML = CATS.map((c, i) => `<a class="line" href="#" data-i="${i}"><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="txt"><span class="name">${c.name}</span><span class="subs">${c.subs.slice(0, 2).join(' · ')}</span></span>${arrow}</a>`).join('');
+}
+
+/* ============================== The journey ============================== */
+// Each section has an anchor; the one yo-yo flies between them in an arc. That flight IS the transition.
+const ANCHORS = [$('.slot'), $('.what-slot'), $('.cat-slot'), $('.final-slot'), $('.ov-slot')];
+// The tube's mood per stop: vertical centre (in VH), amplitude, number of waves.
+const MOOD = [[0, 0.17, 2], [-0.22, 0.1, 1.5], [0.26, 0.08, 2.6], [-0.05, 0.14, 1.8], [0, 0.17, 2]];
+const J = { from: { x: 0, y: VH, s: 1 }, idx: 0, prev: 0, f: 0, base: 0 };   // f: flight progress 0→1
+const S = { intro: reduce ? 1 : 0, drop: reduce ? 0 : 1, spinBoost: 0, hover: 0, fq: 0, ov: 0, heroOut: 0 };
+const RL = { x: 0, hop: 0 };
+function flyTo(i) {
+  if (i === J.idx) return;
+  J.from = { x: yo.g.position.x, y: yo.g.position.y, s: yo.g.scale.x }; J.prev = J.idx; J.idx = i; J.f = 0;
+  gsap.to(J, { f: 1, duration: reduce ? 0 : 1.25, ease: 'power3.inOut', overwrite: true });
+}
+const P = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener('pointermove', (e) => { P.tx = (e.clientX / innerWidth) * 2 - 1; P.ty = -((e.clientY / innerHeight) * 2 - 1); });
+size(); addEventListener('resize', () => { size(); document.fonts.ready.then(paintLetters); });
+
+let spin = 0, last = performance.now(), visible = true;
+document.addEventListener('visibilitychange', () => (visible = !document.hidden));
+const A = {};
+function frame() {
+  if (!visible) return;
+  const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  P.x = lerp(P.x, P.tx, 0.06); P.y = lerp(P.y, P.ty, 0.06);
+
+  // ---- the yo-yo: live anchor, flight arc from where it was
+  place(ANCHORS[J.idx], A);
+  let tx = A.x, ty = A.y, ts = A.s;
+  if (J.idx === 3) { const range = Math.min($('.roll').clientWidth * 0.42, 560) * wpp(); tx += RL.x * range; ty += RL.hop * ts * 0.35; }
+  if (J.idx === 0) ty += S.drop * VH * 0.9 + Math.sin(t * 1.6) * ts * 0.025;
+  const e = J.f, arc = Math.sin(Math.PI * e);
+  const x = lerp(J.from.x, tx, e), y = lerp(J.from.y, ty, e) + arc * VH * 0.08, sc = lerp(J.from.s, ts, e) * (1 + arc * 0.25) * Math.max(S.intro, 0.001);
+  yo.g.position.set(x, y, arc * 2); yo.g.scale.setScalar(sc);
+  yo.g.lookAt(cam.position);
+  const sv = S.spinBoost + arc * 16 + S.hover * 5;
+  if (sv > 0.4) spin += dt * sv; else spin += (Math.round(spin / Math.PI) * Math.PI - spin) * (1 - Math.pow(0.03, dt));   // at rest the line settles level, like the logo
+  yo.body.rotation.y = spin + (J.idx === 3 ? -(RL.x * Math.min($('.roll').clientWidth * 0.42, 560) * wpp()) / (ts * 0.5) : 0);
+  yoLight.position.set(x - sc * 0.8, y + sc * 1.2, sc * 2.4); yoLight.intensity = 9 * sc * sc;
+  $('.roll .shadow').style.opacity = J.idx === 3 ? e * (1 - RL.hop * 0.5) : 0;
+  $('.roll .shadow').style.transform = `translateX(${RL.x * Math.min($('.roll').clientWidth * 0.42, 560)}px) scale(${1 - RL.hop * 0.35})`;
+
+  // ---- the tube: always far behind, one wave across the page; its shape eases from stop to stop
+  const ma = MOOD[J.prev], mb = MOOD[J.idx], me = e;
+  const mood = [lerp(ma[0], mb[0], me), lerp(ma[1], mb[1], me), lerp(ma[2], mb[2], me)];
+  {
+    const K = tube.K, C = tube.C, Rr = tube.R;
+    const ZB = -VH * 0.95, f = (CZ - ZB) / CZ;
+    const half = (W / 2) * wpp() * 1.3 * f, Amp = VH * mood[1] * (mobile ? 0.6 : 1) * f, Z = VH * 0.12, TRw = VH * (mobile ? 0.022 : 0.04) * f;
+    const cy = VH * mood[0] * f, flow = t * (0.32 + arc * 0.6);
+    for (let i = 0; i < K; i++) {
+      const u = i / (K - 1), a = u * Math.PI * 2 * mood[2] - flow;
+      C[i * 3] = lerp(-half, half, u);
+      C[i * 3 + 1] = cy + Amp * Math.sin(a) + Amp * 0.08 * Math.sin(a * 0.5 + t * 0.25);
+      C[i * 3 + 2] = ZB + Z * Math.sin(a + 1.15);
+      Rr[i] = TRw * Math.min(1, S.intro * 1.2) * (1 - S.ov * 0.9);
+    }
+    tube.build();
+  }
+
+  // ---- the word: in the scene, behind the yo-yo, on its DOM letters
+  const ZW = -VH * 0.4, fW = (CZ - ZW) / CZ;
+  letters.forEach((L) => {
+    const r = L.el.getBoundingClientRect();
+    const rise = Math.abs(gsap.getProperty(L.el, 'yPercent')) / 105;
+    L.m.visible = r.bottom > -50 && r.top < H + 50 && rise < 0.99;
+    if (!L.m.visible) return;
+    const k = wpp();
+    L.m.position.set((r.left + r.width / 2 - W / 2) * k * fW, -(r.top + r.height / 2 - H / 2) * k * fW, ZW);
+    L.m.scale.set(r.width * k * fW, r.height * k * fW, 1);
+    L.m.material.opacity = 1 - rise;
+  });
+
+  cam.position.set(P.x * 0.25, P.y * 0.18, CZ); cam.lookAt(0, 0, 0);
+  R2.render(bgScene, cam);
+  R.render(scene, cam);
+}
+gsap.ticker.add(frame);
+
+/* ============================== Text: one motion everywhere ============================== */
+$$('[data-m]').forEach((h) => { h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => `<span class="m"><i>${w}</i></span>`).join(' '); });
+const rise = (els, opts = {}) => gsap.fromTo(els, { yPercent: 110 }, { yPercent: 0, duration: 1.1, ease: EASE, stagger: 0.03, ...opts });
+
+/* ============================== Intro ============================== */
+async function boot() {
+  if (reduce) { $('.loader')?.remove(); return; }
+  document.body.classList.add('locked'); lenis?.stop();
+  const pc = $('.loader .pc'), o = { v: 0 };
+  await Promise.all([document.fonts.ready, gsap.to(o, { v: 100, duration: 1.0, ease: 'power2.inOut', onUpdate: () => (pc.textContent = Math.round(o.v)) })]);
+  await gsap.to('.loader', { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'power3.inOut' });   // the paper lifts: same motion as the text
+  $('.loader').remove(); document.body.classList.remove('locked'); lenis?.start();
+}
+document.fonts.ready.then(() => { paintLetters(); document.body.classList.add('gl-word'); });
+gsap.set('.word b', { yPercent: reduce ? 0 : 105 });
+if (!reduce) gsap.set('.hero [data-m] .m > i', { yPercent: 110 });
+gsap.set('.hero .cta', { opacity: reduce ? 1 : 0 });
+J.from = { x: 0, y: VH * 0.9, s: 1 }; J.f = reduce ? 1 : 0;
+boot().then(() => {
+  if (reduce) return;
+  gsap.timeline()
+    .to('.nav', { opacity: 1, duration: 0.8 }, 0)
+    .to('.word b', { yPercent: 0, stagger: 0.06, duration: 1.1, ease: EASE }, 0)
+    .to(S, { intro: 1, duration: 1.2, ease: 'back.out(1.4)' }, 0.15)
+    .call(() => { place(ANCHORS[0], A); J.from = { x: A.x, y: A.y + VH * 0.9, s: A.s }; J.f = 0; gsap.to(J, { f: 1, duration: 1.4, ease: 'power4.out' }); }, null, 0.15)
+    .fromTo(S, { spinBoost: 16 }, { spinBoost: 0, duration: 2.4, ease: 'power2.out' }, 0.15)
+    .to('.hero [data-m] .m > i', { yPercent: 0, stagger: 0.025, duration: 1.1, ease: EASE }, 0.6)
+    .to('.hero .cta', { opacity: 1, duration: 0.8 }, 0.9);
+});
+if (reduce) { S.intro = 1; S.drop = 0; gsap.set('.nav', { opacity: 1 }); }
+S.drop = 0;
+
+/* ============================== Scroll ============================== */
+// The section in the middle of the screen owns the yo-yo.
+$$('[data-stop]').forEach((sec) => ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 45%', onToggle: (st) => { if (st.isActive && S.ov < 0.5) flyTo(+sec.dataset.stop); } }));
+if (!reduce) {
+  // the word drifts up as you leave the hero; text rises in the same way everywhere else
+  gsap.to('.word', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  $$('main [data-m]').forEach((el) => { if (el.closest('.hero')) return; gsap.set(el.querySelectorAll('.m > i'), { yPercent: 110 }); ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => rise(el.querySelectorAll('.m > i'), { stagger: 0.018 }) }); });
+  $$('.label, .step, .line, .cat-head .pill, .final .cta').forEach((el) => gsap.from(el, { y: 24, opacity: 0, duration: 1, ease: EASE, clearProps: 'transform,opacity', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
+
+  const roll = gsap.timeline({ repeat: -1, paused: true });
+  for (const dir of [1, -1]) {
+    roll.to(RL, { x: dir, duration: 1.7, ease: 'power2.inOut' })
+        .to(RL, { x: 0, duration: 1.25, ease: 'power3.inOut' }, '+=0.35')
+        .to(RL, { hop: 1, duration: 0.22, ease: 'power2.out' }, '-=0.3')
+        .to(RL, { hop: 0, duration: 0.45, ease: 'bounce.out' })
+        .to({}, { duration: 0.7 });
+  }
+  ScrollTrigger.create({ trigger: '.final', start: 'top 55%', end: 'bottom top', onToggle: (st) => (st.isActive ? roll.play() : (roll.pause(), gsap.to(RL, { x: 0, hop: 0, duration: 0.6 }))) });
+
+  $$('.magnetic, .nav .pill').forEach((n) => {
+    n.addEventListener('pointermove', (ev) => { const r = n.getBoundingClientRect(); gsap.to(n, { x: (ev.clientX - r.left - r.width / 2) * 0.25, y: (ev.clientY - r.top - r.height / 2) * 0.35, duration: 0.4, ease: 'power3.out' }); });
+    n.addEventListener('pointerleave', () => gsap.to(n, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' }));
+  });
+  ['what', 'catalog'].forEach((id) => ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => $(`.links a[href="#${id}"]`)?.classList.toggle('on', s.isActive) }));
+}
+
+/* ============================== Catalog + sheet ============================== */
+const cursor = $('.cursor');
+if (fine && !reduce) {
+  document.body.classList.add('has-cursor'); cursor.style.opacity = 1;
+  const cx = gsap.quickTo(cursor, 'x', { duration: 0.25, ease: 'power3.out' }), cy = gsap.quickTo(cursor, 'y', { duration: 0.25, ease: 'power3.out' });
+  addEventListener('pointermove', (ev) => { cx(ev.clientX); cy(ev.clientY); });
+}
+$$('.line').forEach((el) => {
+  el.addEventListener('pointerenter', () => { cursor.classList.add('big'); gsap.to(S, { hover: 1, duration: 0.5 }); });
+  el.addEventListener('pointerleave', () => { cursor.classList.remove('big'); gsap.to(S, { hover: 0, duration: 0.8 }); });
+  el.addEventListener('click', (ev) => { ev.preventDefault(); openCat(+el.dataset.i); });
+});
+const ovEl = $('.ov'), ovTitle = $('.ov-title');
+let marquee = null, before = 2;
+function openCat(i) {
+  const c = CATS[i];
+  ovTitle.innerHTML = Array.from({ length: 4 }, () => `<span>${c.name}</span>`).join('');
+  $('.ov-foot ul').innerHTML = c.subs.map((s) => `<li>${s}</li>`).join('');
+  ovEl.setAttribute('aria-label', c.name);
+  lenis?.stop(); document.body.classList.add('ov-open'); cursor.classList.remove('big');
+  gsap.set(ovEl, { visibility: 'visible' });
+  marquee?.kill(); marquee = gsap.fromTo(ovTitle, { xPercent: 0 }, { xPercent: -25, duration: 16, ease: 'none', repeat: -1 });
+  before = J.idx; flyTo(4);
+  gsap.timeline()
+    .to(ovEl, { clipPath: 'inset(0% 0 0 0)', duration: reduce ? 0 : 0.9, ease: 'power3.inOut' }, 0)
+    .to(S, { ov: 1, duration: 0.6 }, 0)
+    .fromTo(ovTitle, { yPercent: 25, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1, ease: EASE }, 0.35)
+    .fromTo('.ov-foot > *, .ov-back', { y: 24, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.9, ease: EASE }, 0.55);
+  $('.ov-back').focus({ preventScroll: true });
+}
+function closeCat() {
+  if (!document.body.classList.contains('ov-open')) return;
+  flyTo(before);
+  gsap.timeline({ onComplete: () => { gsap.set(ovEl, { visibility: 'hidden' }); document.body.classList.remove('ov-open'); marquee?.kill(); lenis?.start(); } })
+    .to('.ov-foot > *, .ov-back, .ov-title', { opacity: 0, duration: 0.3 }, 0)
+    .to(S, { ov: 0, duration: 0.6 }, 0.3)
+    .to(ovEl, { clipPath: 'inset(100% 0 0 0)', duration: reduce ? 0 : 0.9, ease: 'power3.inOut' }, 0.15);
+}
+$('.ov-back').addEventListener('click', closeCat);
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeCat(); });
+</script>
+</body>
+</html>

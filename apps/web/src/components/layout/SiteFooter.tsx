@@ -6,8 +6,7 @@ import type { MouseEvent } from 'react';
 import { TransitionLink } from '@/components/motion/TransitionLink';
 import { ThemeSelect } from '@/components/theme/ThemeSelect';
 import { shouldAnimateLanguageChange, switchLanguage } from '@/components/ui/switch-language';
-import { LogoMark } from '@/components/ui/LogoMark';
-import { Sticker } from '@/components/ui/Sticker';
+import { LogoEmblem } from '@/components/brand/Logo';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { displayFit } from '@/lib/display-fit';
 import { prefersReducedMotion } from '@/lib/motion';
@@ -95,10 +94,7 @@ export function SiteFooter() {
     <footer data-site-footer className="border-ink bg-band text-ink border-t">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-4 pt-12 pb-8 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.4fr]">
         <div className="flex flex-col items-start gap-4">
-          <div className="flex items-center gap-3">
-            <LogoMark size={44} />
-            <Sticker kind="star" size={40} className="-rotate-12" />
-          </div>
+          <LogoEmblem className="w-[220px] max-w-full" />
           <p className="max-w-[36ch] text-lg leading-snug font-bold">{t('tagline')}</p>
           <div className="flex flex-col gap-1">
             <h2 className={HEADING}>{t('contact')}</h2>

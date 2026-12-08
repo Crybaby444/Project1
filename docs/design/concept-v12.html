@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoyo concept v12</title>
+<meta name="description" content="Yoyo is a rental marketplace between neighbours in Riga. Rent a thing for a day or a week; the deposit always comes back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0a0b0e; --cream: #f4f1e6; --body: rgba(244, 241, 230, 0.72); --muted: rgba(244, 241, 230, 0.42); --line: rgba(244, 241, 230, 0.12);
+    --glow: #9ed2ff; --ink: #0a0b0e; --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --out: cubic-bezier(0.16, 1, 0.3, 1); --gutter: clamp(20px, 5vw, 72px);
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: rgba(244, 241, 230, 0.25) var(--night); }
+  html, body { margin: 0; background: var(--night); color: var(--cream); }
+  body { font-family: 'Onest', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
+  ::selection { background: var(--glow); color: var(--ink); }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
+  .display { font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.005em; }
+  .num { font-variant-numeric: tabular-nums; }
+  /* Small copy keeps a soft night halo, so it stays legible wherever the chrome passes behind it. */
+  .hero-copy p, .hero-facts span, .step p, .row span, .fact h3, .fact p { text-shadow: 0 0 14px rgba(10, 11, 14, 0.9), 0 0 3px rgba(10, 11, 14, 0.8); }
+
+  /* The scene fills the window; the page scrolls over it. Grain and a vignette sit between. */
+  #scene { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+  .film { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%); }
+  .film::after { content: ''; position: absolute; inset: -50%; opacity: 0.07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); animation: grain 0.6s steps(3) infinite; }
+  @keyframes grain { 0% { transform: translate(0, 0); } 33% { transform: translate(-2%, 1%); } 66% { transform: translate(1%, -2%); } 100% { transform: translate(0, 0); } }
+  main { position: relative; z-index: 2; }
+
+  .nav { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 18px var(--gutter); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: 30px; line-height: 1; margin-right: auto; }
+  .brand svg { width: 26px; height: 26px; }
+  .links { display: flex; gap: 2px; }
+  .links a { position: relative; font-weight: 600; font-size: 14px; padding: 10px 14px; color: var(--body); transition: color 0.2s; }
+  .links a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 1px; background: var(--glow); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.35s var(--ease); }
+  .links a:hover, .links a.on { color: var(--cream); }
+  .links a:hover::after, .links a.on::after { transform: scaleX(1); }
+  .pill { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--cream); white-space: nowrap; transition: background-color 0.3s, color 0.3s; will-change: transform; }
+  .pill.solid { background: var(--cream); color: var(--ink); }
+  .pill.ghost { color: var(--cream); } .pill.ghost:hover { background: rgba(244, 241, 230, 0.08); }
+  .pill.big { font-size: 15px; height: 56px; padding: 0 28px; border-radius: 28px; }
+  .pill i { width: 10px; height: 10px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 0 0 rgba(158, 210, 255, 0.5); transition: box-shadow 0.4s; }
+  .pill:hover i { box-shadow: 0 0 0 5px rgba(158, 210, 255, 0.25); }
+  .actions { display: flex; gap: 8px; margin-left: 12px; }
+  .menu-btn { display: none; }
+
+  section { position: relative; }
+  .hero { height: 100vh; min-height: 680px; }
+  .hero, .hero *, .nav, .nav * { user-select: none; -webkit-user-select: none; }
+  .word { position: absolute; left: 50%; bottom: -0.08em; translate: -50% 0; margin: 0; font-size: clamp(9rem, 31vw, 40rem); white-space: nowrap; display: flex; color: var(--cream); mix-blend-mode: screen; }
+  .word span { display: inline-block; clip-path: inset(-10% -10% 100% -10%); }
+  .hero-copy { position: absolute; left: var(--gutter); top: 50%; translate: 0 -50%; max-width: 24em; }
+  .hero-copy p { margin: 0 0 24px; font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.35; font-weight: 500; color: var(--cream); }
+  .hero-copy p .l { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  .hero-copy p .l i { display: inline-block; font-style: normal; transform: translateY(110%); }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-facts { position: absolute; right: var(--gutter); top: 112px; display: grid; gap: 22px; text-align: right; }
+  .hero-facts b { display: block; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: clamp(2.6rem, 4.4vw, 4.6rem); line-height: 0.85; }
+  .hero-facts span { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 4px; max-width: 16em; margin-left: auto; }
+  .fade-in { opacity: 0; }
+
+  .what { padding: 22vh var(--gutter) 16vh; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; }
+  .what h2 { margin: 0; font-size: clamp(3.6rem, 8.6vw, 9.6rem); max-width: 7.5em; position: sticky; top: 18vh; }
+  .what h2 .line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+  .what h2 .line i { display: block; font-style: normal; transform: translateY(105%); }
+  .what h2 em { font-style: normal; color: var(--glow); }
+  .steps { border-top: 1px solid var(--line); margin-top: 1.2vh; }
+  .step { padding: 30px 0; border-bottom: 1px solid var(--line); opacity: 0.3; transition: opacity 0.5s; }
+  .step.on { opacity: 1; }
+  .step h3 { margin: 0 0 10px; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(2.4rem, 4.2vw, 4.4rem); line-height: 0.85; display: flex; gap: 0.3em; align-items: baseline; }
+  .step h3 small { font-size: 0.42em; color: var(--glow); }
+  .step p { margin: 0; font-size: 1.05rem; line-height: 1.45; color: var(--body); max-width: 30em; }
+
+  .catalog { padding: 14vh var(--gutter) 14vh; }
+  .catalog h2 { margin: 0 0 8vh; font-size: clamp(3.6rem, 8.6vw, 9.6rem); }
+  .rows { border-top: 1px solid var(--line); }
+  .row { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .row h3 { margin: 0; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(3rem, 7.6vw, 8.4rem); line-height: 0.84; transition: transform 0.5s var(--out), color 0.3s; }
+  .row:hover h3 { transform: translateX(18px); color: var(--glow); }
+  .row span { font-size: 15px; font-weight: 500; color: var(--muted); text-align: right; max-width: 24em; transition: color 0.3s; }
+  .row:hover span { color: var(--body); }
+  .row.more h3 { font-size: clamp(1.8rem, 3vw, 3rem); color: var(--muted); } .row.more:hover h3 { color: var(--cream); }
+
+  .facts { padding: 10vh var(--gutter) 14vh; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .fact { padding: 28px 24px 0 0; border-right: 1px solid var(--line); }
+  .fact:last-child { border-right: 0; } .fact:not(:first-child) { padding-left: 24px; }
+  .fact b { display: block; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 900; font-size: clamp(4rem, 7vw, 7.5rem); line-height: 0.82; }
+  .fact.lead b { color: var(--glow); }
+  .fact h3 { margin: 16px 0 6px; font-size: clamp(1.1rem, 1.5vw, 1.4rem); letter-spacing: -0.02em; line-height: 1.1; font-weight: 700; }
+  .fact p { margin: 0; color: var(--body); font-size: 14px; line-height: 1.45; }
+
+  .final { height: 100vh; min-height: 620px; display: grid; align-content: end; justify-items: center; text-align: center; padding: 0 var(--gutter) 12vh; }
+  .final h2 { margin: 0 0 28px; font-size: clamp(4rem, 11vw, 12rem); }
+  .final h2 em { font-style: normal; color: var(--glow); }
+  .final .cta { justify-content: center; }
+  footer { position: relative; z-index: 2; padding: 24px var(--gutter); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-weight: 500; font-size: 13px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 900px) {
+    .links, .actions .ghost { display: none; } .menu-btn { display: inline-flex; }
+    .hero { min-height: 100svh; }
+    .word { font-size: 38vw; bottom: 24px; }
+    .hero-copy { top: auto; translate: none; bottom: calc(24px + 36vw); left: 16px; right: 16px; max-width: none; }
+    .hero-facts { display: none; }
+    .what { grid-template-columns: 1fr; padding: 16vh 16px 10vh; gap: 24px; } .what h2 { position: static; }
+    .step { padding: 20px 0; }
+    .catalog { padding: 10vh 16px; } .row { grid-template-columns: 1fr; gap: 6px; } .row span { text-align: left; }
+    .facts { grid-template-columns: 1fr 1fr; padding: 6vh 16px 10vh; } .fact { border-right: 0; padding: 20px 12px 20px 0; } .fact:not(:first-child) { padding-left: 0; }
+    .final { min-height: 100svh; padding-bottom: 14vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .word span { clip-path: none; } .hero-copy p .l i, .what h2 .line i { transform: none; } .fade-in { opacity: 1; } .step { opacity: 1; } .film::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M12 1v4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="14" r="8.6" fill="currentColor"/><path d="M4.2 14h15.6" stroke="#0a0b0e" stroke-width="2"/></symbol>
+</defs></svg>
+<header class="nav fade-in">
+  <a class="brand" href="#top" aria-label="Yoyo home"><svg aria-hidden="true"><use href="#mark"/></svg>YOYO</a>
+  <nav class="links" aria-label="Pages"><a href="#what">What is Yoyo</a><a href="#catalog">Catalog</a><a href="#facts">Safety</a></nav>
+  <div class="actions"><a class="pill ghost" href="#">Log in</a><a class="pill solid" href="#">Sign up</a></div>
+  <a class="pill ghost menu-btn" href="#">Menu</a>
+</header>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="film" aria-hidden="true"></div>
+<main>
+  <section class="hero" id="top">
+    <p class="word display" aria-hidden="true"><span>Y</span><span>O</span><span>Y</span><span>O</span></p>
+    <div class="hero-copy">
+      <p data-lines>Rent anything from people nearby, for a day or a week. The deposit is held until you bring it back, and it always comes back.</p>
+      <div class="cta fade-in"><a class="pill solid big magnetic" href="#catalog"><i></i>Find something</a><a class="pill ghost big magnetic" href="#what">Lend an item</a></div>
+    </div>
+    <div class="hero-facts fade-in">
+      <div><b class="num" data-count="0" data-suffix="%">0%</b><span>service fee for the first three months</span></div>
+      <div><b class="num" data-count="48" data-suffix="h">48h</b><span>and the deposit comes back by itself</span></div>
+      <div><b class="num" data-count="100" data-suffix="%">100%</b><span>of listings checked by a person</span></div>
+    </div>
+  </section>
+
+  <section class="what" id="what">
+    <h2 class="display"><span class="line"><i>You don't need</i></span><span class="line"><i>to own it.</i></span><span class="line"><i>You need it</i></span><span class="line"><i><em>for a weekend.</em></i></span></h2>
+    <div class="steps">
+      <div class="step"><h3><small>01</small>Find it nearby</h3><p>Search the catalog or the map. Every listing was checked by a person before it went live, and most things are within a few hundred metres.</p></div>
+      <div class="step"><h3><small>02</small>Book the days</h3><p>Pick the dates and send a request. Nothing is charged until the owner accepts and you both sign the contract.</p></div>
+      <div class="step"><h3><small>03</small>Meet and check</h3><p>Hand it over with photos in the deal, so both sides see the state it left in.</p></div>
+      <div class="step"><h3><small>04</small>Bring it back</h3><p>Return it, the owner checks it, and the deposit goes back to you. Like a yo-yo.</p></div>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog">
+    <h2 class="display">Everything gets<br>a second life</h2>
+    <div class="rows">
+      <a class="row" href="#"><h3>Tools</h3><span>Drills &amp; drivers · Saws · Sanders · Ladders</span></a>
+      <a class="row" href="#"><h3>Electronics</h3><span>Consoles · Projectors · Drones · Speakers</span></a>
+      <a class="row" href="#"><h3>Camping</h3><span>Tents · Sleeping bags · Stoves · Coolers</span></a>
+      <a class="row" href="#"><h3>Sports</h3><span>Bikes · Boards · Skis · Kayaks</span></a>
+      <a class="row" href="#"><h3>Photo &amp; video</h3><span>Cameras · Lenses · Tripods · Lights</span></a>
+      <a class="row" href="#"><h3>Events &amp; parties</h3><span>Tents · Tables &amp; chairs · Sound &amp; light</span></a>
+      <a class="row more" href="#"><h3>All thirteen categories, from the garden to the garage</h3><span>Open the catalog</span></a>
+    </div>
+  </section>
+
+  <section class="facts" id="facts">
+    <div class="fact lead"><b class="num">0%</b><h3>Service fee for the first three months</h3><p>Then 10%, shown before you book.</p></div>
+    <div class="fact"><b class="num">1</b><h3>Contract for every deal</h3><p>Signed by both sides before any money moves.</p></div>
+    <div class="fact"><b class="num">48h</b><h3>To check the return</h3><p>Then the deposit goes back by itself.</p></div>
+    <div class="fact"><b class="num">3</b><h3>Languages</h3><p>English, Latviešu and Русский, everywhere on the site.</p></div>
+  </section>
+
+  <section class="final" id="final">
+    <h2 class="display">It always<br><em>comes back.</em></h2>
+    <div class="cta"><a class="pill solid big magnetic" href="#catalog"><i></i>Find something</a><a class="pill ghost big magnetic" href="#">Lend an item</a></div>
+  </section>
+</main>
+<footer><span>© 2026 Yoyo · Rentals between people</span><span>Concept v12 prototype</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 900px)').matches;
+const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+gsap.registerPlugin(ScrollTrigger);
+let lenis = null;
+if (!reduce && window.Lenis) {
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.85, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const id = a.getAttribute('href'); if (id.length < 2) return; e.preventDefault(); lenis.scrollTo(id, { duration: 1.8 }); }));
+}
+
+/* ============================== One scene: a studio, a chrome yo-yo, and its string — a chrome tube ============================== */
+const canvas = document.getElementById('scene');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0a0b0e, 15, 36);   // far bends of the tube sink into the night: depth you can read
+{
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#07080a'; g.fillRect(0, 0, 1024, 512);
+  const bar = (x, y, w, h, color, blur) => { g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = color; g.fillRect(x, y, w, h); g.restore(); };
+  bar(60, 40, 900, 110, 'rgba(255,255,255,1)', 22);
+  bar(380, 200, 300, 40, 'rgba(255,255,255,0.9)', 18);
+  bar(0, 120, 230, 300, 'rgba(158,210,255,1)', 34);
+  bar(830, 160, 194, 240, 'rgba(255,236,210,0.5)', 36);
+  bar(240, 380, 540, 60, 'rgba(255,255,255,0.6)', 26);
+  const tex = new THREE.CanvasTexture(c); tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromEquirectangular(tex).texture; pm.dispose(); scene.environmentIntensity = 2.2;
+}
+scene.add(new THREE.AmbientLight(0xffffff, 0.08));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 10, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9ed2ff, 2.4); rim.position.set(-10, 2, -4); scene.add(rim);
+const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100); cam.position.set(0, 0, 16);
+const chrome = (rough = 0.18, color = 0x8e939e) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness: rough, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 1.4 });
+
+const PROFILE = [[0.001, 0], [0.18, 0], [0.2, 0.06], [0.55, 0.1], [0.86, 0.2], [0.99, 0.34], [1, 0.42], [0.94, 0.5], [0.7, 0.545], [0.3, 0.555], [0.001, 0.555]];
+function makeYoyo(r) {
+  const g = new THREE.Group(); const body = new THREE.Group(); body.rotation.x = Math.PI / 2; g.add(body);
+  const half = new THREE.LatheGeometry(PROFILE.map(([x, y]) => new THREE.Vector2(x * r, y * r)), 160); const mat = chrome(0.16);
+  const a = new THREE.Mesh(half, mat); a.position.y = 0.06 * r; body.add(a);
+  const b = new THREE.Mesh(half, mat); b.scale.y = -1; b.position.y = -0.06 * r; body.add(b);
+  body.add(new THREE.Mesh(new THREE.CylinderGeometry(0.17 * r, 0.17 * r, 0.14 * r, 64), chrome(0.3)));
+  const light = new THREE.Mesh(new THREE.TorusGeometry(0.2 * r, 0.014 * r, 8, 96), new THREE.MeshBasicMaterial({ color: 0xbfe3ff })); light.rotation.x = Math.PI / 2; body.add(light);
+  return { group: g, body };
+}
+const YR = mobile ? 1.15 : 2.3;
+const yo = makeYoyo(YR); scene.add(yo.group);
+
+/* ---- The tube. One body, one length of samples; its centre line flows from one shape to the next. ---- */
+const K = mobile ? 260 : 380, M = mobile ? 18 : 30, TR = mobile ? 0.2 : 0.3;
+const sx = mobile ? 0.42 : 1;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const sample = (pts, k = sx) => {
+  const c = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => V(x * k, y, z)), false, 'centripetal');
+  const a = new Float32Array(K * 3); c.getSpacedPoints(K - 1).forEach((p, i) => { a[i * 3] = p.x; a[i * 3 + 1] = p.y; a[i * 3 + 2] = p.z; }); return a;
+};
+const HY = mobile ? [0, 1.5, 0] : [2.8, 0.3, 0];
+// 0 · hero: the string pours out of the yo-yo, dives behind the wordmark and runs away low to the left, under the copy.
+//     On a phone the copy sits low, so the yo-yo simply hangs from it.
+const S0 = mobile
+  ? sample([HY, [0.15, 3.1, 0.4], [-0.1, 5, 0], [0.2, 8, -1], [0, 14, -2], [0, 22, -3]], 1)
+  : sample([HY, [1.5, -2.1, 1], [-0.8, -3.5, 0.4], [-3.6, -2.7, -0.6], [-6.2, -3.7, 0.4], [-9, -2.4, 1.6], [-16, -3.4, 2]]);
+// 1 · what is Yoyo: the yo-yo climbs to the right edge; the tube hangs down that edge and throws one loop-the-loop in depth.
+const S1 = sample([[7.6, 2.8, -2.6], [6.9, 1, -1], [6.6, -1.2, 0.8], [7.8, -2.8, 1.6], [9.2, -1.4, 0.6], [8.6, 0.6, -1], [7, 0.2, -0.4], [6.8, -2.4, 0.6], [7.3, -5, 1], [8, -9, 0], [8.8, -15, -1]]);
+// 2 · catalog: stretched into a spring that runs the full width, coils sinking away.
+const S2 = sample(Array.from({ length: 90 }, (_, i) => { const s = i / 89, a = s * Math.PI * 2 * 4.5; return [17 - 34 * s, -0.6 + 1.35 * Math.sin(a), -1.6 + 1.35 * Math.cos(a) - s * 3]; }));
+// 3 · facts: it drops in from above and ties itself into an infinity sign, front and back strands apart in depth.
+const S3 = sample([[7, 9, -6], [3.4, 4.6, -4], ...Array.from({ length: 46 }, (_, i) => { const t = Math.PI / 2 + (i / 45) * Math.PI * 2, d = 1 + Math.sin(t) ** 2, a = mobile ? 8 : 6.2; return [a * Math.cos(t) / d, 0.4 + a * 0.62 * Math.sin(t) * Math.cos(t) / d, 1.8 * Math.sin(t) - 0.6]; }), [-3.4, -4.6, -4], [-7, -9.5, -6]]);
+// 4 · final: the whole length winds back up; the yo-yo hangs on a straight string. It always comes back.
+const S4 = sample([[0, mobile ? 1.9 : 2.2, 0], [0, 6, 0], [0, 11, 0], [0, 18, 0], [0, 26, 0]]);
+const SHAPES = [S0, S1, S2, S3, S4];
+const YSCALE = [1, 0.42, 0.42, 0.4, mobile ? 0.8 : 0.62];
+const CAMS = [ // position, look-at — the camera changes angle with the tube
+  [0, 0, 16, 0, 0, 0], [-0.8, 0.8, 15.4, 0.8, 0, 0], [0.6, -1.4, 17, 0, -0.4, 0], [0, 2.6, 15.4, 0, 0.3, 0], [0, 0, 16, 0, 0.3, 0],
+];
+
+const along = new Float32Array(K * (M + 1)); const idx = [];
+for (let i = 0; i < K; i++) for (let j = 0; j <= M; j++) along[i * (M + 1) + j] = i / (K - 1);
+for (let i = 0; i < K - 1; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+const tubeGeo = new THREE.BufferGeometry();
+const pos = new Float32Array(K * (M + 1) * 3), nor = new Float32Array(K * (M + 1) * 3);
+tubeGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+tubeGeo.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
+tubeGeo.setAttribute('along', new THREE.BufferAttribute(along, 1)); tubeGeo.setIndex(idx);
+const pulse = { pos: { value: -1 }, amp: { value: 0 } };
+const tubeMat = chrome(0.2, 0x868b96);
+tubeMat.onBeforeCompile = (sh) => {
+  sh.uniforms.uPulsePos = pulse.pos; sh.uniforms.uPulseAmp = pulse.amp;
+  sh.vertexShader = 'attribute float along;\nvarying float vAlong;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong = along;');
+  sh.fragmentShader = 'uniform float uPulsePos;\nuniform float uPulseAmp;\nvarying float vAlong;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float d = (vAlong - uPulsePos) * 22.0; totalEmissiveRadiance += vec3(0.62, 0.82, 1.0) * uPulseAmp * exp(-d * d); }');
+};
+const tube = new THREE.Mesh(tubeGeo, tubeMat); tube.frustumCulled = false; scene.add(tube);
+
+const C = new Float32Array(K * 3);                 // the centre line this frame
+const T = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3(), Q = new THREE.Vector3(), Pn = new THREE.Vector3();
+const LAG = 0.75;                                  // the tip leads, the tail follows: the tube stretches from one shape into the next
+function buildLine(f, amp, t) {
+  const i0 = Math.min(Math.floor(f), SHAPES.length - 2), raw = f - i0, k = smooth(0.12, 0.88, raw);
+  const A = SHAPES[i0], Bs = SHAPES[i0 + 1];
+  for (let i = 0; i < K; i++) {
+    const u = i / (K - 1);
+    const w = smooth(0, 1, k * (1 + LAG) - u * LAG);
+    const o = i * 3, env = smooth(0, 0.08, u) * amp;
+    C[o] = lerp(A[o], Bs[o], w);
+    C[o + 1] = lerp(A[o + 1], Bs[o + 1], w) + env * Math.sin(u * 24 - t * 2.4);
+    C[o + 2] = lerp(A[o + 2], Bs[o + 2], w) + env * 0.7 * Math.cos(u * 17 - t * 1.9);
+  }
+  // A few relaxing passes: mid-flow the blend can fold into a crease; real metal bends round.
+  for (let pass = 0; pass < 4; pass++) for (let i = 1; i < K - 1; i++) for (let d = 0; d < 3; d++) {
+    const o = i * 3 + d; C[o] = C[o] * 0.5 + (C[o - 3] + C[o + 3]) * 0.25;
+  }
+}
+function buildTube(reveal) {
+  N.set(0, 0, 1);
+  for (let i = 0; i < K; i++) {
+    const a = Math.max(0, i - 1) * 3, b = Math.min(K - 1, i + 1) * 3;
+    T.set(C[b] - C[a], C[b + 1] - C[a + 1], C[b + 2] - C[a + 2]).normalize();
+    // parallel transport: the ring never twists, so the highlight runs clean along the metal
+    N.addScaledVector(T, -N.dot(T)); if (N.lengthSq() < 1e-6) N.set(T.y, -T.x, 0); N.normalize(); B.crossVectors(T, N);
+    const u = i / (K - 1);
+    const r = TR * (0.42 + 0.58 * smooth(0, 0.035, u)) * (1 - smooth(reveal - 0.04, reveal, u));
+    Pn.set(C[i * 3], C[i * 3 + 1], C[i * 3 + 2]);
+    for (let j = 0; j <= M; j++) {
+      const th = (j / M) * Math.PI * 2, cs = Math.cos(th), sn = Math.sin(th);
+      Q.copy(N).multiplyScalar(cs).addScaledVector(B, sn);
+      const v = (i * (M + 1) + j) * 3;
+      nor[v] = Q.x; nor[v + 1] = Q.y; nor[v + 2] = Q.z;
+      pos[v] = Pn.x + Q.x * r; pos[v + 1] = Pn.y + Q.y * r; pos[v + 2] = Pn.z + Q.z * r;
+    }
+  }
+  tubeGeo.attributes.position.needsUpdate = true; tubeGeo.attributes.normal.needsUpdate = true;
+}
+
+/* ---- Scroll → which shape. Each section owns a shape; between them the tube flows. ---- */
+let keys = [0, 1, 2, 3, 4];
+function measure() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const mid = (sel) => { const el = document.querySelector(sel); const r = el.getBoundingClientRect(); return clamp(r.top + scrollY + r.height / 2 - innerHeight / 2, 0, max); };
+  keys = [0, mid('.what'), mid('.catalog'), mid('.facts'), max];
+  for (let i = 1; i < keys.length; i++) keys[i] = Math.max(keys[i], keys[i - 1] + 1);
+}
+function target() {
+  const y = lenis ? lenis.scroll : scrollY;
+  for (let i = 0; i < keys.length - 1; i++) if (y <= keys[i + 1]) return i + clamp((y - keys[i]) / (keys[i + 1] - keys[i]), 0, 1);
+  return keys.length - 1;
+}
+const S = { f: 0, reveal: reduce ? 1 : 0, ys: reduce ? 1 : 0, drop: reduce ? 0 : 9, dolly: reduce ? 0 : 7, spinBoost: 0 };
+const P = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener('pointermove', (e) => { P.tx = (e.clientX / innerWidth) * 2 - 1; P.ty = -((e.clientY / innerHeight) * 2 - 1); });
+function size() { const w = canvas.clientWidth, h = canvas.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); measure(); }
+size(); addEventListener('resize', size); addEventListener('load', measure);
+
+let spin = 0, last = performance.now(), vel = 0, visible = true;
+document.addEventListener('visibilitychange', () => (visible = !document.hidden));
+const look = new THREE.Vector3();
+function frame() {
+  if (!visible) return;
+  const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  P.x = lerp(P.x, P.tx, 0.045); P.y = lerp(P.y, P.ty, 0.045);
+  const goal = target();
+  const prev = S.f;
+  S.f = reduce ? goal : lerp(S.f, goal, 1 - Math.pow(0.0009, dt));   // inertia: the tube keeps flowing after the wheel stops
+  vel = lerp(vel, (S.f - prev) / Math.max(dt, 1e-3), 0.15);
+  const amp = reduce ? 0 : Math.min(0.7, Math.abs(vel) * 0.9);
+  buildLine(S.f, amp, t);
+  buildTube(S.reveal);
+
+  // The yo-yo rides the tip of the tube, whatever shape it takes.
+  const i0 = Math.min(Math.floor(S.f), 3), kk = smooth(0.12, 0.88, S.f - i0);
+  const ys = lerp(YSCALE[i0], YSCALE[i0 + 1], smooth(0, 1, kk * (1 + LAG))) * S.ys;
+  yo.group.visible = ys > 0.01;
+  yo.group.position.set(C[0], C[1] + S.drop, C[2]);
+  yo.group.scale.setScalar(Math.max(ys, 0.001));
+  yo.group.rotation.set(-0.25 + P.y * 0.18 + vel * 0.25, 0.55 + P.x * 0.3 + vel * 0.6, vel * -0.15, 'YXZ');
+  spin += dt * (1.2 + Math.abs(vel) * 18 + S.spinBoost);
+  yo.body.rotation.y = spin;
+
+  // The camera changes angle between sections; the pointer adds a little parallax; speed adds a little roll.
+  const ca = CAMS[i0], cb = CAMS[i0 + 1];
+  cam.position.set(lerp(ca[0], cb[0], kk) + P.x * 0.5, lerp(ca[1], cb[1], kk) + P.y * 0.35, lerp(ca[2], cb[2], kk) + S.dolly);
+  look.set(lerp(ca[3], cb[3], kk), lerp(ca[4], cb[4], kk), lerp(ca[5], cb[5], kk));
+  cam.lookAt(look); cam.rotateZ(clamp(vel * 0.05, -0.04, 0.04));
+  R.render(scene, cam);
+}
+gsap.ticker.add(frame);
+
+// A pulse of blue light runs the length of the tube: now and then by itself, on every catalog row, and home again at the end.
+function sendPulse(from = 0, to = 1, dur = 2.4, a = 2.2) {
+  gsap.killTweensOf(pulse.pos); gsap.killTweensOf(pulse.amp);
+  gsap.fromTo(pulse.pos, { value: from }, { value: to, duration: dur, ease: 'power2.inOut' });
+  gsap.fromTo(pulse.amp, { value: 0 }, { value: a, duration: dur * 0.25, yoyo: true, repeat: 1, repeatDelay: dur * 0.5, ease: 'power1.inOut' });
+}
+
+/* ============================== Intro ============================== */
+document.querySelectorAll('[data-lines]').forEach((h) => { h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => `<span class="l"><i>${w}</i></span>`).join(' '); });
+const counters = [...document.querySelectorAll('[data-count]')];
+const countUp = () => counters.forEach((el) => { const to = +el.dataset.count, suf = el.dataset.suffix; const o = { v: 0 }; gsap.to(o, { v: to, duration: 1.6, ease: 'power3.out', onUpdate: () => (el.textContent = Math.round(o.v) + suf) }); });
+if (reduce) { gsap.set('.word span', { clipPath: 'none' }); document.querySelectorAll('.fade-in').forEach((n) => (n.style.opacity = 1)); }
+else {
+  gsap.timeline()
+    .to(S, { ys: 1, duration: 1.4, ease: 'back.out(1.3)' }, 0.15)
+    .to(S, { drop: 0, duration: 1.8, ease: 'power4.out' }, 0.15)       // the yo-yo drops in heavy
+    .to(S, { spinBoost: 14, duration: 0.3 }, 0.15).to(S, { spinBoost: 0, duration: 2.2, ease: 'power2.out' }, 0.45)
+    .to(S, { dolly: 0, duration: 2.8, ease: 'power3.inOut' }, 0)
+    .to(S, { reveal: 1.05, duration: 2.6, ease: 'power2.inOut' }, 0.7)  // and its string pours out of it, the length of the page
+    .to('.word span', { clipPath: 'inset(-10% -10% -10% -10%)', stagger: 0.07, duration: 1.0, ease: 'expo.out' }, 1.1)
+    .fromTo('.word span', { yPercent: 22 }, { yPercent: 0, stagger: 0.07, duration: 1.0, ease: 'expo.out' }, 1.1)
+    .to('.hero-copy p .l i', { y: 0, stagger: 0.035, duration: 0.8, ease: 'expo.out' }, 1.5)
+    .to('.fade-in', { opacity: 1, duration: 0.8, stagger: 0.08 }, 1.8)
+    .call(countUp, null, 1.9)
+    .call(() => sendPulse(0, 1, 2.6), null, 2.6);
+
+  setInterval(() => { if (visible && pulse.amp.value < 0.05) sendPulse(0, 1, 2.6, 1.6); }, 7000);
+  document.querySelectorAll('.row').forEach((r) => r.addEventListener('pointerenter', () => sendPulse(0, 1, 1.4, 2.6)));
+  ScrollTrigger.create({ trigger: '.final', start: 'top 40%', onEnter: () => { sendPulse(1, 0, 2.2, 2.8); gsap.fromTo(S, { spinBoost: 16 }, { spinBoost: 0, duration: 2.4, ease: 'power2.out' }); } });
+
+  gsap.to('.word', { yPercent: 40, opacity: 0, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.what h2 .line i', { y: 0, stagger: 0.12, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.what', start: 'top 70%' } });
+  document.querySelectorAll('.step').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 65%', end: 'bottom 35%', onToggle: (st) => s.classList.toggle('on', st.isActive) }));
+  gsap.from('.row', { y: 50, opacity: 0, stagger: 0.07, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.rows', start: 'top 85%' } });
+  gsap.utils.toArray('.catalog h2, .final h2').forEach((h) => gsap.from(h, { yPercent: 30, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } }));
+  gsap.from('.fact', { y: 40, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: '.facts', start: 'top 80%' } });
+  document.querySelectorAll('.magnetic, .nav .pill').forEach((n) => {
+    n.addEventListener('pointermove', (e) => { const r = n.getBoundingClientRect(); gsap.to(n, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4, ease: 'power3.out' }); });
+    n.addEventListener('pointerleave', () => gsap.to(n, { x: 0, y: 0, duration: 0.6, ease: 'power3.out' }));
+  });
+  ['what', 'catalog', 'facts'].forEach((id) => ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => document.querySelector(`.links a[href="#${id}"]`)?.classList.toggle('on', s.isActive) }));
+  ScrollTrigger.addEventListener('refresh', measure);
+}
+</script>
+</body>
+</html>

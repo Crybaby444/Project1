@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { CountUp } from '@/components/motion/CountUp';
 import { Reveal } from '@/components/motion/Reveal';
 import { TransitionLink } from '@/components/motion/TransitionLink';
+import { EmptyState } from '@/components/mascots/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { displayFit } from '@/lib/display-fit';
@@ -93,7 +94,13 @@ function History() {
           </Button>
         </div>
       ) : query.data.items.length === 0 ? (
-        <p className="border-ink/40 rounded-card border border-dashed p-8 text-center">{kind === 'ALL' ? t('emptyAll') : t('empty')}</p>
+        kind === 'ALL' ? (
+          <EmptyState mascot="coin" mood="surprised" title={t('emptyAllTitle')}>
+            {t('emptyAllBody')}
+          </EmptyState>
+        ) : (
+          <EmptyState compact mascot="coin" mood="sleep" title={t('emptyTitle')} />
+        )
       ) : (
         <>
           <ul className="border-ink bg-surface rounded-card divide-ink/15 flex flex-col divide-y border" data-ledger="">

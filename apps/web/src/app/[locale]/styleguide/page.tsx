@@ -2,8 +2,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ApiStatus } from '@/components/ApiStatus';
+import { MASCOT_KINDS, MASCOT_MOODS } from '@/components/mascots/cast';
+import { EmptyState } from '@/components/mascots/EmptyState';
+import { Mascot } from '@/components/mascots/Mascot';
+import { Button } from '@/components/ui/Button';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
-import { LogoMark } from '@/components/ui/LogoMark';
+import { LogoCompact, LogoEmblem } from '@/components/brand/Logo';
 import { Marquee } from '@/components/ui/Marquee';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { displayFit } from '@/lib/display-fit';
@@ -55,11 +59,16 @@ export default async function StyleguidePage({ params }: { params: Promise<{ loc
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('styleguide');
+  const tf = await getTranslations('favorites');
+  const tl = await getTranslations('myListings');
 
   return (
     <main className="mx-auto flex max-w-[1440px] flex-col gap-14 px-4 pt-12 pb-16 sm:px-8">
       <header className="@container flex flex-col items-start gap-5">
-        <LogoMark size={48} />
+        <div className="flex flex-wrap items-end gap-8">
+          <LogoEmblem className="w-[260px]" />
+          <LogoCompact />
+        </div>
         <h1
           style={displayFit(t('title'), { max: '5rem' })}
           className="font-display text-display-fit leading-[0.85] font-black uppercase"
@@ -83,6 +92,34 @@ export default async function StyleguidePage({ params }: { params: Promise<{ loc
             <Swatch key={token} name={name} token={token} hex={hex} />
           ))}
         </div>
+      </Section>
+
+      <Section title={t('mascots')}>
+        <p className="max-w-[60ch] leading-relaxed">{t('mascotsIntro')}</p>
+        <div className="flex flex-col gap-4">
+          {MASCOT_KINDS.map((kind) => (
+            <div key={kind} className="flex flex-col gap-1">
+              <p className="text-xs font-bold tracking-[0.032em] uppercase">{kind}</p>
+              <div className="flex flex-wrap gap-2">
+                {MASCOT_MOODS.map((mood) => (
+                  <figure key={mood} className="flex flex-col items-center gap-1">
+                    <Mascot kind={kind} mood={mood} size={96} />
+                    <figcaption className="text-xs">{mood}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title={t('emptyStates')}>
+        <EmptyState mascot="heart" mood="sad" title={tf('emptyTitle')} actions={<Button href="/c">{tf('browse')}</Button>}>
+          {tf('emptyBody')}
+        </EmptyState>
+        <EmptyState compact mascot="key" mood="sleep" title={tl('emptyStatus.DRAFT.title')}>
+          {tl('emptyStatus.DRAFT.body')}
+        </EmptyState>
       </Section>
 
       <Section title={t('typography')}>
