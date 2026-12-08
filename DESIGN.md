@@ -1,7 +1,7 @@
 # Yoyo — design book (v16, "cream and chrome")
 
 The reference is `docs/design/concept-v16.html`; the owner's decisions behind it are in `docs/CHECKPOINT.md`
-(v11–v16). The old sticker book is kept at `docs/design/DESIGN-sticker-retired.md`.
+(v11–v16; a local file on the owner's machine, not in git). The old sticker book is kept at `docs/design/DESIGN-sticker-retired.md`.
 
 ## Palette
 

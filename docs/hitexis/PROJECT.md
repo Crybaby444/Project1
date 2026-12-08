@@ -5,8 +5,8 @@
 - **Market / languages:** Latvia (Riga first); EN default, LV, RU; EUR.
 - **Brief:** [P00-brief.md](P00-brief.md). **State and next stage:** [state.json](state.json).
 - **Specification:** `docs/superpowers/specs/2026-11-03-yoyo-design.md` (§0 overrides the rest; payments test-mode badge decided 2026-11-06).
-- **Plans and roadmap:** `docs/superpowers/plans/`. **Design:** `DESIGN.md`.
+- **Plans and roadmap:** carried out and removed from the tree; still in git history (last in `5924aa1`, `docs/superpowers/plans/`). Later design spec: `docs/superpowers/specs/2026-11-29-yoyo-one-place-design.md`. **Design:** `DESIGN.md`. **Owner's pre-launch list:** `docs/OWNER-TODO.md`.
 - **Environments:** web on Vercel (team cry22, project yoyo-rent), API on Render (yoyo-api, Frankfurt), DB on Neon. Production = `main` via CI (GitHub Actions) and auto-deploy.
 - **Commands:** `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, e2e via Playwright (see `.github/workflows/ci.yml`).
 - **Secrets:** never in documents. Local `.env.deploy` (git-ignored) and the Render / Vercel / GitHub settings of the owner's accounts.
-- **Audits:** `YOYO_P00-W01-W11_Audit/REPORT.md`, `YOYO_C01-C11_Audit/REPORT.md` (2026-11-05, local).
+- **Audits:** `YOYO_P00-W01-W11_Audit/REPORT.md`, `YOYO_C01-C11_Audit/REPORT.md` (2026-11-05, on the owner's machine, not in git); SEO audit `docs/seo/2026-11-16-audit.md`. The full audit of 2026-11-16 is done and its owner items live in `docs/OWNER-TODO.md` (the audit itself is in git history, last in `5924aa1`).

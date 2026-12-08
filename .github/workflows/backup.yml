@@ -1,4 +1,4 @@
-# A nightly copy of the production database (audit 2026-11-16, S7: Neon keeps only a short restore
+# A nightly copy of the production database (Neon keeps only a short restore
 # window). pg_dump in custom format, encrypted with a passphrase (AES-256, gpg symmetric), kept 30 days as
 # a workflow artifact that only repository members can download.
 #

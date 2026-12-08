@@ -4,7 +4,7 @@
 
 - Спецификация: [`docs/superpowers/specs/2026-11-03-yoyo-design.md`](docs/superpowers/specs/2026-11-03-yoyo-design.md)
 - Дизайн-система: [`DESIGN.md`](DESIGN.md)
-- Планы: [`docs/superpowers/plans/`](docs/superpowers/plans/)
+- Планы разработки выполнены и убраны из дерева; они остались в истории git (последний коммит с ними — `5924aa1`, папка `docs/superpowers/plans/`)
 
 ## Структура
 
@@ -317,7 +317,7 @@ API отправляет фото на Cloudinary уже очищенными о
 
 ## Каталог
 
-Поиск, фильтры, карта, страница вещи, избранное и публичный профиль. План: [`2026-11-05-yoyo-07-catalog.md`](docs/superpowers/plans/2026-11-05-yoyo-07-catalog.md); адреса и правила индексации — W03 (`docs/hitexis/W03-sitemap-urls.md`), дерево категорий — C02 (`docs/hitexis/C02-categories.md`).
+Поиск, фильтры, карта, страница вещи, избранное и публичный профиль. Адреса и правила индексации — W03 (`docs/hitexis/W03-sitemap-urls.md`), дерево категорий — C02 (`docs/hitexis/C02-categories.md`).
 
 ### Адреса
 
@@ -365,7 +365,7 @@ API отправляет фото на Cloudinary уже очищенными о
 
 ## Сделки и кошелёк
 
-Серверная часть сделки на ядре `@yoyo/domain`: цена, предложение своей цены, бронь, договор, оплата, передача, возврат, залог, отмены, споры, сроки и кошелёк. Маршруты: `/api/v1/listings/:id/quote`, `/api/v1/listings/:id/offers`, `/api/v1/offers/*`, `/api/v1/bookings/*`, `/api/v1/me/bookings`, `/api/v1/me/offers`, `/api/v1/wallet/*`, `/api/v1/payments/card-tokens`, `/api/v1/admin/bookings/*`, `/api/v1/admin/ledger/*` (описаны в Swagger). Планы: API — [`2026-11-05-yoyo-08-deals-api.md`](docs/superpowers/plans/2026-11-05-yoyo-08-deals-api.md), экраны — [`2026-11-06-yoyo-08b-deals-ui.md`](docs/superpowers/plans/2026-11-06-yoyo-08b-deals-ui.md).
+Серверная часть сделки на ядре `@yoyo/domain`: цена, предложение своей цены, бронь, договор, оплата, передача, возврат, залог, отмены, споры, сроки и кошелёк. Маршруты: `/api/v1/listings/:id/quote`, `/api/v1/listings/:id/offers`, `/api/v1/offers/*`, `/api/v1/bookings/*`, `/api/v1/me/bookings`, `/api/v1/me/offers`, `/api/v1/wallet/*`, `/api/v1/payments/card-tokens`, `/api/v1/admin/bookings/*`, `/api/v1/admin/ledger/*` (описаны в Swagger).
 
 ### Экраны
 
