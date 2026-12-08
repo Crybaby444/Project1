@@ -12,8 +12,34 @@ export function monthLabel(locale: string) {
 
 /** Month names after "с" / "kopš" ("since"): Russian and Latvian take the genitive there. */
 const GENITIVE_MONTHS: Record<string, readonly string[]> = {
-  ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
-  lv: ['janvāra', 'februāra', 'marta', 'aprīļa', 'maija', 'jūnija', 'jūlija', 'augusta', 'septembra', 'oktobra', 'novembra', 'decembra'],
+  ru: [
+    'января',
+    'февраля',
+    'марта',
+    'апреля',
+    'мая',
+    'июня',
+    'июля',
+    'августа',
+    'сентября',
+    'октября',
+    'ноября',
+    'декабря',
+  ],
+  lv: [
+    'janvāra',
+    'februāra',
+    'marta',
+    'aprīļa',
+    'maija',
+    'jūnija',
+    'jūlija',
+    'augusta',
+    'septembra',
+    'oktobra',
+    'novembra',
+    'decembra',
+  ],
 };
 
 /**
@@ -23,12 +49,18 @@ const GENITIVE_MONTHS: Record<string, readonly string[]> = {
  * browser, so the words are put together here, the same everywhere. The month is the one in Riga.
  */
 export function sinceLabel(iso: string, locale: string): string {
-  const [year, month] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Riga', year: 'numeric', month: '2-digit' })
+  const [year, month] = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Riga',
+    year: 'numeric',
+    month: '2-digit',
+  })
     .format(new Date(iso))
     .split('-')
     .map(Number) as [number, number];
   if (locale === 'ru') return `${GENITIVE_MONTHS.ru![month - 1]} ${year} г.`;
   if (locale === 'lv') return `${year}. gada ${GENITIVE_MONTHS.lv![month - 1]}`;
-  const name = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 15)));
+  const name = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(year, month - 1, 15)),
+  );
   return `${name} ${year}`;
 }

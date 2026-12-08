@@ -4,7 +4,9 @@ import sharp from 'sharp';
 async function picture(width: number, height: number, format: 'jpeg' | 'png' | 'webp'): Promise<Buffer> {
   const pixels = Buffer.alloc(width * height * 3);
   for (let i = 0; i < pixels.length; i++) pixels[i] = (i * 2654435761) >>> 24;
-  return sharp(pixels, { raw: { width, height, channels: 3 } })[format]().toBuffer();
+  return sharp(pixels, { raw: { width, height, channels: 3 } })
+    [format]()
+    .toBuffer();
 }
 
 /** A JPEG whose EXIF says where it was taken (Riga), as a phone writes it. */
@@ -47,7 +49,9 @@ export async function testImages(): Promise<TestImages> {
     bigJpeg: await picture(3000, 2000, 'jpeg'),
     jpegWithGps: await jpegWithGps(),
     htmlAsJpeg: Buffer.from('<!doctype html><html><body><script>alert(1)</script></body></html>'),
-    svg: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>'),
+    svg: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>',
+    ),
     fakeJpeg: Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(2000, 7)]),
     big11mb: Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(11 * 1024 * 1024, 1)]),
   };

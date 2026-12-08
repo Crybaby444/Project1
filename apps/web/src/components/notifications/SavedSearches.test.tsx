@@ -23,7 +23,18 @@ describe('SavedSearches', () => {
       'GET /api/v1/categories': { status: 200, body: { categories: testCategories } },
       'GET /api/v1/me/saved-searches': {
         status: 200,
-        body: { items: [{ id: 's1', q: 'drill', category: cat.slug, priceMax: 2000, district: null, createdAt: '2026-11-15T10:00:00.000Z' }] },
+        body: {
+          items: [
+            {
+              id: 's1',
+              q: 'drill',
+              category: cat.slug,
+              priceMax: 2000,
+              district: null,
+              createdAt: '2026-11-15T10:00:00.000Z',
+            },
+          ],
+        },
       },
       'DELETE /api/v1/me/saved-searches/s1': { status: 204 },
     });

@@ -37,7 +37,8 @@ export function brandOf(number: string): CardBrand | null {
 /** "4242 4242 4242 4242", American Express as "3782 822463 10005"; at most 19 digits. */
 export function formatCardNumber(text: string): string {
   const d = digitsOf(text).slice(0, 19);
-  if (brandOf(d) === 'amex') return [d.slice(0, 4), d.slice(4, 10), d.slice(10, 15)].filter(Boolean).join(' ');
+  if (brandOf(d) === 'amex')
+    return [d.slice(0, 4), d.slice(4, 10), d.slice(10, 15)].filter(Boolean).join(' ');
   return d.replace(/(\d{4})(?=\d)/g, '$1 ');
 }
 
@@ -91,7 +92,12 @@ export async function tokenizeCard(client: ApiClient, fields: CardFields): Promi
   // With Stripe on, the card is in Stripe's own field: Stripe makes the token, Yoyo never sees the number.
   if (stripeEnabled()) {
     const pm = await stripeCardToken(fields.holder.trim());
-    return { ...pm, brand: (CARD_BRANDS as readonly string[]).includes(pm.brand) ? (pm.brand as CardToken['brand']) : 'visa' };
+    return {
+      ...pm,
+      brand: (CARD_BRANDS as readonly string[]).includes(pm.brand)
+        ? (pm.brand as CardToken['brand'])
+        : 'visa',
+    };
   }
   const expiry = parseExpiry(fields.expiry)!;
   return unwrap(

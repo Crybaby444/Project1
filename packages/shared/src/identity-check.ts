@@ -40,6 +40,7 @@ export type AdminIdentityQueue = z.infer<typeof AdminIdentityQueueSchema>;
 export const IdentityDecisionSchema = z
   .object({ decision: z.enum(['approve', 'reject']), reason: z.string().trim().max(500).optional() })
   .superRefine((body, ctx) => {
-    if (body.decision === 'reject' && !body.reason) ctx.addIssue({ code: 'custom', path: ['reason'], message: 'Say why, so the person can fix it' });
+    if (body.decision === 'reject' && !body.reason)
+      ctx.addIssue({ code: 'custom', path: ['reason'], message: 'Say why, so the person can fix it' });
   });
 export type IdentityDecision = z.infer<typeof IdentityDecisionSchema>;

@@ -20,7 +20,14 @@ import {
 
 /** The chrome of the yo-yo and its string (v16, owner: bright enough face-on, still metal). */
 export const chrome = () =>
-  new MeshPhysicalMaterial({ color: 0xbfc4cc, metalness: 1, roughness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 2.6 });
+  new MeshPhysicalMaterial({
+    color: 0xbfc4cc,
+    metalness: 1,
+    roughness: 0.2,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.1,
+    envMapIntensity: 2.6,
+  });
 
 type YoyoLook = 'ink' | 'chrome';
 
@@ -38,7 +45,17 @@ export const inkMaterial = (color: string) => new MeshBasicMaterial({ color, ton
 
 /** Half-profile of one side of the yo-yo, x = radius, y = height, for a diameter of 1. */
 const PROFILE: [number, number][] = [
-  [0.001, 0], [0.18, 0], [0.2, 0.06], [0.55, 0.1], [0.86, 0.2], [0.99, 0.34], [1, 0.42], [0.94, 0.5], [0.7, 0.545], [0.3, 0.555], [0.001, 0.555],
+  [0.001, 0],
+  [0.18, 0],
+  [0.2, 0.06],
+  [0.55, 0.1],
+  [0.86, 0.2],
+  [0.99, 0.34],
+  [1, 0.42],
+  [0.94, 0.5],
+  [0.7, 0.545],
+  [0.3, 0.555],
+  [0.001, 0.555],
 ];
 
 /**
@@ -55,7 +72,10 @@ export function makeYoyo(
   const body = new Group();
   body.rotation.x = Math.PI / 2;
   g.add(body);
-  const half = new LatheGeometry(PROFILE.map(([x, y]) => new Vector2(x * 0.5, y * 0.5)), 128);
+  const half = new LatheGeometry(
+    PROFILE.map(([x, y]) => new Vector2(x * 0.5, y * 0.5)),
+    128,
+  );
   const a = new Mesh(half, material);
   a.position.y = 0.03;
   const b = new Mesh(half, material);
@@ -66,7 +86,10 @@ export function makeYoyo(
   ring.rotation.x = Math.PI / 2;
   body.add(ring);
   // A flat yo-yo gets a flat slit; the chrome one a glossy one.
-  const slitMat = material instanceof MeshBasicMaterial ? new MeshBasicMaterial({ color: slitColor, toneMapped: false }) : new MeshPhysicalMaterial({ color: slitColor, roughness: 0.3, clearcoat: 1 });
+  const slitMat =
+    material instanceof MeshBasicMaterial
+      ? new MeshBasicMaterial({ color: slitColor, toneMapped: false })
+      : new MeshPhysicalMaterial({ color: slitColor, roughness: 0.3, clearcoat: 1 });
   for (const y of [0.31, -0.31]) {
     const slit = new Mesh(new BoxGeometry(0.62, 0.012, 0.035), slitMat);
     slit.position.y = y;
@@ -104,11 +127,15 @@ export function studio(renderer: WebGLRenderer, scene: Scene): void {
     g.fillStyle = '#16181d';
     g.fillRect(0, 0, 1024, 512);
     const bar = (x: number, y: number, w: number, h: number, color: string, blur: number) => {
-      g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = color; g.fillRect(x, y, w, h); g.restore();
+      g.save();
+      g.filter = `blur(${blur}px)`;
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+      g.restore();
     };
     bar(60, 30, 900, 120, '#ffffff', 22);
     bar(380, 205, 300, 36, 'rgba(255,255,255,0.95)', 16);
-    bar(0, 120, 230, 300, '#d6d9de', 34);   // cold side light, neutral (no blue)
+    bar(0, 120, 230, 300, '#d6d9de', 34); // cold side light, neutral (no blue)
     bar(820, 150, 204, 250, 'rgba(244,241,230,0.8)', 34);
     bar(200, 380, 620, 90, 'rgba(244,241,230,0.65)', 28);
   }

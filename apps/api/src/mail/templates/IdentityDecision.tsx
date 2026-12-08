@@ -2,7 +2,19 @@ import { CallToAction, Layout, LinkFallback, Paragraph, Title } from './Layout';
 import { fill, type MailTexts } from './texts';
 
 /** A moderator's decision on an identity check (owner, 2026-11-16): confirmed, or new photos needed and why. */
-export function IdentityDecision({ t, lang, name, reason, link }: { t: MailTexts; lang: string; name: string; reason: string | null; link: string }) {
+export function IdentityDecision({
+  t,
+  lang,
+  name,
+  reason,
+  link,
+}: {
+  t: MailTexts;
+  lang: string;
+  name: string;
+  reason: string | null;
+  link: string;
+}) {
   const texts = reason === null ? t.identityVerified : t.identityRejected;
   return (
     <Layout lang={lang} preview={texts.preview} footer={t.common.footer}>

@@ -35,7 +35,9 @@ export function FirstSteps({ tone = 'night', forUserId }: { tone?: 'night' | 'qu
   if (now.getTime() - new Date(user.createdAt).getTime() > FIRST_MONTH_MS) return null;
   if (listings.isPending || deals.isPending) return null;
 
-  const hasFirst = (listings.data?.length ?? 0) > 0 || (deals.data ? deals.data.renter.open + deals.data.owner.open > 0 : false);
+  const hasFirst =
+    (listings.data?.length ?? 0) > 0 ||
+    (deals.data ? deals.data.renter.open + deals.data.owner.open > 0 : false);
   // The account itself counts: a new person starts at 1 of 5, already on the way, not at nothing.
   const steps: Step[] = [
     { key: 'account', done: true },
@@ -48,7 +50,12 @@ export function FirstSteps({ tone = 'night', forUserId }: { tone?: 'night' | 'qu
   if (done === steps.length) return null;
 
   return (
-    <Sheet tone={tone} aria-labelledby="first-steps" className="flex w-full flex-col gap-5" data-first-steps="">
+    <Sheet
+      tone={tone}
+      aria-labelledby="first-steps"
+      className="flex w-full flex-col gap-5"
+      data-first-steps=""
+    >
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-2">
           <h2 id="first-steps" className="type-block">
@@ -64,7 +71,11 @@ export function FirstSteps({ tone = 'night', forUserId }: { tone?: 'night' | 'qu
         {/* How far, at a glance: one flat segment per step, the done ones in the blue. */}
         <span data-progress="" aria-hidden="true" className="grid w-full max-w-sm grid-cols-5 gap-1.5">
           {steps.map((step) => (
-            <span key={step.key} data-done={step.done ? '' : undefined} className={`h-1.5 rounded-full ${step.done ? 'bg-accent' : 'bg-ink/10'}`} />
+            <span
+              key={step.key}
+              data-done={step.done ? '' : undefined}
+              className={`h-1.5 rounded-full ${step.done ? 'bg-accent' : 'bg-ink/10'}`}
+            />
           ))}
         </span>
       </div>
@@ -94,7 +105,14 @@ function ResendButton() {
   const { resend, busy, retryInSeconds } = useResendVerification();
   return (
     <span className="flex shrink-0 flex-col items-end gap-1">
-      <Button variant="ghost" size="md" onClick={resend} loading={busy} disabled={retryInSeconds > 0} className="min-h-9 px-3.5 text-xs">
+      <Button
+        variant="ghost"
+        size="md"
+        onClick={resend}
+        loading={busy}
+        disabled={retryInSeconds > 0}
+        className="min-h-9 px-3.5 text-xs"
+      >
         {t('resend')}
       </Button>
       <RetryAfterNotice seconds={retryInSeconds} inline />
@@ -110,18 +128,40 @@ export function EmailReminder({ forUserId }: { forUserId: string }) {
   const t = useTranslations('banner.verifyEmail');
   const { user, status } = useSession();
   const now = useNow({ updateInterval: 60 * 60 * 1000 });
-  if (status !== 'authenticated' || !user || user.id !== forUserId || user.emailVerified || user.role === 'ADMIN') return null;
+  if (
+    status !== 'authenticated' ||
+    !user ||
+    user.id !== forUserId ||
+    user.emailVerified ||
+    user.role === 'ADMIN'
+  )
+    return null;
   // In the first month the first steps ask for it (with the same button).
   if (now.getTime() - new Date(user.createdAt).getTime() <= FIRST_MONTH_MS) return null;
   return (
-    <Sheet pad="sm" aria-label={t('title')} className="flex w-full flex-wrap items-center justify-between gap-3" data-email-reminder="">
+    <Sheet
+      pad="sm"
+      aria-label={t('title')}
+      className="flex w-full flex-wrap items-center justify-between gap-3"
+      data-email-reminder=""
+    >
       <p className="m-0 font-bold">{t('title')}</p>
       <ResendButton />
     </Sheet>
   );
 }
 
-function StepRow({ step, label, hint, action }: { step: Step; label: string; hint: string; action?: React.ReactNode }) {
+function StepRow({
+  step,
+  label,
+  hint,
+  action,
+}: {
+  step: Step;
+  label: string;
+  hint: string;
+  action?: React.ReactNode;
+}) {
   const body = (
     <>
       <span
@@ -129,13 +169,18 @@ function StepRow({ step, label, hint, action }: { step: Step; label: string; hin
         className={`grid size-7 shrink-0 place-items-center rounded-full border ${step.done ? 'bg-accent text-accent-fg border-accent' : 'border-ink/35'}`}
       >
         {step.done && (
-          <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.5]">
+          <svg
+            viewBox="0 0 24 24"
+            className="size-4 fill-none stroke-current [stroke-width:2.5] [stroke-linecap:round] [stroke-linejoin:round]"
+          >
             <path d="m5 12.5 4.5 4.5L19 7.5" />
           </svg>
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={`font-bold ${step.done ? 'text-ink/60 line-through decoration-1' : ''}`}>{label}</span>
+        <span className={`font-bold ${step.done ? 'text-ink/60 line-through decoration-1' : ''}`}>
+          {label}
+        </span>
         <span className="text-ink/70 text-sm">{hint}</span>
       </span>
     </>
@@ -149,7 +194,11 @@ function StepRow({ step, label, hint, action }: { step: Step; label: string; hin
   ) : (
     <Link href={step.href} className={`${row} group hover:text-ink transition-colors`}>
       {body}
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="text-ink/45 ease-yoyo size-5 shrink-0 fill-none stroke-current transition-transform duration-200 [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.75] group-hover:translate-x-0.5">
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="text-ink/45 ease-yoyo size-5 shrink-0 fill-none stroke-current [stroke-width:1.75] transition-transform duration-200 [stroke-linecap:round] [stroke-linejoin:round] group-hover:translate-x-0.5"
+      >
         <path d="M9 6l6 6-6 6" />
       </svg>
     </Link>

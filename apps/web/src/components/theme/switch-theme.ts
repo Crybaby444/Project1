@@ -5,7 +5,10 @@ export type Point = { x: number; y: number };
 const REVEAL_MS = DURATION.slow;
 
 /** The circular reveal runs only when motion is welcome and the browser can do it. */
-export function shouldAnimateThemeChange(prefersReducedMotion: boolean, supportsViewTransition: boolean): boolean {
+export function shouldAnimateThemeChange(
+  prefersReducedMotion: boolean,
+  supportsViewTransition: boolean,
+): boolean {
   return !prefersReducedMotion && supportsViewTransition;
 }
 

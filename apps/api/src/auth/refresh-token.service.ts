@@ -41,7 +41,11 @@ export class RefreshTokenService {
 
   /** Starts a new session (or continues `familyId`). */
   async issue(userId: string, meta: SessionMeta, familyId?: string): Promise<IssuedRefreshToken> {
-    const { token, expiresAt, familyId: family } = await this.create(this.prisma, userId, meta, familyId ?? randomUUID());
+    const {
+      token,
+      expiresAt,
+      familyId: family,
+    } = await this.create(this.prisma, userId, meta, familyId ?? randomUUID());
     return { token, expiresAt, familyId: family };
   }
 

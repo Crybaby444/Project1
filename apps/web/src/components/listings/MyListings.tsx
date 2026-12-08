@@ -122,11 +122,7 @@ export function MyListings({
         <EmptyState
           title={t('emptyTitle')}
           body={t('emptyBody')}
-          action={
-            <Button href="/listings/new">
-              {t('lend')}
-            </Button>
-          }
+          action={<Button href="/listings/new">{t('lend')}</Button>}
         />
       ) : (
         <>

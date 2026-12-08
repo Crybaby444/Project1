@@ -14,13 +14,19 @@ const SITEMAPS = ['sitemap-pages.xml', 'sitemap-categories.xml', 'sitemap-listin
 type SitemapUrl = { loc: string; lastmod?: string; alternates?: Record<string, string> };
 
 const escape = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 
 const day = (iso: string) => iso.slice(0, 10);
 
 export function sitemapIndex(origin: string, lastmod?: string): string {
   const entries = SITEMAPS.map(
-    (name) => `<sitemap><loc>${escape(`${origin}/${name}`)}</loc>${lastmod ? `<lastmod>${day(lastmod)}</lastmod>` : ''}</sitemap>`,
+    (name) =>
+      `<sitemap><loc>${escape(`${origin}/${name}`)}</loc>${lastmod ? `<lastmod>${day(lastmod)}</lastmod>` : ''}</sitemap>`,
   ).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</sitemapindex>\n`;
 }
@@ -30,7 +36,9 @@ export function urlset(urls: SitemapUrl[]): string {
   const body = urls
     .map((url) => {
       const links = Object.entries(url.alternates ?? {})
-        .map(([hreflang, href]) => `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${escape(href)}"/>`)
+        .map(
+          ([hreflang, href]) => `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${escape(href)}"/>`,
+        )
         .join('');
       return `<url><loc>${escape(url.loc)}</loc>${url.lastmod ? `<lastmod>${day(url.lastmod)}</lastmod>` : ''}${links}</url>`;
     })
@@ -53,7 +61,14 @@ export function pageUrls(origin: string): SitemapUrl[] {
 export function categoryUrls(origin: string, categories: SitemapResponse['categories']): SitemapUrl[] {
   const index = LOCALES.map((locale) => ({ loc: `${origin}${localePath(locale, '/c')}` }));
   const indexed = categories.filter((category) => category.count >= CATEGORY_INDEX_MIN_ITEMS);
-  return [...index, ...indexed.flatMap((category) => LOCALES.map((locale) => ({ loc: `${origin}${localePath(locale, categoryPath(category.slugs[locale]))}` })))];
+  return [
+    ...index,
+    ...indexed.flatMap((category) =>
+      LOCALES.map((locale) => ({
+        loc: `${origin}${localePath(locale, categoryPath(category.slugs[locale]))}`,
+      })),
+    ),
+  ];
 }
 
 /** Every item in the catalog, once: at its address in its own language. */
@@ -68,6 +83,9 @@ export function listingUrls(origin: string, listings: SitemapResponse['listings'
 export function xmlResponse(xml: string, status = 200): Response {
   return new Response(xml, {
     status,
-    headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=3600' },
+    headers: {
+      'content-type': 'application/xml; charset=utf-8',
+      'cache-control': 'public, max-age=0, s-maxage=3600',
+    },
   });
 }

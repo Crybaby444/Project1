@@ -1,6 +1,15 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { AdminReportListSchema, AdminReportSchema, AdminReportsQuerySchema, CloseReportSchema, ReportRequestSchema, type AdminReport, type AdminReportList, type PublicUser } from '@yoyo/shared';
+import {
+  AdminReportListSchema,
+  AdminReportSchema,
+  AdminReportsQuerySchema,
+  CloseReportSchema,
+  ReportRequestSchema,
+  type AdminReport,
+  type AdminReportList,
+  type PublicUser,
+} from '@yoyo/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard';
@@ -48,7 +57,11 @@ export class AdminReportsController {
   ) {}
 
   @Get()
-  @ZodResponse({ status: 200, type: AdminReportListDto, description: 'Complaints by status; open ones oldest first' })
+  @ZodResponse({
+    status: 200,
+    type: AdminReportListDto,
+    description: 'Complaints by status; open ones oldest first',
+  })
   @ApiErrors(400, 401, 403)
   list(@Query() query: AdminReportsQueryDto): Promise<AdminReportList> {
     return this.reports.list(query.status, query.page);
@@ -56,11 +69,25 @@ export class AdminReportsController {
 
   @Post(':id/close')
   @HttpCode(200)
-  @ZodResponse({ status: 200, type: AdminReportResponseDto, description: 'Closes a complaint: acted on it, or nothing to do' })
+  @ZodResponse({
+    status: 200,
+    type: AdminReportResponseDto,
+    description: 'Closes a complaint: acted on it, or nothing to do',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
-  async close(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Body() body: CloseReportDto): Promise<{ report: AdminReport }> {
+  async close(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Body() body: CloseReportDto,
+  ): Promise<{ report: AdminReport }> {
     const report = await this.reports.close(admin.id, id, body);
-    await this.audit.record(admin, { action: 'REPORT_CLOSED', targetType: 'REPORT', targetId: id, summary: `${body.status}: ${report.subject.label}`, after: body });
+    await this.audit.record(admin, {
+      action: 'REPORT_CLOSED',
+      targetType: 'REPORT',
+      targetId: id,
+      summary: `${body.status}: ${report.subject.label}`,
+      after: body,
+    });
     return { report };
   }
 }

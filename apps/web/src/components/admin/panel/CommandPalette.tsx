@@ -154,7 +154,7 @@ export function CommandPalette() {
         aria-modal="true"
         aria-label={t('search.open')}
         onMouseDown={(e) => e.stopPropagation()}
-        className="border-ink/15 bg-surface text-ink animate-pop-in rounded-media flex w-full max-w-xl flex-col overflow-hidden border shadow-pop"
+        className="border-ink/15 bg-surface text-ink animate-pop-in rounded-media shadow-pop flex w-full max-w-xl flex-col overflow-hidden border"
       >
         <div className="border-ink/15 flex items-center gap-3 border-b px-4">
           <svg
@@ -213,10 +213,7 @@ export function CommandPalette() {
             return (
               <li key={hit.key} role="presentation">
                 {heading && (
-                  <p
-                    className="text-ink/60 px-3 pt-3 pb-1 type-caption"
-                    aria-hidden="true"
-                  >
+                  <p className="text-ink/60 type-caption px-3 pt-3 pb-1" aria-hidden="true">
                     {t(`search.${heading}`)}
                   </p>
                 )}
@@ -226,7 +223,7 @@ export function CommandPalette() {
                   aria-selected={isActive}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(hit)}
-                  className={`flex cursor-pointer items-baseline justify-between gap-4 rounded-tile px-3 py-2.5 ${isActive ? 'bg-ink text-canvas' : ''}`}
+                  className={`rounded-tile flex cursor-pointer items-baseline justify-between gap-4 px-3 py-2.5 ${isActive ? 'bg-ink text-canvas' : ''}`}
                 >
                   <span className="min-w-0 truncate font-semibold">{hit.label}</span>
                   <span

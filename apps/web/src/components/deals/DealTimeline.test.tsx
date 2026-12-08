@@ -8,7 +8,11 @@ const handover = () => document.querySelector('[data-step="handover"]')!;
 
 describe('DealTimeline', () => {
   it('names the handover day instead of "now" while it is days ahead', () => {
-    const booking = testBooking({ status: 'PAID', period: { start: '2099-03-10', end: '2099-03-12' }, actions: ['CANCEL'] });
+    const booking = testBooking({
+      status: 'PAID',
+      period: { start: '2099-03-10', end: '2099-03-12' },
+      actions: ['CANCEL'],
+    });
     renderWithIntl(<DealTimeline booking={booking} history={[]} onDeadline={() => {}} />, 'ru');
     expect(handover()).toHaveAttribute('data-state', 'current');
     expect(handover()).toHaveTextContent('10 мар.');
@@ -18,7 +22,11 @@ describe('DealTimeline', () => {
 
   it('says "now" on the meeting day', () => {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Riga' }).format(new Date());
-    const booking = testBooking({ status: 'PAID', period: { start: today, end: today }, actions: ['MARK_HANDED_OVER'] });
+    const booking = testBooking({
+      status: 'PAID',
+      period: { start: today, end: today },
+      actions: ['MARK_HANDED_OVER'],
+    });
     renderWithIntl(<DealTimeline booking={booking} history={[]} onDeadline={() => {}} />, 'ru');
     expect(handover()).toHaveTextContent('Сейчас');
     expect(screen.getByText('Встретьтесь, передайте вещь и подтвердите это здесь оба.')).toBeVisible();

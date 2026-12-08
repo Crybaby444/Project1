@@ -29,11 +29,22 @@ export async function startFakeStripe(): Promise<FakeStripe> {
   const calls: FakeStripe['calls'] = [];
   const answered = new Map<string, { status: number; json: unknown }>();
   let n = 0;
-  const intents = new Map<string, { id: string; status: string; amount: number; currency: string; payment_method: { id: string; card: { brand: string; last4: string } } }>();
+  const intents = new Map<
+    string,
+    {
+      id: string;
+      status: string;
+      amount: number;
+      currency: string;
+      payment_method: { id: string; card: { brand: string; last4: string } };
+    }
+  >();
   const server: Server = createServer((req, res) => {
     void (async () => {
-      const send = (status: number, json: unknown) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
-      if (req.headers.authorization !== `Bearer ${key}`) return send(401, { error: { type: 'invalid_request_error', message: 'Invalid API Key' } });
+      const send = (status: number, json: unknown) =>
+        res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
+      if (req.headers.authorization !== `Bearer ${key}`)
+        return send(401, { error: { type: 'invalid_request_error', message: 'Invalid API Key' } });
       const form = new URLSearchParams(await body(req));
       const idem = req.headers['idempotency-key'] as string | undefined;
       calls.push({ path: req.url ?? '', form, idempotencyKey: idem });
@@ -50,12 +61,36 @@ export async function startFakeStripe(): Promise<FakeStripe> {
         const card = { brand: 'visa', last4: '4242' };
         if (pm === 'pm_card_chargeDeclined') {
           status = 402;
-          json = { error: { type: 'card_error', code: 'card_declined', decline_code: 'generic_decline', message: 'Your card was declined.' } };
+          json = {
+            error: {
+              type: 'card_error',
+              code: 'card_declined',
+              decline_code: 'generic_decline',
+              message: 'Your card was declined.',
+            },
+          };
         } else if (pm === 'pm_card_authenticationRequired') {
-          intents.set(`pi_3Test${String(n).padStart(10, '0')}`, { id: `pi_3Test${String(n).padStart(10, '0')}`, status: 'requires_action', amount: Number(form.get('amount')), currency: form.get('currency') ?? 'eur', payment_method: { id: pm, card } });
-          json = { id: `pi_3Test${String(n).padStart(10, '0')}`, status: 'requires_action', client_secret: `pi_3Test${String(n).padStart(10, '0')}_secret`, payment_method: { id: pm, card } };
+          intents.set(`pi_3Test${String(n).padStart(10, '0')}`, {
+            id: `pi_3Test${String(n).padStart(10, '0')}`,
+            status: 'requires_action',
+            amount: Number(form.get('amount')),
+            currency: form.get('currency') ?? 'eur',
+            payment_method: { id: pm, card },
+          });
+          json = {
+            id: `pi_3Test${String(n).padStart(10, '0')}`,
+            status: 'requires_action',
+            client_secret: `pi_3Test${String(n).padStart(10, '0')}_secret`,
+            payment_method: { id: pm, card },
+          };
         } else {
-          json = { id: `pi_3Test${String(n).padStart(10, '0')}`, status: 'succeeded', amount: Number(form.get('amount')), currency: form.get('currency'), payment_method: { id: pm, card } };
+          json = {
+            id: `pi_3Test${String(n).padStart(10, '0')}`,
+            status: 'succeeded',
+            amount: Number(form.get('amount')),
+            currency: form.get('currency'),
+            payment_method: { id: pm, card },
+          };
         }
       } else if (req.method === 'GET' && req.url?.startsWith('/v1/payment_intents/')) {
         const id = decodeURIComponent(req.url.slice('/v1/payment_intents/'.length).split('?')[0]!);
@@ -67,15 +102,28 @@ export async function startFakeStripe(): Promise<FakeStripe> {
         }
       } else if (req.method === 'POST' && req.url === '/v1/refunds') {
         n += 1;
-        json = { id: `re_${n}`, status: 'succeeded', payment_intent: form.get('payment_intent'), amount: Number(form.get('amount')) };
+        json = {
+          id: `re_${n}`,
+          status: 'succeeded',
+          payment_intent: form.get('payment_intent'),
+          amount: Number(form.get('amount')),
+        };
       } else if (req.method === 'POST' && req.url === '/v1/transfers') {
         n += 1;
         json = { id: `tr_${n}`, destination: form.get('destination'), amount: Number(form.get('amount')) };
       } else if (req.method === 'POST' && req.url === '/v1/accounts') {
         n += 1;
-        json = { id: `acct_TEST${n}`, type: form.get('type'), country: form.get('country'), email: form.get('email') };
+        json = {
+          id: `acct_TEST${n}`,
+          type: form.get('type'),
+          country: form.get('country'),
+          email: form.get('email'),
+        };
       } else if (req.method === 'POST' && req.url === '/v1/account_links') {
-        json = { url: `https://connect.stripe.test/setup/${form.get('account')}`, return_url: form.get('return_url') };
+        json = {
+          url: `https://connect.stripe.test/setup/${form.get('account')}`,
+          return_url: form.get('return_url'),
+        };
       } else {
         status = 404;
         json = { error: { type: 'invalid_request_error', message: 'Unrecognized request URL' } };
@@ -90,5 +138,11 @@ export async function startFakeStripe(): Promise<FakeStripe> {
     const intent = intents.get(id);
     if (intent) intent.status = 'succeeded';
   };
-  return { url: `http://127.0.0.1:${port}`, key, calls, confirm, close: () => new Promise((resolve) => server.close(() => resolve())) };
+  return {
+    url: `http://127.0.0.1:${port}`,
+    key,
+    calls,
+    confirm,
+    close: () => new Promise((resolve) => server.close(() => resolve())),
+  };
 }

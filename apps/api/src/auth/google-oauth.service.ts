@@ -32,10 +32,16 @@ export interface OAuthAttempt {
 }
 
 const badState = () =>
-  new AppError('VALIDATION_FAILED', 400, 'This Google sign-in expired or was started elsewhere; start it again', {
-    state: 'Sign-in attempt not recognised',
-  });
-const googleRefused = (message = 'Google sign-in failed') => new AppError('AUTH_UNAUTHENTICATED', 401, message);
+  new AppError(
+    'VALIDATION_FAILED',
+    400,
+    'This Google sign-in expired or was started elsewhere; start it again',
+    {
+      state: 'Sign-in attempt not recognised',
+    },
+  );
+const googleRefused = (message = 'Google sign-in failed') =>
+  new AppError('AUTH_UNAUTHENTICATED', 401, message);
 
 const seconds = (date: Date) => Math.floor(date.getTime() / 1000);
 
@@ -55,7 +61,9 @@ export class GoogleOAuthService {
   ) {
     this.key = new TextEncoder().encode(env.JWT_SECRET);
     if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
-      new Logger('GoogleOAuth').warn('Google sign-in is off: set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET');
+      new Logger('GoogleOAuth').warn(
+        'Google sign-in is off: set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET',
+      );
     }
   }
 
@@ -112,7 +120,12 @@ export class GoogleOAuthService {
       throw badState();
     }
     const { verifier, nonce, returnTo } = payload;
-    if (payload['state'] !== state || typeof verifier !== 'string' || typeof nonce !== 'string' || typeof returnTo !== 'string') {
+    if (
+      payload['state'] !== state ||
+      typeof verifier !== 'string' ||
+      typeof nonce !== 'string' ||
+      typeof returnTo !== 'string'
+    ) {
       throw badState();
     }
     return { state, verifier, nonce, returnTo };
@@ -151,7 +164,8 @@ export class GoogleOAuthService {
     }
     if (claims['nonce'] !== attempt.nonce || typeof claims.sub !== 'string') throw googleRefused();
     const verified = claims['email_verified'];
-    if (verified !== true && verified !== 'true') throw googleRefused('Google has not verified this email address');
+    if (verified !== true && verified !== 'true')
+      throw googleRefused('Google has not verified this email address');
     const email = EmailSchema.safeParse(claims['email']);
     if (!email.success) throw googleRefused();
     const name = typeof claims['name'] === 'string' ? claims['name'] : null;

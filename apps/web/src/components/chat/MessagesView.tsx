@@ -4,7 +4,15 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import type { ChatMessage, ConversationSummary, ConversationThread } from '@yoyo/shared';
 import { MESSAGE_TEXT } from '@yoyo/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type KeyboardEvent,
+  type RefObject,
+} from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Link } from '@/i18n/navigation';
@@ -213,10 +221,10 @@ function Thumb({ url }: { url: string | null }) {
       alt=""
       width={48}
       height={48}
-      className="bg-mist size-12 shrink-0 rounded-tile object-cover"
+      className="bg-mist rounded-tile size-12 shrink-0 object-cover"
     />
   ) : (
-    <span aria-hidden="true" className="bg-mist border-ink/10 size-12 shrink-0 rounded-tile border" />
+    <span aria-hidden="true" className="bg-mist border-ink/10 rounded-tile size-12 shrink-0 border" />
   );
 }
 
@@ -294,7 +302,10 @@ function ThreadBody({ data, inDeal }: { data: ConversationThread; inDeal: boolea
           {data.listing && (
             <span className="text-ink/65 block truncate text-sm">
               {data.role === 'RENTER' ? t('withOwner') : t('withRenter')} ·{' '}
-              <Link href={`/listings/${data.listing.id}`} className="underline decoration-1 underline-offset-2">
+              <Link
+                href={`/listings/${data.listing.id}`}
+                className="underline decoration-1 underline-offset-2"
+              >
                 {data.listing.title}
               </Link>
             </span>
@@ -335,7 +346,7 @@ function ThreadBody({ data, inDeal }: { data: ConversationThread; inDeal: boolea
                   </span>
                 ) : (
                   <span
-                    className={`max-w-[min(80%,34rem)] rounded-float px-4 py-2.5 break-words whitespace-pre-wrap ${
+                    className={`rounded-float max-w-[min(80%,34rem)] px-4 py-2.5 break-words whitespace-pre-wrap ${
                       m.mine
                         ? 'bg-ink text-canvas self-end rounded-br-[6px]'
                         : 'border-ink/15 bg-surface self-start rounded-bl-[6px] border'
@@ -372,7 +383,9 @@ function Composer({ id, aboutItem }: { id: string; aboutItem: boolean }) {
   const [draft, setDraft] = useState(() => {
     if (typeof window === 'undefined') return '';
     const about = new URLSearchParams(window.location.search).get('about');
-    return about && /^[\w-]{1,64}$/.test(about) ? `${t('aboutItemStart', { link: `${window.location.origin}/listings/${about}` })}\n` : '';
+    return about && /^[\w-]{1,64}$/.test(about)
+      ? `${t('aboutItemStart', { link: `${window.location.origin}/listings/${about}` })}\n`
+      : '';
   });
   const ready = draft.trim().length > 0 && !send.isPending;
 
@@ -404,7 +417,7 @@ function Composer({ id, aboutItem }: { id: string; aboutItem: boolean }) {
           rows={1}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
-          className="border-ink bg-surface text-ink placeholder:text-ink/60 field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-float border px-4 py-2.5 text-base"
+          className="border-ink bg-surface text-ink placeholder:text-ink/60 rounded-float field-sizing-content max-h-40 min-h-11 flex-1 resize-none border px-4 py-2.5 text-base"
         />
         <Button type="submit" disabled={!ready} aria-busy={send.isPending}>
           {send.isPending ? t('sending') : t('send')}

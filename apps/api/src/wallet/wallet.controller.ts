@@ -48,15 +48,26 @@ export class WalletController {
   }
 
   @Get('transactions')
-  @ZodResponse({ status: 200, type: WalletTransactionsResponseDto, description: 'Wallet movements, newest first, 20 a page' })
+  @ZodResponse({
+    status: 200,
+    type: WalletTransactionsResponseDto,
+    description: 'Wallet movements, newest first, 20 a page',
+  })
   @ApiErrors(400, 401, 403)
-  history(@CurrentUser() user: PublicUser, @Query() query: WalletTransactionsQueryDto): Promise<WalletTransactionsResponse> {
+  history(
+    @CurrentUser() user: PublicUser,
+    @Query() query: WalletTransactionsQueryDto,
+  ): Promise<WalletTransactionsResponse> {
     return this.wallet.history(user.id, query.page, query.kind);
   }
 
   @Post('top-ups')
   @Idempotent({ required: true })
-  @ZodResponse({ status: 201, type: TopUpResponseDto, description: 'The card was charged and the wallet topped up' })
+  @ZodResponse({
+    status: 201,
+    type: TopUpResponseDto,
+    description: 'The card was charged and the wallet topped up',
+  })
   @ApiErrors(400, 401, 402, 403, 409, 429)
   topUp(@CurrentUser() user: PublicUser, @Body() body: TopUpRequestDto): Promise<TopUpResponse> {
     this.limiter.hit(RATE_LIMITS.walletMove(user.id, 'top-up'));
@@ -74,10 +85,19 @@ export class WalletController {
 
   @Post('payouts')
   @Idempotent({ required: true })
-  @ZodResponse({ status: 201, type: PayoutResponseDto, description: 'Taken from the wallet and sent to the card (status DONE, or PENDING while the provider is slow)' })
+  @ZodResponse({
+    status: 201,
+    type: PayoutResponseDto,
+    description:
+      'Taken from the wallet and sent to the card (status DONE, or PENDING while the provider is slow)',
+  })
   @ApiErrors(400, 401, 403, 409, 429)
   payout(@CurrentUser() user: PublicUser, @Body() body: PayoutRequestDto): Promise<PayoutResponse> {
     this.limiter.hit(RATE_LIMITS.walletMove(user.id, 'payout'));
-    return this.wallet.payout(user.id, body.amountCents, body.iban !== undefined ? { iban: body.iban, holder: body.holder! } : { cardToken: body.cardToken! });
+    return this.wallet.payout(
+      user.id,
+      body.amountCents,
+      body.iban !== undefined ? { iban: body.iban, holder: body.holder! } : { cardToken: body.cardToken! },
+    );
   }
 }

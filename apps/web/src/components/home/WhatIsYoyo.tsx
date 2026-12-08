@@ -10,12 +10,15 @@ export async function WhatIsYoyo() {
   const words = t('statement').split(/\s+/);
   return (
     <section data-home="what" id="what" className="bg-canvas text-ink relative">
-      <div data-pin className="flex min-h-svh flex-col items-center justify-center gap-[5vh] px-4 py-[14vh] text-center sm:px-8">
+      <div
+        data-pin
+        className="flex min-h-svh flex-col items-center justify-center gap-[5vh] px-4 py-[14vh] text-center sm:px-8"
+      >
         <p className="text-ink/65 m-0 flex items-center gap-2.5 text-sm font-semibold">
           <span aria-hidden="true" className="size-2 rounded-full bg-current" />
           {t('label')}
         </p>
-        <h2 className="font-display m-0 mx-auto max-w-[14em] text-display-m leading-[0.95] font-black uppercase sm:text-display-xl">
+        <h2 className="font-display text-display-m sm:text-display-xl m-0 mx-auto max-w-[14em] leading-[0.95] font-black uppercase">
           {words.map((w, i) => (
             <span key={i}>
               <span data-word className="inline-block">

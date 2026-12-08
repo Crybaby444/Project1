@@ -3,7 +3,15 @@ import { ServerErrorListSchema, type ServerErrorList } from '@yoyo/shared';
 import { createZodDto as errorsDto } from 'nestjs-zod';
 import { ErrorLogService } from '../common/error-log.service';
 import { ApiTags } from '@nestjs/swagger';
-import { ADMIN_EXPORTS, AdminSystemSchema, type AdminExport, type AdminSystem, type PublicUser, AdminDemoSchema, type AdminDemo } from '@yoyo/shared';
+import {
+  ADMIN_EXPORTS,
+  AdminSystemSchema,
+  type AdminExport,
+  type AdminSystem,
+  type PublicUser,
+  AdminDemoSchema,
+  type AdminDemo,
+} from '@yoyo/shared';
 import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { AuditService } from '../audit/audit.service';
@@ -25,11 +33,13 @@ const STARTED = Date.now();
 
 /** One CSV cell: quoted when needed, and never read as a formula by a spreadsheet (CSV injection). */
 export function csvCell(value: unknown): string {
-  let text = value === null || value === undefined ? '' : value instanceof Date ? value.toISOString() : String(value);
+  let text =
+    value === null || value === undefined ? '' : value instanceof Date ? value.toISOString() : String(value);
   if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
-const csv = (head: string[], rows: unknown[][]) => [head.join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\n') + '\n';
+const csv = (head: string[], rows: unknown[][]) =>
+  [head.join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\n') + '\n';
 
 /** Admin → System: health, limits and CSV exports of people, items, deals and the ledger. */
 class ServerErrorListDto extends errorsDto(ServerErrorListSchema) {}
@@ -74,7 +84,11 @@ export class AdminSystemController {
   @ApiErrors(401, 403, 503)
   async addDemo(@CurrentUser() admin: PublicUser): Promise<AdminDemo> {
     const added = await this.demo.add();
-    await this.audit.record(admin, { action: 'SETTINGS_CHANGED', targetType: 'SETTINGS', summary: `example listings added: ${added}` });
+    await this.audit.record(admin, {
+      action: 'SETTINGS_CHANGED',
+      targetType: 'SETTINGS',
+      summary: `example listings added: ${added}`,
+    });
     return { ...(await this.demo.status()), added };
   }
 
@@ -85,12 +99,20 @@ export class AdminSystemController {
   @ApiErrors(401, 403)
   async removeDemo(@CurrentUser() admin: PublicUser): Promise<AdminDemo> {
     const removed = await this.demo.remove();
-    await this.audit.record(admin, { action: 'SETTINGS_CHANGED', targetType: 'SETTINGS', summary: `example listings removed: ${removed}` });
+    await this.audit.record(admin, {
+      action: 'SETTINGS_CHANGED',
+      targetType: 'SETTINGS',
+      summary: `example listings removed: ${removed}`,
+    });
     return { count: 0, total: (await this.demo.status()).total, removed };
   }
 
   @Get('system')
-  @ZodResponse({ status: 200, type: AdminSystemDto, description: 'Is everything running, and how close to the limits' })
+  @ZodResponse({
+    status: 200,
+    type: AdminSystemDto,
+    description: 'Is everything running, and how close to the limits',
+  })
   @ApiErrors(401, 403)
   async system(): Promise<AdminSystem> {
     const started = Date.now();
@@ -103,7 +125,9 @@ export class AdminSystemController {
     const latencyMs = Date.now() - started;
     const now = this.clock.now();
     const [overdueTimers, users, listings, bookings, messages, reviews] = await Promise.all([
-      this.prisma.booking.count({ where: { timerKind: { not: null }, timerDueAt: { lt: new Date(now.getTime() - 15 * 60_000) } } }),
+      this.prisma.booking.count({
+        where: { timerKind: { not: null }, timerDueAt: { lt: new Date(now.getTime() - 15 * 60_000) } },
+      }),
       this.prisma.user.count({ where: { deletedAt: null } }),
       this.prisma.listing.count({ where: { status: { not: 'ARCHIVED' } } }),
       this.prisma.booking.count(),
@@ -126,7 +150,8 @@ export class AdminSystemController {
   @ApiErrors(401, 403, 404)
   async export(@Param('file') file: string, @Res({ passthrough: true }) res: Response): Promise<string> {
     const kind = file.replace(/\.csv$/, '') as AdminExport;
-    if (!file.endsWith('.csv') || !(ADMIN_EXPORTS as readonly string[]).includes(kind)) throw new AppError('NOT_FOUND', 404, 'No such export');
+    if (!file.endsWith('.csv') || !(ADMIN_EXPORTS as readonly string[]).includes(kind))
+      throw new AppError('NOT_FOUND', 404, 'No such export');
     const day = this.clock.now().toISOString().slice(0, 10);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="yoyo-${kind}-${day}.csv"`);
@@ -141,26 +166,88 @@ export class AdminSystemController {
         const rows = await p.user.findMany({ orderBy: { createdAt: 'asc' } });
         return csv(
           ['id', 'name', 'email', 'role', 'status', 'email_verified', 'created_at'],
-          rows.map((u) => [u.id, u.name, u.email, u.role, u.deletedAt ? 'deleted' : u.blockedAt ? 'blocked' : 'active', u.emailVerifiedAt ? 'yes' : 'no', u.createdAt]),
+          rows.map((u) => [
+            u.id,
+            u.name,
+            u.email,
+            u.role,
+            u.deletedAt ? 'deleted' : u.blockedAt ? 'blocked' : 'active',
+            u.emailVerifiedAt ? 'yes' : 'no',
+            u.createdAt,
+          ]),
         );
       }
       case 'listings': {
-        const rows = await p.listing.findMany({ orderBy: { createdAt: 'asc' }, include: { owner: { select: { email: true } } } });
+        const rows = await p.listing.findMany({
+          orderBy: { createdAt: 'asc' },
+          include: { owner: { select: { email: true } } },
+        });
         return csv(
-          ['id', 'title', 'status', 'owner_email', 'daily_eur', 'deposit_eur', 'city', 'district', 'created_at', 'published_at'],
-          rows.map((l) => [l.id, l.title, l.status, l.owner.email, l.dailyCents === null ? '' : (l.dailyCents / 100).toFixed(2), (l.depositCents / 100).toFixed(2), l.city, l.district, l.createdAt, l.publishedAt]),
+          [
+            'id',
+            'title',
+            'status',
+            'owner_email',
+            'daily_eur',
+            'deposit_eur',
+            'city',
+            'district',
+            'created_at',
+            'published_at',
+          ],
+          rows.map((l) => [
+            l.id,
+            l.title,
+            l.status,
+            l.owner.email,
+            l.dailyCents === null ? '' : (l.dailyCents / 100).toFixed(2),
+            (l.depositCents / 100).toFixed(2),
+            l.city,
+            l.district,
+            l.createdAt,
+            l.publishedAt,
+          ]),
         );
       }
       case 'deals': {
         const rows = await p.booking.findMany({
           orderBy: { createdAt: 'asc' },
-          include: { listing: { select: { title: true } }, renter: { select: { email: true } }, owner: { select: { email: true } } },
+          include: {
+            listing: { select: { title: true } },
+            renter: { select: { email: true } },
+            owner: { select: { email: true } },
+          },
         });
         return csv(
-          ['id', 'item', 'status', 'renter_email', 'owner_email', 'start', 'end', 'rent_eur', 'fee_eur', 'deposit_eur', 'total_eur', 'created_at', 'completed_at'],
+          [
+            'id',
+            'item',
+            'status',
+            'renter_email',
+            'owner_email',
+            'start',
+            'end',
+            'rent_eur',
+            'fee_eur',
+            'deposit_eur',
+            'total_eur',
+            'created_at',
+            'completed_at',
+          ],
           rows.map((b) => [
-            b.id, b.listing.title, b.status, b.renter.email, b.owner.email, b.start.toISOString().slice(0, 10), b.end.toISOString().slice(0, 10),
-            (b.rentCents / 100).toFixed(2), (b.serviceFeeCents / 100).toFixed(2), (b.depositCents / 100).toFixed(2), (b.totalCents / 100).toFixed(2), b.createdAt, b.completedAt,
+            b.id,
+            b.listing.title,
+            b.status,
+            b.renter.email,
+            b.owner.email,
+            b.start.toISOString().slice(0, 10),
+            b.end.toISOString().slice(0, 10),
+            (b.rentCents / 100).toFixed(2),
+            (b.serviceFeeCents / 100).toFixed(2),
+            (b.depositCents / 100).toFixed(2),
+            (b.totalCents / 100).toFixed(2),
+            b.createdAt,
+            b.completedAt,
           ]),
         );
       }
@@ -168,7 +255,14 @@ export class AdminSystemController {
         const rows = await p.ledgerEntry.findMany({ orderBy: { id: 'asc' }, include: { operation: true } });
         return csv(
           ['operation', 'kind', 'deal', 'account', 'amount_eur', 'at'],
-          rows.map((e) => [e.operationId, e.operation.kind, e.operation.bookingId, e.account, (e.amount / 100).toFixed(2), e.operation.createdAt]),
+          rows.map((e) => [
+            e.operationId,
+            e.operation.kind,
+            e.operation.bookingId,
+            e.account,
+            (e.amount / 100).toFixed(2),
+            e.operation.createdAt,
+          ]),
         );
       }
     }

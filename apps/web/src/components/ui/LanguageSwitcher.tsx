@@ -87,14 +87,31 @@ function Here({ children }: { children(href: string): ReactNode }) {
  * opens a menu of the three languages, each written in its own language (WAI-ARIA menu button with
  * menuitemradio items). It keeps the current page and its query.
  */
-export function LanguageSwitcher({ className = '', grouped = false }: { className?: string; /** Inside the header's group of preferences: no outline of its own from lg. */ grouped?: boolean }) {
+export function LanguageSwitcher({
+  className = '',
+  grouped = false,
+}: {
+  className?: string;
+  /** Inside the header's group of preferences: no outline of its own from lg. */ grouped?: boolean;
+}) {
   return <Here>{(href) => <LanguageMenu href={href} className={className} grouped={grouped} />}</Here>;
 }
 
 function LanguageMenu({ href, className, grouped }: { href: string; className: string; grouped: boolean }) {
   const t = useTranslations('language');
   const current = useLocale();
-  const { open, shown, placement, rootRef, buttonRef, menuRef, openMenu, closeMenu, onButtonKeyDown, onMenuKeyDown } = useMenuButton();
+  const {
+    open,
+    shown,
+    placement,
+    rootRef,
+    buttonRef,
+    menuRef,
+    openMenu,
+    closeMenu,
+    onButtonKeyDown,
+    onMenuKeyDown,
+  } = useMenuButton();
   const menuId = useId();
   const switchTo = useSwitchTo(href);
 

@@ -29,7 +29,12 @@ describe('sign in with Google', () => {
     await google.close();
   });
 
-  const anna: GoogleIdentity = { sub: 'google-anna', email: 'Anna@Gmail.com', email_verified: true, name: 'Anna Bērziņa' };
+  const anna: GoogleIdentity = {
+    sub: 'google-anna',
+    email: 'Anna@Gmail.com',
+    email_verified: true,
+    name: 'Anna Bērziņa',
+  };
 
   /** The whole browser round trip: our /auth/google → Google's consent screen → our callback. */
   async function signIn(identity: GoogleIdentity, returnTo = '/', agent = request.agent(t.server)) {
@@ -61,7 +66,9 @@ describe('sign in with Google', () => {
       state: expect.stringMatching(/^[A-Za-z0-9_-]{22,}$/),
       code_challenge: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/),
     });
-    expect(target.searchParams.get('scope')!.split(' ')).toEqual(expect.arrayContaining(['openid', 'email', 'profile']));
+    expect(target.searchParams.get('scope')!.split(' ')).toEqual(
+      expect.arrayContaining(['openid', 'email', 'profile']),
+    );
     const cookie = cookieLine(res.headers['set-cookie'], 'yoyo_oauth');
     expect(cookie).toMatch(/Max-Age=600;/);
     expect(cookie).toMatch(/Path=\/api\/v1\/auth\/google;/);
@@ -78,7 +85,10 @@ describe('sign in with Google', () => {
     const user = await t.prisma.user.findUniqueOrThrow({ where: { email: 'anna@gmail.com' } });
     expect(user).toMatchObject({ name: 'Anna Bērziņa', locale: 'lv', passwordHash: null });
     expect(user.emailVerifiedAt).not.toBeNull();
-    expect((await agent.get('/api/v1/me')).body.user).toMatchObject({ email: 'anna@gmail.com', hasPassword: false });
+    expect((await agent.get('/api/v1/me')).body.user).toMatchObject({
+      email: 'anna@gmail.com',
+      hasPassword: false,
+    });
   });
 
   it('signs the same Google account into the same user next time', async () => {
@@ -97,7 +107,9 @@ describe('sign in with Google', () => {
     expect(callback.status).toBe(302);
     expect(await t.prisma.user.count()).toBe(1);
     expect((await t.prisma.oAuthAccount.findFirstOrThrow()).userId).toBe(user.id);
-    expect((await request(t.server).post('/api/v1/auth/login').send({ email: 'anna@gmail.com', password })).status).toBe(200);
+    expect(
+      (await request(t.server).post('/api/v1/auth/login').send({ email: 'anna@gmail.com', password })).status,
+    ).toBe(200);
   });
 
   it('takes over an unconfirmed account with that email: its password and sessions no longer work', async () => {
@@ -109,7 +121,9 @@ describe('sign in with Google', () => {
 
     const linked = await t.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(linked.emailVerifiedAt).not.toBeNull();
-    expect((await request(t.server).post('/api/v1/auth/login').send({ email: 'anna@gmail.com', password })).status).toBe(401);
+    expect(
+      (await request(t.server).post('/api/v1/auth/login').send({ email: 'anna@gmail.com', password })).status,
+    ).toBe(401);
     expect((await squatter.post('/api/v1/auth/refresh')).status).toBe(401);
   });
 
@@ -140,7 +154,11 @@ describe('sign in with Google', () => {
     const agent = request.agent(t.server);
     const start = await agent.get('/api/v1/auth/google?returnTo=/ru').expect(302);
     const state = new URL(start.headers['location'] as string).searchParams.get('state');
-    expectLoginWithError(await agent.get(`/api/v1/auth/google/callback?state=${state}`), 'OAUTH_FAILED', '/ru/login');
+    expectLoginWithError(
+      await agent.get(`/api/v1/auth/google/callback?state=${state}`),
+      'OAUTH_FAILED',
+      '/ru/login',
+    );
   });
 
   it('answers OAUTH_STATE_INVALID on the sign-in page when the state does not match or the state cookie is missing or stale', async () => {
@@ -153,7 +171,10 @@ describe('sign in with Google', () => {
     const forged = new URLSearchParams(back.search);
     forged.set('state', 'forged-state');
     expectLoginWithError(await agent.get(`${back.pathname}?${forged}`), 'OAUTH_STATE_INVALID');
-    expectLoginWithError(await request(t.server).get(`${back.pathname}${back.search}`), 'OAUTH_STATE_INVALID'); // no cookie
+    expectLoginWithError(
+      await request(t.server).get(`${back.pathname}${back.search}`),
+      'OAUTH_STATE_INVALID',
+    ); // no cookie
 
     const late = request.agent(t.server);
     const lateStart = await late.get('/api/v1/auth/google');

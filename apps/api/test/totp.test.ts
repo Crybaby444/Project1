@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { base32Decode, base32Encode, newTotpSecret, openTotpSecret, sealTotpSecret, totpAt, totpUri, verifyTotp } from '../src/auth/totp';
+import {
+  base32Decode,
+  base32Encode,
+  newTotpSecret,
+  openTotpSecret,
+  sealTotpSecret,
+  totpAt,
+  totpUri,
+  verifyTotp,
+} from '../src/auth/totp';
 
 // RFC 6238 appendix B: the ASCII key "12345678901234567890", SHA-1, last six of the eight digits.
 const RFC_KEY = base32Encode(Buffer.from('12345678901234567890'));
@@ -29,7 +38,9 @@ describe('totp', () => {
   });
 
   it('builds the otpauth link authenticator apps read', () => {
-    expect(totpUri('ABC', 'ada@yoyo.rent')).toBe('otpauth://totp/Yoyo:ada%40yoyo.rent?secret=ABC&issuer=Yoyo&algorithm=SHA1&digits=6&period=30');
+    expect(totpUri('ABC', 'ada@yoyo.rent')).toBe(
+      'otpauth://totp/Yoyo:ada%40yoyo.rent?secret=ABC&issuer=Yoyo&algorithm=SHA1&digits=6&period=30',
+    );
   });
 });
 

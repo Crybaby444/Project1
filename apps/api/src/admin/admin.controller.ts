@@ -48,7 +48,11 @@ export class AdminController {
   ) {}
 
   @Get('users')
-  @ZodResponse({ status: 200, type: AdminUsersResponseDto, description: `Users, newest first, ${ADMIN_USERS_PAGE_SIZE} a page` })
+  @ZodResponse({
+    status: 200,
+    type: AdminUsersResponseDto,
+    description: `Users, newest first, ${ADMIN_USERS_PAGE_SIZE} a page`,
+  })
   @ApiErrors(400, 401, 403)
   async users(@Query() query: AdminUsersQueryDto): Promise<AdminUsersResponse> {
     const search = query.search || undefined;
@@ -79,19 +83,33 @@ export class AdminController {
    */
   @Post('users/:id/block')
   @HttpCode(200)
-  @ZodResponse({ status: 200, type: AdminUserResponseDto, description: 'The account is blocked and signed out everywhere' })
+  @ZodResponse({
+    status: 200,
+    type: AdminUserResponseDto,
+    description: 'The account is blocked and signed out everywhere',
+  })
   @ApiErrors(401, 403, 404, 409)
   async block(@CurrentUser() admin: PublicUser, @Param('id') id: string): Promise<AdminUserResponse> {
     const user = await this.target(id);
     if (user.id === admin.id || user.role === 'ADMIN') {
-      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Administrators cannot be blocked', undefined, { why: 'ADMIN' });
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Administrators cannot be blocked', undefined, {
+        why: 'ADMIN',
+      });
     }
     const now = this.clock.now();
     const [updated] = await this.prisma.$transaction([
       this.prisma.user.update({ where: { id }, data: { blockedAt: user.blockedAt ?? now } }),
-      this.prisma.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: now } }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: now },
+      }),
     ]);
-    await this.audit.record(admin, { action: 'USER_BLOCKED', targetType: 'USER', targetId: id, summary: user.email });
+    await this.audit.record(admin, {
+      action: 'USER_BLOCKED',
+      targetType: 'USER',
+      targetId: id,
+      summary: user.email,
+    });
     return { user: toAdminUser(updated) };
   }
 
@@ -102,7 +120,12 @@ export class AdminController {
   async unblock(@CurrentUser() admin: PublicUser, @Param('id') id: string): Promise<AdminUserResponse> {
     const user = await this.target(id);
     const updated = await this.prisma.user.update({ where: { id }, data: { blockedAt: null } });
-    await this.audit.record(admin, { action: 'USER_UNBLOCKED', targetType: 'USER', targetId: id, summary: user.email });
+    await this.audit.record(admin, {
+      action: 'USER_UNBLOCKED',
+      targetType: 'USER',
+      targetId: id,
+      summary: user.email,
+    });
     return { user: toAdminUser(updated) };
   }
 

@@ -16,7 +16,15 @@ type Source = { kind: 'user'; id: string } | { kind: 'listing'; id: string };
  * Public reviews of a person or an item, a page at a time ("More reviews"), headed by the average.
  * With none, `empty` (or nothing).
  */
-export function ReviewsFeed({ source, heading, empty = null }: { source: Source; heading?: ReactNode; empty?: ReactNode }) {
+export function ReviewsFeed({
+  source,
+  heading,
+  empty = null,
+}: {
+  source: Source;
+  heading?: ReactNode;
+  empty?: ReactNode;
+}) {
   const t = useTranslations('reviews');
   const locale = useLocale();
   const client = useApiClient();
@@ -25,13 +33,22 @@ export function ReviewsFeed({ source, heading, empty = null }: { source: Source;
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       source.kind === 'user'
-        ? unwrap(client.GET('/api/v1/users/{id}/reviews', { params: { path: { id: source.id }, query: { page: pageParam } } }))
-        : unwrap(client.GET('/api/v1/catalog/listings/{id}/reviews', { params: { path: { id: source.id }, query: { page: pageParam } } })),
+        ? unwrap(
+            client.GET('/api/v1/users/{id}/reviews', {
+              params: { path: { id: source.id }, query: { page: pageParam } },
+            }),
+          )
+        : unwrap(
+            client.GET('/api/v1/catalog/listings/{id}/reviews', {
+              params: { path: { id: source.id }, query: { page: pageParam } },
+            }),
+          ),
     getNextPageParam: (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
   });
 
   // Under an item the reviews are extra: if they fail, the page goes on without them.
-  if (query.isError) return source.kind === 'listing' ? null : <p className="m-0 text-sm">{t('loadFailed')}</p>;
+  if (query.isError)
+    return source.kind === 'listing' ? null : <p className="m-0 text-sm">{t('loadFailed')}</p>;
   if (!query.data) return null;
   const first = query.data.pages[0]!;
   if (first.total === 0) return <>{empty}</>;
@@ -54,7 +71,12 @@ export function ReviewsFeed({ source, heading, empty = null }: { source: Source;
       </div>
       <ReviewList reviews={reviews} showItem={source.kind === 'listing'} />
       {query.hasNextPage && (
-        <Button variant="ghost" onClick={() => void query.fetchNextPage()} loading={query.isFetchingNextPage} className="self-start">
+        <Button
+          variant="ghost"
+          onClick={() => void query.fetchNextPage()}
+          loading={query.isFetchingNextPage}
+          className="self-start"
+        >
           {t('more')}
         </Button>
       )}

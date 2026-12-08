@@ -15,7 +15,12 @@ const REVEAL_MS = 620;
 const SPAN = 0.4;
 
 /** A staggered grid over the screen; each dot starts later the farther it is from `origin`. */
-export function dotGrid(width: number, height: number, origin: { x: number; y: number }, random: () => number = Math.random): Dot[] {
+export function dotGrid(
+  width: number,
+  height: number,
+  origin: { x: number; y: number },
+  random: () => number = Math.random,
+): Dot[] {
   const sp = width < 640 ? 26 : 34;
   const rows = Math.ceil(height / (sp * 0.866)) + 2;
   const cols = Math.ceil(width / sp) + 2;
@@ -30,7 +35,11 @@ export function dotGrid(width: number, height: number, origin: { x: number; y: n
     for (let i = 0; i < cols; i++) {
       const x = i * sp + ((j % 2) * sp) / 2;
       const y = j * sp * 0.866;
-      dots.push({ x, y, delay: (Math.hypot(x - origin.x, y - origin.y) / maxD) * (1 - SPAN) * 0.92 + random() * 0.06 });
+      dots.push({
+        x,
+        y,
+        delay: (Math.hypot(x - origin.x, y - origin.y) / maxD) * (1 - SPAN) * 0.92 + random() * 0.06,
+      });
     }
   return dots;
 }
@@ -64,11 +73,24 @@ export function shouldFlood(c: {
   /** Owner, 2026-11-16: only between big parts (home, catalog, profile, deals…), not inside one. */
   sameSection?: boolean;
 }): boolean {
-  return c.plainClick && c.sameOrigin && !c.samePage && !c.sameSection && !c.language && !c.optOut && !c.reducedMotion && !c.automated;
+  return (
+    c.plainClick &&
+    c.sameOrigin &&
+    !c.samePage &&
+    !c.sameSection &&
+    !c.language &&
+    !c.optOut &&
+    !c.reducedMotion &&
+    !c.automated
+  );
 }
 
 /** One flood on a canvas above the page: `cover` from a point, then `reveal`; `remove` drops the canvas. */
-export function createFlood(): { cover(origin: { x: number; y: number }): Promise<void>; reveal(): Promise<void>; remove(): void } {
+export function createFlood(): {
+  cover(origin: { x: number; y: number }): Promise<void>;
+  reveal(): Promise<void>;
+  remove(): void;
+} {
   const c = document.createElement('canvas');
   c.setAttribute('aria-hidden', 'true');
   c.dataset.dotFlood = '';

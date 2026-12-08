@@ -40,8 +40,14 @@ describe('RangeCalendar', () => {
     screen.getByRole('button', { name: /^Tuesday, 1 December 2026/ }).focus();
     await user.keyboard('{ArrowRight}{Enter}{ArrowRight}{ArrowRight}{Enter}');
     expect(onChange).toHaveBeenLastCalledWith({ start: '2026-12-02', end: '2026-12-04' });
-    expect(screen.getByRole('button', { name: /2 December 2026, first day/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: /4 December 2026, last day/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /2 December 2026, first day/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: /4 December 2026, last day/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   it('a period across a taken day starts over; an earlier day becomes the start', async () => {
@@ -58,7 +64,9 @@ describe('RangeCalendar', () => {
   it('Page Down moves to the next month, past days cannot be picked', async () => {
     const user = userEvent.setup();
     renderWithIntl(<Picker onChange={vi.fn()} />);
-    expect(screen.getByRole('button', { name: /^Monday, 30 November 2026|^Tuesday, 1 December 2026/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /^Monday, 30 November 2026|^Tuesday, 1 December 2026/ }),
+    ).toBeInTheDocument();
     screen.getByRole('button', { name: /^Tuesday, 1 December 2026/ }).focus();
     await user.keyboard('{PageDown}');
     expect(screen.getByRole('button', { name: /^Friday, 1 January 2027/ })).toHaveFocus();

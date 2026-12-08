@@ -54,7 +54,9 @@ export async function overflows(page: Page): Promise<Overflow[]> {
       return false;
     };
     // Display text: the face itself, or one of the heading roles of DESIGN.md "Type" that set it.
-    for (const el of document.querySelectorAll<HTMLElement>('h1, .font-display, .type-hero, .type-title, .type-section, .type-block')) {
+    for (const el of document.querySelectorAll<HTMLElement>(
+      'h1, .font-display, .type-hero, .type-title, .type-section, .type-block',
+    )) {
       if (visuallyHidden(el)) continue;
       // Inline display text (the wordmark inside the hero h1) is measured through its block.
       if (getComputedStyle(el).display === 'inline') continue;

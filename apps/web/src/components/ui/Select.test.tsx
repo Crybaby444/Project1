@@ -15,7 +15,16 @@ function Harness({ onChange = () => {} }: { onChange?: (v: string) => void }) {
   return (
     <>
       <label htmlFor="lang">Language</label>
-      <Select id="lang" name="locale" value={value} options={OPTIONS} onChange={(v) => { setValue(v); onChange(v); }} />
+      <Select
+        id="lang"
+        name="locale"
+        value={value}
+        options={OPTIONS}
+        onChange={(v) => {
+          setValue(v);
+          onChange(v);
+        }}
+      />
     </>
   );
 }

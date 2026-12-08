@@ -47,10 +47,16 @@ describe('GET /bookings/:id/contract.pdf', () => {
     const forRenter = await pdf(renter, booking.id);
     expect(forRenter.status).toBe(200);
     expect(forRenter.headers['content-type']).toBe('application/pdf');
-    expect(forRenter.headers['content-disposition']).toBe(`attachment; filename="yoyo-contract-${booking.id}.pdf"`);
+    expect(forRenter.headers['content-disposition']).toBe(
+      `attachment; filename="yoyo-contract-${booking.id}.pdf"`,
+    );
     expect((await PDFDocument.load(binary(forRenter))).getTitle()).toBe(`Договор аренды ${booking.id}`);
-    expect((await PDFDocument.load(binary(await pdf(owner, booking.id)))).getTitle()).toBe(`Nomas līgums ${booking.id}`);
-    expect((await PDFDocument.load(binary(await pdf(owner, booking.id, 'en')))).getTitle()).toBe(`Rental agreement ${booking.id}`);
+    expect((await PDFDocument.load(binary(await pdf(owner, booking.id)))).getTitle()).toBe(
+      `Nomas līgums ${booking.id}`,
+    );
+    expect((await PDFDocument.load(binary(await pdf(owner, booking.id, 'en')))).getTitle()).toBe(
+      `Rental agreement ${booking.id}`,
+    );
     await pdf(owner, booking.id, 'de').expect(400);
   });
 
@@ -62,7 +68,9 @@ describe('GET /bookings/:id/contract.pdf', () => {
     await t.prisma.listing.update({ where: { id: listing.id }, data: { title: 'Something else entirely' } });
     const doc = await PDFDocument.load(binary(await pdf(renter, booking.id)));
     expect(doc.getSubject()).toBe('Bosch cordless drill');
-    expect((await t.prisma.contract.findUniqueOrThrow({ where: { bookingId: booking.id } })).termsHash).toBe(before.termsHash);
+    expect((await t.prisma.contract.findUniqueOrThrow({ where: { bookingId: booking.id } })).termsHash).toBe(
+      before.termsHash,
+    );
   });
 
   it('does not exist before the owner accepts, nor for anyone else', async () => {

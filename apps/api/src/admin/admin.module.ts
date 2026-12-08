@@ -21,8 +21,25 @@ import { MailModule } from '../mail/mail.module';
 import { AdminPeopleService } from './admin-people.service';
 
 @Module({
-  imports: [AuthModule, BookingsModule, NotificationsModule, ReviewsModule, MailModule, MeModule, StorageModule],
-  controllers: [AdminController, AdminAuditController, AdminPeopleController, AdminSearchController, AdminSystemController, AdminCategoriesController, AdminStaffController, AdminUsersCrudController],
+  imports: [
+    AuthModule,
+    BookingsModule,
+    NotificationsModule,
+    ReviewsModule,
+    MailModule,
+    MeModule,
+    StorageModule,
+  ],
+  controllers: [
+    AdminController,
+    AdminAuditController,
+    AdminPeopleController,
+    AdminSearchController,
+    AdminSystemController,
+    AdminCategoriesController,
+    AdminStaffController,
+    AdminUsersCrudController,
+  ],
   providers: [AdminBootstrap, RolesGuard, AdminSettingsService, AdminPeopleService, DemoListingsService],
 })
 export class AdminModule {}

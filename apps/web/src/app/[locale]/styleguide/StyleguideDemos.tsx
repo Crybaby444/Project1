@@ -12,7 +12,10 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { StatusIcon } from '@/components/ui/StatusIcon';
 import { Sticker, type StickerKind } from '@/components/ui/Sticker';
 
-const CATEGORIES: { key: 'electronics' | 'tools' | 'camping' | 'photo' | 'sports' | 'vehicles'; color: StickerColor }[] = [
+const CATEGORIES: {
+  key: 'electronics' | 'tools' | 'camping' | 'photo' | 'sports' | 'vehicles';
+  color: StickerColor;
+}[] = [
   { key: 'electronics', color: 'blue' },
   { key: 'tools', color: 'mint' },
   { key: 'camping', color: 'lavender' },
@@ -26,7 +29,7 @@ const STICKERS: StickerKind[] = ['coin', 'check', 'bolt', 'star', 'yoyo'];
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-5">
-      <h2 className="border-b border-ink pb-2 text-3xl leading-tight font-bold">{title}</h2>
+      <h2 className="border-ink border-b pb-2 text-3xl leading-tight font-bold">{title}</h2>
       {children}
     </section>
   );
@@ -34,7 +37,14 @@ export function Section({ title, children }: { title: string; children: ReactNod
 
 function HeartIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+    >
       <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
     </svg>
   );
@@ -108,14 +118,14 @@ export function StyleguideDemos() {
             <input
               type="email"
               autoComplete="email"
-              className="min-h-10 rounded-pill border border-ink bg-surface px-4 text-base"
+              className="rounded-pill border-ink bg-surface min-h-10 border px-4 text-base"
             />
           </Field>
           <Field label={t('fieldPrice')} error={t('fieldPriceError')}>
             <input
               inputMode="decimal"
               defaultValue="0"
-              className="min-h-10 rounded-pill border border-ink bg-surface px-4 text-base"
+              className="rounded-pill border-ink bg-surface min-h-10 border px-4 text-base"
             />
           </Field>
         </div>

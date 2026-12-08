@@ -38,7 +38,8 @@ export class RateLimiter {
     let retryAfterMs = 0;
     const live = rules.map((rule) => {
       const stamps = (this.tracks.get(rule.key)?.stamps ?? []).filter((stamp) => stamp > now - rule.windowMs);
-      if (stamps.length >= rule.limit) retryAfterMs = Math.max(retryAfterMs, stamps[0]! + rule.windowMs - now);
+      if (stamps.length >= rule.limit)
+        retryAfterMs = Math.max(retryAfterMs, stamps[0]! + rule.windowMs - now);
       return { rule, stamps };
     });
     if (retryAfterMs > 0) throw new RateLimitedError(Math.ceil(retryAfterMs / 1000));

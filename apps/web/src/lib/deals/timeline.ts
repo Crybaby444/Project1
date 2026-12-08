@@ -6,16 +6,7 @@ import type { BookingHistoryItem, BookingStatus, BookingView } from '@yoyo/share
  * @yoyo/domain, this only reads where the deal is.
  */
 type StepKey =
-  | 'request'
-  | 'answer'
-  | 'sign'
-  | 'pay'
-  | 'handover'
-  | 'return'
-  | 'inspect'
-  | 'damage'
-  | 'dispute'
-  | 'end';
+  'request' | 'answer' | 'sign' | 'pay' | 'handover' | 'return' | 'inspect' | 'damage' | 'dispute' | 'end';
 
 /**
  * - `done`: behind the deal; `current`: the deal is here now (its deadline, if any, counts down);
@@ -46,7 +37,9 @@ const later = (a: string | null, b: string | null) => (a && b ? (a > b ? a : b) 
 
 /** The status a closed deal ended from: the journal's last move into it, or a guess from the deal itself. */
 function endedFrom(booking: BookingView, history: BookingHistoryItem[]): BookingStatus {
-  const move = history.findLast((item) => item.toStatus === booking.status && item.fromStatus !== booking.status);
+  const move = history.findLast(
+    (item) => item.toStatus === booking.status && item.fromStatus !== booking.status,
+  );
   if (move?.fromStatus) return move.fromStatus;
   if (booking.status === 'DECLINED') return 'REQUESTED';
   if (booking.dispute) return 'DISPUTED';
@@ -84,7 +77,8 @@ function disputeAfter(reason: NonNullable<BookingView['dispute']>['reason']): St
 export function dealTimeline(booking: BookingView, history: BookingHistoryItem[] = []): TimelineStep[] {
   // The path this deal takes: the main steps, plus damage and dispute where they happened.
   const keys: StepKey[] = [...MAIN];
-  if (booking.damage || booking.status === 'DAMAGE_CLAIMED') keys.splice(keys.indexOf('inspect') + 1, 0, 'damage');
+  if (booking.damage || booking.status === 'DAMAGE_CLAIMED')
+    keys.splice(keys.indexOf('inspect') + 1, 0, 'damage');
   if (booking.dispute) {
     const after = disputeAfter(booking.dispute.reason);
     if (!keys.includes(after)) keys.splice(keys.indexOf('inspect') + 1, 0, after);
@@ -94,7 +88,9 @@ export function dealTimeline(booking: BookingView, history: BookingHistoryItem[]
 
   const closed = ['COMPLETED', 'DECLINED', 'EXPIRED', 'CANCELLED'].includes(booking.status);
   const failed = closed && booking.status !== 'COMPLETED';
-  const here: StepKey = failed ? stepOf(endedFrom(booking, history), booking) : stepOf(booking.status, booking);
+  const here: StepKey = failed
+    ? stepOf(endedFrom(booking, history), booking)
+    : stepOf(booking.status, booking);
   const hereIndex = keys.indexOf(here);
 
   const doneAt: Record<StepKey, string | null> = {
@@ -110,7 +106,8 @@ export function dealTimeline(booking: BookingView, history: BookingHistoryItem[]
     end: booking.completedAt ?? booking.cancellation?.at ?? enteredAt(history, booking.status),
   };
   // A dispute resolved by confirming the handover sends the deal back to ACTIVE: the handover is behind it.
-  if (booking.dispute?.reason === 'NOT_HANDED_OVER' && booking.dispute.resolution) doneAt.handover = booking.dispute.resolution.at;
+  if (booking.dispute?.reason === 'NOT_HANDED_OVER' && booking.dispute.resolution)
+    doneAt.handover = booking.dispute.resolution.at;
 
   return keys.map((key, index): TimelineStep => {
     if (key === 'end') {
@@ -122,7 +119,8 @@ export function dealTimeline(booking: BookingView, history: BookingHistoryItem[]
     if (index < hereIndex) return { key, state: 'done', at: doneAt[key] };
     if (index === hereIndex) {
       // A deal that ended in a dispute's ruling (REFUND_ALL) has the dispute behind it.
-      if (failed && key === 'dispute' && booking.dispute?.resolution) return { key, state: 'done', at: doneAt.dispute };
+      if (failed && key === 'dispute' && booking.dispute?.resolution)
+        return { key, state: 'done', at: doneAt.dispute };
       return failed ? { key, state: 'stopped', at: doneAt.end } : { key, state: 'current', at: null };
     }
     return { key, state: failed ? 'skipped' : 'upcoming', at: null };

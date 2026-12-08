@@ -76,9 +76,11 @@ export class FakeCardProvider implements PaymentProvider {
     const thisMonth = now.getUTCFullYear() * 12 + now.getUTCMonth();
     if (card.expYear * 12 + (card.expMonth - 1) < thisMonth) fields['expYear'] = 'This card has expired';
     if (brand !== null && card.cvc.length !== (brand === 'amex' ? 4 : 3)) {
-      fields['cvc'] = brand === 'amex' ? 'Four digits on the front of the card' : 'Three digits on the back of the card';
+      fields['cvc'] =
+        brand === 'amex' ? 'Four digits on the front of the card' : 'Three digits on the back of the card';
     }
-    if (Object.keys(fields).length > 0 || brand === null) throw new AppError('VALIDATION_FAILED', 400, 'Check the card details', fields);
+    if (Object.keys(fields).length > 0 || brand === null)
+      throw new AppError('VALIDATION_FAILED', 400, 'Check the card details', fields);
 
     const payload: TokenPayload = {
       b: brand,
@@ -90,16 +92,33 @@ export class FakeCardProvider implements PaymentProvider {
       n: randomBytes(6).toString('base64url'),
     };
     const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-    return { token: `tok_${body}.${this.sign(body)}`, brand, last4: payload.l, expMonth: card.expMonth, expYear: card.expYear };
+    return {
+      token: `tok_${body}.${this.sign(body)}`,
+      brand,
+      last4: payload.l,
+      expMonth: card.expMonth,
+      expYear: card.expYear,
+    };
   }
 
   /** The test wallets: Apple Pay hands over a Visa, Google Pay a Mastercard (Stripe's test cards). */
   tokenizeWallet(kind: WalletPayKind): CardToken {
     const year = this.clock.now().getUTCFullYear() + 3;
-    return this.tokenize({ number: kind === 'apple_pay' ? '4242424242424242' : '5555555555554444', expMonth: 12, expYear: year, cvc: '123', holder: kind === 'apple_pay' ? 'Apple Pay' : 'Google Pay' });
+    return this.tokenize({
+      number: kind === 'apple_pay' ? '4242424242424242' : '5555555555554444',
+      expMonth: 12,
+      expYear: year,
+      cvc: '123',
+      holder: kind === 'apple_pay' ? 'Apple Pay' : 'Google Pay',
+    });
   }
 
-  async charge(input: { token: string; amountCents: number; idempotencyKey: string; description: string }): Promise<ChargeResult> {
+  async charge(input: {
+    token: string;
+    amountCents: number;
+    idempotencyKey: string;
+    description: string;
+  }): Promise<ChargeResult> {
     return this.once(`charge:${input.idempotencyKey}`, () => {
       const card = this.read(input.token, true);
       if (card === null) return { status: 'DECLINED', declineCode: 'invalid_token' };
@@ -108,15 +127,24 @@ export class FakeCardProvider implements PaymentProvider {
     });
   }
 
-  async refund(input: { paymentRef: string; amountCents: number; idempotencyKey: string }): Promise<{ ref: string }> {
+  async refund(input: {
+    paymentRef: string;
+    amountCents: number;
+    idempotencyKey: string;
+  }): Promise<{ ref: string }> {
     return this.once(`refund:${input.idempotencyKey}`, () => ({ ref: newRef('re') }));
   }
 
-  async payout(input: { token: string; amountCents: number; idempotencyKey: string }): Promise<{ ref: string }> {
+  async payout(input: {
+    token: string;
+    amountCents: number;
+    idempotencyKey: string;
+  }): Promise<{ ref: string }> {
     return this.once(`payout:${input.idempotencyKey}`, () => {
       // A bank account: a SEPA transfer to a valid euro-area IBAN.
       if (input.token.startsWith('iban:')) {
-        if (!IbanSchema.safeParse(input.token.slice(5).split('|')[0]).success) throw new Error('payout to an invalid IBAN');
+        if (!IbanSchema.safeParse(input.token.slice(5).split('|')[0]).success)
+          throw new Error('payout to an invalid IBAN');
         return { ref: newRef('po') };
       }
       // A saved destination keeps working after the 15 minutes a token has to pay.

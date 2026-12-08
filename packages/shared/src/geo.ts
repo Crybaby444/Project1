@@ -29,7 +29,10 @@ export const GeoPlaceSchema = z.object({
 
 export type GeoPlace = z.infer<typeof GeoPlaceSchema>;
 
-export const GeoSearchResponseSchema = z.object({ results: z.array(GeoPlaceSchema), attribution: z.string() });
+export const GeoSearchResponseSchema = z.object({
+  results: z.array(GeoPlaceSchema),
+  attribution: z.string(),
+});
 
 export type GeoSearchResponse = z.infer<typeof GeoSearchResponseSchema>;
 

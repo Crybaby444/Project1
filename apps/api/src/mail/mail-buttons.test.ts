@@ -317,6 +317,6 @@ describe('every email call-to-action is a bulletproof button', () => {
     const { t } = textsFor('ru');
     const source = await render(createElement(PhoneCode, { t, lang: 'ru', name: 'Анна', code: '123456' }));
     expect(source).toMatch(/<meta[^>]+name="color-scheme"[^>]+content="light dark"/);
-    expect(darkRules(source)['.yoyo-text']?.['color']).toBe('#f4f1e6')   // v16 dark ink: cream;
+    expect(darkRules(source)['.yoyo-text']?.['color']).toBe('#f4f1e6'); // v16 dark ink: cream;
   });
 });

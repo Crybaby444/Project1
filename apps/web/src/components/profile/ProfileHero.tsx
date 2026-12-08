@@ -10,9 +10,22 @@ import { sinceLabel } from '@/lib/month-label';
 
 function Mark({ children, strong = false }: { children: React.ReactNode; strong?: boolean }) {
   return (
-    <li className={`rounded-pill inline-flex min-h-8 items-center gap-1.5 border px-3 text-sm font-semibold ${strong ? 'border-accent bg-accent-soft' : 'border-ink/15'}`}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-3.5 ${strong ? 'text-accent' : 'text-ink/60'}`}>
-        <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    <li
+      className={`rounded-pill inline-flex min-h-8 items-center gap-1.5 border px-3 text-sm font-semibold ${strong ? 'border-accent bg-accent-soft' : 'border-ink/15'}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className={`size-3.5 ${strong ? 'text-accent' : 'text-ink/60'}`}
+      >
+        <path
+          d="M5 12.5l4.5 4.5L19 7.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
       {children}
     </li>
@@ -33,30 +46,43 @@ export async function ProfileHero({ user }: { user: PublicProfile['user'] }) {
   const since = sinceLabel(user.memberSince, locale);
   const answers = answerSpeed(user.responseMinutes);
   const marks = [
-    user.identityVerified && <Mark key="identity" strong>{t('identityVerified')}</Mark>,
+    user.identityVerified && (
+      <Mark key="identity" strong>
+        {t('identityVerified')}
+      </Mark>
+    ),
     user.emailVerified && <Mark key="email">{t('emailVerified')}</Mark>,
     user.phoneVerified && <Mark key="phone">{t('phoneVerified')}</Mark>,
     answers && <Mark key="answers">{t(`answers.${answers}`)}</Mark>,
   ].filter(Boolean);
   return (
-    <Sheet aria-labelledby="profile-name" className="@container relative flex flex-col items-center gap-5 px-5 py-8 text-center sm:px-6" data-profile-hero="">
+    <Sheet
+      aria-labelledby="profile-name"
+      className="@container relative flex flex-col items-center gap-5 px-5 py-8 text-center sm:px-6"
+      data-profile-hero=""
+    >
       {/* Sharing the profile is a corner of its card, so the actions under it stay one row. */}
       <div className="absolute top-3 right-3">
         <ShareButton title={user.name} withoutQuery />
       </div>
-      <span aria-hidden="true" className="font-display bg-accent text-accent-fg grid size-24 shrink-0 place-items-center rounded-full text-4xl font-black">
+      <span
+        aria-hidden="true"
+        className="font-display bg-accent text-accent-fg grid size-24 shrink-0 place-items-center rounded-full text-4xl font-black"
+      >
         {initials(user.name)}
       </span>
-      <div className="flex w-full flex-col items-center gap-2"> 
+      <div className="flex w-full flex-col items-center gap-2">
         <h1
           id="profile-name"
           lang={locale}
           style={displayFit(user.name, { min: '1.75rem', max: 'var(--text-display-l)' })}
-          className="font-display text-display-fit w-full leading-[0.9] font-black uppercase [overflow-wrap:anywhere]"
+          className="font-display text-display-fit w-full leading-[0.9] font-black [overflow-wrap:anywhere] uppercase"
         >
           {user.name}
         </h1>
-        <p className="text-ink/70 text-base">{user.city ? `${user.city} · ${tp('memberSince', { since })}` : tp('memberSince', { since })}</p>
+        <p className="text-ink/70 text-base">
+          {user.city ? `${user.city} · ${tp('memberSince', { since })}` : tp('memberSince', { since })}
+        </p>
       </div>
       {marks.length > 0 && <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0">{marks}</ul>}
       <ProfileAbout userId={user.id} about={user.about} />

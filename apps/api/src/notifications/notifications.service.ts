@@ -1,5 +1,12 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { EMAIL_TOPICS, type EmailPreferences, type EmailTopic, type Notification, type NotificationKind, type NotificationList } from '@yoyo/shared';
+import {
+  EMAIL_TOPICS,
+  type EmailPreferences,
+  type EmailTopic,
+  type Notification,
+  type NotificationKind,
+  type NotificationList,
+} from '@yoyo/shared';
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
 import type { Notification as Row } from '../generated/prisma/client';
@@ -57,13 +64,19 @@ export class NotificationsService {
         })),
       });
     } catch (error) {
-      this.logger.error(`notification ${n.kind}/${n.event} failed: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.error(
+        `notification ${n.kind}/${n.event} failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 
   async list(userId: string): Promise<NotificationList> {
     const [rows, unread] = await Promise.all([
-      this.prisma.notification.findMany({ where: { userId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: LIST_LIMIT }),
+      this.prisma.notification.findMany({
+        where: { userId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: LIST_LIMIT,
+      }),
       this.unread(userId),
     ]);
     return { unread, items: rows.map(toView) };
@@ -74,17 +87,30 @@ export class NotificationsService {
   }
 
   async read(userId: string, id: string): Promise<void> {
-    const done = await this.prisma.notification.updateMany({ where: { id, userId }, data: { readAt: this.clock.now() } });
+    const done = await this.prisma.notification.updateMany({
+      where: { id, userId },
+      data: { readAt: this.clock.now() },
+    });
     if (done.count === 0) throw new AppError('NOT_FOUND', 404, 'Notification not found');
   }
 
   async readAll(userId: string): Promise<void> {
-    await this.prisma.notification.updateMany({ where: { userId, readAt: null }, data: { readAt: this.clock.now() } });
+    await this.prisma.notification.updateMany({
+      where: { userId, readAt: null },
+      data: { readAt: this.clock.now() },
+    });
   }
 
   async preferences(userId: string): Promise<EmailPreferences> {
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { emailOff: true } });
-    return { off: user.emailOff.filter((topic): topic is EmailTopic => (EMAIL_TOPICS as readonly string[]).includes(topic)) };
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { emailOff: true },
+    });
+    return {
+      off: user.emailOff.filter((topic): topic is EmailTopic =>
+        (EMAIL_TOPICS as readonly string[]).includes(topic),
+      ),
+    };
   }
 
   async setPreferences(userId: string, prefs: EmailPreferences): Promise<EmailPreferences> {
@@ -95,4 +121,5 @@ export class NotificationsService {
 }
 
 /** Whether a person still wants email on `topic`. */
-export const wantsEmail = (user: { emailOff: readonly string[] }, topic: EmailTopic): boolean => !user.emailOff.includes(topic);
+export const wantsEmail = (user: { emailOff: readonly string[] }, topic: EmailTopic): boolean =>
+  !user.emailOff.includes(topic);

@@ -42,15 +42,22 @@ export class FollowsService {
 
   /** Only people with a public profile can be followed: not yourself, not blocked or deleted, not staff. */
   async follow(followerId: string, followeeId: string): Promise<void> {
-    if (followerId === followeeId) throw new AppError('ACTION_NOT_ALLOWED', 409, 'You cannot follow yourself', undefined, { why: 'SELF' });
+    if (followerId === followeeId)
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'You cannot follow yourself', undefined, { why: 'SELF' });
     const target = await this.prisma.user.findUnique({ where: { id: followeeId } });
-    if (!target || target.blockedAt !== null || target.deletedAt !== null || target.role === 'ADMIN') throw new AppError('NOT_FOUND', 404, 'User not found');
+    if (!target || target.blockedAt !== null || target.deletedAt !== null || target.role === 'ADMIN')
+      throw new AppError('NOT_FOUND', 404, 'User not found');
     await this.prisma.follow.upsert({
       where: { followerId_followeeId: { followerId, followeeId } },
       create: { followerId, followeeId, createdAt: this.clock.now() },
       update: {},
     });
-    this.activity.record('FOLLOWED', followerId, { type: 'USER', id: followeeId }, target.username ? `@${target.username}` : target.name);
+    this.activity.record(
+      'FOLLOWED',
+      followerId,
+      { type: 'USER', id: followeeId },
+      target.username ? `@${target.username}` : target.name,
+    );
   }
 
   async unfollow(followerId: string, followeeId: string): Promise<void> {
@@ -58,21 +65,31 @@ export class FollowsService {
   }
 
   async followingIds(userId: string): Promise<string[]> {
-    return (await this.prisma.follow.findMany({ where: { followerId: userId }, select: { followeeId: true } })).map((f) => f.followeeId);
+    return (
+      await this.prisma.follow.findMany({ where: { followerId: userId }, select: { followeeId: true } })
+    ).map((f) => f.followeeId);
   }
 
   async counts(userId: string): Promise<{ followers: number; following: number }> {
     const [followers, following] = await Promise.all([
-      this.prisma.follow.count({ where: { followeeId: userId, follower: { deletedAt: null, blockedAt: null } } }),
-      this.prisma.follow.count({ where: { followerId: userId, followee: { deletedAt: null, blockedAt: null } } }),
+      this.prisma.follow.count({
+        where: { followeeId: userId, follower: { deletedAt: null, blockedAt: null } },
+      }),
+      this.prisma.follow.count({
+        where: { followerId: userId, followee: { deletedAt: null, blockedAt: null } },
+      }),
     ]);
     return { followers, following };
   }
 
   /** A person whose profile is public (not blocked, deleted or staff), or 404. */
   private async publicPerson(id: string): Promise<void> {
-    const target = await this.prisma.user.findUnique({ where: { id }, select: { blockedAt: true, deletedAt: true, role: true } });
-    if (!target || target.blockedAt !== null || target.deletedAt !== null || target.role === 'ADMIN') throw new AppError('NOT_FOUND', 404, 'User not found');
+    const target = await this.prisma.user.findUnique({
+      where: { id },
+      select: { blockedAt: true, deletedAt: true, role: true },
+    });
+    if (!target || target.blockedAt !== null || target.deletedAt !== null || target.role === 'ADMIN')
+      throw new AppError('NOT_FOUND', 404, 'User not found');
   }
 
   /** Who follows `userId` (public), newest first, as cards. */
@@ -118,7 +135,13 @@ export class FollowsService {
       this.prisma.listing.count({ where }),
     ]);
     const ratings = await this.reviews.ratingsOfListings(rows.map((l) => l.id));
-    return { items: rows.map((l) => ({ ...serializeCatalogItem(l, this.urlFor, ratings.get(l.id)), owner: l.owner })), total };
+    return {
+      items: rows.map((l) => ({
+        ...serializeCatalogItem(l, this.urlFor, ratings.get(l.id)),
+        owner: l.owner,
+      })),
+      total,
+    };
   }
 
   /** People by username (`@olga…`, exact and prefix first) or by name (accents ignored); only public profiles. */
@@ -138,7 +161,10 @@ export class FollowsService {
   /** A listing was just published: its owner's followers hear of it. Never fails the caller. */
   async listingPublished(listingId: string): Promise<void> {
     try {
-      const listing = await this.prisma.listing.findUnique({ where: { id: listingId }, select: { ownerId: true, title: true } });
+      const listing = await this.prisma.listing.findUnique({
+        where: { id: listingId },
+        select: { ownerId: true, title: true },
+      });
       if (!listing) return;
       const followers = await this.prisma.follow.findMany({
         where: { followeeId: listing.ownerId, follower: { deletedAt: null, blockedAt: null } },
@@ -149,16 +175,29 @@ export class FollowsService {
         { kind: 'FOLLOW', event: 'NEW_LISTING', listingId, title: listing.title ?? '' },
       );
     } catch (error) {
-      this.logger.error(`follower notice for ${listingId} failed: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.error(
+        `follower notice for ${listingId} failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 
   private async cards(ids: string[]): Promise<PersonCard[]> {
     if (ids.length === 0) return [];
     const [users, listings, followers, ratings] = await Promise.all([
-      this.prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, username: true, city: true } }),
-      this.prisma.listing.groupBy({ by: ['ownerId'], where: { ...CATALOG_VISIBLE_WHERE, ownerId: { in: ids } }, _count: { _all: true } }),
-      this.prisma.follow.groupBy({ by: ['followeeId'], where: { followeeId: { in: ids } }, _count: { _all: true } }),
+      this.prisma.user.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, name: true, username: true, city: true },
+      }),
+      this.prisma.listing.groupBy({
+        by: ['ownerId'],
+        where: { ...CATALOG_VISIBLE_WHERE, ownerId: { in: ids } },
+        _count: { _all: true },
+      }),
+      this.prisma.follow.groupBy({
+        by: ['followeeId'],
+        where: { followeeId: { in: ids } },
+        _count: { _all: true },
+      }),
       this.reviews.ratingsOfUsers(ids),
     ]);
     const byId = new Map(users.map((u) => [u.id, u]));
@@ -168,7 +207,18 @@ export class FollowsService {
       const u = byId.get(id);
       if (!u) return [];
       const r = ratings.get(id);
-      return [{ id, name: publicName(u), username: u.username, city: u.city, listingCount: listingCount.get(id) ?? 0, followers: followerCount.get(id) ?? 0, rating: r?.rating ?? null, reviewCount: r?.reviewCount ?? 0 }];
+      return [
+        {
+          id,
+          name: publicName(u),
+          username: u.username,
+          city: u.city,
+          listingCount: listingCount.get(id) ?? 0,
+          followers: followerCount.get(id) ?? 0,
+          rating: r?.rating ?? null,
+          reviewCount: r?.reviewCount ?? 0,
+        },
+      ];
     });
   }
 }

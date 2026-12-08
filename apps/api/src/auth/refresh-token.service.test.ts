@@ -99,7 +99,10 @@ describe('RefreshTokenService', () => {
   it('never forks a session into two live tokens when one token is rotated twice at once', async () => {
     const first = await refresh.issue(user.id, {});
 
-    const results = await Promise.allSettled([refresh.rotate(first.token, {}), refresh.rotate(first.token, {})]);
+    const results = await Promise.allSettled([
+      refresh.rotate(first.token, {}),
+      refresh.rotate(first.token, {}),
+    ]);
 
     expect(results.filter((r) => r.status === 'fulfilled').length).toBeLessThanOrEqual(1);
     expect(await prisma.refreshToken.count({ where: { revokedAt: null } })).toBeLessThanOrEqual(1);

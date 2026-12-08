@@ -31,7 +31,14 @@ export function ItemFacts({ listing, attributes }: { listing: PublicListing; att
   const rows = attributes.flatMap((def) => {
     const value = listing.attributes[def.key];
     if (value === undefined || value === '') return [];
-    return [{ key: def.key, label: def.labels[locale as Locale], text: attributeText(def, value, format), free: def.type === 'TEXT' }];
+    return [
+      {
+        key: def.key,
+        label: def.labels[locale as Locale],
+        text: attributeText(def, value, format),
+        free: def.type === 'TEXT',
+      },
+    ];
   });
   const place = [listing.city, listing.district].filter(Boolean).join(', ');
   const tc = useTranslations('item.cancellation');
@@ -52,8 +59,11 @@ export function ItemFacts({ listing, attributes }: { listing: PublicListing; att
               </div>
             )}
             {rows.map((row) => (
-              <div key={row.key} className="grid gap-1 py-3.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
-                <dt className="text-ink/75 font-bold hyphens-auto [overflow-wrap:anywhere]">{row.label}</dt>
+              <div
+                key={row.key}
+                className="grid gap-1 py-3.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4"
+              >
+                <dt className="text-ink/75 font-bold [overflow-wrap:anywhere] hyphens-auto">{row.label}</dt>
                 <dd className="[overflow-wrap:anywhere]" lang={row.free ? listing.contentLocale : undefined}>
                   {row.text}
                 </dd>
@@ -85,7 +95,11 @@ export function ItemFacts({ listing, attributes }: { listing: PublicListing; att
         </section>
       )}
 
-      <section aria-labelledby="item-cancellation" className="flex flex-col gap-2" data-cancellation={listing.cancellationPolicy}>
+      <section
+        aria-labelledby="item-cancellation"
+        className="flex flex-col gap-2"
+        data-cancellation={listing.cancellationPolicy}
+      >
         <h2 id="item-cancellation" className="type-block">
           {tc('title')}
         </h2>
@@ -101,7 +115,12 @@ export function ItemFacts({ listing, attributes }: { listing: PublicListing; att
           </h2>
           <p className="flex items-center gap-2 text-lg">
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0">
-              <path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" strokeWidth="1.75" />
+              <path
+                d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+              />
               <circle cx="12" cy="10" r="2.25" fill="none" stroke="currentColor" strokeWidth="1.75" />
             </svg>
             <span className="[overflow-wrap:anywhere]">{place}</span>

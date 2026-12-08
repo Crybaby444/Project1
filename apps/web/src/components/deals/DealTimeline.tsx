@@ -33,7 +33,15 @@ function Mark({ state }: { state: StepState }) {
       className={`relative z-10 grid size-8 shrink-0 place-items-center rounded-full border ${DOT[state]}`}
     >
       {path ? (
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          className="size-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d={path} />
         </svg>
       ) : (
@@ -62,9 +70,12 @@ export function DealTimeline({
   const now = useNow({ updateInterval: 60_000 });
   // Paid with the first day still ahead: the handover is "the day", not "now" (the page's own heading says
   // the deal waits for the handover day; the step agrees and names it).
-  const handoverAhead = booking.status === 'PAID' && todayIn(booking.timeZone, now) < addDays(booking.period.start, -1);
+  const handoverAhead =
+    booking.status === 'PAID' && todayIn(booking.timeZone, now) < addDays(booking.period.start, -1);
   const firstDay = plainDates(
-    new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${booking.period.start}T00:00:00Z`)),
+    new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+      new Date(`${booking.period.start}T00:00:00Z`),
+    ),
   );
   const steps = dealTimeline(booking, history);
 
@@ -78,7 +89,9 @@ export function DealTimeline({
           const last = index === steps.length - 1;
           const behind = step.state === 'done';
           const title =
-            step.key === 'end' && step.state !== 'upcoming' ? t(`ended.${booking.status as 'COMPLETED'}`) : t(`step.${step.key}`);
+            step.key === 'end' && step.state !== 'upcoming'
+              ? t(`ended.${booking.status as 'COMPLETED'}`)
+              : t(`step.${step.key}`);
           return (
             <li
               key={step.key}
@@ -88,19 +101,30 @@ export function DealTimeline({
               className="relative flex gap-4 pb-5 last:pb-0"
             >
               {!last && (
-                <span aria-hidden="true" className="bg-ink/15 absolute top-8 bottom-0 left-[15px] w-0.5 overflow-hidden">
+                <span
+                  aria-hidden="true"
+                  className="bg-ink/15 absolute top-8 bottom-0 left-[15px] w-0.5 overflow-hidden"
+                >
                   <span
                     className={`bg-accent ease-yoyo block h-full w-full origin-top transition-transform duration-450 ${behind ? 'scale-y-100' : 'scale-y-0'}`}
                   />
                 </span>
               )}
               <Mark state={step.state} />
-              <div className={`flex min-w-0 flex-1 flex-col gap-1 pt-1 ${step.state === 'skipped' ? 'opacity-60' : ''}`}>
+              <div
+                className={`flex min-w-0 flex-1 flex-col gap-1 pt-1 ${step.state === 'skipped' ? 'opacity-60' : ''}`}
+              >
                 <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                  <span className={`font-bold [overflow-wrap:anywhere] ${step.state === 'skipped' ? 'line-through' : ''}`}>{title}</span>
+                  <span
+                    className={`font-bold [overflow-wrap:anywhere] ${step.state === 'skipped' ? 'line-through' : ''}`}
+                  >
+                    {title}
+                  </span>
                   <span className="type-caption">
                     <span className="sr-only">, </span>
-                    {step.key === 'handover' && step.state === 'current' && handoverAhead ? firstDay : t(`state.${step.state}`)}
+                    {step.key === 'handover' && step.state === 'current' && handoverAhead
+                      ? firstDay
+                      : t(`state.${step.state}`)}
                   </span>
                   {step.at && (step.state === 'done' || step.state === 'stopped') && (
                     <time dateTime={step.at} className="text-sm">
@@ -111,7 +135,9 @@ export function DealTimeline({
                 {step.state === 'current' && step.key !== 'request' && step.key !== 'end' && (
                   <div className="animate-step-in flex flex-col gap-1">
                     <p className="text-sm">
-                      {step.key === 'handover' && handoverAhead ? t('hint.handoverAhead', { day: firstDay }) : t(`hint.${step.key}`)}
+                      {step.key === 'handover' && handoverAhead
+                        ? t('hint.handoverAhead', { day: firstDay })
+                        : t(`hint.${step.key}`)}
                     </p>
                     <Countdown booking={booking} onExpire={onDeadline} />
                   </div>

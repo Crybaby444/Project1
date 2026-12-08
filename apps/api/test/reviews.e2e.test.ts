@@ -42,7 +42,13 @@ describe('reviews (plan 10)', () => {
   it('opens once the deal is completed, for both sides, until the window closes', async () => {
     const id = await returnedDeal(t, owner, renter);
     const before = (await renter.get(`/bookings/${id}/reviews`).expect(200)).body;
-    expect(before).toMatchObject({ canReview: false, viewerRole: 'RENTER', mine: null, theirs: null, theirsWaiting: false });
+    expect(before).toMatchObject({
+      canReview: false,
+      viewerRole: 'RENTER',
+      mine: null,
+      theirs: null,
+      theirsWaiting: false,
+    });
     await renter.post(`/bookings/${id}/reviews`).send({ rating: 5, itemRating: 5, text: GOOD }).expect(409);
 
     await step(owner, id, { type: 'ALL_FINE' });
@@ -60,12 +66,31 @@ describe('reviews (plan 10)', () => {
   it('asks the renter for the item too, and takes one review per side', async () => {
     const id = await completedDeal();
     await renter.post(`/bookings/${id}/reviews`).send({ rating: 5, text: GOOD }).expect(400);
-    await renter.post(`/bookings/${id}/reviews`).send({ rating: 5, itemRating: 4, text: 'short' }).expect(400);
-    const made = (await renter.post(`/bookings/${id}/reviews`).send({ rating: 5, itemRating: 4, text: `  ${GOOD}  ` }).expect(201)).body;
-    expect(made.review).toMatchObject({ rating: 5, itemRating: 4, text: GOOD, authorRole: 'RENTER', author: { name: `@${renter.user.username}` } });
+    await renter
+      .post(`/bookings/${id}/reviews`)
+      .send({ rating: 5, itemRating: 4, text: 'short' })
+      .expect(400);
+    const made = (
+      await renter
+        .post(`/bookings/${id}/reviews`)
+        .send({ rating: 5, itemRating: 4, text: `  ${GOOD}  ` })
+        .expect(201)
+    ).body;
+    expect(made.review).toMatchObject({
+      rating: 5,
+      itemRating: 4,
+      text: GOOD,
+      authorRole: 'RENTER',
+      author: { name: `@${renter.user.username}` },
+    });
     await renter.post(`/bookings/${id}/reviews`).send({ rating: 1, itemRating: 1, text: GOOD }).expect(409);
     // The owner's stars are about the renter only: an item score from them is ignored.
-    const ownerMade = (await owner.post(`/bookings/${id}/reviews`).send({ rating: 4, itemRating: 1, text: 'Returned on time, clean.' }).expect(201)).body;
+    const ownerMade = (
+      await owner
+        .post(`/bookings/${id}/reviews`)
+        .send({ rating: 4, itemRating: 1, text: 'Returned on time, clean.' })
+        .expect(201)
+    ).body;
     expect(ownerMade.review.itemRating).toBeNull();
   });
 
@@ -78,15 +103,25 @@ describe('reviews (plan 10)', () => {
 
   it('is blind: the other side sees a review only once they wrote theirs, or once the window closed', async () => {
     const id = await completedDeal();
-    await renter.post(`/bookings/${id}/reviews`).send({ rating: 2, itemRating: 3, text: 'Late, and the case was cracked.' }).expect(201);
+    await renter
+      .post(`/bookings/${id}/reviews`)
+      .send({ rating: 2, itemRating: 3, text: 'Late, and the case was cracked.' })
+      .expect(201);
 
     const ownerView = (await owner.get(`/bookings/${id}/reviews`).expect(200)).body;
     expect(ownerView).toMatchObject({ theirs: null, theirsWaiting: true, mine: null });
     expect((await stranger.get(`/users/${owner.user.id}/reviews`).expect(200)).body.items).toEqual([]);
 
-    await owner.post(`/bookings/${id}/reviews`).send({ rating: 5, text: 'Kind and careful renter.' }).expect(201);
+    await owner
+      .post(`/bookings/${id}/reviews`)
+      .send({ rating: 5, text: 'Kind and careful renter.' })
+      .expect(201);
     const both = (await owner.get(`/bookings/${id}/reviews`).expect(200)).body;
-    expect(both.theirs).toMatchObject({ rating: 2, text: 'Late, and the case was cracked.', authorRole: 'RENTER' });
+    expect(both.theirs).toMatchObject({
+      rating: 2,
+      text: 'Late, and the case was cracked.',
+      authorRole: 'RENTER',
+    });
     expect(both.theirsWaiting).toBe(false);
   });
 
@@ -98,13 +133,20 @@ describe('reviews (plan 10)', () => {
     stranger = await again(t, stranger);
     const page = (await stranger.get(`/users/${owner.user.id}/reviews`).expect(200)).body;
     expect(page).toMatchObject({ total: 1, average: 4 });
-    expect(page.items[0]).toMatchObject({ rating: 4, authorRole: 'RENTER', listing: { title: expect.any(String) } });
+    expect(page.items[0]).toMatchObject({
+      rating: 4,
+      authorRole: 'RENTER',
+      listing: { title: expect.any(String) },
+    });
   });
 
   it('rates people on their profile and items in the catalog, from public reviews only', async () => {
     const id = await completedDeal();
     await renter.post(`/bookings/${id}/reviews`).send({ rating: 4, itemRating: 3, text: GOOD }).expect(201);
-    await owner.post(`/bookings/${id}/reviews`).send({ rating: 5, text: 'Kind and careful renter.' }).expect(201);
+    await owner
+      .post(`/bookings/${id}/reviews`)
+      .send({ rating: 5, text: 'Kind and careful renter.' })
+      .expect(201);
     const listingId = (await t.prisma.booking.findUniqueOrThrow({ where: { id } })).listingId;
 
     const profile = (await stranger.get(`/users/${owner.user.id}`).expect(200)).body;
@@ -119,7 +161,9 @@ describe('reviews (plan 10)', () => {
     expect(itemReviews).toMatchObject({ total: 1, average: 3 });
     expect(itemReviews.items[0]).toMatchObject({ itemRating: 3, authorRole: 'RENTER' });
 
-    const card = (await stranger.get('/catalog/listings').expect(200)).body.items.find((i: { id: string }) => i.id === listingId);
+    const card = (await stranger.get('/catalog/listings').expect(200)).body.items.find(
+      (i: { id: string }) => i.id === listingId,
+    );
     expect(card).toMatchObject({ rating: 3, reviewCount: 1 });
   });
 });

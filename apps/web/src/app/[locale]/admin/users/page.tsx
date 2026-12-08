@@ -3,8 +3,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AdminUsers } from '@/components/admin/panel/AdminUsers';
 import { first, pageOf } from '@/lib/search-params';
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
-
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -16,5 +18,7 @@ export default async function Page({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const query = await searchParams;
-  return <AdminUsers search={(first(query['search']) ?? '').trim().slice(0, 100)} page={pageOf(query['page'])} />;
+  return (
+    <AdminUsers search={(first(query['search']) ?? '').trim().slice(0, 100)} page={pageOf(query['page'])} />
+  );
 }

@@ -1,11 +1,22 @@
 import { randomUUID } from 'node:crypto';
-import { expect, type APIRequestContext, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import {
+  expect,
+  type APIRequestContext,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test';
 import { asOwnVisitor, registerByApi, uniqueEmail } from './accounts';
 import { approveByAdmin, readyListingByApi, signInAsAdmin, submitByApi } from './listings';
 
 /** Today in Riga (`YYYY-MM-DD`), where the e2e listings are. */
 export function rigaDay(offset = 0): string {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Riga', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Riga',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
   const date = new Date(`${today}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + offset);
   return date.toISOString().slice(0, 10);
@@ -16,11 +27,21 @@ export function rigaDay(offset = 0): string {
  * A person signed up in their own browser. They are shown as @username (owner, 2026-11-16), so it is made
  * from their first name plus a short unique tail and returned (`handle` is `@username`).
  */
-export async function person(browser: Browser, baseURL: string | undefined, name: string): Promise<{ context: BrowserContext; page: Page; handle: string }> {
+export async function person(
+  browser: Browser,
+  baseURL: string | undefined,
+  name: string,
+): Promise<{ context: BrowserContext; page: Page; handle: string }> {
   const context = await browser.newContext({ baseURL });
   await asOwnVisitor(context);
   const page = await context.newPage();
-  const first = name.split(' ')[0]!.normalize('NFD').replace(/[^A-Za-z]/g, '').toLowerCase().slice(0, 10) || 'person';
+  const first =
+    name
+      .split(' ')[0]!
+      .normalize('NFD')
+      .replace(/[^A-Za-z]/g, '')
+      .toLowerCase()
+      .slice(0, 10) || 'person';
   const username = `${first}.${Math.random().toString(36).slice(2, 8)}`;
   await registerByApi(page.request, { email: uniqueEmail(first), name, username });
   return { context, page, handle: `@${username}` };
@@ -36,7 +57,10 @@ let adminSince = 0;
 const ADMIN_SESSION_MS = 10 * 60_000;
 
 /** The e2e administrator in a context of their own (signed in once per worker, see above). */
-export async function administrator(browser: Browser, baseURL: string | undefined): Promise<APIRequestContext> {
+export async function administrator(
+  browser: Browser,
+  baseURL: string | undefined,
+): Promise<APIRequestContext> {
   if (Date.now() - adminSince > ADMIN_SESSION_MS) {
     adminSession = null;
     adminSince = Date.now();
@@ -56,7 +80,11 @@ export async function administrator(browser: Browser, baseURL: string | undefine
 }
 
 /** Lists a ready item as `owner` (15 € a day, 100 € deposit), approved, so it can be booked. */
-export async function publishedListing(owner: Page, admin: APIRequestContext, title: string): Promise<string> {
+export async function publishedListing(
+  owner: Page,
+  admin: APIRequestContext,
+  title: string,
+): Promise<string> {
   const listing = await readyListingByApi(owner.request, title);
   await submitByApi(owner.request, listing.id);
   await approveByAdmin(admin, listing.id);
@@ -66,7 +94,11 @@ export async function publishedListing(owner: Page, admin: APIRequestContext, ti
 type Booking = { id: string; version: number; status: string };
 
 /** One step of a deal through the API, as `who`, with the current version and a fresh key. */
-export async function stepByApi(who: APIRequestContext, id: string, event: Record<string, unknown>): Promise<Booking> {
+export async function stepByApi(
+  who: APIRequestContext,
+  id: string,
+  event: Record<string, unknown>,
+): Promise<Booking> {
   const { booking } = (await (await who.get(`/api/v1/bookings/${id}`)).json()) as { booking: Booking };
   const res = await who.post(`/api/v1/bookings/${id}/events`, {
     headers: { 'Idempotency-Key': `e2e-${randomUUID()}` },
@@ -90,9 +122,15 @@ export async function topUpByApi(who: APIRequestContext, amountCents: number): P
 }
 
 /** A deal requested, accepted, signed and paid from the wallet, then handed over and returned (RETURNED). */
-export async function returnedDealByApi(renter: APIRequestContext, owner: APIRequestContext, listingId: string): Promise<string> {
+export async function returnedDealByApi(
+  renter: APIRequestContext,
+  owner: APIRequestContext,
+  listingId: string,
+): Promise<string> {
   await topUpByApi(renter, 20_000);
-  const res = await renter.post('/api/v1/bookings', { data: { listingId, start: rigaDay(0), end: rigaDay(1) } });
+  const res = await renter.post('/api/v1/bookings', {
+    data: { listingId, start: rigaDay(0), end: rigaDay(1) },
+  });
   expect(res.status(), await res.text()).toBe(201);
   const { booking } = (await res.json()) as { booking: Booking };
   await stepByApi(owner, booking.id, { type: 'ACCEPT' });

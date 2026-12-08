@@ -58,7 +58,12 @@ export async function startFakeGoogle(now: () => Date): Promise<FakeGoogle> {
       }
       if (req.method === 'GET' && url.pathname === '/authorize') {
         const p = url.searchParams;
-        if (p.get('client_id') !== clientId || p.get('response_type') !== 'code' || p.get('code_challenge_method') !== 'S256' || !identity) {
+        if (
+          p.get('client_id') !== clientId ||
+          p.get('response_type') !== 'code' ||
+          p.get('code_challenge_method') !== 'S256' ||
+          !identity
+        ) {
           res.writeHead(400).end('bad authorize request');
           return;
         }
@@ -79,7 +84,8 @@ export async function startFakeGoogle(now: () => Date): Promise<FakeGoogle> {
         const form = new URLSearchParams(await readBody(req));
         const issued = codes.get(form.get('code') ?? '');
         const verifier = form.get('code_verifier') ?? '';
-        const challengeOk = issued && createHash('sha256').update(verifier).digest('base64url') === issued.challenge;
+        const challengeOk =
+          issued && createHash('sha256').update(verifier).digest('base64url') === issued.challenge;
         if (
           !issued ||
           !challengeOk ||
@@ -88,7 +94,9 @@ export async function startFakeGoogle(now: () => Date): Promise<FakeGoogle> {
           form.get('client_secret') !== clientSecret ||
           form.get('redirect_uri') !== issued.redirectUri
         ) {
-          res.writeHead(400, { 'content-type': 'application/json' }).end(JSON.stringify({ error: 'invalid_grant' }));
+          res
+            .writeHead(400, { 'content-type': 'application/json' })
+            .end(JSON.stringify({ error: 'invalid_grant' }));
           return;
         }
         codes.delete(form.get('code')!);
@@ -106,9 +114,14 @@ export async function startFakeGoogle(now: () => Date): Promise<FakeGoogle> {
           .setIssuedAt(iat)
           .setExpirationTime(iat + 3600)
           .sign(privateKey);
-        res
-          .writeHead(200, { 'content-type': 'application/json' })
-          .end(JSON.stringify({ access_token: 'fake-access', id_token: idToken, token_type: 'Bearer', expires_in: 3600 }));
+        res.writeHead(200, { 'content-type': 'application/json' }).end(
+          JSON.stringify({
+            access_token: 'fake-access',
+            id_token: idToken,
+            token_type: 'Bearer',
+            expires_in: 3600,
+          }),
+        );
         return;
       }
       if (req.method === 'GET' && url.pathname === '/jwks') {

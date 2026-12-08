@@ -10,15 +10,24 @@ export function ReviewList({ reviews, showItem = false }: { reviews: PublicRevie
   const t = useTranslations('reviews');
   const locale = useLocale();
   // A moment, in the market's time zone (a review written at 00:20 in Riga is that day's, not the day before).
-  const date = new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Riga' });
+  const date = new Intl.DateTimeFormat(dateLocale(locale), {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Europe/Riga',
+  });
   return (
     <ul className="border-ink/15 m-0 list-none border-t p-0">
       {reviews.map((review) => (
         <li key={review.id} className="border-ink/15 flex flex-col gap-2.5 border-b py-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className="m-0">
-              <span className="font-display text-2xl leading-none font-black uppercase">{review.author.name}</span>{' '}
-              <span className="text-ink/75 text-sm">· {showItem ? t(`roleItem.${review.authorRole}`) : t(`role.${review.authorRole}`)}</span>
+              <span className="font-display text-2xl leading-none font-black uppercase">
+                {review.author.name}
+              </span>{' '}
+              <span className="text-ink/75 text-sm">
+                · {showItem ? t(`roleItem.${review.authorRole}`) : t(`role.${review.authorRole}`)}
+              </span>
             </p>
             <time dateTime={review.createdAt} className="text-ink/75 text-sm tabular-nums">
               {date.format(new Date(review.createdAt))}
@@ -32,7 +41,9 @@ export function ReviewList({ reviews, showItem = false }: { reviews: PublicRevie
               </span>
             ) : null}
           </div>
-          <p className="m-0 max-w-read leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">{review.text}</p>
+          <p className="max-w-read m-0 leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">
+            {review.text}
+          </p>
         </li>
       ))}
     </ul>

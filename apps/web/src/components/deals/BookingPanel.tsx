@@ -65,7 +65,9 @@ export function BookingPanel({
     const query = new URLSearchParams(window.location.search);
     const from = query.get('from');
     const to = query.get('to');
-    return from && to && /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to ? ({ start: from, end: to } as Range) : null;
+    return from && to && /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to
+      ? ({ start: from, end: to } as Range)
+      : null;
   });
   const [message, setMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +94,14 @@ export function BookingPanel({
     asked.end! <= addDays(terms.data.today, terms.data.maxAdvanceDays) &&
     priceRange(terms.data, asked, joined).problem === null;
   const range = useMemo(
-    () => (picked !== undefined ? picked : agreed ? { start: agreed.start, end: agreed.end } : askedWorks ? asked : null),
+    () =>
+      picked !== undefined
+        ? picked
+        : agreed
+          ? { start: agreed.start, end: agreed.end }
+          : askedWorks
+            ? asked
+            : null,
     [picked, agreed, askedWorks, asked],
   );
   const agreedApplies = agreed !== null && sameDays(range, agreed);
@@ -103,9 +112,13 @@ export function BookingPanel({
         : { quote: null, problem: null },
     [terms.data, range, joined, agreedApplies, agreed],
   );
-  const offerCheck = draft !== null && terms.data && range?.end ? checkOffer(terms.data, range, joined, draft) : null;
+  const offerCheck =
+    draft !== null && terms.data && range?.end ? checkOffer(terms.data, range, joined, draft) : null;
 
-  const send = useIdempotentMutation<{ start: string; end: string; message: string; offerId: string | null }, string>({
+  const send = useIdempotentMutation<
+    { start: string; end: string; message: string; offerId: string | null },
+    string
+  >({
     intent: (vars) => JSON.stringify(vars),
     mutate: async (vars, key) => {
       const { booking } = await unwrap(
@@ -130,7 +143,12 @@ export function BookingPanel({
     if (sent || !range?.end || priced.quote === null) return;
     setError(null);
     try {
-      const id = await send.run({ start: range.start, end: range.end, message, offerId: agreedApplies ? agreed.id : null });
+      const id = await send.run({
+        start: range.start,
+        end: range.end,
+        message,
+        offerId: agreedApplies ? agreed.id : null,
+      });
       setSent(true);
       toast.show(t('sent'));
       router.push(`/bookings/${id}`);
@@ -140,7 +158,10 @@ export function BookingPanel({
         await terms.refetch();
       }
       if (failure instanceof ApiError && failure.code === 'OFFER_UNAVAILABLE') await offers.refetch();
-      const missing = failure instanceof ApiError && failure.code === 'VERIFICATION_REQUIRED' ? failure.details?.['missing'] : undefined;
+      const missing =
+        failure instanceof ApiError && failure.code === 'VERIFICATION_REQUIRED'
+          ? failure.details?.['missing']
+          : undefined;
       if (Array.isArray(missing) && missing.includes('IDENTITY')) {
         setExpensive(true);
         return;
@@ -150,19 +171,35 @@ export function BookingPanel({
   }
 
   if (terms.isPending) {
-    return <div aria-busy="true" className="rounded-media border-ink/20 bg-surface h-[36rem] animate-pulse border" />;
+    return (
+      <div
+        aria-busy="true"
+        className="rounded-media border-ink/20 bg-surface h-[36rem] animate-pulse border"
+      />
+    );
   }
   if (terms.isError) {
     const code = terms.error instanceof ApiError ? terms.error.code : null;
     return (
-      <div role="alert" className="sheet border-ink/15 rounded-media flex flex-col items-start gap-3 border p-5 sm:p-6">
+      <div
+        role="alert"
+        className="sheet border-ink/15 rounded-media flex flex-col items-start gap-3 border p-5 sm:p-6"
+      >
         <p className="text-lg font-bold">
-          {code === 'NOT_FOUND' ? t('notFound') : code === 'LISTING_UNAVAILABLE' ? t('unavailable') : t('loadFailed')}
+          {code === 'NOT_FOUND'
+            ? t('notFound')
+            : code === 'LISTING_UNAVAILABLE'
+              ? t('unavailable')
+              : t('loadFailed')}
         </p>
-        {code === 'NOT_FOUND' ? <p>{t('notFoundBody')}</p> : code !== 'LISTING_UNAVAILABLE' && (
-          <Button variant="ghost" onClick={() => void terms.refetch()}>
-            {t('retry')}
-          </Button>
+        {code === 'NOT_FOUND' ? (
+          <p>{t('notFoundBody')}</p>
+        ) : (
+          code !== 'LISTING_UNAVAILABLE' && (
+            <Button variant="ghost" onClick={() => void terms.refetch()}>
+              {t('retry')}
+            </Button>
+          )
         )}
       </div>
     );
@@ -183,14 +220,18 @@ export function BookingPanel({
   return (
     // `stacked`: one column, for a side column such as the item page's (the calendar keeps its width).
     <div className={layout === 'wide' ? 'layout-split' : 'grid gap-6'} data-booking-panel="">
-      <section aria-labelledby="booking-dates" className={`flex flex-col gap-4 ${layout === 'wide' ? 'sheet border-ink/15 rounded-media border p-5 sm:p-6' : 'border-ink/15 border-t pt-6'}`}>
+      <section
+        aria-labelledby="booking-dates"
+        className={`flex flex-col gap-4 ${layout === 'wide' ? 'sheet border-ink/15 rounded-media border p-5 sm:p-6' : 'border-ink/15 border-t pt-6'}`}
+      >
         <div className="flex flex-col gap-1">
           <h2 id="booking-dates" className="type-block">
             {t('dates')}
           </h2>
           <p id={hintId} className="text-sm">
             {t('datesHint', { min: data.pricing.minDays, max: data.pricing.maxDays })}
-            {data.pricing.weeklyDiscountPercent > 0 && ` ${t('weekly', { percent: data.pricing.weeklyDiscountPercent })}.`}
+            {data.pricing.weeklyDiscountPercent > 0 &&
+              ` ${t('weekly', { percent: data.pricing.weeklyDiscountPercent })}.`}
           </p>
         </div>
         <DateRangePicker
@@ -208,14 +249,20 @@ export function BookingPanel({
         />
         <p role="status" data-range-status="" className="min-h-6 text-sm font-bold">
           {range?.end
-            ? t('picked', { period: formatPeriod(range.start, range.end, locale), days: daysBetween(range.start, range.end) })
+            ? t('picked', {
+                period: formatPeriod(range.start, range.end, locale),
+                days: daysBetween(range.start, range.end),
+              })
             : range
               ? t('pickEnd')
               : t('pickStart')}
         </p>
         {problemText && (
           <p role="alert" className="flex items-start gap-2 text-sm font-bold">
-            <span aria-hidden="true" className="bg-[var(--danger)] mt-0.5 inline-block size-4 shrink-0 rounded-full border border-ink/15" />
+            <span
+              aria-hidden="true"
+              className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
+            />
             {problemText}
           </p>
         )}
@@ -231,7 +278,9 @@ export function BookingPanel({
         )}
       </section>
 
-      <aside className={`flex flex-col gap-5 self-start ${layout === 'wide' ? 'sheet border-ink rounded-media border-2 p-5 sm:p-6 lg:sticky lg:top-24' : 'border-ink border-t-2 pt-6'}`}>
+      <aside
+        className={`flex flex-col gap-5 self-start ${layout === 'wide' ? 'sheet border-ink rounded-media border-2 p-5 sm:p-6 lg:sticky lg:top-24' : 'border-ink border-t-2 pt-6'}`}
+      >
         {!own && agreed && (
           <AgreedNotice
             offer={agreed}
@@ -244,7 +293,10 @@ export function BookingPanel({
           />
         )}
         {/* While an offer is written, the price block shows the days at that price: what the owner would agree to. */}
-        <PriceSummary quote={offerCheck?.quote ?? priced.quote} title={offerCheck?.quote ? t('offer.summary') : undefined} />
+        <PriceSummary
+          quote={offerCheck?.quote ?? priced.quote}
+          title={offerCheck?.quote ? t('offer.summary') : undefined}
+        />
         {own ? (
           <>
             <p className="bg-mist rounded-tile p-4 text-sm font-bold">{t('own')}</p>
@@ -277,16 +329,27 @@ export function BookingPanel({
             </Field>
             {error && (
               <p role="alert" className="flex items-start gap-2 text-sm font-bold">
-                <span aria-hidden="true" className="bg-[var(--danger)] mt-0.5 inline-block size-4 shrink-0 rounded-full border border-ink/15" />
+                <span
+                  aria-hidden="true"
+                  className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
+                />
                 {error}
               </p>
             )}
             {status === 'authenticated' && readiness !== 'ready' && readiness !== 'unknown' ? (
               <IdentityNotice action="rent" readiness={readiness} />
             ) : status === 'authenticated' && expensive ? (
-              <IdentityNotice action="expensive" readiness={identity.data?.status === 'PENDING' ? 'pending' : 'identity'} />
+              <IdentityNotice
+                action="expensive"
+                readiness={identity.data?.status === 'PENDING' ? 'pending' : 'identity'}
+              />
             ) : status === 'authenticated' ? (
-              <Button size="lg" onClick={() => void submit()} loading={send.pending || sent} disabled={priced.quote === null}>
+              <Button
+                size="lg"
+                onClick={() => void submit()}
+                loading={send.pending || sent}
+                disabled={priced.quote === null}
+              >
                 {agreedApplies ? t('sendAgreed') : t('send')}
               </Button>
             ) : (

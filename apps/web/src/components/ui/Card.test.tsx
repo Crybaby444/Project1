@@ -6,7 +6,17 @@ import { Card } from './Card';
 function placeCard(card: HTMLElement): void {
   // A 200×100 card at the top-left corner of the viewport.
   card.getBoundingClientRect = () =>
-    ({ left: 0, top: 0, width: 200, height: 100, right: 200, bottom: 100, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    ({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+      right: 200,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    }) as DOMRect;
 }
 
 describe('Card', () => {

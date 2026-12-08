@@ -31,17 +31,30 @@ export interface CatalogCategory {
 }
 
 const l = (en: string, lv: string, ru: string): LocalizedText => ({ en, lv, ru });
-const opt = (value: string, en: string, lv = en, ru = en): CatalogOption => ({ value, labels: l(en, lv, ru) });
+const opt = (value: string, en: string, lv = en, ru = en): CatalogOption => ({
+  value,
+  labels: l(en, lv, ru),
+});
 const OTHER = opt('other', 'Other', 'Cits', 'Другое');
 
-const select = (key: string, labels: LocalizedText, options: CatalogOption[], required = true): CatalogAttribute => ({
+const select = (
+  key: string,
+  labels: LocalizedText,
+  options: CatalogOption[],
+  required = true,
+): CatalogAttribute => ({
   key,
   type: 'SELECT',
   required,
   labels,
   options,
 });
-const text = (key: string, labels: LocalizedText, required = false): CatalogAttribute => ({ key, type: 'TEXT', required, labels });
+const text = (key: string, labels: LocalizedText, required = false): CatalogAttribute => ({
+  key,
+  type: 'TEXT',
+  required,
+  labels,
+});
 const number = (key: string, labels: LocalizedText, unit?: string, required = false): CatalogAttribute => ({
   key,
   type: 'NUMBER',
@@ -71,7 +84,8 @@ const PEOPLE = l('For how many people', 'Cik cilvēkiem', 'На сколько �
 const included = () => text('included', INCLUDED);
 const model = () => text('model', MODEL);
 const size = (required = false) => text('size', SIZE, required);
-const power = (...options: CatalogOption[]) => select('power', POWER_SUPPLY, options.length > 0 ? options : [MAINS, BATTERY]);
+const power = (...options: CatalogOption[]) =>
+  select('power', POWER_SUPPLY, options.length > 0 ? options : [MAINS, BATTERY]);
 const brand = () => text('brand', BRAND);
 const watts = () => number('watts', POWER_W, 'W');
 
@@ -240,7 +254,12 @@ export const CATALOG: CatalogCategory[] = [
         sticker: 'violet',
         icon: 'video',
         names: l('Action cameras', 'Sporta kameras', 'Экшн-камеры'),
-        attributes: [brand(), model(), yesNo('waterproof', l('Waterproof case', 'Ūdensdrošs korpuss', 'Водонепроницаемый бокс')), included()],
+        attributes: [
+          brand(),
+          model(),
+          yesNo('waterproof', l('Waterproof case', 'Ūdensdrošs korpuss', 'Водонепроницаемый бокс')),
+          included(),
+        ],
       },
       {
         slug: 'instant-cameras',
@@ -248,7 +267,11 @@ export const CATALOG: CatalogCategory[] = [
         sticker: 'violet',
         icon: 'image',
         names: l('Instant cameras', 'Momentfoto kameras', 'Камеры моментальной печати'),
-        attributes: [brand(), model(), number('films', l('Film packs included', 'Filmiņu kasetes komplektā', 'Картриджей в комплекте'))],
+        attributes: [
+          brand(),
+          model(),
+          number('films', l('Film packs included', 'Filmiņu kasetes komplektā', 'Картриджей в комплекте')),
+        ],
       },
       {
         slug: 'lenses-flashes',
@@ -330,8 +353,17 @@ export const CATALOG: CatalogCategory[] = [
         slugs: l('rotary-hammers', 'perforatori-atskaldamie-amuri', 'perforatory-otboynye-molotki'),
         sticker: 'sun',
         icon: 'hammer',
-        names: l('Rotary & demolition hammers', 'Perforatori un atskaldāmie āmuri', 'Перфораторы и отбойные молотки'),
-        attributes: [power(), watts(), number('impact', l('Impact energy', 'Trieciena enerģija', 'Энергия удара'), 'J'), included()],
+        names: l(
+          'Rotary & demolition hammers',
+          'Perforatori un atskaldāmie āmuri',
+          'Перфораторы и отбойные молотки',
+        ),
+        attributes: [
+          power(),
+          watts(),
+          number('impact', l('Impact energy', 'Trieciena enerģija', 'Энергия удара'), 'J'),
+          included(),
+        ],
       },
       {
         slug: 'grinders-sanders',
@@ -423,7 +455,12 @@ export const CATALOG: CatalogCategory[] = [
         attributes: [
           select('type', TYPE, [
             opt('carpet-cleaner', 'Carpet cleaner', 'Paklāju tīrītājs', 'Моющий пылесос для ковров'),
-            opt('wet-dry-vacuum', 'Wet and dry vacuum', 'Mitrās un sausās tīrīšanas putekļsūcējs', 'Строительный пылесос'),
+            opt(
+              'wet-dry-vacuum',
+              'Wet and dry vacuum',
+              'Mitrās un sausās tīrīšanas putekļsūcējs',
+              'Строительный пылесос',
+            ),
             opt('floor-scrubber', 'Floor scrubber', 'Grīdas mazgāšanas mašīna', 'Поломоечная машина'),
             opt('window-cleaner', 'Window cleaner', 'Logu tīrītājs', 'Стеклоочиститель'),
             OTHER,
@@ -434,10 +471,18 @@ export const CATALOG: CatalogCategory[] = [
       },
       {
         slug: 'compressors-pneumatic',
-        slugs: l('compressors-pneumatic', 'kompresori-pneimatiskie-instrumenti', 'kompressory-pnevmoinstrument'),
+        slugs: l(
+          'compressors-pneumatic',
+          'kompresori-pneimatiskie-instrumenti',
+          'kompressory-pnevmoinstrument',
+        ),
         sticker: 'sun',
         icon: 'gauge',
-        names: l('Compressors & air tools', 'Kompresori un pneimatiskie instrumenti', 'Компрессоры и пневмоинструмент'),
+        names: l(
+          'Compressors & air tools',
+          'Kompresori un pneimatiskie instrumenti',
+          'Компрессоры и пневмоинструмент',
+        ),
         attributes: [
           select('type', TYPE, [
             opt('compressor', 'Compressor', 'Kompresors', 'Компрессор'),
@@ -508,12 +553,21 @@ export const CATALOG: CatalogCategory[] = [
         slugs: l('work-lights-cables', 'darba-gaismekli-pagarinataji', 'rabochie-svetilniki-udliniteli'),
         sticker: 'sun',
         icon: 'lightbulb',
-        names: l('Work lights & extension cords', 'Darba gaismekļi un pagarinātāji', 'Рабочие светильники и удлинители'),
+        names: l(
+          'Work lights & extension cords',
+          'Darba gaismekļi un pagarinātāji',
+          'Рабочие светильники и удлинители',
+        ),
         attributes: [
           select('type', TYPE, [
             opt('work-light', 'Work light', 'Darba gaismeklis', 'Рабочий светильник'),
             opt('extension-reel', 'Extension cord reel', 'Pagarinātāja spole', 'Удлинитель на катушке'),
-            opt('site-distribution', 'Site power box', 'Būvlaukuma sadales kaste', 'Строительный распределительный щит'),
+            opt(
+              'site-distribution',
+              'Site power box',
+              'Būvlaukuma sadales kaste',
+              'Строительный распределительный щит',
+            ),
           ]),
           number('length', l('Cable length', 'Kabeļa garums', 'Длина кабеля'), 'm'),
           watts(),
@@ -545,7 +599,11 @@ export const CATALOG: CatalogCategory[] = [
         slugs: l('concrete-tile-tools', 'betona-maisitaji-flizu-griezeji', 'betonomeshalki-plitkorezy'),
         sticker: 'ember',
         icon: 'cylinder',
-        names: l('Concrete mixers & tile cutters', 'Betona maisītāji un flīžu griezēji', 'Бетономешалки и плиткорезы'),
+        names: l(
+          'Concrete mixers & tile cutters',
+          'Betona maisītāji un flīžu griezēji',
+          'Бетономешалки и плиткорезы',
+        ),
         attributes: [
           select('type', TYPE, [
             opt('concrete-mixer', 'Concrete mixer', 'Betona maisītājs', 'Бетономешалка'),
@@ -565,7 +623,11 @@ export const CATALOG: CatalogCategory[] = [
         icon: 'plug',
         names: l('Generators', 'Strāvas ģeneratori', 'Генераторы'),
         attributes: [
-          select('fuel', l('Fuel', 'Degviela', 'Топливо'), [PETROL, opt('diesel', 'Diesel', 'Dīzelis', 'Дизель'), opt('inverter', 'Inverter (petrol)', 'Invertora (benzīns)', 'Инверторный (бензин)')]),
+          select('fuel', l('Fuel', 'Degviela', 'Топливо'), [
+            PETROL,
+            opt('diesel', 'Diesel', 'Dīzelis', 'Дизель'),
+            opt('inverter', 'Inverter (petrol)', 'Invertora (benzīns)', 'Инверторный (бензин)'),
+          ]),
           number('output', l('Output', 'Jauda', 'Мощность'), 'kW', true),
           yesNo('threePhase', l('Three-phase (400 V)', 'Trīsfāžu (400 V)', 'Трёхфазный (400 В)')),
         ],
@@ -647,7 +709,12 @@ export const CATALOG: CatalogCategory[] = [
         sticker: 'mint',
         icon: 'droplets',
         names: l('Pressure washers', 'Augstspiediena mazgātāji', 'Мойки высокого давления'),
-        attributes: [brand(), number('pressure', l('Pressure', 'Spiediens', 'Давление'), 'bar'), watts(), included()],
+        attributes: [
+          brand(),
+          number('pressure', l('Pressure', 'Spiediens', 'Давление'), 'bar'),
+          watts(),
+          included(),
+        ],
       },
       {
         slug: 'snow-blowers',
@@ -655,7 +722,10 @@ export const CATALOG: CatalogCategory[] = [
         sticker: 'mint',
         icon: 'snowflake',
         names: l('Snow blowers', 'Sniega frēzes', 'Снегоуборщики'),
-        attributes: [power(MAINS, BATTERY, PETROL), number('width', l('Working width', 'Darba platums', 'Ширина захвата'), 'cm')],
+        attributes: [
+          power(MAINS, BATTERY, PETROL),
+          number('width', l('Working width', 'Darba platums', 'Ширина захвата'), 'cm'),
+        ],
       },
       {
         slug: 'garden-furniture-canopies',
@@ -691,7 +761,14 @@ export const CATALOG: CatalogCategory[] = [
         sticker: 'mint',
         icon: 'bot',
         names: l('Robotic mowers', 'Mauriņa pļaušanas roboti', 'Косилки-роботы'),
-        attributes: [brand(), number('area', l('Lawn area', 'Mauriņa platība', 'Площадь газона'), 'm²', true), yesNo('wire', l('Boundary wire included', 'Robežvads komplektā', 'Ограничительный провод в комплекте'))],
+        attributes: [
+          brand(),
+          number('area', l('Lawn area', 'Mauriņa platība', 'Площадь газона'), 'm²', true),
+          yesNo(
+            'wire',
+            l('Boundary wire included', 'Robežvads komplektā', 'Ограничительный провод в комплекте'),
+          ),
+        ],
       },
       {
         slug: 'lawn-tractors',
@@ -699,7 +776,11 @@ export const CATALOG: CatalogCategory[] = [
         sticker: 'mint',
         icon: 'tractor',
         names: l('Lawn tractors', 'Mauriņa traktori', 'Тракторные газонокосилки'),
-        attributes: [brand(), number('width', l('Cutting width', 'Pļaušanas platums', 'Ширина скашивания'), 'cm', true), yesNo('collector', l('Grass collector', 'Zāles savācējs', 'Травосборник'))],
+        attributes: [
+          brand(),
+          number('width', l('Cutting width', 'Pļaušanas platums', 'Ширина скашивания'), 'cm', true),
+          yesNo('collector', l('Grass collector', 'Zāles savācējs', 'Травосборник')),
+        ],
       },
       {
         slug: 'chainsaws',
@@ -707,7 +788,14 @@ export const CATALOG: CatalogCategory[] = [
         sticker: 'mint',
         icon: 'axe',
         names: l('Chainsaws', 'Motorzāģi', 'Мотопилы'),
-        attributes: [power(PETROL, BATTERY, MAINS), number('bar', l('Bar length', 'Sliedes garums', 'Длина шины'), 'cm'), yesNo('protection', l('Protective gear included', 'Aizsargaprīkojums komplektā', 'Защитная экипировка в комплекте'))],
+        attributes: [
+          power(PETROL, BATTERY, MAINS),
+          number('bar', l('Bar length', 'Sliedes garums', 'Длина шины'), 'cm'),
+          yesNo(
+            'protection',
+            l('Protective gear included', 'Aizsargaprīkojums komplektā', 'Защитная экипировка в комплекте'),
+          ),
+        ],
       },
       {
         slug: 'garden-power-tools',
@@ -732,7 +820,11 @@ export const CATALOG: CatalogCategory[] = [
         slugs: l('log-splitters', 'malkas-skalditaji-meza-tehnika', 'drovokoly-lesnaya-tehnika'),
         sticker: 'mint',
         icon: 'trees',
-        names: l('Log splitters & forestry', 'Malkas skaldītāji un meža tehnika', 'Дровоколы и лесная техника'),
+        names: l(
+          'Log splitters & forestry',
+          'Malkas skaldītāji un meža tehnika',
+          'Дровоколы и лесная техника',
+        ),
         attributes: [
           select('type', TYPE, [
             opt('log-splitter', 'Log splitter', 'Malkas skaldītājs', 'Дровокол'),
@@ -749,7 +841,11 @@ export const CATALOG: CatalogCategory[] = [
         slugs: l('sweepers', 'slaucisanas-komunala-tehnika', 'podmetalnaya-kommunalnaya-tehnika'),
         sticker: 'mint',
         icon: 'brush',
-        names: l('Sweepers & landscape machines', 'Slaucīšanas un komunālā tehnika', 'Подметальная и коммунальная техника'),
+        names: l(
+          'Sweepers & landscape machines',
+          'Slaucīšanas un komunālā tehnika',
+          'Подметальная и коммунальная техника',
+        ),
         attributes: [
           select('type', TYPE, [
             opt('sweeper', 'Sweeper', 'Slaucīšanas mašīna', 'Подметальная машина'),
@@ -797,7 +893,12 @@ export const CATALOG: CatalogCategory[] = [
           select('type', TYPE, [
             opt('fan', 'Fan', 'Ventilators', 'Вентилятор'),
             opt('heater', 'Heater', 'Sildītājs', 'Обогреватель'),
-            opt('air-conditioner', 'Mobile air conditioner', 'Mobilais kondicionieris', 'Мобильный кондиционер'),
+            opt(
+              'air-conditioner',
+              'Mobile air conditioner',
+              'Mobilais kondicionieris',
+              'Мобильный кондиционер',
+            ),
             opt('dehumidifier', 'Dehumidifier', 'Gaisa sausinātājs', 'Осушитель'),
             OTHER,
           ]),
@@ -842,7 +943,12 @@ export const CATALOG: CatalogCategory[] = [
           select('type', TYPE, [
             opt('city', 'City bike', 'Pilsētas velosipēds', 'Городской велосипед'),
             opt('mountain', 'Mountain bike', 'Kalnu velosipēds', 'Горный велосипед'),
-            opt('road', 'Road or gravel bike', 'Šosejas vai grants velosipēds', 'Шоссейный или гравийный велосипед'),
+            opt(
+              'road',
+              'Road or gravel bike',
+              'Šosejas vai grants velosipēds',
+              'Шоссейный или гравийный велосипед',
+            ),
             opt('electric', 'E-bike', 'Elektrovelosipēds', 'Электровелосипед'),
             opt('kids', 'Kids bike', 'Bērnu velosipēds', 'Детский велосипед'),
             opt('child-seat', 'Child seat', 'Bērnu sēdeklītis', 'Детское кресло'),
@@ -880,7 +986,10 @@ export const CATALOG: CatalogCategory[] = [
             OTHER,
           ]),
           size(),
-          yesNo('protection', l('Pads and helmet included', 'Aizsargi un ķivere komplektā', 'Защита и шлем в комплекте')),
+          yesNo(
+            'protection',
+            l('Pads and helmet included', 'Aizsargi un ķivere komplektā', 'Защита и шлем в комплекте'),
+          ),
         ],
       },
       {
@@ -908,7 +1017,16 @@ export const CATALOG: CatalogCategory[] = [
         attributes: [
           number('length', l('Ski length', 'Slēpju garums', 'Длина лыж'), 'cm', true),
           text('bootSize', l('Boot size', 'Zābaku izmērs', 'Размер ботинок')),
-          select('level', l('Level', 'Līmenis', 'Уровень'), [opt('beginner', 'Beginner', 'Iesācējiem', 'Для новичков'), opt('intermediate', 'Intermediate', 'Vidējs', 'Средний'), opt('advanced', 'Advanced', 'Pieredzējušiem', 'Для опытных')], false),
+          select(
+            'level',
+            l('Level', 'Līmenis', 'Уровень'),
+            [
+              opt('beginner', 'Beginner', 'Iesācējiem', 'Для новичков'),
+              opt('intermediate', 'Intermediate', 'Vidējs', 'Средний'),
+              opt('advanced', 'Advanced', 'Pieredzējušiem', 'Для опытных'),
+            ],
+            false,
+          ),
           yesNo('helmet', HELMET),
         ],
       },
@@ -921,7 +1039,16 @@ export const CATALOG: CatalogCategory[] = [
         attributes: [
           number('length', l('Board length', 'Dēļa garums', 'Длина доски'), 'cm', true),
           text('bootSize', l('Boot size', 'Zābaku izmērs', 'Размер ботинок')),
-          select('level', l('Level', 'Līmenis', 'Уровень'), [opt('beginner', 'Beginner', 'Iesācējiem', 'Для новичков'), opt('intermediate', 'Intermediate', 'Vidējs', 'Средний'), opt('advanced', 'Advanced', 'Pieredzējušiem', 'Для опытных')], false),
+          select(
+            'level',
+            l('Level', 'Līmenis', 'Уровень'),
+            [
+              opt('beginner', 'Beginner', 'Iesācējiem', 'Для новичков'),
+              opt('intermediate', 'Intermediate', 'Vidējs', 'Средний'),
+              opt('advanced', 'Advanced', 'Pieredzējušiem', 'Для опытных'),
+            ],
+            false,
+          ),
           yesNo('helmet', HELMET),
         ],
       },
@@ -968,7 +1095,10 @@ export const CATALOG: CatalogCategory[] = [
           ]),
           number('length', l('Board length', 'Dēļa garums', 'Длина доски'), 'cm'),
           number('maxLoad', l('Maximum load', 'Maksimālā slodze', 'Максимальная нагрузка'), 'kg'),
-          yesNo('paddle', l('Paddle and pump included', 'Airis un sūknis komplektā', 'Весло и насос в комплекте')),
+          yesNo(
+            'paddle',
+            l('Paddle and pump included', 'Airis un sūknis komplektā', 'Весло и насос в комплекте'),
+          ),
         ],
       },
       {
@@ -984,7 +1114,10 @@ export const CATALOG: CatalogCategory[] = [
             opt('inflatable-kayak', 'Inflatable kayak', 'Piepūšamais kajaks', 'Надувной каяк'),
           ]),
           number('seats', l('Seats', 'Sēdvietas', 'Мест'), undefined, true),
-          yesNo('paddles', l('Paddles and vests included', 'Airi un vestes komplektā', 'Вёсла и жилеты в комплекте')),
+          yesNo(
+            'paddles',
+            l('Paddles and vests included', 'Airi un vestes komplektā', 'Вёсла и жилеты в комплекте'),
+          ),
         ],
       },
       {
@@ -1019,7 +1152,16 @@ export const CATALOG: CatalogCategory[] = [
             OTHER,
           ]),
           text('size', l('Size (m² or cm)', 'Izmērs (m² vai cm)', 'Размер (м² или см)')),
-          select('level', l('Level', 'Līmenis', 'Уровень'), [opt('beginner', 'Beginner', 'Iesācējiem', 'Для новичков'), opt('intermediate', 'Intermediate', 'Vidējs', 'Средний'), opt('advanced', 'Advanced', 'Pieredzējušiem', 'Для опытных')], false),
+          select(
+            'level',
+            l('Level', 'Līmenis', 'Уровень'),
+            [
+              opt('beginner', 'Beginner', 'Iesācējiem', 'Для новичков'),
+              opt('intermediate', 'Intermediate', 'Vidējs', 'Средний'),
+              opt('advanced', 'Advanced', 'Pieredzējušiem', 'Для опытных'),
+            ],
+            false,
+          ),
         ],
       },
       {
@@ -1047,7 +1189,12 @@ export const CATALOG: CatalogCategory[] = [
         attributes: [
           select('type', TYPE, [
             opt('table', 'Table tennis table', 'Galda tenisa galds', 'Теннисный стол'),
-            opt('table-tennis-set', 'Table tennis bats and balls', 'Galda tenisa raketes un bumbiņas', 'Ракетки и мячи для настольного тенниса'),
+            opt(
+              'table-tennis-set',
+              'Table tennis bats and balls',
+              'Galda tenisa raketes un bumbiņas',
+              'Ракетки и мячи для настольного тенниса',
+            ),
             opt('badminton-set', 'Badminton set', 'Badmintona komplekts', 'Набор для бадминтона'),
           ]),
           yesNo('outdoor', l('For outdoors', 'Āra lietošanai', 'Уличный')),
@@ -1059,7 +1206,11 @@ export const CATALOG: CatalogCategory[] = [
         slugs: l('team-sports', 'komandu-sporta-veidi', 'komandnye-vidy-sporta'),
         sticker: 'blue',
         icon: 'trophy',
-        names: l('Team sports: football, basketball, volleyball, floorball', 'Komandu sporta veidi', 'Командные виды спорта'),
+        names: l(
+          'Team sports: football, basketball, volleyball, floorball',
+          'Komandu sporta veidi',
+          'Командные виды спорта',
+        ),
         attributes: [
           select('type', TYPE, [
             opt('football', 'Football', 'Futbols', 'Футбол'),
@@ -1068,7 +1219,15 @@ export const CATALOG: CatalogCategory[] = [
             opt('floorball', 'Floorball', 'Florbols', 'Флорбол'),
             OTHER,
           ]),
-          text('kind', l('What gear (goals, net, balls…)', 'Kāds inventārs (vārti, tīkls, bumbas…)', 'Какой инвентарь (ворота, сетка, мячи…)'), true),
+          text(
+            'kind',
+            l(
+              'What gear (goals, net, balls…)',
+              'Kāds inventārs (vārti, tīkls, bumbas…)',
+              'Какой инвентарь (ворота, сетка, мячи…)',
+            ),
+            true,
+          ),
           included(),
         ],
       },
@@ -1085,7 +1244,15 @@ export const CATALOG: CatalogCategory[] = [
             opt('rangefinder', 'Rangefinder', 'Tālmērs', 'Дальномер'),
             OTHER,
           ]),
-          select('hand', l('Hand', 'Roka', 'Рука'), [opt('right', 'Right-handed', 'Labrocis', 'Правша'), opt('left', 'Left-handed', 'Kreilis', 'Левша')], false),
+          select(
+            'hand',
+            l('Hand', 'Roka', 'Рука'),
+            [
+              opt('right', 'Right-handed', 'Labrocis', 'Правша'),
+              opt('left', 'Left-handed', 'Kreilis', 'Левша'),
+            ],
+            false,
+          ),
           included(),
         ],
       },
@@ -1146,7 +1313,11 @@ export const CATALOG: CatalogCategory[] = [
             opt('mat', 'Mat', 'Paklājiņš', 'Коврик'),
             opt('air-mattress', 'Air mattress', 'Piepūšamais matracis', 'Надувной матрас'),
           ]),
-          number('comfortTemp', l('Comfort temperature', 'Komforta temperatūra', 'Температура комфорта'), '°C'),
+          number(
+            'comfortTemp',
+            l('Comfort temperature', 'Komforta temperatūra', 'Температура комфорта'),
+            '°C',
+          ),
         ],
       },
       {
@@ -1155,7 +1326,10 @@ export const CATALOG: CatalogCategory[] = [
         sticker: 'mint',
         icon: 'armchair',
         names: l('Camping furniture', 'Kempinga mēbeles', 'Кемпинговая мебель'),
-        attributes: [text('kind', l('What furniture', 'Kādas mēbeles', 'Какая мебель'), true), number('pieces', l('Pieces', 'Gabali', 'Предметов'))],
+        attributes: [
+          text('kind', l('What furniture', 'Kādas mēbeles', 'Какая мебель'), true),
+          number('pieces', l('Pieces', 'Gabali', 'Предметов')),
+        ],
       },
       {
         slug: 'stoves-coolers',
@@ -1259,7 +1433,10 @@ export const CATALOG: CatalogCategory[] = [
             opt('car-seat', 'Car seat', 'Autokrēsls', 'Автокресло'),
             opt('carrier', 'Baby carrier', 'Ķengursoma', 'Рюкзак-кенгуру'),
           ]),
-          text('ageGroup', l('Age or weight group', 'Vecuma vai svara grupa', 'Возрастная или весовая группа')),
+          text(
+            'ageGroup',
+            l('Age or weight group', 'Vecuma vai svara grupa', 'Возрастная или весовая группа'),
+          ),
           yesNo('isofix', l('Isofix', 'Isofix', 'Isofix')),
         ],
       },

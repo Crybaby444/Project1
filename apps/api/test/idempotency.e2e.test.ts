@@ -1,4 +1,12 @@
-import { Body, type CanActivate, Controller, type ExecutionContext, Injectable, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  type CanActivate,
+  Controller,
+  type ExecutionContext,
+  Injectable,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppError } from '../src/common/app-error';
@@ -83,7 +91,9 @@ describe('Idempotency-Key', () => {
 
   it('refuses the same key with a different request', async () => {
     await post('required', 'key-00000002', { amount: 5 }).expect(201);
-    expect((await post('required', 'key-00000002', { amount: 6 }).expect(409)).body.error.code).toBe('IDEMPOTENCY_KEY_REUSED');
+    expect((await post('required', 'key-00000002', { amount: 6 }).expect(409)).body.error.code).toBe(
+      'IDEMPOTENCY_KEY_REUSED',
+    );
   });
 
   it('answers 409 IDEMPOTENCY_IN_PROGRESS while the first one is still running', async () => {

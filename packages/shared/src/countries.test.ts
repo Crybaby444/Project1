@@ -4,7 +4,8 @@ import { COUNTRY_CODES, CountrySchema, countryName, isCountry, timeZoneOf } from
 describe('countries', () => {
   it('is the Baltic states (owner, 2026-11-19), all in euros', () => {
     expect(COUNTRY_CODES).toEqual(['LV', 'LT', 'EE']);
-    for (const code of ['DE', 'FR', 'FI', 'PL', 'SE', 'US']) expect(CountrySchema.safeParse(code).success).toBe(false);
+    for (const code of ['DE', 'FR', 'FI', 'PL', 'SE', 'US'])
+      expect(CountrySchema.safeParse(code).success).toBe(false);
     expect(CountrySchema.safeParse('LT').success).toBe(true);
     expect(CountrySchema.safeParse('lt').success).toBe(false);
   });

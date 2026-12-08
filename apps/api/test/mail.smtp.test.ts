@@ -15,7 +15,11 @@ describe('SMTP delivery (Mailpit)', () => {
   it('delivers a rendered email that arrives with sender, subject, HTML and text', async () => {
     const to = `smtp-${randomUUID()}@yoyo.test`;
     const link = `https://yoyo.test/lv/verify-email?token=${randomUUID()}`;
-    const mail = new MailService(new SmtpMailProvider(env.SMTP_URL!, 'Yoyo <no-reply@yoyo.local>'), new FakeClock(), env);
+    const mail = new MailService(
+      new SmtpMailProvider(env.SMTP_URL!, 'Yoyo <no-reply@yoyo.local>'),
+      new FakeClock(),
+      env,
+    );
 
     await mail.sendVerifyEmail({ email: to, name: 'Anna', locale: 'lv' }, link);
 

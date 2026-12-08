@@ -14,7 +14,7 @@ export default function NotFound() {
       >
         404
       </p>
-      <h1 className="type-title hyphens-auto [overflow-wrap:anywhere]">{t('title')}</h1>
+      <h1 className="type-title [overflow-wrap:anywhere] hyphens-auto">{t('title')}</h1>
       <p className="max-w-lead leading-relaxed">{t('body')}</p>
       <Button href="/">{t('back')}</Button>
     </main>

@@ -5,7 +5,10 @@ import { RateLimiter } from './rate-limiter';
 
 const MINUTE = 60_000;
 
-function blocked(limiter: RateLimiter, rules: Parameters<RateLimiter['hit']>[0]): RateLimitedError | undefined {
+function blocked(
+  limiter: RateLimiter,
+  rules: Parameters<RateLimiter['hit']>[0],
+): RateLimitedError | undefined {
   try {
     limiter.hit(rules);
     return undefined;
@@ -37,7 +40,9 @@ describe('RateLimiter', () => {
     const limiter = new RateLimiter(new FakeClock());
     expect(blocked(limiter, [{ key: 'register:1.1.1.1', limit: 1, windowMs: MINUTE }])).toBeUndefined();
     expect(blocked(limiter, [{ key: 'register:2.2.2.2', limit: 1, windowMs: MINUTE }])).toBeUndefined();
-    expect(blocked(limiter, [{ key: 'register:1.1.1.1', limit: 1, windowMs: MINUTE }])).toBeInstanceOf(RateLimitedError);
+    expect(blocked(limiter, [{ key: 'register:1.1.1.1', limit: 1, windowMs: MINUTE }])).toBeInstanceOf(
+      RateLimitedError,
+    );
   });
 
   it('refuses when any of several rules is at its limit, without counting the refused attempt', () => {

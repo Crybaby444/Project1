@@ -27,7 +27,14 @@ export interface ContractInput {
   terms: ContractTerms;
   termsHash: string;
   /** The recorded signatures, renter first. */
-  signatures: readonly { id: string; side: 'RENTER' | 'OWNER'; fullName: string; termsHash: string; method: string; createdAt: Date }[];
+  signatures: readonly {
+    id: string;
+    side: 'RENTER' | 'OWNER';
+    fullName: string;
+    termsHash: string;
+    method: string;
+    createdAt: Date;
+  }[];
   locale: Locale;
   /** When the PDF is drawn (printed at the bottom). */
   now: Date;
@@ -87,13 +94,28 @@ class Writer {
     this.y = A4.height - MARGIN;
   }
 
-  text(text: string, options: { size?: number; bold?: boolean; color?: ReturnType<typeof rgb>; indent?: number; after?: number } = {}): void {
+  text(
+    text: string,
+    options: {
+      size?: number;
+      bold?: boolean;
+      color?: ReturnType<typeof rgb>;
+      indent?: number;
+      after?: number;
+    } = {},
+  ): void {
     const size = options.size ?? 10;
     const font = options.bold ? this.bold : this.regular;
     const indent = options.indent ?? 0;
     for (const line of wrap(text, font, size, WIDTH - indent)) {
       this.room(size * 1.4);
-      this.page.drawText(line, { x: MARGIN + indent, y: this.y - size, size, font, color: options.color ?? INK });
+      this.page.drawText(line, {
+        x: MARGIN + indent,
+        y: this.y - size,
+        size,
+        font,
+        color: options.color ?? INK,
+      });
       this.y -= size * 1.4;
     }
     this.y -= options.after ?? 0;
@@ -147,7 +169,8 @@ export async function renderContract(input: ContractInput): Promise<Buffer> {
     ? { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }
     : { dateStyle: 'long', timeStyle: 'short' };
   const day = (value: string) => formatDay(value, locale);
-  const moment = (value: Date | string) => new Intl.DateTimeFormat(locale, { ...momentStyle, timeZone: terms.timeZone }).format(new Date(value));
+  const moment = (value: Date | string) =>
+    new Intl.DateTimeFormat(locale, { ...momentStyle, timeZone: terms.timeZone }).format(new Date(value));
   const hours = {
     inspection: terms.deadlines.inspectionHours,
     reply: terms.deadlines.damageReplyHours,
@@ -158,7 +181,10 @@ export async function renderContract(input: ContractInput): Promise<Buffer> {
   const w = new Writer(doc, regular, bold);
   w.text('YOYO', { size: 20, bold: true, after: 6 });
   w.text(t.title, { size: 18, bold: true, after: 2 });
-  w.text(fill(t.number, { id: terms.contractId, date: moment(terms.acceptedAt) }), { color: MUTED, after: 8 });
+  w.text(fill(t.number, { id: terms.contractId, date: moment(terms.acceptedAt) }), {
+    color: MUTED,
+    after: 8,
+  });
   w.text(t.intro, { after: 4 });
 
   w.heading(t.parties);
@@ -167,19 +193,24 @@ export async function renderContract(input: ContractInput): Promise<Buffer> {
 
   w.heading(t.item);
   w.text(terms.listing.title, { bold: true, indent: 8 });
-  if (terms.listing.condition) w.text(`${t.condition}: ${t.conditions[terms.listing.condition]}`, { indent: 8 });
+  if (terms.listing.condition)
+    w.text(`${t.condition}: ${t.conditions[terms.listing.condition]}`, { indent: 8 });
   const place = [terms.listing.district, terms.listing.city].filter(Boolean).join(', ');
   if (place) w.text(`${t.place}: ${place}`, { indent: 8 });
 
   w.heading(t.period);
   w.text(fill(t.periodLine, { start: day(terms.period.start), end: day(terms.period.end) }), { indent: 8 });
-  w.text(`${fill(t.days, { days: terms.quote.days })}. ${fill(t.timeZone, { zone: terms.timeZone })}`, { indent: 8, color: MUTED });
+  w.text(`${fill(t.days, { days: terms.quote.days })}. ${fill(t.timeZone, { zone: terms.timeZone })}`, {
+    indent: 8,
+    color: MUTED,
+  });
 
   w.heading(t.price);
   const q = terms.quote;
   w.row(t.daily, money(q.dailyCents));
   w.row(t.base, money(q.baseCents));
-  if (q.discountCents > 0) w.row(fill(t.discount, { percent: q.discountPercent }), `−${money(q.discountCents)}`);
+  if (q.discountCents > 0)
+    w.row(fill(t.discount, { percent: q.discountPercent }), `−${money(q.discountCents)}`);
   w.row(t.rent, money(q.rentCents));
   w.row(t.fee, money(q.serviceFeeCents));
   w.row(t.deposit, money(q.depositCents));
@@ -213,7 +244,10 @@ export async function renderContract(input: ContractInput): Promise<Buffer> {
   for (const paragraph of t.electronicText) w.text(paragraph, { indent: 8, after: 3 });
 
   w.heading(t.signatures);
-  for (const [side, role, name] of [['RENTER', t.renter, terms.renter.name], ['OWNER', t.owner, terms.owner.name]] as const) {
+  for (const [side, role, name] of [
+    ['RENTER', t.renter, terms.renter.name],
+    ['OWNER', t.owner, terms.owner.name],
+  ] as const) {
     const sig = input.signatures.find((x) => x.side === side);
     if (!sig) {
       w.text(`${role}: ${name} — ${t.notSigned}`, { indent: 8, after: 4 });
@@ -221,10 +255,20 @@ export async function renderContract(input: ContractInput): Promise<Buffer> {
     }
     const method = t.methods[sig.method === 'SIMULATED' || sig.method === 'LEGACY' ? sig.method : 'OTHER'];
     w.text(fill(t.signatureLine, { role, name, date: moment(sig.createdAt) }), { indent: 8, bold: true });
-    w.text(fill(t.typedName, { name: sig.fullName, method, id: sig.id }), { indent: 16, size: 9, color: MUTED });
-    w.text(sig.termsHash === input.termsHash ? t.termsMatch : fill(t.termsDiffer, { hash: sig.termsHash }), { indent: 16, size: 9, color: MUTED, after: 4 });
+    w.text(fill(t.typedName, { name: sig.fullName, method, id: sig.id }), {
+      indent: 16,
+      size: 9,
+      color: MUTED,
+    });
+    w.text(sig.termsHash === input.termsHash ? t.termsMatch : fill(t.termsDiffer, { hash: sig.termsHash }), {
+      indent: 16,
+      size: 9,
+      color: MUTED,
+      after: 4,
+    });
   }
-  if (input.signatures.some((x) => x.method === 'SIMULATED')) w.text(t.testMode, { bold: true, size: 9, after: 2 });
+  if (input.signatures.some((x) => x.method === 'SIMULATED'))
+    w.text(t.testMode, { bold: true, size: 9, after: 2 });
 
   w.gap(16);
   w.text(fill(t.hash, { hash: input.termsHash }), { size: 8, color: MUTED });

@@ -35,26 +35,43 @@ export function StarInput({
       aria-describedby={error ? `${id}-error` : undefined}
       className="m-0 flex flex-col gap-2 border-0 p-0"
     >
-      <legend id={`${id}-legend`} className="mb-1 p-0 type-label">
+      <legend id={`${id}-legend`} className="type-label mb-1 p-0">
         {legend}
       </legend>
       <div className="flex items-center gap-1" onPointerLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className="group relative cursor-pointer" onPointerEnter={() => setHover(n)}>
-            <input type="radio" name={`${id}-${name}`} value={n} checked={value === n} onChange={() => onChange(n)} className="peer sr-only" aria-label={t('starLabel', { count: n })} />
+            <input
+              type="radio"
+              name={`${id}-${name}`}
+              value={n}
+              checked={value === n}
+              onChange={() => onChange(n)}
+              className="peer sr-only"
+              aria-label={t('starLabel', { count: n })}
+            />
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
               className={`ease-yoyo size-9 transition-transform duration-200 group-hover:scale-110 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-current ${n <= lit ? 'text-accent' : 'text-ink/30'}`}
             >
-              <path d={STAR} fill={n <= lit ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+              <path
+                d={STAR}
+                fill={n <= lit ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
             </svg>
           </label>
         ))}
       </div>
       {error && (
         <p id={`${id}-error`} className="m-0 flex items-start gap-2 text-sm font-bold">
-          <span aria-hidden="true" className="bg-[var(--danger)] border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border" />
+          <span
+            aria-hidden="true"
+            className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
+          />
           {error}
         </p>
       )}

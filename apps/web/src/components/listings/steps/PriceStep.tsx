@@ -135,7 +135,7 @@ export function PriceStep() {
 
       <section
         aria-label={t('payout')}
-        className="bg-ink text-canvas rounded-media flex flex-col gap-3 border border-ink/15 p-5"
+        className="bg-ink text-canvas rounded-media border-ink/15 flex flex-col gap-3 border p-5"
       >
         <h3 className="type-label">{t('payout')}</h3>
         {examples.length > 0 ? (

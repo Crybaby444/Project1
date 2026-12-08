@@ -55,7 +55,14 @@ function countryOf(address: NominatimAddress = {}): string | null {
 }
 
 function districtOf(address: NominatimAddress = {}): string | null {
-  return address.suburb ?? address.city_district ?? address.quarter ?? address.neighbourhood ?? address.borough ?? null;
+  return (
+    address.suburb ??
+    address.city_district ??
+    address.quarter ??
+    address.neighbourhood ??
+    address.borough ??
+    null
+  );
 }
 
 const unavailable = () => new AppError('GEO_UNAVAILABLE', 503);
@@ -85,7 +92,12 @@ export class NominatimClient {
    * every interface language, never "Рига" or "Riga" (audit 2026-11-26). `lang` is kept for the cache key.
    */
   async search(query: string, _lang: Locale): Promise<GeoPlace[]> {
-    const found = await this.get<NominatimPlace[]>('/search', { q: query, format: 'jsonv2', addressdetails: '1', limit: '5' });
+    const found = await this.get<NominatimPlace[]>('/search', {
+      q: query,
+      format: 'jsonv2',
+      addressdetails: '1',
+      limit: '5',
+    });
     if (!Array.isArray(found)) throw unavailable();
     return found
       .filter((place) => place.lat !== undefined && place.lon !== undefined)
@@ -100,7 +112,11 @@ export class NominatimClient {
       }));
   }
 
-  async reverse(lat: number, lng: number, _lang: Locale): Promise<{ city: string | null; district: string | null; country: string | null }> {
+  async reverse(
+    lat: number,
+    lng: number,
+    _lang: Locale,
+  ): Promise<{ city: string | null; district: string | null; country: string | null }> {
     const place = await this.get<NominatimPlace>('/reverse', {
       lat: String(lat),
       lon: String(lng),
@@ -108,7 +124,11 @@ export class NominatimClient {
       addressdetails: '1',
       zoom: '16',
     });
-    return { city: cityOf(place.address), district: districtOf(place.address), country: countryOf(place.address) };
+    return {
+      city: cityOf(place.address),
+      district: districtOf(place.address),
+      country: countryOf(place.address),
+    };
   }
 
   private async get<T>(path: string, params: Record<string, string>): Promise<T> {
@@ -116,7 +136,10 @@ export class NominatimClient {
     const url = `${this.baseUrl}${path}?${new URLSearchParams(params).toString()}`;
     let res: Response;
     try {
-      res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      res = await fetch(url, {
+        headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
     } catch (error) {
       this.logger.warn(`Nominatim ${path} failed: ${error instanceof Error ? error.message : String(error)}`);
       throw unavailable();

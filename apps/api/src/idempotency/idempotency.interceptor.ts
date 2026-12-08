@@ -1,5 +1,12 @@
 import { createHash } from 'node:crypto';
-import { type CallHandler, type ExecutionContext, HttpStatus, Inject, Injectable, type NestInterceptor } from '@nestjs/common';
+import {
+  type CallHandler,
+  type ExecutionContext,
+  HttpStatus,
+  Inject,
+  Injectable,
+  type NestInterceptor,
+} from '@nestjs/common';
 import { HTTP_CODE_METADATA } from '@nestjs/common/constants';
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
@@ -20,12 +27,13 @@ const ABANDONED_AFTER_MS = 5 * 60_000;
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (value !== null && typeof value === 'object') {
-    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
+      a < b ? -1 : a > b ? 1 : 0,
+    );
     return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(',')}}`;
   }
   return JSON.stringify(value) ?? 'null';
 }
-
 
 /**
  * Handles `@Idempotent` routes. The first request with a key records it IN_PROGRESS, runs, and stores
@@ -52,12 +60,16 @@ export class IdempotencyInterceptor implements NestInterceptor {
       return next.handle();
     }
     if (!KEY_PATTERN.test(key)) {
-      throw new AppError('VALIDATION_FAILED', 400, undefined, { [IDEMPOTENCY_HEADER]: '8–100 letters, digits, - or _' });
+      throw new AppError('VALIDATION_FAILED', 400, undefined, {
+        [IDEMPOTENCY_HEADER]: '8–100 letters, digits, - or _',
+      });
     }
     const userId = req.user?.id;
     if (!userId) throw new AppError('AUTH_UNAUTHENTICATED', 401);
     const scope = `${req.method} ${req.baseUrl}${req.path}`;
-    const requestHash = createHash('sha256').update(`${scope}\n${canonical(req.body ?? {})}`).digest('hex');
+    const requestHash = createHash('sha256')
+      .update(`${scope}\n${canonical(req.body ?? {})}`)
+      .digest('hex');
     const status: number =
       this.reflector.get<number | undefined>(HTTP_CODE_METADATA, context.getHandler()) ??
       (req.method === 'POST' ? HttpStatus.CREATED : HttpStatus.OK);
@@ -79,7 +91,9 @@ export class IdempotencyInterceptor implements NestInterceptor {
             ).pipe(mergeMap(() => of(body))),
           ),
           catchError((error: unknown) =>
-            from(this.prisma.idempotencyKey.deleteMany({ where: { userId, key } })).pipe(mergeMap(() => throwError(() => error))),
+            from(this.prisma.idempotencyKey.deleteMany({ where: { userId, key } })).pipe(
+              mergeMap(() => throwError(() => error)),
+            ),
           ),
         );
       }),
@@ -95,17 +109,23 @@ export class IdempotencyInterceptor implements NestInterceptor {
   ): Promise<{ statusCode: number; body: unknown } | null> {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        await this.prisma.idempotencyKey.create({ data: { userId, key, scope, requestHash, createdAt: this.clock.now() } });
+        await this.prisma.idempotencyKey.create({
+          data: { userId, key, scope, requestHash, createdAt: this.clock.now() },
+        });
         return null;
       } catch (error) {
         if (!isUniqueViolation(error)) throw error;
       }
-      const existing = await this.prisma.idempotencyKey.findUnique({ where: { userId_key: { userId, key } } });
+      const existing = await this.prisma.idempotencyKey.findUnique({
+        where: { userId_key: { userId, key } },
+      });
       if (!existing) continue; // freed in between: try once more
       if (existing.requestHash !== requestHash) throw new AppError('IDEMPOTENCY_KEY_REUSED', 409);
       if (existing.state === 'DONE') return { statusCode: existing.statusCode ?? 200, body: existing.body };
       if (this.clock.now().getTime() - existing.createdAt.getTime() > ABANDONED_AFTER_MS) {
-        await this.prisma.idempotencyKey.deleteMany({ where: { userId, key, state: 'IN_PROGRESS', createdAt: existing.createdAt } });
+        await this.prisma.idempotencyKey.deleteMany({
+          where: { userId, key, state: 'IN_PROGRESS', createdAt: existing.createdAt },
+        });
         continue;
       }
       throw new AppError('IDEMPOTENCY_IN_PROGRESS', 409);

@@ -13,8 +13,14 @@ const notFound = () => new AppError('NOT_FOUND', 404, 'Listing not found');
  * PR #3). One that was never public does not exist for others (404); one that was, but is not bookable
  * now, answers 409 LISTING_UNAVAILABLE.
  */
-export async function bookableListing(tx: Prisma.TransactionClient, listingId: string): Promise<BookableListing> {
-  const listing = await tx.listing.findUnique({ where: { id: listingId }, include: { owner: true, photos: true } });
+export async function bookableListing(
+  tx: Prisma.TransactionClient,
+  listingId: string,
+): Promise<BookableListing> {
+  const listing = await tx.listing.findUnique({
+    where: { id: listingId },
+    include: { owner: true, photos: true },
+  });
   if (!listing || listing.publishedAt === null) throw notFound();
   if (!isCatalogVisible(listing)) {
     throw new AppError('LISTING_UNAVAILABLE', 409);
@@ -37,7 +43,11 @@ export function pricingOf(listing: Listing): ListingPricing {
  * Days nobody else may take: other bookings' reservations (daterange `[start, end + 1)`) and the
  * owner's closed days, earliest first.
  */
-export async function blockedPeriods(tx: Prisma.TransactionClient, listingId: string, exceptBookingId?: string): Promise<Period[]> {
+export async function blockedPeriods(
+  tx: Prisma.TransactionClient,
+  listingId: string,
+  exceptBookingId?: string,
+): Promise<Period[]> {
   const reserved = await tx.$queryRaw<{ start: Date; end: Date }[]>`
     SELECT lower(reserved) AS "start", (upper(reserved) - 1) AS "end"
     FROM "Booking"

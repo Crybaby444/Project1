@@ -44,7 +44,10 @@ export class PhoneService {
     const now = this.clock.now();
     const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
     await this.prisma.$transaction([
-      this.prisma.phoneCode.updateMany({ where: { userId: user.id, consumedAt: null }, data: { consumedAt: now } }),
+      this.prisma.phoneCode.updateMany({
+        where: { userId: user.id, consumedAt: null },
+        data: { consumedAt: now },
+      }),
       this.prisma.phoneCode.create({
         data: {
           userId: user.id,
@@ -90,7 +93,10 @@ export class PhoneService {
       data: { consumedAt: now },
     });
     if (used.count === 0) throw expired();
-    return this.prisma.user.update({ where: { id: userId }, data: { phone: pending.phone, phoneVerifiedAt: now } });
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { phone: pending.phone, phoneVerifiedAt: now },
+    });
   }
 
   private require(): SmsProvider {

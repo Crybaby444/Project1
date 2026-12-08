@@ -79,7 +79,10 @@ describe('device cookies keep the owner able to sign in', () => {
 
   it('limits a device to 5 attempts a minute', async () => {
     const { email, password } = await seedUser(t);
-    const device = cookieValue((await login({ email, password }, '203.0.113.1')).headers['set-cookie'], 'yoyo_dev')!;
+    const device = cookieValue(
+      (await login({ email, password }, '203.0.113.1')).headers['set-cookie'],
+      'yoyo_dev',
+    )!;
     for (let i = 1; i <= 5; i++) {
       expect((await login({ email, password: 'nope-nope' }, `203.0.113.${10 + i}`, device)).status).toBe(401);
     }
@@ -93,13 +96,17 @@ describe('device cookies keep the owner able to sign in', () => {
     const anna = await seedUser(t, { email: 'anna@mail.lv' });
     const mallory = await seedUser(t, { email: 'mallory@mail.lv' });
     const malloryDevice = cookieValue(
-      (await login({ email: mallory.email, password: mallory.password }, '203.0.113.1')).headers['set-cookie'],
+      (await login({ email: mallory.email, password: mallory.password }, '203.0.113.1')).headers[
+        'set-cookie'
+      ],
       'yoyo_dev',
     )!;
 
     await fillEmailBucket(anna.email);
 
-    expect((await login({ email: anna.email, password: anna.password }, '203.0.113.1', malloryDevice)).status).toBe(429);
+    expect(
+      (await login({ email: anna.email, password: anna.password }, '203.0.113.1', malloryDevice)).status,
+    ).toBe(429);
   });
 
   it('does not help with a forged device cookie', async () => {

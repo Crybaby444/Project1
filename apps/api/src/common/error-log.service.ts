@@ -28,7 +28,10 @@ export class ErrorLogService {
 
   private async write(error: unknown, method: string, url: string): Promise<void> {
     try {
-      const message = (error instanceof Error ? `${error.name}: ${error.message}` : String(error)).slice(0, 400);
+      const message = (error instanceof Error ? `${error.name}: ${error.message}` : String(error)).slice(
+        0,
+        400,
+      );
       const stack = (error instanceof Error ? (error.stack ?? '') : '').slice(0, 4000);
       const path = url.split('?')[0]!.slice(0, 300);
       const now = this.clock.now();
@@ -36,20 +39,33 @@ export class ErrorLogService {
         where: { message, path, method, lastAt: { gte: new Date(now.getTime() - SAME_WINDOW_MS) } },
         orderBy: { lastAt: 'desc' },
       });
-      if (same) await this.prisma.serverError.update({ where: { id: same.id }, data: { count: { increment: 1 }, lastAt: now } });
-      else await this.prisma.serverError.create({ data: { message, stack, path, method, firstAt: now, lastAt: now } });
+      if (same)
+        await this.prisma.serverError.update({
+          where: { id: same.id },
+          data: { count: { increment: 1 }, lastAt: now },
+        });
+      else
+        await this.prisma.serverError.create({
+          data: { message, stack, path, method, firstAt: now, lastAt: now },
+        });
     } catch (failure) {
-      this.logger.error(`Could not keep a server error: ${failure instanceof Error ? failure.message : String(failure)}`);
+      this.logger.error(
+        `Could not keep a server error: ${failure instanceof Error ? failure.message : String(failure)}`,
+      );
     }
   }
 
   async recent(): Promise<ServerErrorList> {
     const rows = await this.prisma.serverError.findMany({ orderBy: { lastAt: 'desc' }, take: 100 });
-    return { items: rows.map((r) => ({ ...r, firstAt: r.firstAt.toISOString(), lastAt: r.lastAt.toISOString() })) };
+    return {
+      items: rows.map((r) => ({ ...r, firstAt: r.firstAt.toISOString(), lastAt: r.lastAt.toISOString() })),
+    };
   }
 
   async prune(): Promise<void> {
-    await this.prisma.serverError.deleteMany({ where: { lastAt: { lt: new Date(this.clock.now().getTime() - KEEP_DAYS * 86_400_000) } } });
+    await this.prisma.serverError.deleteMany({
+      where: { lastAt: { lt: new Date(this.clock.now().getTime() - KEEP_DAYS * 86_400_000) } },
+    });
   }
 }
 

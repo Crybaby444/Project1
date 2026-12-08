@@ -13,8 +13,14 @@ export function isCurrentTree(tree: unknown): tree is CategoryNode[] {
     if (typeof node !== 'object' || node === null) return false;
     const { slugs, names, children } = node as Partial<Record<'slugs' | 'names' | 'children', unknown>>;
     const text = (value: unknown) =>
-      typeof value === 'object' && value !== null && LOCALES.every((l) => typeof (value as Record<string, unknown>)[l] === 'string');
-    return text(slugs) && text(names) && (children === undefined || (Array.isArray(children) && children.every(nodeOk)));
+      typeof value === 'object' &&
+      value !== null &&
+      LOCALES.every((l) => typeof (value as Record<string, unknown>)[l] === 'string');
+    return (
+      text(slugs) &&
+      text(names) &&
+      (children === undefined || (Array.isArray(children) && children.every(nodeOk)))
+    );
   };
   return Array.isArray(tree) && tree.every(nodeOk);
 }

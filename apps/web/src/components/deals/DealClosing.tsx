@@ -30,7 +30,12 @@ export function DealClosing({ booking }: { booking: BookingView }) {
   const reviewed = Boolean(reviews.data?.mine);
 
   return (
-    <Sheet tone="night" aria-labelledby="deal-closing" className="flex flex-col gap-4 max-lg:order-first" data-deal-closing="">
+    <Sheet
+      tone="night"
+      aria-labelledby="deal-closing"
+      className="flex flex-col gap-4 max-lg:order-first"
+      data-deal-closing=""
+    >
       <h2 id="deal-closing" className="type-block">
         {t('title')}
       </h2>

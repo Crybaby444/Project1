@@ -27,18 +27,35 @@ import { Sheet } from '@/components/ui/Sheet';
 const MOVED = new Set(['DEADLINE_PASSED', 'ACTION_NOT_ALLOWED', 'INVALID_STATUS', 'IDEMPOTENCY_KEY_REUSED']);
 
 /** The item's cover; during a move from "My deals" it glides from the card into place (motion.css). */
-export function DealCover({ booking, size }: { booking: Pick<BookingView, 'id' | 'listing'>; size: 'card' | 'page' }) {
+export function DealCover({
+  booking,
+  size,
+}: {
+  booking: Pick<BookingView, 'id' | 'listing'>;
+  size: 'card' | 'page';
+}) {
   return (
     <div
       data-deal-cover={booking.id}
-      style={{ '--vt-name': `deal-cover-${booking.id.replace(/[^A-Za-z0-9_-]/g, '')}` } as React.CSSProperties}
+      style={
+        { '--vt-name': `deal-cover-${booking.id.replace(/[^A-Za-z0-9_-]/g, '')}` } as React.CSSProperties
+      }
       className={`border-ink/15 bg-mist rounded-media shrink-0 overflow-hidden border ${size === 'page' ? 'size-24 sm:size-28' : 'size-20'}`}
     >
       {booking.listing.coverUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- sized by the API's storage
-        <img src={booking.listing.coverUrl} alt="" width={160} height={120} className="size-full object-cover" />
+        <img
+          src={booking.listing.coverUrl}
+          alt=""
+          width={160}
+          height={120}
+          className="size-full object-cover"
+        />
       ) : (
-        <span aria-hidden="true" className="bg-mist grid size-full place-items-center text-2xl font-black text-ink">
+        <span
+          aria-hidden="true"
+          className="bg-mist text-ink grid size-full place-items-center text-2xl font-black"
+        >
           {Array.from(booking.listing.title)[0]?.toLocaleUpperCase() ?? 'Y'}
         </span>
       )}
@@ -77,7 +94,8 @@ export function DealView({ id }: { id: string }) {
   const status = deal.data?.status;
   useEffect(() => {
     if (!status) return;
-    if (lastStatus.current && lastStatus.current !== status) setAnnounce(t('changed', { status: ts(status) }));
+    if (lastStatus.current && lastStatus.current !== status)
+      setAnnounce(t('changed', { status: ts(status) }));
     lastStatus.current = status;
   }, [status, t, ts]);
 
@@ -115,12 +133,15 @@ export function DealView({ id }: { id: string }) {
     const missing = deal.error instanceof ApiError && deal.error.code === 'NOT_FOUND';
     return missing ? (
       <section role="alert" className="flex flex-col items-center gap-4 px-6 py-14 text-center">
-        <h1 className="type-title hyphens-auto [overflow-wrap:anywhere]">{t('notFound')}</h1>
+        <h1 className="type-title [overflow-wrap:anywhere] hyphens-auto">{t('notFound')}</h1>
         <p className="max-w-lead">{t('notFoundBody')}</p>
         <Button href="/bookings">{t('back')}</Button>
       </section>
     ) : (
-      <div role="alert" className="sheet border-ink/15 rounded-media flex flex-col items-start gap-3 border p-5 sm:p-6">
+      <div
+        role="alert"
+        className="sheet border-ink/15 rounded-media flex flex-col items-start gap-3 border p-5 sm:p-6"
+      >
         <p className="font-bold">{t('loadFailed')}</p>
         <p>{errorText(deal.error)}</p>
         <Button variant="ghost" onClick={() => void deal.refetch()}>
@@ -163,7 +184,10 @@ export function DealView({ id }: { id: string }) {
       <PageHeader
         title={title}
         crumbs={
-          <TransitionLink href="/bookings" className="rounded-pill ease-yoyo -ml-2 inline-flex min-h-10 items-center gap-2 self-start px-2 text-sm font-bold transition-transform duration-150 hover:-translate-x-0.5">
+          <TransitionLink
+            href="/bookings"
+            className="rounded-pill ease-yoyo -ml-2 inline-flex min-h-10 items-center gap-2 self-start px-2 text-sm font-bold transition-transform duration-150 hover:-translate-x-0.5"
+          >
             <span aria-hidden="true">←</span> {t('back')}
           </TransitionLink>
         }
@@ -181,7 +205,10 @@ export function DealView({ id }: { id: string }) {
             )}
             <span>{parties}</span>
             <span className="font-bold">
-              {t('period', { period: formatPeriod(booking.period.start, booking.period.end, locale), days: booking.quote.days })}
+              {t('period', {
+                period: formatPeriod(booking.period.start, booking.period.end, locale),
+                days: booking.quote.days,
+              })}
             </span>
           </div>
         }
@@ -191,7 +218,10 @@ export function DealView({ id }: { id: string }) {
         <div className="stack-sheets min-w-0">
           {/* A completed deal's one step left is the review: it comes first, the history after it. */}
           {completed && booking.viewerRole !== 'ADMIN' && (
-            <DealReviewsPanel bookingId={booking.id} otherName={booking.viewerRole === 'RENTER' ? booking.owner.name : booking.renter.name} />
+            <DealReviewsPanel
+              bookingId={booking.id}
+              otherName={booking.viewerRole === 'RENTER' ? booking.owner.name : booking.renter.name}
+            />
           )}
           <DealTimeline booking={booking} history={history.data ?? []} onDeadline={reload} />
           <DealChat booking={booking} />
@@ -203,7 +233,9 @@ export function DealView({ id }: { id: string }) {
           )}
           {booking.cancellation && (
             <Panel title={t('cancelled', { by: t(`by.${booking.cancellation.by}`) })}>
-              {booking.cancellation.reason && <p className="[overflow-wrap:anywhere] whitespace-pre-line">{booking.cancellation.reason}</p>}
+              {booking.cancellation.reason && (
+                <p className="[overflow-wrap:anywhere] whitespace-pre-line">{booking.cancellation.reason}</p>
+              )}
               <p className="text-sm">{formatMoment(booking.cancellation.at, locale, booking.timeZone)}</p>
             </Panel>
           )}
@@ -217,13 +249,17 @@ export function DealView({ id }: { id: string }) {
               <h2 className="type-label">
                 {t('dispute.title')} · {t(`dispute.reason.${booking.dispute.reason}`)}
               </h2>
-              {booking.dispute.note && <p className="[overflow-wrap:anywhere] whitespace-pre-line">{booking.dispute.note}</p>}
+              {booking.dispute.note && (
+                <p className="[overflow-wrap:anywhere] whitespace-pre-line">{booking.dispute.note}</p>
+              )}
               {booking.dispute.resolution ? (
                 <div className="flex flex-col gap-1">
                   <p className="font-bold" data-resolution={booking.dispute.resolution.decision}>
                     {t(`dispute.decision.${booking.dispute.resolution.decision}`)}
                   </p>
-                  <p className="[overflow-wrap:anywhere] whitespace-pre-line">{booking.dispute.resolution.comment}</p>
+                  <p className="[overflow-wrap:anywhere] whitespace-pre-line">
+                    {booking.dispute.resolution.comment}
+                  </p>
                 </div>
               ) : (
                 <p className="text-sm font-bold">{t('dispute.waiting')}</p>
@@ -241,38 +277,50 @@ export function DealView({ id }: { id: string }) {
           {completed && booking.viewerRole !== 'ADMIN' ? (
             <DealClosing booking={booking} />
           ) : (
-          <Sheet aria-labelledby="deal-turn" tone={myTurn && !closed ? 'night' : 'quiet'} className="flex flex-col gap-3 max-lg:order-first">
-            <h2 id="deal-turn" className="type-label">
-              {closed ? t('closedTitle') : turn}
-            </h2>
-            {notice && (
-              <p role="alert" className="rounded-media border-ink/15 flex items-start gap-2 border p-3 text-sm font-bold">
-                <span aria-hidden="true" className="bg-ink text-canvas mt-0.5 inline-block size-4 shrink-0 rounded-full border border-ink/15" />
-                {notice}
-              </p>
-            )}
-            {canAct ? (
-              <DealActions
-                booking={booking}
-                onError={(error) => {
-                  onError(error);
-                }}
-              />
-            ) : closed && booking.viewerRole === 'RENTER' && booking.status !== 'COMPLETED' ? (
-              // A deal that did not happen is not a dead end for the renter: what happened, then the next item.
-              <>
-                <p className="text-ink/80 leading-relaxed">
-                  {t(`closedNext.${booking.status === 'DECLINED' ? 'declined' : booking.status === 'EXPIRED' ? 'expired' : 'cancelled'}`)}
+            <Sheet
+              aria-labelledby="deal-turn"
+              tone={myTurn && !closed ? 'night' : 'quiet'}
+              className="flex flex-col gap-3 max-lg:order-first"
+            >
+              <h2 id="deal-turn" className="type-label">
+                {closed ? t('closedTitle') : turn}
+              </h2>
+              {notice && (
+                <p
+                  role="alert"
+                  className="rounded-media border-ink/15 flex items-start gap-2 border p-3 text-sm font-bold"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="bg-ink text-canvas border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border"
+                  />
+                  {notice}
                 </p>
-                <Button href="/c" className="self-start">
-                  {t('closedNext.find')}
-                </Button>
-              </>
-            ) : (
-              <p className="text-sm">{t('nothingToDo')}</p>
-            )}
-            {reminder && <p className="text-ink/70 text-sm">{reminder}</p>}
-          </Sheet>
+              )}
+              {canAct ? (
+                <DealActions
+                  booking={booking}
+                  onError={(error) => {
+                    onError(error);
+                  }}
+                />
+              ) : closed && booking.viewerRole === 'RENTER' && booking.status !== 'COMPLETED' ? (
+                // A deal that did not happen is not a dead end for the renter: what happened, then the next item.
+                <>
+                  <p className="text-ink/80 leading-relaxed">
+                    {t(
+                      `closedNext.${booking.status === 'DECLINED' ? 'declined' : booking.status === 'EXPIRED' ? 'expired' : 'cancelled'}`,
+                    )}
+                  </p>
+                  <Button href="/c" className="self-start">
+                    {t('closedNext.find')}
+                  </Button>
+                </>
+              ) : (
+                <p className="text-sm">{t('nothingToDo')}</p>
+              )}
+              {reminder && <p className="text-ink/70 text-sm">{reminder}</p>}
+            </Sheet>
           )}
           <ContractCard booking={booking} />
           <DealSummary booking={booking} />

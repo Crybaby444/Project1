@@ -2,7 +2,11 @@ import { DEFAULT_BOOKING_SETTINGS } from '@yoyo/domain';
 import { localizedUrl } from './seo';
 
 const PAGES = [
-  ['/what-is-yoyo', 'What is Yoyo', 'the idea, both sides of a deal step by step, the deposit rule and everything the platform does'],
+  [
+    '/what-is-yoyo',
+    'What is Yoyo',
+    'the idea, both sides of a deal step by step, the deposit rule and everything the platform does',
+  ],
   ['/faq', 'Questions and answers', 'money, the deposit, safety, accounts and data'],
   ['/c', 'Catalog', 'every category'],
   ['/terms', 'Terms of service', ''],
@@ -39,7 +43,10 @@ export function llmsText(origin: string, categories: { name: string; url: string
     ...LANGUAGES.flatMap(([locale, language]) => [
       `### ${language}`,
       '',
-      ...PAGES.map(([path, title, note]) => `- [${title}](${localizedUrl(path, locale, origin)})${note ? `: ${note}` : ''}`),
+      ...PAGES.map(
+        ([path, title, note]) =>
+          `- [${title}](${localizedUrl(path, locale, origin)})${note ? `: ${note}` : ''}`,
+      ),
       '',
     ]),
     '## Catalog',

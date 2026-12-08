@@ -13,18 +13,30 @@ const shopKeys = {
 
 export function useUserShops(userId: string) {
   const client = useApiClient();
-  return useQuery({ queryKey: shopKeys.ofUser(userId), queryFn: async () => (await unwrap(client.GET('/api/v1/users/{id}/shops', { params: { path: { id: userId } } }))).items });
+  return useQuery({
+    queryKey: shopKeys.ofUser(userId),
+    queryFn: async () =>
+      (await unwrap(client.GET('/api/v1/users/{id}/shops', { params: { path: { id: userId } } }))).items,
+  });
 }
 
 export function useShop(id: string) {
   const client = useApiClient();
-  return useQuery({ queryKey: shopKeys.one(id), queryFn: async () => unwrap(client.GET('/api/v1/shops/{id}', { params: { path: { id } } })), retry: false });
+  return useQuery({
+    queryKey: shopKeys.one(id),
+    queryFn: async () => unwrap(client.GET('/api/v1/shops/{id}', { params: { path: { id } } })),
+    retry: false,
+  });
 }
 
 export function useMyShops() {
   const client = useApiClient();
   const { status } = useSession();
-  return useQuery({ queryKey: shopKeys.mine, queryFn: async () => (await unwrap(client.GET('/api/v1/me/shops'))).items, enabled: status === 'authenticated' });
+  return useQuery({
+    queryKey: shopKeys.mine,
+    queryFn: async () => (await unwrap(client.GET('/api/v1/me/shops'))).items,
+    enabled: status === 'authenticated',
+  });
 }
 
 export function useSaveShop() {
@@ -32,7 +44,9 @@ export function useSaveShop() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, body }: { id: string | null; body: ShopInput }) =>
-      id ? unwrap(client.PATCH('/api/v1/me/shops/{id}', { params: { path: { id } }, body })) : unwrap(client.POST('/api/v1/me/shops', { body })),
+      id
+        ? unwrap(client.PATCH('/api/v1/me/shops/{id}', { params: { path: { id } }, body }))
+        : unwrap(client.POST('/api/v1/me/shops', { body })),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ['shops'] }),
   });
 }

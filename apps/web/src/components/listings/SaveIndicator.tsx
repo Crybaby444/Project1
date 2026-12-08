@@ -24,7 +24,7 @@ export function SaveIndicator({ state }: { state: SaveState }) {
     >
       <span
         aria-hidden="true"
-        className={`size-2.5 shrink-0 rounded-full border border-ink/15 ${DOT[state]}`}
+        className={`border-ink/15 size-2.5 shrink-0 rounded-full border ${DOT[state]}`}
       />
       {t(state)}
     </p>

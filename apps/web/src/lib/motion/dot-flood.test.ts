@@ -29,13 +29,23 @@ describe('dotScale', () => {
 });
 
 describe('shouldFlood', () => {
-  const base = { reducedMotion: false, automated: false, samePage: false, plainClick: true, sameOrigin: true, language: false, optOut: false };
+  const base = {
+    reducedMotion: false,
+    automated: false,
+    samePage: false,
+    plainClick: true,
+    sameOrigin: true,
+    language: false,
+    optOut: false,
+  };
   it('floods a plain click to another page of the site', () => {
     expect(shouldFlood(base)).toBe(true);
   });
   it('leaves alone anything else: reduced motion, tests, the same page, new tabs, other sites, language links, opt-outs', () => {
-    for (const k of ['reducedMotion', 'automated', 'samePage', 'language', 'optOut'] as const) expect(shouldFlood({ ...base, [k]: true })).toBe(false);
-    for (const k of ['plainClick', 'sameOrigin'] as const) expect(shouldFlood({ ...base, [k]: false })).toBe(false);
+    for (const k of ['reducedMotion', 'automated', 'samePage', 'language', 'optOut'] as const)
+      expect(shouldFlood({ ...base, [k]: true })).toBe(false);
+    for (const k of ['plainClick', 'sameOrigin'] as const)
+      expect(shouldFlood({ ...base, [k]: false })).toBe(false);
   });
 });
 
@@ -50,7 +60,15 @@ describe('sectionOf', () => {
   });
 
   it('does not flood a move inside one part (tabs of My profile, categories of the catalog)', () => {
-    const base = { reducedMotion: false, automated: false, samePage: false, plainClick: true, sameOrigin: true, language: false, optOut: false };
+    const base = {
+      reducedMotion: false,
+      automated: false,
+      samePage: false,
+      plainClick: true,
+      sameOrigin: true,
+      language: false,
+      optOut: false,
+    };
     expect(shouldFlood({ ...base, sameSection: true })).toBe(false);
     expect(shouldFlood({ ...base, sameSection: false })).toBe(true);
   });

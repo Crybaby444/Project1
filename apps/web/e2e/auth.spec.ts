@@ -16,7 +16,9 @@ test.beforeEach(async ({ context }) => {
 });
 
 test.describe('sign-up', () => {
-  test('creates the account, offers the identity check, goes on to next when skipped and shows the confirmation banner', async ({ page }) => {
+  test('creates the account, offers the identity check, goes on to next when skipped and shows the confirmation banner', async ({
+    page,
+  }) => {
     const email = uniqueEmail();
     await page.goto('/register?next=/styleguide');
 
@@ -189,7 +191,10 @@ test.describe('forgotten password', () => {
     const link = new URL(linkFrom(mail, '/reset-password'), 'http://site.test');
     await page.goto(`${link.pathname}${link.search}`);
 
-    await page.getByRole('banner').getByRole('button', { name: new RegExp(`^${en.language.label}: `) }).click();
+    await page
+      .getByRole('banner')
+      .getByRole('button', { name: new RegExp(`^${en.language.label}: `) })
+      .click();
     await page.getByRole('banner').getByRole('menuitemradio', { name: 'Latviešu' }).click();
 
     await expect(page).toHaveURL(new RegExp(`/lv/reset-password\\?token=${link.searchParams.get('token')}$`));

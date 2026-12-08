@@ -1,4 +1,17 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBody, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import {
   ListingDraftSchema,
@@ -47,16 +60,28 @@ export class ListingsController {
   }
 
   @Get(':id')
-  @ZodResponse({ status: 200, type: OwnerListingResponseDto, description: 'The whole listing (owner or administrator only)' })
+  @ZodResponse({
+    status: 200,
+    type: OwnerListingResponseDto,
+    description: 'The whole listing (owner or administrator only)',
+  })
   @ApiErrors(401, 403, 404)
   async get(@CurrentUser() user: PublicUser, @Param('id') id: string): Promise<OwnerListingResponse> {
     return { listing: await this.listings.view(id, user) };
   }
 
   @Patch(':id')
-  @ZodResponse({ status: 200, type: OwnerListingResponseDto, description: 'Saved; content changes of a live listing send it to review' })
+  @ZodResponse({
+    status: 200,
+    type: OwnerListingResponseDto,
+    description: 'Saved; content changes of a live listing send it to review',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
-  async update(@CurrentUser() user: PublicUser, @Param('id') id: string, @Body() body: ListingPatchDto): Promise<OwnerListingResponse> {
+  async update(
+    @CurrentUser() user: PublicUser,
+    @Param('id') id: string,
+    @Body() body: ListingPatchDto,
+  ): Promise<OwnerListingResponse> {
     return { listing: await this.listings.update(id, user.id, body) };
   }
 
@@ -85,7 +110,11 @@ export class ListingsController {
   }
 
   @Put(':id/unavailability')
-  @ZodResponse({ status: 200, type: UnavailabilityResponseDto, description: 'The unavailable days as stored: merged, sorted, past ones dropped' })
+  @ZodResponse({
+    status: 200,
+    type: UnavailabilityResponseDto,
+    description: 'The unavailable days as stored: merged, sorted, past ones dropped',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
   async unavailability(
     @CurrentUser() user: PublicUser,
@@ -111,9 +140,16 @@ export class MyListingsController {
   constructor(private readonly listings: ListingsService) {}
 
   @Get()
-  @ZodResponse({ status: 200, type: MyListingsResponseDto, description: 'My listings, last changed first (archived ones only when asked for)' })
+  @ZodResponse({
+    status: 200,
+    type: MyListingsResponseDto,
+    description: 'My listings, last changed first (archived ones only when asked for)',
+  })
   @ApiErrors(400, 401, 403)
-  async list(@CurrentUser() user: PublicUser, @Query() query: MyListingsQueryDto): Promise<MyListingsResponse> {
+  async list(
+    @CurrentUser() user: PublicUser,
+    @Query() query: MyListingsQueryDto,
+  ): Promise<MyListingsResponse> {
     return { items: await this.listings.listMine(user.id, query.status) };
   }
 }

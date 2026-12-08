@@ -12,7 +12,9 @@ export function ToMyProfile({ tab, status }: { tab: string; status?: string }) {
   const pathname = usePathname();
   useEffect(() => {
     if (session === 'loading') return;
-    router.replace(user ? myProfileHref(user.id, tab, status) : `/login?next=${encodeURIComponent(pathname)}`);
+    router.replace(
+      user ? myProfileHref(user.id, tab, status) : `/login?next=${encodeURIComponent(pathname)}`,
+    );
   }, [user, session, tab, status, router, pathname]);
   return <div aria-busy="true" className="page page-y min-h-[50dvh]" />;
 }

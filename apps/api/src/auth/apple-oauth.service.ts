@@ -17,7 +17,13 @@ export const APPLE_STATE_TTL_SECONDS = 600;
  * Over plain http (local development, tests) a Secure cookie is never sent back, so there it is Lax.
  */
 export function appleCookieOptions(secure: boolean, maxAgeSeconds: number) {
-  return { httpOnly: true, sameSite: secure ? ('none' as const) : ('lax' as const), secure, path: APPLE_COOKIE_PATH, maxAge: maxAgeSeconds * 1000 };
+  return {
+    httpOnly: true,
+    sameSite: secure ? ('none' as const) : ('lax' as const),
+    secure,
+    path: APPLE_COOKIE_PATH,
+    maxAge: maxAgeSeconds * 1000,
+  };
 }
 const STATE_AUDIENCE = 'yoyo:apple-state';
 const APPLE_ISSUER = 'https://appleid.apple.com';
@@ -28,7 +34,10 @@ export interface AppleAttempt {
   returnTo: string;
 }
 
-const badState = () => new AppError('VALIDATION_FAILED', 400, 'This Apple sign-in expired or was started elsewhere', { state: 'Sign-in attempt not recognised' });
+const badState = () =>
+  new AppError('VALIDATION_FAILED', 400, 'This Apple sign-in expired or was started elsewhere', {
+    state: 'Sign-in attempt not recognised',
+  });
 const appleRefused = (message = 'Apple sign-in failed') => new AppError('AUTH_UNAUTHENTICATED', 401, message);
 const seconds = (date: Date) => Math.floor(date.getTime() / 1000);
 
@@ -37,7 +46,9 @@ function nameFromAppleUser(raw: string | undefined): string | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as { name?: { firstName?: unknown; lastName?: unknown } };
-    const parts = [parsed.name?.firstName, parsed.name?.lastName].filter((part): part is string => typeof part === 'string' && part.trim() !== '');
+    const parts = [parsed.name?.firstName, parsed.name?.lastName].filter(
+      (part): part is string => typeof part === 'string' && part.trim() !== '',
+    );
     return parts.length > 0 ? parts.join(' ').trim() : null;
   } catch {
     return null;
@@ -59,12 +70,22 @@ export class AppleOAuthService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {
     this.key = new TextEncoder().encode(env.JWT_SECRET);
-    const set = [env.APPLE_CLIENT_ID, env.APPLE_TEAM_ID, env.APPLE_KEY_ID, env.APPLE_PRIVATE_KEY].filter(Boolean).length;
-    if (set > 0 && set < 4) new Logger('AppleOAuth').warn('Apple sign-in is off: set APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY');
+    const set = [env.APPLE_CLIENT_ID, env.APPLE_TEAM_ID, env.APPLE_KEY_ID, env.APPLE_PRIVATE_KEY].filter(
+      Boolean,
+    ).length;
+    if (set > 0 && set < 4)
+      new Logger('AppleOAuth').warn(
+        'Apple sign-in is off: set APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY',
+      );
   }
 
   get enabled(): boolean {
-    return Boolean(this.env.APPLE_CLIENT_ID && this.env.APPLE_TEAM_ID && this.env.APPLE_KEY_ID && this.env.APPLE_PRIVATE_KEY);
+    return Boolean(
+      this.env.APPLE_CLIENT_ID &&
+      this.env.APPLE_TEAM_ID &&
+      this.env.APPLE_KEY_ID &&
+      this.env.APPLE_PRIVATE_KEY,
+    );
   }
 
   get redirectUri(): string {
@@ -72,7 +93,11 @@ export class AppleOAuthService {
   }
 
   async start(returnTo: string): Promise<{ url: string; cookie: string }> {
-    const attempt: AppleAttempt = { state: randomBytes(16).toString('base64url'), nonce: randomBytes(16).toString('base64url'), returnTo };
+    const attempt: AppleAttempt = {
+      state: randomBytes(16).toString('base64url'),
+      nonce: randomBytes(16).toString('base64url'),
+      returnTo,
+    };
     const url = new URL(this.env.APPLE_AUTH_URL);
     url.search = new URLSearchParams({
       client_id: this.env.APPLE_CLIENT_ID!,
@@ -97,12 +122,17 @@ export class AppleOAuthService {
     if (!cookie || !state) throw badState();
     let payload: JWTPayload;
     try {
-      ({ payload } = await jwtVerify(cookie, this.key, { algorithms: ['HS256'], audience: STATE_AUDIENCE, currentDate: this.clock.now() }));
+      ({ payload } = await jwtVerify(cookie, this.key, {
+        algorithms: ['HS256'],
+        audience: STATE_AUDIENCE,
+        currentDate: this.clock.now(),
+      }));
     } catch {
       throw badState();
     }
     const { nonce, returnTo } = payload;
-    if (payload['state'] !== state || typeof nonce !== 'string' || typeof returnTo !== 'string') throw badState();
+    if (payload['state'] !== state || typeof nonce !== 'string' || typeof returnTo !== 'string')
+      throw badState();
     return { state, nonce, returnTo };
   }
 
@@ -122,7 +152,11 @@ export class AppleOAuthService {
   }
 
   /** Trades the code for Apple's id_token and checks it: signature, issuer, audience, expiry, nonce, a verified email. */
-  async identify(code: string, attempt: AppleAttempt, userField: string | undefined): Promise<GoogleIdentity> {
+  async identify(
+    code: string,
+    attempt: AppleAttempt,
+    userField: string | undefined,
+  ): Promise<GoogleIdentity> {
     const response = await fetch(this.env.APPLE_TOKEN_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -141,13 +175,19 @@ export class AppleOAuthService {
     this.jwks ??= createRemoteJWKSet(new URL(this.env.APPLE_JWKS_URL), { timeoutDuration: 5000 });
     let claims: JWTPayload;
     try {
-      ({ payload: claims } = await jwtVerify(idToken, this.jwks, { algorithms: ['RS256'], issuer: APPLE_ISSUER, audience: this.env.APPLE_CLIENT_ID!, currentDate: this.clock.now() }));
+      ({ payload: claims } = await jwtVerify(idToken, this.jwks, {
+        algorithms: ['RS256'],
+        issuer: APPLE_ISSUER,
+        audience: this.env.APPLE_CLIENT_ID!,
+        currentDate: this.clock.now(),
+      }));
     } catch {
       throw appleRefused();
     }
     if (claims['nonce'] !== attempt.nonce || typeof claims.sub !== 'string') throw appleRefused();
     const verified = claims['email_verified'];
-    if (verified !== true && verified !== 'true') throw appleRefused('Apple has not verified this email address');
+    if (verified !== true && verified !== 'true')
+      throw appleRefused('Apple has not verified this email address');
     const email = EmailSchema.safeParse(claims['email']);
     if (!email.success) throw appleRefused();
     return { sub: claims.sub, email: email.data, name: nameFromAppleUser(userField) };

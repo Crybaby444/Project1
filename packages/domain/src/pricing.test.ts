@@ -1,7 +1,14 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { cents } from './money';
-import { PRICING_LIMITS, WEEKLY_DISCOUNT_FROM_DAYS, offerFloorCents, quote, validateOffer, validatePricing } from './pricing';
+import {
+  PRICING_LIMITS,
+  WEEKLY_DISCOUNT_FROM_DAYS,
+  offerFloorCents,
+  quote,
+  validateOffer,
+  validatePricing,
+} from './pricing';
 import type { ListingPricing } from './pricing';
 
 const code = (expected: string) => expect.objectContaining({ code: expected });
@@ -86,7 +93,9 @@ describe('quote (Review Focus 5)', () => {
   });
 
   it('records the fee percent and the launch offer it comes from', () => {
-    expect(quote({ pricing: p, days: 3, servicePercent: 0, servicePromoUntil: '2027-02-05' as never })).toMatchObject({
+    expect(
+      quote({ pricing: p, days: 3, servicePercent: 0, servicePromoUntil: '2027-02-05' as never }),
+    ).toMatchObject({
       servicePercent: 0,
       serviceFeeCents: 0,
       servicePromoUntil: '2027-02-05',

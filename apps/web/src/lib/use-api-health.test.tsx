@@ -5,7 +5,10 @@ import { useApiHealth } from './use-api-health';
 
 function clientAnswering(status: number, body: unknown) {
   const fetch = (async () =>
-    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })) as typeof globalThis.fetch;
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'content-type': 'application/json' },
+    })) as typeof globalThis.fetch;
   return createApiClient('http://api.test', { fetch });
 }
 
@@ -18,7 +21,9 @@ function clientFailingWith(error: Error) {
 
 describe('useApiHealth', () => {
   it('starts as checking and becomes online when the API and database are up', async () => {
-    const { result } = renderHook(() => useApiHealth(clientAnswering(200, { status: 'ok', db: 'up', version: '0.1.0' })));
+    const { result } = renderHook(() =>
+      useApiHealth(clientAnswering(200, { status: 'ok', db: 'up', version: '0.1.0' })),
+    );
     expect(result.current).toBe('checking');
     await waitFor(() => expect(result.current).toBe('online'));
   });
@@ -36,7 +41,9 @@ describe('useApiHealth', () => {
   });
 
   it('is offline for a 200 whose body is not a healthy status', async () => {
-    const { result } = renderHook(() => useApiHealth(clientAnswering(200, { status: 'degraded', db: 'down', version: '0.1.0' })));
+    const { result } = renderHook(() =>
+      useApiHealth(clientAnswering(200, { status: 'degraded', db: 'down', version: '0.1.0' })),
+    );
     await waitFor(() => expect(result.current).toBe('offline'));
   });
 });

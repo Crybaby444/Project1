@@ -40,12 +40,12 @@ export function Marquee({ items, className = '' }: MarqueeProps) {
 
   return (
     <div
-      className={`group relative flex items-center overflow-hidden bg-marquee text-xs font-bold tracking-[0.032em] whitespace-nowrap text-marquee-fg uppercase ${className}`}
+      className={`group bg-marquee text-marquee-fg relative flex items-center overflow-hidden text-xs font-bold tracking-[0.032em] whitespace-nowrap uppercase ${className}`}
     >
       <div
         data-marquee-track
         data-paused={paused || undefined}
-        className="flex w-max animate-marquee py-3 group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] data-[paused]:[animation-play-state:paused]"
+        className="animate-marquee flex w-max py-3 group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] data-[paused]:[animation-play-state:paused]"
       >
         <Track items={items} />
         <Track items={items} hidden />
@@ -55,7 +55,7 @@ export function Marquee({ items, className = '' }: MarqueeProps) {
         onClick={() => setPaused((value) => !value)}
         aria-label={paused ? t('resume') : t('pause')}
         title={paused ? t('resume') : t('pause')}
-        className="absolute right-1 inline-grid size-10 place-items-center rounded-pill border border-marquee-fg bg-marquee text-marquee-fg transition-transform duration-150 ease-yoyo hover:scale-105 active:scale-95 motion-reduce:hidden"
+        className="rounded-pill border-marquee-fg bg-marquee text-marquee-fg ease-yoyo absolute right-1 inline-grid size-10 place-items-center border transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:hidden"
       >
         <PauseIcon paused={paused} />
       </button>

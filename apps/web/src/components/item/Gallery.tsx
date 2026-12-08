@@ -26,7 +26,7 @@ export function Gallery({ listingId, title, photos }: Props) {
 
   if (!current) {
     return (
-      <div className="border-ink/15 bg-mist rounded-media grid aspect-[4/3] place-items-center border text-sm font-bold text-ink/70">
+      <div className="border-ink/15 bg-mist rounded-media text-ink/70 grid aspect-[4/3] place-items-center border text-sm font-bold">
         {t('noPhotos')}
       </div>
     );
@@ -49,7 +49,10 @@ export function Gallery({ listingId, title, photos }: Props) {
           className="size-full object-cover"
         />
         {photos.length > 1 && (
-          <span aria-hidden="true" className="bg-ink/80 text-canvas font-display absolute top-3 left-3 rounded-full px-3 py-1 text-xl leading-none font-black tabular-nums backdrop-blur-sm">
+          <span
+            aria-hidden="true"
+            className="bg-ink/80 text-canvas font-display absolute top-3 left-3 rounded-full px-3 py-1 text-xl leading-none font-black tabular-nums backdrop-blur-sm"
+          >
             {String(index + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
           </span>
         )}
@@ -59,7 +62,13 @@ export function Gallery({ listingId, title, photos }: Props) {
           className="bg-surface text-ink border-ink rounded-pill ease-yoyo absolute right-3 bottom-3 inline-flex min-h-10 items-center gap-2 border px-3 text-sm font-bold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path
+              d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           </svg>
           {t('open', { count: photos.length })}
         </button>
@@ -74,17 +83,33 @@ export function Gallery({ listingId, title, photos }: Props) {
                 aria-label={t('show', { number: at + 1, count: photos.length })}
                 onClick={() => setIndex(at)}
                 className={`rounded-media ease-yoyo block overflow-hidden border transition-[transform,opacity] duration-150 hover:-translate-y-0.5 ${
-                  at === index ? 'border-ink/15 outline-accent outline-2 outline-offset-2' : 'border-ink/15 opacity-70 hover:opacity-100'
+                  at === index
+                    ? 'border-ink/15 outline-accent outline-2 outline-offset-2'
+                    : 'border-ink/15 opacity-70 hover:opacity-100'
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- 160×120 thumbnails */}
-                <img src={photo.urls.thumb} alt="" width={80} height={60} loading="lazy" className="h-15 w-20 object-cover" />
+                <img
+                  src={photo.urls.thumb}
+                  alt=""
+                  width={80}
+                  height={60}
+                  loading="lazy"
+                  className="h-15 w-20 object-cover"
+                />
               </button>
             </li>
           ))}
         </ul>
       )}
-      <GalleryDialog open={open} onClose={() => setOpen(false)} photos={photos} index={index} onIndex={setIndex} title={title} />
+      <GalleryDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        photos={photos}
+        index={index}
+        onIndex={setIndex}
+        title={title}
+      />
     </div>
   );
 }
@@ -155,7 +180,11 @@ function GalleryDialog({ open, onClose, photos, index, onIndex, title }: DialogP
               <span aria-hidden="true">→</span>
             </IconButton>
           </div>
-          <button type="button" onClick={onClose} className="self-end text-sm font-bold underline underline-offset-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="self-end text-sm font-bold underline underline-offset-4"
+          >
             {t('close')}
           </button>
         </div>

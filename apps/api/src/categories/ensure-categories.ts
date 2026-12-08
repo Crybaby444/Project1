@@ -24,7 +24,12 @@ interface ExistingCategory {
   adminDeleted: boolean;
 }
 
-async function syncAttributes(tx: Tx, categoryId: string, category: CatalogCategory, existing: CategoryAttribute[]): Promise<void> {
+async function syncAttributes(
+  tx: Tx,
+  categoryId: string,
+  category: CatalogCategory,
+  existing: CategoryAttribute[],
+): Promise<void> {
   const wanted = category.attributes ?? [];
   const byKey = new Map(existing.map((attribute) => [attribute.key, attribute]));
   for (const [sortOrder, attribute] of wanted.entries()) {
@@ -59,7 +64,10 @@ async function syncAttributes(tx: Tx, categoryId: string, category: CatalogCateg
 export const CATALOG_VERSION_SETTING = 'catalog.version';
 
 /** The attribute values a listing keeps in another category: only keys it defines, with valid values. */
-export function keepKnownAttributes(values: Prisma.JsonValue, defs: AttributeDef[]): Record<string, string | number | boolean> {
+export function keepKnownAttributes(
+  values: Prisma.JsonValue,
+  defs: AttributeDef[],
+): Record<string, string | number | boolean> {
   const kept: Record<string, string | number | boolean> = {};
   if (values === null || typeof values !== 'object' || Array.isArray(values)) return kept;
   for (const [key, value] of Object.entries(values)) {
@@ -85,19 +93,28 @@ interface CatalogMigration {
 async function moveLegacyListings(tx: Tx, migration: CatalogMigration): Promise<void> {
   const stored = await tx.setting.findUnique({ where: { key: CATALOG_VERSION_SETTING } });
   if (stored?.value === migration.version) return;
-  const categories = await tx.category.findMany({ include: { attributes: { orderBy: { sortOrder: 'asc' } } } });
+  const categories = await tx.category.findMany({
+    include: { attributes: { orderBy: { sortOrder: 'asc' } } },
+  });
   const bySlug = new Map(categories.map((category) => [category.slug, category]));
   for (const [from, to] of Object.entries(migration.legacy)) {
     const source = bySlug.get(from);
     const target = bySlug.get(to);
     if (!source || !target) continue;
     const defs = target.attributes.map(toAttributeDef);
-    const listings = await tx.listing.findMany({ where: { categoryId: source.id }, select: { id: true, attributes: true } });
+    const listings = await tx.listing.findMany({
+      where: { categoryId: source.id },
+      select: { id: true, attributes: true },
+    });
     for (const listing of listings) {
       await tx.listing.update({
         where: { id: listing.id },
         // A new version: an open builder tab sees the change instead of overwriting it.
-        data: { categoryId: target.id, attributes: keepKnownAttributes(listing.attributes, defs), version: { increment: 1 } },
+        data: {
+          categoryId: target.id,
+          attributes: keepKnownAttributes(listing.attributes, defs),
+          version: { increment: 1 },
+        },
       });
     }
   }
@@ -131,7 +148,10 @@ export async function ensureCategories(
       const bySlug = new Map(existing.map((category) => [category.slug, category]));
       const attributesOf = new Map<string, CategoryAttribute[]>();
       for (const attribute of await tx.categoryAttribute.findMany()) {
-        attributesOf.set(attribute.categoryId, [...(attributesOf.get(attribute.categoryId) ?? []), attribute]);
+        attributesOf.set(attribute.categoryId, [
+          ...(attributesOf.get(attribute.categoryId) ?? []),
+          attribute,
+        ]);
       }
       const seen = new Set<string>();
 
@@ -142,7 +162,15 @@ export async function ensureCategories(
           const current = bySlug.get(category.slug);
           // A category the administrator deleted stays deleted (inactive) whatever the code says.
           const active = !(current?.adminDeleted ?? false);
-          const data = { parentId, sortOrder, sticker: category.sticker, icon: category.icon, names: category.names, slugs, active };
+          const data = {
+            parentId,
+            sortOrder,
+            sticker: category.sticker,
+            icon: category.icon,
+            names: category.names,
+            slugs,
+            active,
+          };
           let id: string;
           if (!current) {
             id = (await tx.category.create({ data: { slug: category.slug, ...data } })).id;
@@ -165,8 +193,11 @@ export async function ensureCategories(
       await sync(catalog, null);
       await moveLegacyListings(tx, migration);
 
-      const retired = existing.filter((category) => category.active && !category.adminCreated && !seen.has(category.slug)).map((category) => category.id);
-      if (retired.length > 0) await tx.category.updateMany({ where: { id: { in: retired } }, data: { active: false } });
+      const retired = existing
+        .filter((category) => category.active && !category.adminCreated && !seen.has(category.slug))
+        .map((category) => category.id);
+      if (retired.length > 0)
+        await tx.category.updateMany({ where: { id: { in: retired } }, data: { active: false } });
     },
     { maxWait: 30_000, timeout: 60_000 },
   );

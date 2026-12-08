@@ -80,7 +80,10 @@ export class ReviewsService {
     const rows = await this.prisma.review.findMany({ where: { bookingId }, include: REVIEW_INCLUDE });
     const mine = rows.find((r) => r.authorId === userId) ?? null;
     const theirs = rows.find((r) => r.authorId !== userId) ?? null;
-    const snapshot = { status: booking.status, completedAt: booking.completedAt ?? undefined } as BookingSnapshot;
+    const snapshot = {
+      status: booking.status,
+      completedAt: booking.completedAt ?? undefined,
+    } as BookingSnapshot;
     const settings = await this.rules.settings();
     const theirsPublic = theirs !== null && this.isPublic(theirs, windowDays, now);
     return {
@@ -96,9 +99,14 @@ export class ReviewsService {
   async create(userId: string, bookingId: string, request: ReviewRequest): Promise<PublicReview> {
     const booking = await this.dealOf(userId, bookingId);
     const settings = await this.rules.settings();
-    const snapshot = { status: booking.status, completedAt: booking.completedAt ?? undefined } as BookingSnapshot;
+    const snapshot = {
+      status: booking.status,
+      completedAt: booking.completedAt ?? undefined,
+    } as BookingSnapshot;
     if (!canReview(snapshot, this.clock.now(), settings)) {
-      throw new AppError('ACTION_NOT_ALLOWED', 409, 'This deal cannot be reviewed now', undefined, { why: 'REVIEW_CLOSED' });
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'This deal cannot be reviewed now', undefined, {
+        why: 'REVIEW_CLOSED',
+      });
     }
     const asRenter = booking.renterId === userId;
     if (asRenter && request.itemRating === undefined) {
@@ -120,12 +128,20 @@ export class ReviewsService {
         },
         include: REVIEW_INCLUDE,
       });
-      await this.notifications.notify([row.subjectId], { kind: 'REVIEW', event: 'RECEIVED', bookingId, listingId: booking.listingId, title: row.listing?.title ?? '' });
+      await this.notifications.notify([row.subjectId], {
+        kind: 'REVIEW',
+        event: 'RECEIVED',
+        bookingId,
+        listingId: booking.listingId,
+        title: row.listing?.title ?? '',
+      });
       this.activity.record('REVIEW_WRITTEN', userId, { type: 'REVIEW', id: row.id }, `${request.rating}★`);
       return toPublic(row);
     } catch (error) {
       if ((error as { code?: string }).code === 'P2002') {
-        throw new AppError('ACTION_NOT_ALLOWED', 409, 'You have already reviewed this deal', undefined, { why: 'ALREADY_REVIEWED' });
+        throw new AppError('ACTION_NOT_ALLOWED', 409, 'You have already reviewed this deal', undefined, {
+          why: 'ALREADY_REVIEWED',
+        });
       }
       throw error;
     }
@@ -135,7 +151,11 @@ export class ReviewsService {
     const windowDays = await this.windowDays();
     const now = this.clock.now();
     // Reviews an administrator hid are out of every public list and rating.
-    const rows = await this.prisma.review.findMany({ where: { ...where, hiddenAt: null }, include: REVIEW_INCLUDE, orderBy: { createdAt: 'desc' } });
+    const rows = await this.prisma.review.findMany({
+      where: { ...where, hiddenAt: null },
+      include: REVIEW_INCLUDE,
+      orderBy: { createdAt: 'desc' },
+    });
     return rows.filter((row) => this.isPublic(row, windowDays, now));
   }
 
@@ -164,17 +184,32 @@ export class ReviewsService {
   async ratingsOfUsers(ids: readonly string[]): Promise<Map<string, Rating>> {
     if (ids.length === 0) return new Map();
     const rows = await this.publicRows({ subjectId: { in: [...ids] } });
-    return this.average(ids, rows, (r) => r.subjectId, (r) => r.rating);
+    return this.average(
+      ids,
+      rows,
+      (r) => r.subjectId,
+      (r) => r.rating,
+    );
   }
 
   /** Items' ratings from the renters' item stars in public reviews. */
   async ratingsOfListings(ids: readonly string[]): Promise<Map<string, Rating>> {
     if (ids.length === 0) return new Map();
     const rows = await this.publicRows({ listingId: { in: [...ids] }, authorRole: 'RENTER' });
-    return this.average(ids, rows, (r) => r.listingId, (r) => r.itemRating);
+    return this.average(
+      ids,
+      rows,
+      (r) => r.listingId,
+      (r) => r.itemRating,
+    );
   }
 
-  private average(ids: readonly string[], rows: ReviewRow[], key: (r: ReviewRow) => string, stars: (r: ReviewRow) => number | null) {
+  private average(
+    ids: readonly string[],
+    rows: ReviewRow[],
+    key: (r: ReviewRow) => string,
+    stars: (r: ReviewRow) => number | null,
+  ) {
     const out = new Map<string, Rating>(ids.map((id) => [id, NO_RATING]));
     const sums = new Map<string, { sum: number; n: number }>();
     for (const row of rows) {

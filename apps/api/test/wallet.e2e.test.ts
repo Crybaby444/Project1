@@ -23,9 +23,19 @@ beforeEach(async () => {
 });
 
 const cleanBooks = async () =>
-  expect(await t.app.get(LedgerService).audit()).toEqual({ sumOfAll: 0, mismatched: [], unbalancedOperations: [], negative: [] });
+  expect(await t.app.get(LedgerService).audit()).toEqual({
+    sumOfAll: 0,
+    mismatched: [],
+    unbalancedOperations: [],
+    negative: [],
+  });
 
-async function topUpRequest(client: Client, amountCents: number, number: string = CARDS.visa, key = newKey()) {
+async function topUpRequest(
+  client: Client,
+  amountCents: number,
+  number: string = CARDS.visa,
+  key = newKey(),
+) {
   const token = await cardToken(client, number);
   return client.post('/wallet/top-ups').set('Idempotency-Key', key).send({ amountCents, cardToken: token });
 }
@@ -33,7 +43,13 @@ async function topUpRequest(client: Client, amountCents: number, number: string 
 describe('wallet', () => {
   it('starts empty', async () => {
     const anna = await signedInClient(t);
-    expect((await anna.get('/wallet').expect(200)).body).toEqual({ balanceCents: 0, heldCents: 0, depositsCents: 0, incomingCents: 0, earnedCents: 0 });
+    expect((await anna.get('/wallet').expect(200)).body).toEqual({
+      balanceCents: 0,
+      heldCents: 0,
+      depositsCents: 0,
+      incomingCents: 0,
+      earnedCents: 0,
+    });
     expect((await anna.get('/wallet/transactions').expect(200)).body).toEqual({ items: [], total: 0 });
     await request(t.server).get('/api/v1/wallet').expect(401);
   });
@@ -49,11 +65,26 @@ describe('wallet', () => {
     expect((await anna.get('/wallet').expect(200)).body.balanceCents).toBe(2_500);
     const history = (await anna.get('/wallet/transactions').expect(200)).body;
     expect(history).toEqual({
-      items: [{ id: expect.any(String), kind: 'TOP_UP', amountCents: 2_500, bookingId: null, listingTitle: null, createdAt: expect.any(String) }],
+      items: [
+        {
+          id: expect.any(String),
+          kind: 'TOP_UP',
+          amountCents: 2_500,
+          bookingId: null,
+          listingTitle: null,
+          createdAt: expect.any(String),
+        },
+      ],
       total: 1,
     });
     const payment = await t.prisma.payment.findFirstOrThrow();
-    expect(payment).toMatchObject({ purpose: 'TOP_UP', amountCents: 2_500, brand: 'visa', last4: '4242', userId: anna.user.id });
+    expect(payment).toMatchObject({
+      purpose: 'TOP_UP',
+      amountCents: 2_500,
+      brand: 'visa',
+      last4: '4242',
+      userId: anna.user.id,
+    });
     await cleanBooks();
   });
 
@@ -61,7 +92,10 @@ describe('wallet', () => {
     const anna = await signedInClient(t);
     const res = await topUpRequest(anna, 2_500, CARDS.noFunds);
     expect(res.status).toBe(402);
-    expect(res.body.error).toMatchObject({ code: 'PAYMENT_DECLINED', details: { declineCode: 'insufficient_funds' } });
+    expect(res.body.error).toMatchObject({
+      code: 'PAYMENT_DECLINED',
+      details: { declineCode: 'insufficient_funds' },
+    });
     expect((await anna.get('/wallet').expect(200)).body.balanceCents).toBe(0);
     expect(await t.prisma.payment.count()).toBe(0);
   });
@@ -70,7 +104,8 @@ describe('wallet', () => {
     const anna = await signedInClient(t);
     const key = newKey();
     const token = await cardToken(anna);
-    const send = () => anna.post('/wallet/top-ups').set('Idempotency-Key', key).send({ amountCents: 1_000, cardToken: token });
+    const send = () =>
+      anna.post('/wallet/top-ups').set('Idempotency-Key', key).send({ amountCents: 1_000, cardToken: token });
     await send().expect(201);
     const again = await send().expect(201);
     expect(again.headers['idempotent-replayed']).toBe('true');
@@ -97,11 +132,20 @@ describe('wallet', () => {
     const anna = await signedInClient(t);
     await topUp(anna, 5_000);
     const mastercard = await cardToken(anna, CARDS.mastercard);
-    const res = await anna.post('/wallet/payouts').set('Idempotency-Key', newKey()).send({ amountCents: 2_000, cardToken: mastercard });
+    const res = await anna
+      .post('/wallet/payouts')
+      .set('Idempotency-Key', newKey())
+      .send({ amountCents: 2_000, cardToken: mastercard });
     expect(res.status).toBe(201);
     expect(res.body).toEqual({
       balanceCents: 3_000,
-      payout: { id: expect.any(String), amountCents: 2_000, brand: 'mastercard', last4: '4444', status: 'DONE' },
+      payout: {
+        id: expect.any(String),
+        amountCents: 2_000,
+        brand: 'mastercard',
+        last4: '4444',
+        status: 'DONE',
+      },
     });
     const payout = await t.prisma.payout.findFirstOrThrow();
     expect(payout).toMatchObject({ status: 'DONE', providerRef: expect.stringMatching(/^po_/), attempts: 1 });
@@ -117,13 +161,25 @@ describe('wallet', () => {
       .set('Idempotency-Key', newKey())
       .send({ amountCents: 2_000, iban: 'lv80 bank 0000 4351 9500 1', holder: 'Anna Bērziņa' })
       .expect(201);
-    expect(res.body).toMatchObject({ balanceCents: 3_000, payout: { amountCents: 2_000, brand: 'iban', last4: '5001', status: 'DONE' } });
-    const bad = await anna.post('/wallet/payouts').set('Idempotency-Key', newKey()).send({ amountCents: 1_000, iban: 'LV81BANK0000435195001', holder: 'Anna' });
+    expect(res.body).toMatchObject({
+      balanceCents: 3_000,
+      payout: { amountCents: 2_000, brand: 'iban', last4: '5001', status: 'DONE' },
+    });
+    const bad = await anna
+      .post('/wallet/payouts')
+      .set('Idempotency-Key', newKey())
+      .send({ amountCents: 1_000, iban: 'LV81BANK0000435195001', holder: 'Anna' });
     expect(bad.status).toBe(400);
     expect(bad.body.error.fields).toHaveProperty('iban');
-    const uk = await anna.post('/wallet/payouts').set('Idempotency-Key', newKey()).send({ amountCents: 1_000, iban: 'GB29NWBK60161331926819', holder: 'Anna' });
+    const uk = await anna
+      .post('/wallet/payouts')
+      .set('Idempotency-Key', newKey())
+      .send({ amountCents: 1_000, iban: 'GB29NWBK60161331926819', holder: 'Anna' });
     expect(uk.status).toBe(400);
-    const noHolder = await anna.post('/wallet/payouts').set('Idempotency-Key', newKey()).send({ amountCents: 1_000, iban: 'LV80BANK0000435195001' });
+    const noHolder = await anna
+      .post('/wallet/payouts')
+      .set('Idempotency-Key', newKey())
+      .send({ amountCents: 1_000, iban: 'LV80BANK0000435195001' });
     expect(noHolder.body.error.fields).toHaveProperty('holder');
     await cleanBooks();
   });
@@ -132,7 +188,11 @@ describe('wallet', () => {
     const anna = await signedInClient(t);
     for (const kind of ['apple_pay', 'google_pay']) {
       const { token } = (await anna.post('/payments/wallet-tokens').send({ kind }).expect(201)).body;
-      await anna.post('/wallet/top-ups').set('Idempotency-Key', newKey()).send({ amountCents: 1_000, cardToken: token }).expect(201);
+      await anna
+        .post('/wallet/top-ups')
+        .set('Idempotency-Key', newKey())
+        .send({ amountCents: 1_000, cardToken: token })
+        .expect(201);
     }
     expect((await anna.get('/wallet').expect(200)).body.balanceCents).toBe(2_000);
     await anna.post('/payments/wallet-tokens').send({ kind: 'paypal' }).expect(400);
@@ -144,10 +204,18 @@ describe('wallet', () => {
     await topUp(anna, 10_000);
     const token = await cardToken(anna);
     const results = await Promise.all(
-      [1, 2].map(() => anna.post('/wallet/payouts').set('Idempotency-Key', newKey()).send({ amountCents: 8_000, cardToken: token })),
+      [1, 2].map(() =>
+        anna
+          .post('/wallet/payouts')
+          .set('Idempotency-Key', newKey())
+          .send({ amountCents: 8_000, cardToken: token }),
+      ),
     );
     expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
-    expect(results.find((r) => r.status === 409)!.body.error).toMatchObject({ code: 'INSUFFICIENT_FUNDS', details: { shortfallCents: 6_000 } });
+    expect(results.find((r) => r.status === 409)!.body.error).toMatchObject({
+      code: 'INSUFFICIENT_FUNDS',
+      details: { shortfallCents: 6_000 },
+    });
     expect((await anna.get('/wallet').expect(200)).body.balanceCents).toBe(2_000);
     expect(await t.prisma.payout.count()).toBe(1);
     await cleanBooks();
@@ -156,18 +224,23 @@ describe('wallet', () => {
   it('needs an Idempotency-Key to move money', async () => {
     const anna = await signedInClient(t);
     const token = await cardToken(anna);
-    expect((await anna.post('/wallet/top-ups').send({ amountCents: 1_000, cardToken: token }).expect(400)).body.error.code).toBe(
-      'IDEMPOTENCY_KEY_REQUIRED',
-    );
-    expect((await anna.post('/wallet/payouts').send({ amountCents: 1_000, cardToken: token }).expect(400)).body.error.code).toBe(
-      'IDEMPOTENCY_KEY_REQUIRED',
-    );
+    expect(
+      (await anna.post('/wallet/top-ups').send({ amountCents: 1_000, cardToken: token }).expect(400)).body
+        .error.code,
+    ).toBe('IDEMPOTENCY_KEY_REQUIRED');
+    expect(
+      (await anna.post('/wallet/payouts').send({ amountCents: 1_000, cardToken: token }).expect(400)).body
+        .error.code,
+    ).toBe('IDEMPOTENCY_KEY_REQUIRED');
   });
 
   it('refuses a card token that is not ours', async () => {
     const anna = await signedInClient(t);
     await topUp(anna, 5_000);
-    const res = await anna.post('/wallet/payouts').set('Idempotency-Key', newKey()).send({ amountCents: 1_000, cardToken: 'tok_forged.token' });
+    const res = await anna
+      .post('/wallet/payouts')
+      .set('Idempotency-Key', newKey())
+      .send({ amountCents: 1_000, cardToken: 'tok_forged.token' });
     expect(res.status).toBe(400);
     expect(res.body.error.fields).toEqual({ cardToken: expect.any(String) });
   });

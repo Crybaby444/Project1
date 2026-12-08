@@ -29,7 +29,10 @@ export function LanguageLinks({ label, className = '' }: { label: string; classN
     void switchLanguage({
       locale,
       navigate: () => router.push(pathname, { locale, scroll: false }),
-      animate: shouldAnimateLanguageChange(prefersReducedMotion(), typeof document.startViewTransition === 'function'),
+      animate: shouldAnimateLanguageChange(
+        prefersReducedMotion(),
+        typeof document.startViewTransition === 'function',
+      ),
       afterSwitch: () => {
         if (document.activeElement && document.activeElement !== document.body) return;
         document.querySelector<HTMLElement>('[data-language-link="current"]')?.focus({ preventScroll: true });
@@ -54,7 +57,9 @@ export function LanguageLinks({ label, className = '' }: { label: string; classN
                 data-language-link={active ? 'current' : undefined}
                 onClick={(event) => onClick(event, locale)}
                 className={`rounded-pill inline-flex min-h-10 items-center border px-4 text-sm font-bold transition-colors duration-200 ${
-                  active ? 'border-accent bg-accent-soft text-ink' : 'border-ink/15 text-ink/75 hover:text-ink hover:border-ink/40'
+                  active
+                    ? 'border-accent bg-accent-soft text-ink'
+                    : 'border-ink/15 text-ink/75 hover:text-ink hover:border-ink/40'
                 }`}
               >
                 {t(locale)}

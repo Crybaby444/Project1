@@ -18,7 +18,9 @@ class CategoriesBootstrap implements OnApplicationBootstrap {
     try {
       await ensureCategories(this.prisma);
     } catch (error) {
-      this.logger.error(`could not sync the category catalog: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.error(
+        `could not sync the category catalog: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 }

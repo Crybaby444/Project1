@@ -9,12 +9,18 @@ const DOC: LegalDoc = {
   title: 'Noteikumi',
   summary: ['Viss ir vienkārši.'],
   sections: [
-    { id: 'about', heading: '1. Par mums', blocks: [{ p: 'Pakalpojumu uztur {operator}. Skatiet [privātuma politiku](/privacy).' }] },
+    {
+      id: 'about',
+      heading: '1. Par mums',
+      blocks: [{ p: 'Pakalpojumu uztur {operator}. Skatiet [privātuma politiku](/privacy).' }],
+    },
     {
       id: 'contact',
       heading: '2. Kontakti',
       blocks: [
-        { p: 'Rakstiet uz [support@yoyo.rent](mailto:support@yoyo.rent) vai skatiet [www.dvi.gov.lv](https://www.dvi.gov.lv).' },
+        {
+          p: 'Rakstiet uz [support@yoyo.rent](mailto:support@yoyo.rent) vai skatiet [www.dvi.gov.lv](https://www.dvi.gov.lv).',
+        },
         { list: ['viens;', 'divi.'] },
         { table: { head: ['Nosaukums', 'Cik ilgi'], rows: [['yoyo_at', '15 minūtes']] } },
       ],
@@ -51,7 +57,10 @@ describe('LegalDocument', () => {
   it('turns written links into real ones: site pages in the page language, email, and other sites', () => {
     renderDoc();
     expect(screen.getByRole('link', { name: 'privātuma politiku' })).toHaveAttribute('href', '/lv/privacy');
-    expect(screen.getByRole('link', { name: 'support@yoyo.rent' })).toHaveAttribute('href', 'mailto:support@yoyo.rent');
+    expect(screen.getByRole('link', { name: 'support@yoyo.rent' })).toHaveAttribute(
+      'href',
+      'mailto:support@yoyo.rent',
+    );
     const external = screen.getByRole('link', { name: 'www.dvi.gov.lv' });
     expect(external).toHaveAttribute('href', 'https://www.dvi.gov.lv');
     expect(external).toHaveAttribute('rel', 'noopener noreferrer');
@@ -62,7 +71,10 @@ describe('LegalDocument', () => {
   it('renders lists and tables with proper column headers', () => {
     renderDoc();
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toContain('viens;');
-    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Nosaukums', 'Cik ilgi']);
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
+      'Nosaukums',
+      'Cik ilgi',
+    ]);
     expect(screen.getByRole('columnheader', { name: 'Nosaukums' })).toHaveAttribute('scope', 'col');
   });
 

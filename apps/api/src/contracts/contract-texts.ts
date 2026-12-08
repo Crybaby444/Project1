@@ -34,7 +34,10 @@ interface ContractTexts {
   cancellationText: string[];
   rules: string;
   noRules: string;
-  presets: Record<'ID_AT_PICKUP' | 'RETURN_CLEAN' | 'NO_SMOKING' | 'PICKUP_ONLY' | 'PETS_OK' | 'CARE_INSTRUCTIONS', string>;
+  presets: Record<
+    'ID_AT_PICKUP' | 'RETURN_CLEAN' | 'NO_SMOKING' | 'PICKUP_ONLY' | 'PETS_OK' | 'CARE_INSTRUCTIONS',
+    string
+  >;
   care: string;
   careText: string[];
   data: string;
@@ -110,13 +113,13 @@ const en: ContractTexts = {
   },
   care: '9. Care and liability',
   careText: [
-    'The renter uses the item with care, only for its normal purpose, and does not hand it to anyone else without the owner\'s consent.',
+    "The renter uses the item with care, only for its normal purpose, and does not hand it to anyone else without the owner's consent.",
     'The renter is liable for loss of or damage to the item during the rental period beyond normal wear; the deposit covers such a claim first. The owner is responsible for the item being safe to use and as described.',
     'Yoyo provides the platform, holds the payment and the deposit and runs the dispute process described above; it is not a party to this agreement.',
   ],
   data: '10. Personal data',
   dataText: [
-    'Each side receives the other side\'s name and contact details only to perform this agreement and uses them for nothing else. Yoyo processes personal data under its privacy policy and the General Data Protection Regulation (EU) 2016/679.',
+    "Each side receives the other side's name and contact details only to perform this agreement and uses them for nothing else. Yoyo processes personal data under its privacy policy and the General Data Protection Regulation (EU) 2016/679.",
   ],
   law: '11. Consumer rights, applicable law and disputes',
   lawText: [
@@ -132,10 +135,15 @@ const en: ContractTexts = {
   signedAt: 'Signed in Yoyo on {date}',
   signatureLine: '{role}: {name} — signed on {date}',
   typedName: 'Typed signature: “{name}” · {method} · ID {id}',
-  methods: { SIMULATED: 'simple electronic signature (test mode, simulated)', LEGACY: 'simple electronic signature', OTHER: 'electronic signature' },
+  methods: {
+    SIMULATED: 'simple electronic signature (test mode, simulated)',
+    LEGACY: 'simple electronic signature',
+    OTHER: 'electronic signature',
+  },
   termsMatch: 'Signed the terms with this fingerprint.',
   termsDiffer: 'Signed different terms (fingerprint {hash}).',
-  testMode: 'TEST MODE: signatures and payments in Yoyo are simulated; no signing service or real money was used.',
+  testMode:
+    'TEST MODE: signatures and payments in Yoyo are simulated; no signing service or real money was used.',
   notSigned: 'Not signed yet',
   hash: 'Fingerprint of the terms (SHA-256): {hash}',
   generated: 'Created by Yoyo on {date}.',
@@ -217,10 +225,15 @@ const lv: ContractTexts = {
   signedAt: 'Parakstīts Yoyo {date}',
   signatureLine: '{role}: {name} — parakstīts {date}',
   typedName: 'Ierakstītais paraksts: “{name}” · {method} · ID {id}',
-  methods: { SIMULATED: 'vienkāršs elektroniskais paraksts (testa režīms, simulēts)', LEGACY: 'vienkāršs elektroniskais paraksts', OTHER: 'elektroniskais paraksts' },
+  methods: {
+    SIMULATED: 'vienkāršs elektroniskais paraksts (testa režīms, simulēts)',
+    LEGACY: 'vienkāršs elektroniskais paraksts',
+    OTHER: 'elektroniskais paraksts',
+  },
   termsMatch: 'Parakstīti noteikumi ar šo nospiedumu.',
   termsDiffer: 'Parakstīti citi noteikumi (nospiedums {hash}).',
-  testMode: 'TESTA REŽĪMS: paraksti un maksājumi Yoyo ir simulēti; netika izmantots parakstīšanas pakalpojums vai īsta nauda.',
+  testMode:
+    'TESTA REŽĪMS: paraksti un maksājumi Yoyo ir simulēti; netika izmantots parakstīšanas pakalpojums vai īsta nauda.',
   notSigned: 'Vēl nav parakstīts',
   hash: 'Noteikumu nospiedums (SHA-256): {hash}',
   generated: 'Izveidots Yoyo {date}.',
@@ -302,10 +315,15 @@ const ru: ContractTexts = {
   signedAt: 'Подписано в Yoyo {date}',
   signatureLine: '{role}: {name} — подписано {date}',
   typedName: 'Введённая подпись: «{name}» · {method} · ID {id}',
-  methods: { SIMULATED: 'простая электронная подпись (тестовый режим, симуляция)', LEGACY: 'простая электронная подпись', OTHER: 'электронная подпись' },
+  methods: {
+    SIMULATED: 'простая электронная подпись (тестовый режим, симуляция)',
+    LEGACY: 'простая электронная подпись',
+    OTHER: 'электронная подпись',
+  },
   termsMatch: 'Подписаны условия с этим отпечатком.',
   termsDiffer: 'Подписаны другие условия (отпечаток {hash}).',
-  testMode: 'ТЕСТОВЫЙ РЕЖИМ: подписи и платежи в Yoyo симулируются; сервис подписи и настоящие деньги не использовались.',
+  testMode:
+    'ТЕСТОВЫЙ РЕЖИМ: подписи и платежи в Yoyo симулируются; сервис подписи и настоящие деньги не использовались.',
   notSigned: 'Ещё не подписано',
   hash: 'Отпечаток условий (SHA-256): {hash}',
   generated: 'Создано Yoyo {date}.',

@@ -19,7 +19,13 @@ type Params = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'pages.home' });
-  return pageMetadata({ locale: locale as Locale, path: '/', title: t('title'), description: t('description'), brand: false });
+  return pageMetadata({
+    locale: locale as Locale,
+    path: '/',
+    title: t('title'),
+    description: t('description'),
+    brand: false,
+  });
 }
 
 /** Who runs the site and how to search it, for search engines (schema.org). */
@@ -44,7 +50,11 @@ function structuredData(description: string) {
       description,
       inLanguage: ['en', 'lv', 'ru'],
       publisher: { '@id': `${SITE_URL}/#organization` },
-      potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/search?q={query}`, 'query-input': 'required name=query' },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${SITE_URL}/search?q={query}`,
+        'query-input': 'required name=query',
+      },
     },
   ];
 }
@@ -63,7 +73,11 @@ function structuredData(description: string) {
 export default async function HomePage({ params }: Params) {
   const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
-  const [meta, t, ts] = await Promise.all([getTranslations('pages.home'), getTranslations('market'), getTranslations('catalog.search')]);
+  const [meta, t, ts] = await Promise.all([
+    getTranslations('pages.home'),
+    getTranslations('market'),
+    getTranslations('catalog.search'),
+  ]);
   const newest = await loadSearch({ sort: 'new', page: 1 } as CatalogQuery);
   const fresh = newest.ok ? newest.data.items : [];
   const lines = [t('hero.line1'), t('hero.line2')];

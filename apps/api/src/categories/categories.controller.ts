@@ -14,7 +14,11 @@ export class CategoriesController {
   /** Public reference data: the same for everyone, so shared caches may keep it for 5 minutes. */
   @Get()
   @Header('Cache-Control', 'public, max-age=300')
-  @ZodResponse({ status: 200, type: CategoriesResponseDto, description: 'Active categories as a tree, with their attributes' })
+  @ZodResponse({
+    status: 200,
+    type: CategoriesResponseDto,
+    description: 'Active categories as a tree, with their attributes',
+  })
   async list(): Promise<CategoriesResponse> {
     return { categories: await this.categories.tree() };
   }

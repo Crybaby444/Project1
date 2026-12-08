@@ -29,7 +29,12 @@ export function StepSection({
     <section aria-labelledby="builder-step-title" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <h2 ref={heading} id="builder-step-title" tabIndex={-1} className="type-section outline-none [overflow-wrap:anywhere]">
+          <h2
+            ref={heading}
+            id="builder-step-title"
+            tabIndex={-1}
+            className="type-section [overflow-wrap:anywhere] outline-none"
+          >
             {title}
           </h2>
           {place && (

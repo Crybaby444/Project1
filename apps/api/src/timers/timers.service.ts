@@ -1,4 +1,10 @@
-import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
 import { ErrorLogService } from '../common/error-log.service';
 import { ActivityService } from '../activity/activity.service';
 import type { TimerKind } from '@yoyo/domain';
@@ -89,7 +95,10 @@ export class TimersService implements OnApplicationBootstrap, OnApplicationShutd
     }
   }
 
-  async runDue({ limit = 200, budgetMs = 20_000 }: { limit?: number; budgetMs?: number } = {}): Promise<TimersRun> {
+  async runDue({
+    limit = 200,
+    budgetMs = 20_000,
+  }: { limit?: number; budgetMs?: number } = {}): Promise<TimersRun> {
     const startedAt = performance.now();
     const skip: string[] = [];
     let fired = 0;
@@ -109,7 +118,9 @@ export class TimersService implements OnApplicationBootstrap, OnApplicationShutd
       } catch (error) {
         failed++;
         if (current !== undefined) skip.push(current);
-        this.logger.error(`deadline of booking ${current ?? '?'} failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
+        this.logger.error(
+          `deadline of booking ${current ?? '?'} failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+        );
         if (current === undefined) break;
       }
     }
@@ -117,7 +128,9 @@ export class TimersService implements OnApplicationBootstrap, OnApplicationShutd
     const moneyJobs = await this.moneyOut.processPending();
     // A reminder that fails must not hold up refunds and payouts (above) or the clean-up (below).
     const reminders = await this.reminders.sendDue().catch((error: unknown) => {
-      this.logger.error(`reminders failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
+      this.logger.error(
+        `reminders failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+      );
       return 0;
     });
     const { count: keysForgotten } = await this.prisma.idempotencyKey.deleteMany({
@@ -131,7 +144,10 @@ export class TimersService implements OnApplicationBootstrap, OnApplicationShutd
   }
 
   /** Fires the deadline of the most overdue deal nobody else is handling; null when none is due. */
-  private async fireNext(skip: readonly string[], taking: (id: string) => void): Promise<{ id: string; changed: boolean } | null> {
+  private async fireNext(
+    skip: readonly string[],
+    taking: (id: string) => void,
+  ): Promise<{ id: string; changed: boolean } | null> {
     const now = this.clock.now();
     const settings = await this.rules.settings();
     const outcome = await this.prisma.$transaction(async (tx) => {
@@ -145,7 +161,13 @@ export class TimersService implements OnApplicationBootstrap, OnApplicationShutd
       taking(due.id);
       const row = await this.bookings.lockedRow(tx, due.id);
       const timer = row.timerKind as TimerKind;
-      const saved = await this.bookings.decideAndSave(tx, row, { kind: 'SYSTEM' }, { type: 'TIMEOUT', timer }, { now, settings });
+      const saved = await this.bookings.decideAndSave(
+        tx,
+        row,
+        { kind: 'SYSTEM' },
+        { type: 'TIMEOUT', timer },
+        { now, settings },
+      );
       return { id: due.id, changed: saved.changed, after: saved.after };
     });
     if (outcome === null) return null;

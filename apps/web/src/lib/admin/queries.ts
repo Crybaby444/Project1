@@ -40,7 +40,13 @@ export function useAdminDeals(filter: DealFilter) {
     queryFn: async () =>
       unwrap(
         client.GET('/api/v1/admin/bookings', {
-          params: { query: { page: filter.page, ...(filter.disputed ? { disputed: 'true' as const } : {}), ...(filter.status ? { status: filter.status } : {}) } },
+          params: {
+            query: {
+              page: filter.page,
+              ...(filter.disputed ? { disputed: 'true' as const } : {}),
+              ...(filter.status ? { status: filter.status } : {}),
+            },
+          },
         }),
       ),
     placeholderData: keepPreviousData,
@@ -74,7 +80,10 @@ export function useAdminUsers(search: string, page: number) {
   const client = useApiClient();
   return useQuery({
     queryKey: adminKeys.users(search, page),
-    queryFn: async () => unwrap(client.GET('/api/v1/admin/users', { params: { query: { page, ...(search ? { search } : {}) } } })),
+    queryFn: async () =>
+      unwrap(
+        client.GET('/api/v1/admin/users', { params: { query: { page, ...(search ? { search } : {}) } } }),
+      ),
     placeholderData: keepPreviousData,
   });
 }
@@ -97,14 +106,22 @@ export function useBlockUser() {
 
 export function useLedgerSummary() {
   const client = useApiClient();
-  return useQuery({ queryKey: adminKeys.summary, queryFn: async () => unwrap(client.GET('/api/v1/admin/ledger/summary')) });
+  return useQuery({
+    queryKey: adminKeys.summary,
+    queryFn: async () => unwrap(client.GET('/api/v1/admin/ledger/summary')),
+  });
 }
 
 export function useLedgerOperations(kind: LedgerKind | undefined, page: number) {
   const client = useApiClient();
   return useQuery({
     queryKey: adminKeys.ledger(kind, page),
-    queryFn: async () => unwrap(client.GET('/api/v1/admin/ledger/operations', { params: { query: { page, ...(kind ? { kind } : {}) } } })),
+    queryFn: async () =>
+      unwrap(
+        client.GET('/api/v1/admin/ledger/operations', {
+          params: { query: { page, ...(kind ? { kind } : {}) } },
+        }),
+      ),
     placeholderData: keepPreviousData,
   });
 }
@@ -122,8 +139,23 @@ export function useCloseReport() {
   const client = useApiClient();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status, resolution }: { id: string; status: 'RESOLVED' | 'DISMISSED'; resolution: string }) =>
-      (await unwrap(client.POST('/api/v1/admin/reports/{id}/close', { params: { path: { id } }, body: { status, resolution } }))).report,
+    mutationFn: async ({
+      id,
+      status,
+      resolution,
+    }: {
+      id: string;
+      status: 'RESOLVED' | 'DISMISSED';
+      resolution: string;
+    }) =>
+      (
+        await unwrap(
+          client.POST('/api/v1/admin/reports/{id}/close', {
+            params: { path: { id } },
+            body: { status, resolution },
+          }),
+        )
+      ).report,
     onSettled: () => void queryClient.invalidateQueries({ queryKey: adminKeys.all }),
   });
 }
@@ -139,7 +171,10 @@ export function useAdminAnalytics(days: 7 | 30 | 90) {
 
 export function useAdminSeo() {
   const client = useApiClient();
-  return useQuery({ queryKey: ['admin', 'seo'] as const, queryFn: async () => unwrap(client.GET('/api/v1/admin/seo')) });
+  return useQuery({
+    queryKey: ['admin', 'seo'] as const,
+    queryFn: async () => unwrap(client.GET('/api/v1/admin/seo')),
+  });
 }
 
 export function useAdminAudit(action: string | undefined, page: number) {
@@ -147,21 +182,29 @@ export function useAdminAudit(action: string | undefined, page: number) {
   return useQuery({
     queryKey: ['admin', 'audit', action ?? 'all', page] as const,
     queryFn: async () =>
-      unwrap(client.GET('/api/v1/admin/audit', { params: { query: { page, ...(action ? { action: action as never } : {}) } } })),
+      unwrap(
+        client.GET('/api/v1/admin/audit', {
+          params: { query: { page, ...(action ? { action: action as never } : {}) } },
+        }),
+      ),
     placeholderData: keepPreviousData,
   });
 }
 
 export function useAdminSettings() {
   const client = useApiClient();
-  return useQuery({ queryKey: ['admin', 'settings'] as const, queryFn: async () => unwrap(client.GET('/api/v1/admin/settings')) });
+  return useQuery({
+    queryKey: ['admin', 'settings'] as const,
+    queryFn: async () => unwrap(client.GET('/api/v1/admin/settings')),
+  });
 }
 
 export function useSaveAdminSettings() {
   const client = useApiClient();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (change: Record<string, number | string>) => unwrap(client.PUT('/api/v1/admin/settings', { body: change as never })),
+    mutationFn: async (change: Record<string, number | string>) =>
+      unwrap(client.PUT('/api/v1/admin/settings', { body: change as never })),
     onSuccess: (data) => queryClient.setQueryData(['admin', 'settings'], data),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] }),
   });
@@ -189,16 +232,33 @@ export function useAdminPersonAction() {
     ) => {
       switch (action.kind) {
         case 'note':
-          await unwrap(client.POST('/api/v1/admin/users/{id}/notes', { params: { path: { id: action.userId } }, body: { text: action.text } }));
+          await unwrap(
+            client.POST('/api/v1/admin/users/{id}/notes', {
+              params: { path: { id: action.userId } },
+              body: { text: action.text },
+            }),
+          );
           return;
         case 'takedown':
-          await unwrap(client.POST('/api/v1/admin/listings/{id}/takedown', { params: { path: { id: action.listingId } }, body: { reason: action.reason } }));
+          await unwrap(
+            client.POST('/api/v1/admin/listings/{id}/takedown', {
+              params: { path: { id: action.listingId } },
+              body: { reason: action.reason },
+            }),
+          );
           return;
         case 'hideReview':
-          await unwrap(client.POST('/api/v1/admin/reviews/{id}/hide', { params: { path: { id: action.reviewId } }, body: { reason: action.reason } }));
+          await unwrap(
+            client.POST('/api/v1/admin/reviews/{id}/hide', {
+              params: { path: { id: action.reviewId } },
+              body: { reason: action.reason },
+            }),
+          );
           return;
         case 'showReview':
-          await unwrap(client.POST('/api/v1/admin/reviews/{id}/show', { params: { path: { id: action.reviewId } } }));
+          await unwrap(
+            client.POST('/api/v1/admin/reviews/{id}/show', { params: { path: { id: action.reviewId } } }),
+          );
       }
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: adminKeys.all }),
@@ -226,15 +286,30 @@ export function useAdminSystem() {
 
 export function useAdminCategories() {
   const client = useApiClient();
-  return useQuery({ queryKey: ['admin', 'categories'] as const, queryFn: async () => (await unwrap(client.GET('/api/v1/admin/categories'))).categories });
+  return useQuery({
+    queryKey: ['admin', 'categories'] as const,
+    queryFn: async () => (await unwrap(client.GET('/api/v1/admin/categories'))).categories,
+  });
 }
 
 export function useChangeAdminCategory() {
   const client = useApiClient();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, change }: { id: string; change: { names?: { en: string; lv: string; ru: string } | null; move?: 'up' | 'down'; hidden?: boolean } }) => {
-      await unwrap(client.PATCH('/api/v1/admin/categories/{id}', { params: { path: { id } }, body: change as never }));
+    mutationFn: async ({
+      id,
+      change,
+    }: {
+      id: string;
+      change: {
+        names?: { en: string; lv: string; ru: string } | null;
+        move?: 'up' | 'down';
+        hidden?: boolean;
+      };
+    }) => {
+      await unwrap(
+        client.PATCH('/api/v1/admin/categories/{id}', { params: { path: { id } }, body: change as never }),
+      );
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin'] }),
   });
@@ -242,7 +317,11 @@ export function useChangeAdminCategory() {
 
 export function useAdminStaff(enabled = true) {
   const client = useApiClient();
-  return useQuery({ queryKey: ['admin', 'staff'] as const, queryFn: async () => (await unwrap(client.GET('/api/v1/admin/staff'))).items, enabled });
+  return useQuery({
+    queryKey: ['admin', 'staff'] as const,
+    queryFn: async () => (await unwrap(client.GET('/api/v1/admin/staff'))).items,
+    enabled,
+  });
 }
 
 /** Give someone a staff role, change it, or (null) take them out of the panel. */
@@ -251,7 +330,9 @@ export function useChangeStaffRole() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, staffRole }: { id: string; staffRole: StaffRole | null }) => {
-      await unwrap(client.PUT('/api/v1/admin/users/{id}/staff', { params: { path: { id } }, body: { staffRole } }));
+      await unwrap(
+        client.PUT('/api/v1/admin/users/{id}/staff', { params: { path: { id } }, body: { staffRole } }),
+      );
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin'] }),
   });
@@ -276,11 +357,25 @@ export function useAdminCrud() {
   const settle = () => void queryClient.invalidateQueries({ queryKey: ['admin'] });
   return {
     addPerson: useMutation({
-      mutationFn: async (body: { name: string; email: string; password?: string; locale: 'en' | 'lv' | 'ru' }) => unwrap(client.POST('/api/v1/admin/users', { body })),
+      mutationFn: async (body: {
+        name: string;
+        email: string;
+        password?: string;
+        locale: 'en' | 'lv' | 'ru';
+      }) => unwrap(client.POST('/api/v1/admin/users', { body })),
       onSettled: settle,
     }),
     editPerson: useMutation({
-      mutationFn: async ({ id, ...body }: { id: string; name?: string; email?: string; city?: string | null; about?: string | null }) => {
+      mutationFn: async ({
+        id,
+        ...body
+      }: {
+        id: string;
+        name?: string;
+        email?: string;
+        city?: string | null;
+        about?: string | null;
+      }) => {
         await unwrap(client.PATCH('/api/v1/admin/users/{id}', { params: { path: { id } }, body }));
       },
       onSettled: settle,
@@ -292,12 +387,17 @@ export function useAdminCrud() {
       onSettled: settle,
     }),
     addCategory: useMutation({
-      mutationFn: async (body: { names: { en: string; lv: string; ru: string }; parentId: string | null }) => unwrap(client.POST('/api/v1/admin/categories', { body })),
+      mutationFn: async (body: { names: { en: string; lv: string; ru: string }; parentId: string | null }) =>
+        unwrap(client.POST('/api/v1/admin/categories', { body })),
       onSettled: settle,
     }),
     deleteCategory: useMutation({
       mutationFn: async ({ id, moveTo }: { id: string; moveTo?: string }) => {
-        await unwrap(client.DELETE('/api/v1/admin/categories/{id}', { params: { path: { id }, query: moveTo ? { moveTo } : {} } }));
+        await unwrap(
+          client.DELETE('/api/v1/admin/categories/{id}', {
+            params: { path: { id }, query: moveTo ? { moveTo } : {} },
+          }),
+        );
       },
       onSettled: settle,
     }),

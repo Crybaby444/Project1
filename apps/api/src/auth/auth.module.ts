@@ -17,7 +17,24 @@ import { RefreshTokenService } from './refresh-token.service';
 @Module({
   imports: [MailModule, SmsModule, AnalyticsCoreModule],
   controllers: [AuthController, TwoFactorController],
-  providers: [AuthService, AuthGuard, DeviceCookieService, GoogleOAuthService, AppleOAuthService, PasswordService, AccessTokenService, RefreshTokenService, TwoFactorService],
-  exports: [AuthService, TwoFactorService, AuthGuard, PasswordService, AccessTokenService, RefreshTokenService],
+  providers: [
+    AuthService,
+    AuthGuard,
+    DeviceCookieService,
+    GoogleOAuthService,
+    AppleOAuthService,
+    PasswordService,
+    AccessTokenService,
+    RefreshTokenService,
+    TwoFactorService,
+  ],
+  exports: [
+    AuthService,
+    TwoFactorService,
+    AuthGuard,
+    PasswordService,
+    AccessTokenService,
+    RefreshTokenService,
+  ],
 })
 export class AuthModule {}

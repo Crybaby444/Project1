@@ -2,7 +2,13 @@
 
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
-export type SelectOption = { value: string; label: string; lang?: string; disabled?: boolean; /** Options with the same group follow each other under its heading. */ group?: string };
+export type SelectOption = {
+  value: string;
+  label: string;
+  lang?: string;
+  disabled?: boolean;
+  /** Options with the same group follow each other under its heading. */ group?: string;
+};
 
 type SelectProps = {
   value: string;
@@ -87,11 +93,15 @@ export function Select({
 
   const typeahead = (key: string) => {
     const now = Date.now();
-    typed.current = { text: (now - typed.current.at < 600 ? typed.current.text : '') + key.toLowerCase(), at: now };
+    typed.current = {
+      text: (now - typed.current.at < 600 ? typed.current.text : '') + key.toLowerCase(),
+      at: now,
+    };
     const from = open ? active : Math.max(0, chosen);
     const order = [...options.keys()].map((i) => (from + 1 + i) % options.length);
-    const hit = order.find((i) => enabled(i) && options[i]!.label.toLowerCase().startsWith(typed.current.text))
-      ?? order.find((i) => enabled(i) && options[i]!.label.toLowerCase().startsWith(key.toLowerCase()));
+    const hit =
+      order.find((i) => enabled(i) && options[i]!.label.toLowerCase().startsWith(typed.current.text)) ??
+      order.find((i) => enabled(i) && options[i]!.label.toLowerCase().startsWith(key.toLowerCase()));
     if (hit === undefined) return;
     if (open) setActive(hit);
     else show(hit);
@@ -153,7 +163,7 @@ export function Select({
         onKeyDown={onKeyDown}
         onBlur={onBlur}
         {...aria}
-        className="rounded-pill border-ink bg-surface text-ink flex min-h-11 w-full items-center justify-between gap-3 border px-4 text-left text-base transition-[border-color,box-shadow] duration-200 aria-[invalid=true]:border-2 disabled:opacity-55"
+        className="rounded-pill border-ink bg-surface text-ink flex min-h-11 w-full items-center justify-between gap-3 border px-4 text-left text-base transition-[border-color,box-shadow] duration-200 disabled:opacity-55 aria-[invalid=true]:border-2"
       >
         <span lang={current?.lang} className={`min-w-0 truncate ${current ? '' : 'text-ink/60'}`}>
           {current?.label ?? placeholder ?? ''}
@@ -178,38 +188,47 @@ export function Select({
           role="listbox"
           aria-labelledby={boxId}
           tabIndex={-1}
-          className="border-ink/15 bg-surface text-ink rounded-media animate-pop-in absolute inset-x-0 top-full z-40 mt-2 max-h-72 origin-top overflow-y-auto border p-1.5 shadow-pop"
+          className="border-ink/15 bg-surface text-ink rounded-media animate-pop-in shadow-pop absolute inset-x-0 top-full z-40 mt-2 max-h-72 origin-top overflow-y-auto border p-1.5"
         >
           {options.map((option, index) => {
             const selected = option.value === value;
             const heading = option.group && option.group !== options[index - 1]?.group ? option.group : null;
             return (
               <Fragment key={option.value}>
-              {heading ? (
-                <li role="presentation" className="text-ink/70 px-4 pt-3 pb-1 type-caption">
-                  {heading}
-                </li>
-              ) : null}
-              <li
-                id={`${listId}-${index}`}
-                role="option"
-                aria-selected={selected}
-                aria-disabled={option.disabled || undefined}
-                lang={option.lang}
-                onPointerDown={(event) => event.preventDefault()}
-                onPointerMove={() => enabled(index) && setActive(index)}
-                onClick={() => pick(index)}
-                className={`rounded-pill flex min-h-11 items-center ${option.disabled ? 'text-ink/45 cursor-default' : 'cursor-pointer'} justify-between gap-3 px-4 text-base transition-colors duration-150 ${
-                  index === active ? 'bg-mist' : ''
-                } ${selected ? 'font-bold' : ''}`}
-              >
-                <span className="min-w-0 truncate">{option.label}</span>
-                {selected ? (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m5 12.5 4.5 4.5L19 7.5" />
-                  </svg>
+                {heading ? (
+                  <li role="presentation" className="text-ink/70 type-caption px-4 pt-3 pb-1">
+                    {heading}
+                  </li>
                 ) : null}
-              </li>
+                <li
+                  id={`${listId}-${index}`}
+                  role="option"
+                  aria-selected={selected}
+                  aria-disabled={option.disabled || undefined}
+                  lang={option.lang}
+                  onPointerDown={(event) => event.preventDefault()}
+                  onPointerMove={() => enabled(index) && setActive(index)}
+                  onClick={() => pick(index)}
+                  className={`rounded-pill flex min-h-11 items-center ${option.disabled ? 'text-ink/45 cursor-default' : 'cursor-pointer'} justify-between gap-3 px-4 text-base transition-colors duration-150 ${
+                    index === active ? 'bg-mist' : ''
+                  } ${selected ? 'font-bold' : ''}`}
+                >
+                  <span className="min-w-0 truncate">{option.label}</span>
+                  {selected ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      className="size-4 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="m5 12.5 4.5 4.5L19 7.5" />
+                    </svg>
+                  ) : null}
+                </li>
               </Fragment>
             );
           })}

@@ -1,6 +1,13 @@
 import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { TwoFactorCodeSchema, TwoFactorSetupSchema, TwoFactorStatusSchema, type PublicUser, type TwoFactorSetup, type TwoFactorStatus } from '@yoyo/shared';
+import {
+  TwoFactorCodeSchema,
+  TwoFactorSetupSchema,
+  TwoFactorStatusSchema,
+  type PublicUser,
+  type TwoFactorSetup,
+  type TwoFactorStatus,
+} from '@yoyo/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { ApiErrors } from '../common/api-errors';
 import { RateLimiter } from '../common/rate-limiter';
@@ -33,7 +40,11 @@ export class TwoFactorController {
   }
 
   @Post('setup')
-  @ZodResponse({ status: 200, type: TwoFactorSetupDto, description: 'A new secret for the authenticator app (not on yet)' })
+  @ZodResponse({
+    status: 200,
+    type: TwoFactorSetupDto,
+    description: 'A new secret for the authenticator app (not on yet)',
+  })
   @ApiErrors(401, 409)
   @HttpCode(200)
   async setup(@CurrentUser() user: PublicUser): Promise<TwoFactorSetup> {

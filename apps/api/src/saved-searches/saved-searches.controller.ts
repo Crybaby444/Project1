@@ -1,6 +1,13 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { SavedSearchListSchema, SavedSearchRequestSchema, SavedSearchSchema, type PublicUser, type SavedSearch, type SavedSearchList } from '@yoyo/shared';
+import {
+  SavedSearchListSchema,
+  SavedSearchRequestSchema,
+  SavedSearchSchema,
+  type PublicUser,
+  type SavedSearch,
+  type SavedSearchList,
+} from '@yoyo/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard';
@@ -27,9 +34,16 @@ export class SavedSearchesController {
 
   @Post()
   @HttpCode(201)
-  @ZodResponse({ status: 201, type: SavedSearchResponseDto, description: 'Saves a search; the bell rings when a matching item is published' })
+  @ZodResponse({
+    status: 201,
+    type: SavedSearchResponseDto,
+    description: 'Saves a search; the bell rings when a matching item is published',
+  })
   @ApiErrors(400, 401, 409)
-  async create(@CurrentUser() user: PublicUser, @Body() body: SavedSearchRequestDto): Promise<{ search: SavedSearch }> {
+  async create(
+    @CurrentUser() user: PublicUser,
+    @Body() body: SavedSearchRequestDto,
+  ): Promise<{ search: SavedSearch }> {
     return { search: await this.searches.create(user.id, body) };
   }
 

@@ -30,7 +30,11 @@ export function useToggleFollow(userId: string) {
     scope: { id: `follow-${userId}` },
     mutationFn: async (follow: boolean) => {
       const path = { params: { path: { id: userId } } };
-      await unwrap(follow ? client.POST('/api/v1/users/{id}/follow', path) : client.DELETE('/api/v1/users/{id}/follow', path));
+      await unwrap(
+        follow
+          ? client.POST('/api/v1/users/{id}/follow', path)
+          : client.DELETE('/api/v1/users/{id}/follow', path),
+      );
     },
     onMutate: async (follow) => {
       await queryClient.cancelQueries({ queryKey: followKeys.ids });
@@ -49,7 +53,11 @@ export function useToggleFollow(userId: string) {
 export function useFollowing() {
   const client = useApiClient();
   const { status } = useSession();
-  return useQuery({ queryKey: followKeys.list, queryFn: async () => (await unwrap(client.GET('/api/v1/me/following'))).items, enabled: status === 'authenticated' });
+  return useQuery({
+    queryKey: followKeys.list,
+    queryFn: async () => (await unwrap(client.GET('/api/v1/me/following'))).items,
+    enabled: status === 'authenticated',
+  });
 }
 
 export function useFollowFeed(page: number) {
@@ -72,7 +80,9 @@ export function usePeopleOf(userId: string, list: 'followers' | 'following' | nu
     enabled: list !== null,
     queryFn: async () =>
       list === 'followers'
-        ? (await unwrap(client.GET('/api/v1/users/{id}/followers', { params: { path: { id: userId } } }))).items
-        : (await unwrap(client.GET('/api/v1/users/{id}/following', { params: { path: { id: userId } } }))).items,
+        ? (await unwrap(client.GET('/api/v1/users/{id}/followers', { params: { path: { id: userId } } })))
+            .items
+        : (await unwrap(client.GET('/api/v1/users/{id}/following', { params: { path: { id: userId } } })))
+            .items,
   });
 }

@@ -23,7 +23,12 @@ export interface Lookups {
   categories(): Promise<CategoryNode[] | null>;
 }
 
-export async function decidePage(pathname: string, search: string, origin: string, lookups: Lookups): Promise<PageDecision> {
+export async function decidePage(
+  pathname: string,
+  search: string,
+  origin: string,
+  lookups: Lookups,
+): Promise<PageDecision> {
   const page = classifyPath(pathname);
   if (page.kind === 'listing') {
     const answer = await lookups.address(page.id);
@@ -31,7 +36,10 @@ export async function decidePage(pathname: string, search: string, origin: strin
     if (answer.status !== 200 || !('data' in answer)) return { action: 'render', link: 'drop' };
     const { slug, contentLocale } = answer.data;
     if (page.slug !== slug) {
-      return { action: 'redirect', location: `${localePath(page.locale, `/listings/${page.id}-${slug}`)}${search}` };
+      return {
+        action: 'redirect',
+        location: `${localePath(page.locale, `/listings/${page.id}-${slug}`)}${search}`,
+      };
     }
     return { action: 'render', link: 'drop', contentLocale };
   }
@@ -43,9 +51,12 @@ export async function decidePage(pathname: string, search: string, origin: strin
     const exact = all.find((node) => node.slugs[page.locale] === page.slug);
     if (exact) return { action: 'render', link: linkHeader(origin, categoryAlternates(exact.slugs)) };
     const other = all.find((node) => LOCALES.some((locale) => node.slugs[locale] === page.slug));
-    if (other) return { action: 'redirect', location: `${localePath(page.locale, categoryPath(other.slugs[page.locale]))}${search}` };
+    if (other)
+      return {
+        action: 'redirect',
+        location: `${localePath(page.locale, categoryPath(other.slugs[page.locale]))}${search}`,
+      };
     return { action: 'render', link: 'drop' };
   }
   return { action: 'render', link: 'keep' };
 }
-

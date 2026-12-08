@@ -22,9 +22,14 @@ export function ShopView({ id }: { id: string }) {
         title={s.name}
         count={items.length}
         crumbs={
-          <Link href={`/u/${owner.id}`} className="self-start text-base font-bold underline-offset-4 hover:underline">
+          <Link
+            href={`/u/${owner.id}`}
+            className="self-start text-base font-bold underline-offset-4 hover:underline"
+          >
             {owner.name}
-            {owner.username && owner.name !== `@${owner.username}` && <span className="text-ink/70 font-semibold"> · @{owner.username}</span>}
+            {owner.username && owner.name !== `@${owner.username}` && (
+              <span className="text-ink/70 font-semibold"> · @{owner.username}</span>
+            )}
           </Link>
         }
         intro={s.about ? <span className="whitespace-pre-line">{s.about}</span> : undefined}

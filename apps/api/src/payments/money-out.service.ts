@@ -54,8 +54,18 @@ export class MoneyOutService {
   /** Sends every PENDING job (oldest first, at most `limit`); returns how many were tried. */
   async processPending(limit = 50): Promise<number> {
     const [refunds, payouts] = await Promise.all([
-      this.prisma.paymentRefund.findMany({ where: { status: 'PENDING' }, orderBy: { createdAt: 'asc' }, take: limit, select: { id: true } }),
-      this.prisma.payout.findMany({ where: { status: 'PENDING' }, orderBy: { createdAt: 'asc' }, take: limit, select: { id: true } }),
+      this.prisma.paymentRefund.findMany({
+        where: { status: 'PENDING' },
+        orderBy: { createdAt: 'asc' },
+        take: limit,
+        select: { id: true },
+      }),
+      this.prisma.payout.findMany({
+        where: { status: 'PENDING' },
+        orderBy: { createdAt: 'asc' },
+        take: limit,
+        select: { id: true },
+      }),
     ]);
     for (const { id } of refunds) await this.processRefund(id);
     for (const { id } of payouts) await this.processPayout(id);
@@ -68,11 +78,24 @@ export class MoneyOutService {
         const [row] = await tx.$queryRaw<{ id: string }[]>`
           SELECT id FROM "PaymentRefund" WHERE id = ${id} AND status = 'PENDING' FOR UPDATE SKIP LOCKED`;
         if (!row) return;
-        const refund = await tx.paymentRefund.findUniqueOrThrow({ where: { id }, include: { payment: true } });
-        const { ref } = await this.provider.refund({ paymentRef: refund.payment.providerRef, amountCents: refund.amountCents, idempotencyKey: id });
+        const refund = await tx.paymentRefund.findUniqueOrThrow({
+          where: { id },
+          include: { payment: true },
+        });
+        const { ref } = await this.provider.refund({
+          paymentRef: refund.payment.providerRef,
+          amountCents: refund.amountCents,
+          idempotencyKey: id,
+        });
         await tx.paymentRefund.update({
           where: { id },
-          data: { status: 'DONE', providerRef: ref, attempts: { increment: 1 }, doneAt: this.clock.now(), lastError: null },
+          data: {
+            status: 'DONE',
+            providerRef: ref,
+            attempts: { increment: 1 },
+            doneAt: this.clock.now(),
+            lastError: null,
+          },
         });
       });
     } catch (error) {
@@ -87,10 +110,20 @@ export class MoneyOutService {
           SELECT id FROM "Payout" WHERE id = ${id} AND status = 'PENDING' FOR UPDATE SKIP LOCKED`;
         if (!row) return;
         const payout = await tx.payout.findUniqueOrThrow({ where: { id } });
-        const { ref } = await this.provider.payout({ token: payout.destinationToken, amountCents: payout.amountCents, idempotencyKey: id });
+        const { ref } = await this.provider.payout({
+          token: payout.destinationToken,
+          amountCents: payout.amountCents,
+          idempotencyKey: id,
+        });
         await tx.payout.update({
           where: { id },
-          data: { status: 'DONE', providerRef: ref, attempts: { increment: 1 }, doneAt: this.clock.now(), lastError: null },
+          data: {
+            status: 'DONE',
+            providerRef: ref,
+            attempts: { increment: 1 },
+            doneAt: this.clock.now(),
+            lastError: null,
+          },
         });
       });
     } catch (error) {
@@ -106,9 +139,12 @@ export class MoneyOutService {
         ? await this.prisma.paymentRefund.update({ where: { id }, data })
         : await this.prisma.payout.update({ where: { id }, data });
     if (job.attempts >= MONEY_JOB_MAX_ATTEMPTS) {
-      if (kind === 'refund') await this.prisma.paymentRefund.update({ where: { id }, data: { status: 'FAILED' } });
+      if (kind === 'refund')
+        await this.prisma.paymentRefund.update({ where: { id }, data: { status: 'FAILED' } });
       else await this.prisma.payout.update({ where: { id }, data: { status: 'FAILED' } });
-      this.logger.error(`${kind} ${id} FAILED after ${job.attempts} attempts, an administrator must look at it: ${lastError}`);
+      this.logger.error(
+        `${kind} ${id} FAILED after ${job.attempts} attempts, an administrator must look at it: ${lastError}`,
+      );
     } else {
       this.logger.warn(`${kind} ${id} attempt ${job.attempts} failed, will retry: ${lastError}`);
     }

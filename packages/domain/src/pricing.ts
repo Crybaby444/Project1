@@ -93,7 +93,13 @@ export interface QuoteInput {
  * renter pays whichever is cheaper: the agreed daily price with no discount, or the listed price with
  * the weekly discount (on a tie, the agreed price).
  */
-export function quote({ pricing, days, servicePercent, servicePromoUntil = null, agreedDailyCents }: QuoteInput): Quote {
+export function quote({
+  pricing,
+  days,
+  servicePercent,
+  servicePromoUntil = null,
+  agreedDailyCents,
+}: QuoteInput): Quote {
   if (!Number.isSafeInteger(days)) {
     throw new DomainError('INVALID_INPUT', { field: 'days', value: days });
   }
@@ -145,7 +151,9 @@ export const OFFER_FLOOR_PERCENT = 50;
  * below `PRICING_LIMITS.dailyCents.min`. An item listed at that minimum takes no offers at all.
  */
 export function offerFloorCents(listedDailyCents: number): Cents {
-  return cents(Math.max(PRICING_LIMITS.dailyCents.min, Math.ceil((listedDailyCents * OFFER_FLOOR_PERCENT) / 100)));
+  return cents(
+    Math.max(PRICING_LIMITS.dailyCents.min, Math.ceil((listedDailyCents * OFFER_FLOOR_PERCENT) / 100)),
+  );
 }
 
 /**

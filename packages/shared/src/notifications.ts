@@ -1,7 +1,15 @@
 import { z } from 'zod';
 
 /** What a bell notification is about. */
-export const NOTIFICATION_KINDS = ['DEAL', 'OFFER', 'LISTING', 'REVIEW', 'SEARCH', 'FOLLOW', 'IDENTITY'] as const;
+export const NOTIFICATION_KINDS = [
+  'DEAL',
+  'OFFER',
+  'LISTING',
+  'REVIEW',
+  'SEARCH',
+  'FOLLOW',
+  'IDENTITY',
+] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 /**
@@ -20,7 +28,10 @@ export const NotificationSchema = z.object({
 });
 export type Notification = z.infer<typeof NotificationSchema>;
 
-export const NotificationListSchema = z.object({ unread: z.number().int().min(0), items: z.array(NotificationSchema) });
+export const NotificationListSchema = z.object({
+  unread: z.number().int().min(0),
+  items: z.array(NotificationSchema),
+});
 export type NotificationList = z.infer<typeof NotificationListSchema>;
 
 /**
@@ -30,13 +41,18 @@ export type NotificationList = z.infer<typeof NotificationListSchema>;
 export const EMAIL_TOPICS = ['DEALS', 'OFFERS', 'LISTINGS'] as const;
 export type EmailTopic = (typeof EMAIL_TOPICS)[number];
 
-export const EmailPreferencesSchema = z.object({ off: z.array(z.enum(EMAIL_TOPICS)).max(EMAIL_TOPICS.length) });
+export const EmailPreferencesSchema = z.object({
+  off: z.array(z.enum(EMAIL_TOPICS)).max(EMAIL_TOPICS.length),
+});
 export type EmailPreferences = z.infer<typeof EmailPreferencesSchema>;
 
 /** At most this many saved searches per person. */
 export const SAVED_SEARCH_LIMIT = 20;
 
-const Slug = z.string().max(80).regex(/^[a-z0-9-]+$/);
+const Slug = z
+  .string()
+  .max(80)
+  .regex(/^[a-z0-9-]+$/);
 
 /** A saved search: the catalog filters to watch (at least one), checked against each newly published item. */
 export const SavedSearchRequestSchema = z
@@ -48,7 +64,15 @@ export const SavedSearchRequestSchema = z
     /** A city of the country (owner, 2026-11-16: search by city). */
     city: Slug.optional(),
   })
-  .refine((v) => v.q !== undefined || v.category !== undefined || v.priceMax !== undefined || v.district !== undefined || v.city !== undefined, { message: 'Choose at least one filter' });
+  .refine(
+    (v) =>
+      v.q !== undefined ||
+      v.category !== undefined ||
+      v.priceMax !== undefined ||
+      v.district !== undefined ||
+      v.city !== undefined,
+    { message: 'Choose at least one filter' },
+  );
 export type SavedSearchRequest = z.infer<typeof SavedSearchRequestSchema>;
 
 export const SavedSearchSchema = z.object({

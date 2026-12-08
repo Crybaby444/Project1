@@ -9,11 +9,13 @@ describe('clientMessages', () => {
   const sent = clientMessages(all);
 
   it('leaves out the admin panel, the style guide and the texts only server pages render', () => {
-    for (const ns of ['admin', 'styleguide', 'faq', 'howItWorks', 'legal', 'pages']) expect(sent).not.toHaveProperty(ns);
+    for (const ns of ['admin', 'styleguide', 'faq', 'howItWorks', 'legal', 'pages'])
+      expect(sent).not.toHaveProperty(ns);
     expect(SERVER_OR_SECTION_ONLY).toContain('admin');
   });
 
   it('keeps everything the shared interface needs on every page', () => {
-    for (const ns of ['header', 'nav', 'catalog', 'auth', 'errors', 'landing', 'footer', 'market']) expect(sent).toHaveProperty(ns);
+    for (const ns of ['header', 'nav', 'catalog', 'auth', 'errors', 'landing', 'footer', 'market'])
+      expect(sent).toHaveProperty(ns);
   });
 });

@@ -33,7 +33,17 @@ const isTab = (value: string | null): value is Tab => (OWN_TABS as readonly stri
  * items tab manages every item you have. Every panel is just its list, or a short empty state (owner,
  * 2026-11-28: no line explaining what a tab is).
  */
-export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listings: CatalogItem[]; name: string; userId: string; reviewCount?: number }) {
+export function ProfileTabs({
+  listings,
+  name,
+  userId,
+  reviewCount = 0,
+}: {
+  listings: CatalogItem[];
+  name: string;
+  userId: string;
+  reviewCount?: number;
+}) {
   const t = useTranslations('profile');
   const base = useId();
   const { user } = useSession();
@@ -48,7 +58,13 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
     : PUBLIC_TABS.filter((key) => key !== 'shops' || (theirShops.data?.length ?? 0) > 0);
   const [tab, setTabState] = useState<Tab>('items');
   const [status, setStatus] = useState<MyListingsFilter>('ALL');
-  const buttons = useRef<Record<Tab, HTMLButtonElement | null>>({ items: null, shops: null, reviews: null, favorites: null, following: null });
+  const buttons = useRef<Record<Tab, HTMLButtonElement | null>>({
+    items: null,
+    shops: null,
+    reviews: null,
+    favorites: null,
+    following: null,
+  });
 
   // `?tab=` and `?status=` open a tab (links from the listing builder, old /dashboard addresses).
   useEffect(() => {
@@ -57,7 +73,8 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
     const wanted = query.get('status');
     /* eslint-disable react-hooks/set-state-in-effect -- read once from the address after hydration */
     if (isTab(asked) && TABS.includes(asked)) setTabState(asked);
-    if (wanted && (LISTING_STATUSES as readonly string[]).includes(wanted)) setStatus(wanted as MyListingsFilter);
+    if (wanted && (LISTING_STATUSES as readonly string[]).includes(wanted))
+      setStatus(wanted as MyListingsFilter);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [mine, TABS.length]); // eslint-disable-line react-hooks/exhaustive-deps -- TABS follows `mine` and the follows
 
@@ -101,11 +118,21 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
   }, [tab, TABS.length]);
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return;
+    if (
+      event.key !== 'ArrowRight' &&
+      event.key !== 'ArrowLeft' &&
+      event.key !== 'Home' &&
+      event.key !== 'End'
+    )
+      return;
     event.preventDefault();
     const at = TABS.indexOf(tab);
     const next =
-      event.key === 'Home' ? TABS[0]! : event.key === 'End' ? TABS[TABS.length - 1]! : TABS[(at + (event.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length]!;
+      event.key === 'Home'
+        ? TABS[0]!
+        : event.key === 'End'
+          ? TABS[TABS.length - 1]!
+          : TABS[(at + (event.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length]!;
     setTab(next);
     buttons.current[next]?.focus();
   }
@@ -113,55 +140,69 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
   return (
     <div className="flex flex-col gap-6">
       {/* The track on the centre axis; it scrolls sideways when it is wider than a phone. */}
-      <div className="-mx-4 flex justify-center-safe overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <div className="-mx-4 flex [scrollbar-width:none] justify-center-safe overflow-x-auto px-4 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+        <div
+          ref={track}
+          role="tablist"
+          aria-label={t('tabs', { name })}
+          className="bg-mist/70 border-ink/10 rounded-pill relative flex w-max gap-1 border p-1"
+          data-profile-tabs=""
+        >
+          <span
+            aria-hidden="true"
+            className="bg-accent rounded-pill absolute top-1 bottom-1 left-0 transition-[transform,width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+            style={{ width: pill?.w ?? 0, transform: `translateX(${pill?.x ?? 0}px)`, opacity: pill ? 1 : 0 }}
+          />
+          {TABS.map((key) => (
+            <button
+              key={key}
+              ref={(element) => {
+                buttons.current[key] = element;
+              }}
+              type="button"
+              role="tab"
+              id={`${base}-${key}-tab`}
+              aria-selected={tab === key}
+              aria-controls={`${base}-${key}`}
+              tabIndex={tab === key ? 0 : -1}
+              onClick={() => {
+                setTab(key);
+                buttons.current[key]?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+              }}
+              onKeyDown={onKeyDown}
+              className={`rounded-pill relative inline-flex min-h-11 shrink-0 items-center gap-2 px-4 text-[15px] font-bold whitespace-nowrap transition-colors duration-300 ${
+                tab === key ? `text-accent-fg ${pill ? '' : 'bg-accent'}` : 'text-ink/70 hover:text-ink'
+              }`}
+            >
+              {key === 'items'
+                ? mine
+                  ? t('myItems')
+                  : t('itemsTab')
+                : key === 'following'
+                  ? t('following')
+                  : t(key)}
+              {(counts[key] ?? 0) > 0 && (
+                <span
+                  className={`rounded-pill inline-flex h-6 min-w-6 items-center justify-center px-1.5 text-xs tabular-nums transition-colors duration-300 ${
+                    tab === key
+                      ? 'bg-[color-mix(in_srgb,var(--accent-fg)_22%,transparent)]'
+                      : 'bg-ink/10 text-ink/70'
+                  }`}
+                >
+                  {counts[key]}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
       <div
-        ref={track}
-        role="tablist"
-        aria-label={t('tabs', { name })}
-        className="bg-mist/70 border-ink/10 rounded-pill relative flex w-max gap-1 border p-1"
-        data-profile-tabs=""
+        role="tabpanel"
+        id={`${base}-items`}
+        aria-labelledby={`${base}-items-tab`}
+        hidden={tab !== 'items'}
+        className="animate-step-in [--step-from:10px]"
       >
-        <span
-          aria-hidden="true"
-          className="bg-accent rounded-pill absolute top-1 bottom-1 left-0 transition-[transform,width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-          style={{ width: pill?.w ?? 0, transform: `translateX(${pill?.x ?? 0}px)`, opacity: pill ? 1 : 0 }}
-        />
-        {TABS.map((key) => (
-          <button
-            key={key}
-            ref={(element) => {
-              buttons.current[key] = element;
-            }}
-            type="button"
-            role="tab"
-            id={`${base}-${key}-tab`}
-            aria-selected={tab === key}
-            aria-controls={`${base}-${key}`}
-            tabIndex={tab === key ? 0 : -1}
-            onClick={() => {
-              setTab(key);
-              buttons.current[key]?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-            }}
-            onKeyDown={onKeyDown}
-            className={`rounded-pill relative inline-flex min-h-11 shrink-0 items-center gap-2 px-4 text-[15px] font-bold whitespace-nowrap transition-colors duration-300 ${
-              tab === key ? `text-accent-fg ${pill ? '' : 'bg-accent'}` : 'text-ink/70 hover:text-ink'
-            }`}
-          >
-            {key === 'items' ? (mine ? t('myItems') : t('itemsTab')) : key === 'following' ? t('following') : t(key)}
-            {(counts[key] ?? 0) > 0 && (
-              <span
-                className={`rounded-pill inline-flex h-6 min-w-6 items-center justify-center px-1.5 text-xs tabular-nums transition-colors duration-300 ${
-                  tab === key ? 'bg-[color-mix(in_srgb,var(--accent-fg)_22%,transparent)]' : 'bg-ink/10 text-ink/70'
-                }`}
-              >
-                {counts[key]}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      </div>
-      <div role="tabpanel" id={`${base}-items`} aria-labelledby={`${base}-items-tab`} hidden={tab !== 'items'} className="animate-step-in [--step-from:10px]">
         {mine ? (
           tab === 'items' && <MyListings key={status} initialStatus={status} embedded />
         ) : listings.length === 0 ? (
@@ -176,11 +217,31 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
           </ul>
         )}
       </div>
-      <div role="tabpanel" id={`${base}-shops`} aria-labelledby={`${base}-shops-tab`} hidden={tab !== 'shops'} className="animate-step-in [--step-from:10px]">
-        {tab === 'shops' && (mine ? <MyShops embedded /> : <ShopsGrid userId={userId} empty={<EmptyState headingLevel={2} title={t('noShops', { name })} />} />)}
+      <div
+        role="tabpanel"
+        id={`${base}-shops`}
+        aria-labelledby={`${base}-shops-tab`}
+        hidden={tab !== 'shops'}
+        className="animate-step-in [--step-from:10px]"
+      >
+        {tab === 'shops' &&
+          (mine ? (
+            <MyShops embedded />
+          ) : (
+            <ShopsGrid
+              userId={userId}
+              empty={<EmptyState headingLevel={2} title={t('noShops', { name })} />}
+            />
+          ))}
       </div>
       {mine && (
-        <div role="tabpanel" id={`${base}-favorites`} aria-labelledby={`${base}-favorites-tab`} hidden={tab !== 'favorites'} className="animate-step-in [--step-from:10px]">
+        <div
+          role="tabpanel"
+          id={`${base}-favorites`}
+          aria-labelledby={`${base}-favorites-tab`}
+          hidden={tab !== 'favorites'}
+          className="animate-step-in [--step-from:10px]"
+        >
           {(favorites.data ?? []).length === 0 ? (
             <EmptyState headingLevel={2} title={t('noFavoritesTitle')} body={t('noFavoritesBody')} />
           ) : (
@@ -195,12 +256,29 @@ export function ProfileTabs({ listings, name, userId, reviewCount = 0 }: { listi
         </div>
       )}
       {mine && (
-        <div role="tabpanel" id={`${base}-following`} aria-labelledby={`${base}-following-tab`} hidden={tab !== 'following'} className="animate-step-in [--step-from:10px]">
+        <div
+          role="tabpanel"
+          id={`${base}-following`}
+          aria-labelledby={`${base}-following-tab`}
+          hidden={tab !== 'following'}
+          className="animate-step-in [--step-from:10px]"
+        >
           {tab === 'following' && <FollowingView embedded />}
         </div>
       )}
-      <div role="tabpanel" id={`${base}-reviews`} aria-labelledby={`${base}-reviews-tab`} hidden={tab !== 'reviews'} className="animate-step-in [--step-from:10px]">
-        {tab === 'reviews' && <ReviewsFeed source={{ kind: 'user', id: userId }} empty={<EmptyState headingLevel={2} title={t('noReviewsTitle')} body={t('noReviewsBody')} />} />}
+      <div
+        role="tabpanel"
+        id={`${base}-reviews`}
+        aria-labelledby={`${base}-reviews-tab`}
+        hidden={tab !== 'reviews'}
+        className="animate-step-in [--step-from:10px]"
+      >
+        {tab === 'reviews' && (
+          <ReviewsFeed
+            source={{ kind: 'user', id: userId }}
+            empty={<EmptyState headingLevel={2} title={t('noReviewsTitle')} body={t('noReviewsBody')} />}
+          />
+        )}
       </div>
     </div>
   );

@@ -611,9 +611,17 @@ html[data-page-switch]::view-transition-new(site-header) {
   }
 }
 @keyframes scroll-cue {
-  0% { transform: translateY(-4px); opacity: 0; }
-  40% { opacity: 1; }
-  100% { transform: translateY(6px); opacity: 0; }
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
 }
 
 /* The What is Yoyo loader (components/home/HomeLoader): only the night, which the dot flood takes away.
@@ -816,15 +824,30 @@ html:has([data-home-root]) [data-theme-control] {
 
 /* The bell sways once when something unread arrives (NotificationBell); still for reduced motion. */
 @keyframes bell-ring {
-  0%, 100% { transform: rotate(0); }
-  15% { transform: rotate(14deg); }
-  30% { transform: rotate(-12deg); }
-  45% { transform: rotate(8deg); }
-  60% { transform: rotate(-5deg); }
-  75% { transform: rotate(2deg); }
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  [class*='animate-[bell-ring'] { animation: none !important; }
+  [class*='animate-[bell-ring'] {
+    animation: none !important;
+  }
 }
 
 /* The cinematic page runs under the floating bar: no spacer there. Phones keep room for the tab bar. */

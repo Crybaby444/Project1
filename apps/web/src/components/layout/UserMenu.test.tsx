@@ -76,10 +76,7 @@ describe('UserMenu', () => {
     const user = userEvent.setup();
     const { button } = await renderMenu();
     await user.click(button);
-    expect(screen.getByRole('menuitem', { name: en.mySpace.menu })).toHaveAttribute(
-      'href',
-      '/u/user-1',
-    );
+    expect(screen.getByRole('menuitem', { name: en.mySpace.menu })).toHaveAttribute('href', '/u/user-1');
     expect(screen.queryByRole('menuitem', { name: en.header.moderation })).toBeNull();
   });
 
@@ -87,10 +84,7 @@ describe('UserMenu', () => {
     const user = userEvent.setup();
     const { button } = await renderMenu(testUser({ role: 'ADMIN' }));
     await user.click(button);
-    expect(screen.getByRole('menuitem', { name: en.header.moderation })).toHaveAttribute(
-      'href',
-      '/admin',
-    );
+    expect(screen.getByRole('menuitem', { name: en.header.moderation })).toHaveAttribute('href', '/admin');
   });
 
   it('signs out', async () => {
@@ -126,7 +120,14 @@ describe('UserMenu deal links', () => {
     const person = testUser();
     const { client, calls } = fakeApi({
       ...meRoute(person),
-      'GET /api/v1/me/badges': { status: 200, body: { messages: 0, notifications: 0, deals: { renter: { open: 2, needsAction: 1 }, owner: { open: 1, needsAction: 1 } } } },
+      'GET /api/v1/me/badges': {
+        status: 200,
+        body: {
+          messages: 0,
+          notifications: 0,
+          deals: { renter: { open: 2, needsAction: 1 }, owner: { open: 1, needsAction: 1 } },
+        },
+      },
     });
     renderWithSession(<UserMenu user={person} />, { client });
     // Nothing is asked before the menu opens.

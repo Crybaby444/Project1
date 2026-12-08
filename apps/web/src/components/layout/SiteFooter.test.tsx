@@ -51,7 +51,9 @@ describe('SiteFooter', () => {
     renderFooter();
     expect(screen.queryByRole('navigation', { name: siteLv.footer.languageLabel })).toBeNull();
     expect(screen.queryByRole('link', { name: 'English' })).toBeNull();
-    expect(screen.getByRole('radiogroup', { name: lv.theme.label }).closest('[data-theme-control]')).toHaveClass('lg:hidden');
+    expect(
+      screen.getByRole('radiogroup', { name: lv.theme.label }).closest('[data-theme-control]'),
+    ).toHaveClass('lg:hidden');
   });
 
   it('is the page footer landmark', () => {
@@ -68,7 +70,6 @@ describe('SiteFooter', () => {
     expect(within(footer).queryByText(siteLv.footer.tagline)).toBeNull();
     expect(footer.querySelectorAll('h2')).toHaveLength(0);
   });
-
 
   it('keeps the documents row centred: no empty item when the cookie settings are off', () => {
     renderFooter();

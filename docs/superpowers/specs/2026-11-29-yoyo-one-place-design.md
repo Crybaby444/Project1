@@ -20,20 +20,20 @@ the end so they can be checked.
 
 1. **One place for each thing.** Each function lives once per screen width:
 
-   | Thing | Its place | Removed from |
-   |---|---|---|
-   | Categories | `/c` | home index, header mega-menu, phone catalog sheet |
-   | Search | header; on the home the hero box (the header box appears once it scrolls away) | phone catalog sheet |
-   | Recently viewed | home | `/c`, item page |
-   | New items | home (when nothing was viewed yet), sort "new" in search | `/c` "New in the catalog" |
-   | Deals, wallet, settings, sign out | the account menu (avatar on a computer, the You tab's sheet on a phone) | profile shortcuts row |
-   | Messages, notifications | header (and the phone tab bar for messages) | profile shortcuts row |
-   | Language | header; for a signed-in phone user the You sheet | footer |
-   | Theme | header toggle on a computer, footer on a phone | footer on a computer |
-   | What is Yoyo | header on a computer, footer on a phone | phone catalog sheet |
-   | Active filters | the filter pill itself shows its value | the chips row under the toolbar |
-   | Result count | the chip beside the title | the "N items" line (kept for screen readers) |
-   | FAQ | `/faq`, linked from the footer | the home's FAQ block |
+   | Thing                             | Its place                                                                      | Removed from                                      |
+   | --------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------- |
+   | Categories                        | `/c`                                                                           | home index, header mega-menu, phone catalog sheet |
+   | Search                            | header; on the home the hero box (the header box appears once it scrolls away) | phone catalog sheet                               |
+   | Recently viewed                   | home                                                                           | `/c`, item page                                   |
+   | New items                         | home (when nothing was viewed yet), sort "new" in search                       | `/c` "New in the catalog"                         |
+   | Deals, wallet, settings, sign out | the account menu (avatar on a computer, the You tab's sheet on a phone)        | profile shortcuts row                             |
+   | Messages, notifications           | header (and the phone tab bar for messages)                                    | profile shortcuts row                             |
+   | Language                          | header; for a signed-in phone user the You sheet                               | footer                                            |
+   | Theme                             | header toggle on a computer, footer on a phone                                 | footer on a computer                              |
+   | What is Yoyo                      | header on a computer, footer on a phone                                        | phone catalog sheet                               |
+   | Active filters                    | the filter pill itself shows its value                                         | the chips row under the toolbar                   |
+   | Result count                      | the chip beside the title                                                      | the "N items" line (kept for screen readers)      |
+   | FAQ                               | `/faq`, linked from the footer                                                 | the home's FAQ block                              |
 
 2. **Centred.** Page heads (crumbs, title with its count, actions), the home's slides, the filter bar, card
    rows, tab tracks, empty states, pagination and the footer are composed on the page's centre axis.
@@ -42,13 +42,13 @@ the end so they can be checked.
    is a flat colour. Hard-edged fills (a slider's progress) are drawn with elements, not gradient syntax.
 4. **The home is four full-screen slides** (`min-height: 100svh`, content centred both ways, no scroll
    snapping — the owner rejected snapping on 2026-11-13):
-   1. *Search* — the promise in display type, the big search box with suggestions, the four guarantees at
+   1. _Search_ — the promise in display type, the big search box with suggestions, the four guarantees at
       the foot of the slide (they say what Yoyo is: SEO decision of 2026-11-06).
-   2. *Recently viewed* — the items this browser opened (up to four), with "Clear". Before anything was
+   2. _Recently viewed_ — the items this browser opened (up to four), with "Clear". Before anything was
       viewed the slide shows what is new, with "All new items".
-   3. *Your things can earn* — the calculator on a flat night slide: the month's rent as the hero figure,
+   3. _Your things can earn_ — the calculator on a flat night slide: the month's rent as the hero figure,
       the year under it, two large sliders (price a day, days a month).
-   4. *Start* — two large choices side by side: Rent (to the catalog) and Lend (to the listing builder).
+   4. _Start_ — two large choices side by side: Rent (to the catalog) and Lend (to the listing builder).
 5. **Results** (search and category pages): centred head, the subcategory chips under it, one centred
    filter bar (Price, Dates, City as pills that open a panel — a bottom sheet on a phone; Sort and "Tell me
    about new items" at its end; "Clear all" when something is chosen), then the cards across the full

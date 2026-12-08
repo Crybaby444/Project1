@@ -15,7 +15,8 @@ import { GEO_SLEEP, NominatimClient, realSleep, type Sleep } from './nominatim.c
       provide: NominatimClient,
       inject: [ENV, CLOCK, GEO_SLEEP],
       // One client for the whole server: its one-request-a-second queue is shared by every user.
-      useFactory: (env: Env, clock: Clock, sleep: Sleep) => new NominatimClient(env.NOMINATIM_URL, clock, sleep),
+      useFactory: (env: Env, clock: Clock, sleep: Sleep) =>
+        new NominatimClient(env.NOMINATIM_URL, clock, sleep),
     },
     GeoService,
   ],

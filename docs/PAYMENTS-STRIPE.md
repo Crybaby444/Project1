@@ -6,13 +6,13 @@ provider behind the same interface (`apps/api/src/payments/stripe.provider.ts`).
 
 ## What is built
 
-| Part | Where | Status |
-|---|---|---|
-| Charges (PaymentIntent in EUR, confirmed at once, Yoyo's idempotency key) | `StripePaymentProvider.charge` | done, tested against a local fake Stripe |
-| Refunds (deposit back, cancellations) | `.refund` | done |
-| Payouts to owners: Stripe Connect Express account, transfer | `.payout`, `.createAccount`, `.onboardingLink`; `POST /wallet/stripe-onboarding`; payouts go to the account | done |
-| Card form: Stripe's own field (card data never reaches Yoyo) | `apps/web/src/lib/deals/stripe.ts`, `CardForm` | done, on when the publishable key is set |
-| Webhook, signature-checked (5-minute window, constant-time) | `POST /api/v1/payments/stripe/webhook` | done; logs events, warns on failures and disputes |
+| Part                                                                      | Where                                                                                                       | Status                                            |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Charges (PaymentIntent in EUR, confirmed at once, Yoyo's idempotency key) | `StripePaymentProvider.charge`                                                                              | done, tested against a local fake Stripe          |
+| Refunds (deposit back, cancellations)                                     | `.refund`                                                                                                   | done                                              |
+| Payouts to owners: Stripe Connect Express account, transfer               | `.payout`, `.createAccount`, `.onboardingLink`; `POST /wallet/stripe-onboarding`; payouts go to the account | done                                              |
+| Card form: Stripe's own field (card data never reaches Yoyo)              | `apps/web/src/lib/deals/stripe.ts`, `CardForm`                                                              | done, on when the publishable key is set          |
+| Webhook, signature-checked (5-minute window, constant-time)               | `POST /api/v1/payments/stripe/webhook`                                                                      | done; logs events, warns on failures and disputes |
 
 ## Switching it on
 

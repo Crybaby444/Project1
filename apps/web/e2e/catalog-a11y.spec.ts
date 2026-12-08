@@ -50,7 +50,9 @@ for (const theme of ['light', 'dark'] as const) {
         await context.addCookies([{ name: 'yoyo-theme', value: theme, url: baseURL! }]);
       });
 
-      test('catalog, category, search, item and profile: fit, accessible, no console errors', async ({ page }) => {
+      test('catalog, category, search, item and profile: fit, accessible, no console errors', async ({
+        page,
+      }) => {
         test.setTimeout(180_000); // 18 pages, each checked by axe
         const errors = watchConsole(page);
         for (const prefix of PREFIXES) {
@@ -108,7 +110,10 @@ test.describe('reduced motion', () => {
           const target = (animation.effect as KeyframeEffect | null)?.target as Element | null;
           return target?.closest('button[aria-pressed]') && animation.playState === 'running';
         })
-        .map((animation) => `${(animation as CSSAnimation).animationName ?? animation.id} on ${((animation.effect as KeyframeEffect).target as Element).outerHTML.slice(0, 80)}`),
+        .map(
+          (animation) =>
+            `${(animation as CSSAnimation).animationName ?? animation.id} on ${((animation.effect as KeyframeEffect).target as Element).outerHTML.slice(0, 80)}`,
+        ),
     );
     expect(moving).toEqual([]);
   });

@@ -9,7 +9,9 @@ const hint = (query: string) => looseningHint(parseCatalogParams(new URLSearchPa
 describe('looseningHint (what to loosen when nothing was found)', () => {
   it('says it as one sentence: the lead, then each thing to loosen', () => {
     expect(hint('q=drill')).toBe('Try loosening the search: use a shorter or more general word');
-    expect(hint('q=drill&price_max=5&city=riga')).toBe('Try loosening the search: widen the price range, try another city or any city, use a shorter or more general word');
+    expect(hint('q=drill&price_max=5&city=riga')).toBe(
+      'Try loosening the search: widen the price range, try another city or any city, use a shorter or more general word',
+    );
   });
 
   it('says nothing when there is nothing to loosen (no dangling colon)', () => {

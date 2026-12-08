@@ -1,6 +1,12 @@
 import { Body, Controller, Inject, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { CardInputSchema, CardTokenSchema, WalletPayTokenRequestSchema, type CardToken, type PublicUser } from '@yoyo/shared';
+import {
+  CardInputSchema,
+  CardTokenSchema,
+  WalletPayTokenRequestSchema,
+  type CardToken,
+  type PublicUser,
+} from '@yoyo/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { AuthGuard } from '../auth/auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';

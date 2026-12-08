@@ -16,7 +16,14 @@ import { EffectsExecutor } from './effects.executor';
 @Module({
   imports: [AuthModule, StorageModule, MailModule, NotificationsModule, AnalyticsCoreModule, SmsModule],
   controllers: [BookingsController, MyBookingsController, ListingQuoteController],
-  providers: [BookingsService, BookingRulesService, EffectsExecutor, BookingPhotosService, ContractService, DealNotifier],
+  providers: [
+    BookingsService,
+    BookingRulesService,
+    EffectsExecutor,
+    BookingPhotosService,
+    ContractService,
+    DealNotifier,
+  ],
   exports: [BookingsService, BookingRulesService, BookingPhotosService, DealNotifier],
 })
 export class BookingsModule {}

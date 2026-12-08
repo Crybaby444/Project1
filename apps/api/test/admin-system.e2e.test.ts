@@ -42,7 +42,9 @@ describe('admin: system health and CSV exports', () => {
     await requestBooking(t, renter, listing.id, 1, 3);
     const users = await admin.get('/admin/export/users.csv').expect(200);
     expect(users.headers['content-type']).toMatch(/text\/csv/);
-    expect(users.headers['content-disposition']).toMatch(/attachment; filename="yoyo-users-\d{4}-\d{2}-\d{2}\.csv"/);
+    expect(users.headers['content-disposition']).toMatch(
+      /attachment; filename="yoyo-users-\d{4}-\d{2}-\d{2}\.csv"/,
+    );
     expect(users.text.split('\n')[0]).toBe('id,name,email,role,status,email_verified,created_at');
     expect(users.text).toContain('"Olga, ""the owner"""');
     const deals = await admin.get('/admin/export/deals.csv').expect(200);

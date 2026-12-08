@@ -8,10 +8,19 @@ import { renderWithSession } from '@/test/render';
 import { IdentityCheck } from './IdentityCheck';
 
 const m = en.identityCheck;
-const none: IdentityState = { status: 'NONE', documentType: null, refusal: null, submittedAt: null, decidedAt: null };
+const none: IdentityState = {
+  status: 'NONE',
+  documentType: null,
+  refusal: null,
+  submittedAt: null,
+  decidedAt: null,
+};
 
 function show(state: IdentityState) {
-  const { client } = fakeApi({ ...meRoute(testUser()), 'GET /api/v1/me/identity': { status: 200, body: state } });
+  const { client } = fakeApi({
+    ...meRoute(testUser()),
+    'GET /api/v1/me/identity': { status: 200, body: state },
+  });
   renderWithSession(<IdentityCheck />, { client });
 }
 
@@ -24,7 +33,8 @@ describe('IdentityCheck (owner, 2026-11-16)', () => {
     show(none);
     expect(await screen.findByText(m.facts.erase)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: m.submit }));
-    for (const text of [m.errors.documentType, m.errors.document, m.errors.selfie, m.errors.consent]) expect(screen.getByText(text)).toBeInTheDocument();
+    for (const text of [m.errors.documentType, m.errors.document, m.errors.selfie, m.errors.consent])
+      expect(screen.getByText(text)).toBeInTheDocument();
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -35,10 +45,21 @@ describe('IdentityCheck (owner, 2026-11-16)', () => {
       expect(form.get('consent')).toBe('true');
       expect(form.get('document')).toBeInstanceOf(Blob);
       expect(form.get('selfie')).toBeInstanceOf(Blob);
-      return new Response(JSON.stringify({ ...none, status: 'PENDING', documentType: 'ID_CARD', submittedAt: '2026-11-16T10:00:00.000Z' }), { status: 201 });
+      return new Response(
+        JSON.stringify({
+          ...none,
+          status: 'PENDING',
+          documentType: 'ID_CARD',
+          submittedAt: '2026-11-16T10:00:00.000Z',
+        }),
+        { status: 201 },
+      );
     });
     vi.stubGlobal('fetch', send);
-    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }));
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }),
+    );
     show(none);
     const user = userEvent.setup();
     await user.click(await screen.findByRole('radio', { name: m.documents.ID_CARD }));
@@ -67,7 +88,9 @@ describe('IdentityCheck (owner, 2026-11-16)', () => {
 
   it('says a sent check and a confirmed identity on a quiet row with a mark, never a block of ink', async () => {
     show({ ...none, status: 'PENDING', documentType: 'ID_CARD', submittedAt: '2026-11-16T10:00:00.000Z' });
-    const pending = (await screen.findByText(/A moderator will look at it/)).closest('[role="status"]') as HTMLElement;
+    const pending = (await screen.findByText(/A moderator will look at it/)).closest(
+      '[role="status"]',
+    ) as HTMLElement;
     expect(pending.className).not.toMatch(/bg-ink/);
     expect(pending.querySelector('svg')).not.toBeNull();
   });

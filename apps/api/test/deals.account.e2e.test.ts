@@ -33,7 +33,10 @@ describe('deleting an account with money or deals in Yoyo', () => {
     for (const client of [renter, owner]) {
       const res = await deleteAccount(client);
       expect(res.status).toBe(409);
-      expect(res.body.error).toMatchObject({ code: 'ACTION_NOT_ALLOWED', details: { why: 'OPEN_DEALS', openDeals: 1 } });
+      expect(res.body.error).toMatchObject({
+        code: 'ACTION_NOT_ALLOWED',
+        details: { why: 'OPEN_DEALS', openDeals: 1 },
+      });
     }
     await step(renter, booking.id, { type: 'WITHDRAW' });
     await deleteAccount(renter).expect(204);
@@ -43,9 +46,16 @@ describe('deleting an account with money or deals in Yoyo', () => {
     await topUp(renter, 2_000);
     const res = await deleteAccount(renter);
     expect(res.status).toBe(409);
-    expect(res.body.error).toMatchObject({ code: 'ACTION_NOT_ALLOWED', details: { why: 'WALLET_NOT_EMPTY', walletCents: 2_000 } });
+    expect(res.body.error).toMatchObject({
+      code: 'ACTION_NOT_ALLOWED',
+      details: { why: 'WALLET_NOT_EMPTY', walletCents: 2_000 },
+    });
     const token = await cardToken(renter);
-    await renter.post('/wallet/payouts').set('Idempotency-Key', newKey()).send({ amountCents: 2_000, cardToken: token }).expect(201);
+    await renter
+      .post('/wallet/payouts')
+      .set('Idempotency-Key', newKey())
+      .send({ amountCents: 2_000, cardToken: token })
+      .expect(201);
     await deleteAccount(renter).expect(204);
   });
 });

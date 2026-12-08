@@ -8,7 +8,15 @@ import { resetAccounts } from './support/db';
 import { cookieLine, cookieValue, createTestApp, tokenFrom, type TestApp } from './support/test-app';
 
 const HOUR = 3_600_000;
-const anna = { email: '  Anna@Mail.LV ', password: 'correct horse', name: 'Anna Ozola', username: 'anna.ozola', adult: true, dataConsent: true, locale: 'lv' };
+const anna = {
+  email: '  Anna@Mail.LV ',
+  password: 'correct horse',
+  name: 'Anna Ozola',
+  username: 'anna.ozola',
+  adult: true,
+  dataConsent: true,
+  locale: 'lv',
+};
 
 describe('registration and email verification', () => {
   let t: TestApp;
@@ -34,10 +42,37 @@ describe('registration and email verification', () => {
     const res = await register(anna);
 
     expect(res.status).toBe(201);
-    expect(res.body.user).toMatchObject({ email: 'anna@mail.lv', name: 'Anna Ozola', username: 'anna.ozola', adultConfirmed: true, dataConsent: true, birthDate: null, locale: 'lv', emailVerified: false });
-    expect(Object.keys(res.body.user).sort()).toEqual(
-      ['about', 'adultConfirmed', 'birthDate', 'city', 'createdAt', 'dataConsent', 'email', 'emailVerified', 'hasPassword', 'id', 'identityVerified', 'locale', 'name', 'phone', 'phoneVerified', 'role', 'staffRole', 'theme', 'username'],
-    );
+    expect(res.body.user).toMatchObject({
+      email: 'anna@mail.lv',
+      name: 'Anna Ozola',
+      username: 'anna.ozola',
+      adultConfirmed: true,
+      dataConsent: true,
+      birthDate: null,
+      locale: 'lv',
+      emailVerified: false,
+    });
+    expect(Object.keys(res.body.user).sort()).toEqual([
+      'about',
+      'adultConfirmed',
+      'birthDate',
+      'city',
+      'createdAt',
+      'dataConsent',
+      'email',
+      'emailVerified',
+      'hasPassword',
+      'id',
+      'identityVerified',
+      'locale',
+      'name',
+      'phone',
+      'phoneVerified',
+      'role',
+      'staffRole',
+      'theme',
+      'username',
+    ]);
     expect(JSON.stringify(res.body)).not.toContain('passwordHash');
 
     const access = cookieLine(res.headers['set-cookie'], 'yoyo_at');
@@ -52,7 +87,9 @@ describe('registration and email verification', () => {
     expect(refresh).toMatch(/HttpOnly/);
     expect(refresh).toMatch(/SameSite=Lax/);
 
-    const claims = await t.app.get(AccessTokenService).verify(cookieValue(res.headers['set-cookie'], 'yoyo_at')!);
+    const claims = await t.app
+      .get(AccessTokenService)
+      .verify(cookieValue(res.headers['set-cookie'], 'yoyo_at')!);
     expect(claims).toEqual({ sub: res.body.user.id, role: 'USER', sid: expect.any(String) });
     expect(JSON.stringify(res.body)).not.toContain(cookieValue(res.headers['set-cookie'], 'yoyo_rt')!);
   });
@@ -82,16 +119,32 @@ describe('registration and email verification', () => {
     const taken = await register({ ...anna, email: 'other@mail.lv' });
     expect(taken.status).toBe(409);
     expect(taken.body.error.code).toBe('USERNAME_TAKEN');
-    expect((await request(t.server).get('/api/v1/auth/username-available?username=Anna.Ozola')).body).toEqual({ available: false, reason: 'TAKEN' });
-    expect((await request(t.server).get('/api/v1/auth/username-available?username=free.one')).body).toEqual({ available: true, reason: null });
-    expect((await request(t.server).get('/api/v1/auth/username-available?username=admin')).body).toEqual({ available: false, reason: 'INVALID' });
+    expect((await request(t.server).get('/api/v1/auth/username-available?username=Anna.Ozola')).body).toEqual(
+      { available: false, reason: 'TAKEN' },
+    );
+    expect((await request(t.server).get('/api/v1/auth/username-available?username=free.one')).body).toEqual({
+      available: true,
+      reason: null,
+    });
+    expect((await request(t.server).get('/api/v1/auth/username-available?username=admin')).body).toEqual({
+      available: false,
+      reason: 'INVALID',
+    });
   });
 
   it('names the invalid fields', async () => {
     const res = await register({ email: 'nope', password: 'short', name: '', locale: 'de' });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_FAILED');
-    expect(Object.keys(res.body.error.fields).sort()).toEqual(['adult', 'dataConsent', 'email', 'locale', 'name', 'password', 'username']);
+    expect(Object.keys(res.body.error.fields).sort()).toEqual([
+      'adult',
+      'dataConsent',
+      'email',
+      'locale',
+      'name',
+      'password',
+      'username',
+    ]);
     expect(await t.prisma.user.count()).toBe(0);
   });
 
@@ -134,11 +187,15 @@ describe('registration and email verification', () => {
   it('answers a link that was never issued as invalid input', async () => {
     const res = await verify('a'.repeat(43));
     expect(res.status).toBe(400);
-    expect(res.body.error).toMatchObject({ code: 'VALIDATION_FAILED', fields: { token: expect.any(String) } });
+    expect(res.body.error).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      fields: { token: expect.any(String) },
+    });
   });
 
   it('allows 10 registrations a minute from one address and answers the 11th with 429', async () => {
-    for (let i = 0; i < 10; i++) await register({ ...anna, email: `user${i}@mail.lv`, username: `user${i}` }).expect(201);
+    for (let i = 0; i < 10; i++)
+      await register({ ...anna, email: `user${i}@mail.lv`, username: `user${i}` }).expect(201);
 
     const eleventh = await register({ ...anna, email: 'user10@mail.lv', username: 'user10' });
 

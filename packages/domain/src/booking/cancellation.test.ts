@@ -18,10 +18,15 @@ describe('cancellation policies (owner, 2026-11-16, like Hygglo: the owner picks
     expect(next.outcome).toBe('REFUNDED_PART');
     const ledger = effects.find((e) => e.kind === 'LEDGER');
     expect(ledger && ledger.kind === 'LEDGER' && ledger.operation.kind).toBe('BOOKING_PARTIAL_REFUND');
-    const postings = ledger && ledger.kind === 'LEDGER' ? Object.fromEntries(ledger.operation.postings.map((p) => [p.account, p.amount])) : {};
+    const postings =
+      ledger && ledger.kind === 'LEDGER'
+        ? Object.fromEntries(ledger.operation.postings.map((p) => [p.account, p.amount]))
+        : {};
     const rent = paid.quote.rentCents;
     expect(postings[`wallet:${paid.ownerId}`]).toBe(cents(rent / 2));
-    expect(postings['external:card'] ?? postings[`wallet:${paid.renterId}`]).toBe(paid.quote.totalCents - rent / 2);
+    expect(postings['external:card'] ?? postings[`wallet:${paid.renterId}`]).toBe(
+      paid.quote.totalCents - rent / 2,
+    );
   });
 
   it('an owner who cancels always gives everything back, whatever the policy', () => {

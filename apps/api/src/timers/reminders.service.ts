@@ -44,7 +44,12 @@ export class RemindersService {
   /** Sends the reminders that are due; returns how many deals were reminded. */
   async sendDue(): Promise<number> {
     const now = this.clock.now();
-    return (await this.handovers(now)) + (await this.returns(now)) + (await this.turns(now)) + (await this.reviews(now));
+    return (
+      (await this.handovers(now)) +
+      (await this.returns(now)) +
+      (await this.turns(now)) +
+      (await this.reviews(now))
+    );
   }
 
   private async handovers(now: Date): Promise<number> {
@@ -98,7 +103,9 @@ export class RemindersService {
   /** A request or a booking about to expire: whoever's turn it is. */
   private async turns(now: Date): Promise<number> {
     const at = now.toISOString();
-    const rows = await this.prisma.$queryRaw<{ id: string; requested: boolean; renterSigned: boolean; ownerSigned: boolean }[]>`
+    const rows = await this.prisma.$queryRaw<
+      { id: string; requested: boolean; renterSigned: boolean; ownerSigned: boolean }[]
+    >`
       UPDATE "Booking" b SET "deadlineRemindedAt" = (${at}::timestamptz AT TIME ZONE 'UTC')
       WHERE b.id IN (
         SELECT id FROM "Booking"
@@ -147,11 +154,16 @@ export class RemindersService {
       where: { bookingId: { in: rows.map((deal) => deal.id) } },
       select: { bookingId: true, authorId: true },
     });
-    const wrote = (bookingId: string, userId: string) => written.some((r) => r.bookingId === bookingId && r.authorId === userId);
+    const wrote = (bookingId: string, userId: string) =>
+      written.some((r) => r.bookingId === bookingId && r.authorId === userId);
     for (const deal of rows) {
       const sides = [
-        ...(wrote(deal.id, deal.renterId) ? [] : [{ bookingId: deal.id, to: 'RENTER', template: 'REMINDER_REVIEW' } as const]),
-        ...(wrote(deal.id, deal.ownerId) ? [] : [{ bookingId: deal.id, to: 'OWNER', template: 'REMINDER_REVIEW' } as const]),
+        ...(wrote(deal.id, deal.renterId)
+          ? []
+          : [{ bookingId: deal.id, to: 'RENTER', template: 'REMINDER_REVIEW' } as const]),
+        ...(wrote(deal.id, deal.ownerId)
+          ? []
+          : [{ bookingId: deal.id, to: 'OWNER', template: 'REMINDER_REVIEW' } as const]),
       ];
       if (sides.length > 0) await this.notifier.booking(sides);
     }

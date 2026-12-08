@@ -37,7 +37,9 @@ export function LanguageSuggestion() {
       // The cookie question comes first (one bar at a time at the bottom): wait for its answer.
       if (GA_ID && readConsent(document.cookie) === null) return setSuggested(null);
       // What the browser prefers is only known here, after hydration.
-      const next = readLocaleChoice() ? null : suggestLocale(navigator.languages ?? [navigator.language], pageLocale);
+      const next = readLocaleChoice()
+        ? null
+        : suggestLocale(navigator.languages ?? [navigator.language], pageLocale);
       frame = requestAnimationFrame(() => setSuggested(next));
     };
     decide();
@@ -78,8 +80,12 @@ export function LanguageSuggestion() {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       {/* v16: a quiet ink bar that floats over the page bottom: the question in the suggested language, the switch, stay. */}
-      <div className="bg-ink text-canvas animate-toast-in pointer-events-auto flex w-full max-w-2xl flex-wrap items-center gap-x-5 gap-y-3 rounded-float py-3 pr-3 pl-5 shadow-[0_24px_48px_-24px_rgba(10,11,14,0.55)] sm:rounded-full">
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[22px] shrink-0 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7]">
+      <div className="bg-ink text-canvas animate-toast-in rounded-float pointer-events-auto flex w-full max-w-2xl flex-wrap items-center gap-x-5 gap-y-3 py-3 pr-3 pl-5 shadow-[0_24px_48px_-24px_rgba(10,11,14,0.55)] sm:rounded-full">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="size-[22px] shrink-0 fill-none stroke-current [stroke-width:1.7] [stroke-linecap:round] [stroke-linejoin:round]"
+        >
           <circle cx="12" cy="12" r="8.5" />
           <path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5M12 3.5C9.6 5.9 8.5 8.8 8.5 12s1.1 6.1 3.5 8.5" />
         </svg>

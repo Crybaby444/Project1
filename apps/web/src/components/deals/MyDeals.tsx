@@ -56,7 +56,7 @@ function DealCard({ booking, index }: { booking: BookingView; index: number }) {
             )}
             {booking.unreadMessages > 0 && (
               <span
-                className="rounded-pill border-accent bg-accent-soft inline-flex min-h-7 items-center gap-1.5 border px-3 text-sm font-bold before:bg-accent before:size-1.5 before:rounded-full before:content-['']"
+                className="rounded-pill border-accent bg-accent-soft before:bg-accent inline-flex min-h-7 items-center gap-1.5 border px-3 text-sm font-bold before:size-1.5 before:rounded-full before:content-['']"
                 data-unread-messages={booking.unreadMessages}
               >
                 {t('unreadMessages', { count: booking.unreadMessages })}
@@ -98,7 +98,11 @@ function Page({ role, page, onTotal }: { role: DealRole; page: number; onTotal(t
     return (
       <>
         {[0, 1, 2].map((key) => (
-          <li key={key} aria-hidden="true" className="border-ink/15 bg-mist/50 rounded-media h-32 animate-pulse border" />
+          <li
+            key={key}
+            aria-hidden="true"
+            className="border-ink/15 bg-mist/50 rounded-media h-32 animate-pulse border"
+          />
         ))}
       </>
     );
@@ -130,7 +134,13 @@ function Empty({ role }: { role: DealRole }) {
     <EmptyState
       title={t(`empty.${role}`)}
       body={t(`empty.${role}Body`)}
-      action={role === 'owner' ? <Button href="/listings/new">{t('lend')}</Button> : <Button href="/c">{t('browse')}</Button>}
+      action={
+        role === 'owner' ? (
+          <Button href="/listings/new">{t('lend')}</Button>
+        ) : (
+          <Button href="/c">{t('browse')}</Button>
+        )
+      }
     />
   );
 }
@@ -193,85 +203,82 @@ export function MyDeals({ initialRole }: { initialRole: DealRole }) {
       <PageHeader title={t('title')} count={total} />
 
       <div className="stack-section">
-      <div
-        role="tablist"
-        aria-label={t('roles')}
-        className="border-ink bg-surface rounded-pill flex w-full max-w-md gap-1 self-center border p-1"
-      >
-        {DEAL_ROLES.map((r) => (
-          <button
-            key={r}
-            ref={(element) => {
-              if (element) tabs.current.set(r, element);
-            }}
-            role="tab"
-            id={`deals-tab-${r}`}
-            aria-selected={role === r}
-            aria-controls="deals-panel"
-            tabIndex={role === r ? 0 : -1}
-            aria-describedby={waiting(r) > 0 ? `deals-badge-${r}` : undefined}
-            onClick={() => remember(r)}
-            onKeyDown={onTabKey}
-            className={`rounded-pill ease-yoyo flex min-h-10 flex-1 items-center justify-center gap-2 px-4 text-sm font-bold transition-[background-color,color,transform] duration-250 active:scale-[0.96] ${
-              role === r ? 'bg-accent text-accent-fg' : 'hover:bg-mist'
-            }`}
-          >
-            {t(r)}
-            {waiting(r) > 0 && (
-              <span
-                aria-hidden="true"
-                className="rounded-pill bg-ink text-canvas animate-pop-in border-canvas/40 inline-flex min-h-5 min-w-5 items-center justify-center border px-1.5 text-xs tabular-nums"
-                data-badge={r}
-              >
-                {waiting(r)}
-              </span>
-            )}
-            {waiting(r) > 0 && (
-              <span id={`deals-badge-${r}`} hidden>
-                {t('badge', { count: waiting(r) })}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      <div
-        id="deals-panel"
-        role="tabpanel"
-        aria-labelledby={`deals-tab-${role}`}
-        className="flex flex-col gap-6"
-      >
-        <OffersBlock role={role} key={`offers-${role}`} />
-        {total === 0 ? (
-          !hasOffers && <Empty role={role} />
-        ) : (
-          <>
-            {total !== undefined && (
-              <p className="sr-only" role="status">
-                {t('count', { count: total })}
-              </p>
-            )}
-            <ul
-              className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2"
-              key={role}
+        <div
+          role="tablist"
+          aria-label={t('roles')}
+          className="border-ink bg-surface rounded-pill flex w-full max-w-md gap-1 self-center border p-1"
+        >
+          {DEAL_ROLES.map((r) => (
+            <button
+              key={r}
+              ref={(element) => {
+                if (element) tabs.current.set(r, element);
+              }}
+              role="tab"
+              id={`deals-tab-${r}`}
+              aria-selected={role === r}
+              aria-controls="deals-panel"
+              tabIndex={role === r ? 0 : -1}
+              aria-describedby={waiting(r) > 0 ? `deals-badge-${r}` : undefined}
+              onClick={() => remember(r)}
+              onKeyDown={onTabKey}
+              className={`rounded-pill ease-yoyo flex min-h-10 flex-1 items-center justify-center gap-2 px-4 text-sm font-bold transition-[background-color,color,transform] duration-250 active:scale-[0.96] ${
+                role === r ? 'bg-accent text-accent-fg' : 'hover:bg-mist'
+              }`}
             >
-              {Array.from({ length: pages }, (_, i) => (
-                <Page
-                  key={i}
-                  role={role}
-                  page={i + 1}
-                  onTotal={(n) => setTotals((old) => (old[i + 1] === n ? old : { ...old, [i + 1]: n }))}
-                />
-              ))}
-            </ul>
-            {!loadedAll && (
-              <Button variant="ghost" className="self-center" onClick={() => setPages((p) => p + 1)}>
-                {t('more')}
-              </Button>
-            )}
-          </>
-        )}
-      </div>
+              {t(r)}
+              {waiting(r) > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="rounded-pill bg-ink text-canvas animate-pop-in border-canvas/40 inline-flex min-h-5 min-w-5 items-center justify-center border px-1.5 text-xs tabular-nums"
+                  data-badge={r}
+                >
+                  {waiting(r)}
+                </span>
+              )}
+              {waiting(r) > 0 && (
+                <span id={`deals-badge-${r}`} hidden>
+                  {t('badge', { count: waiting(r) })}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        <div
+          id="deals-panel"
+          role="tabpanel"
+          aria-labelledby={`deals-tab-${role}`}
+          className="flex flex-col gap-6"
+        >
+          <OffersBlock role={role} key={`offers-${role}`} />
+          {total === 0 ? (
+            !hasOffers && <Empty role={role} />
+          ) : (
+            <>
+              {total !== undefined && (
+                <p className="sr-only" role="status">
+                  {t('count', { count: total })}
+                </p>
+              )}
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2" key={role}>
+                {Array.from({ length: pages }, (_, i) => (
+                  <Page
+                    key={i}
+                    role={role}
+                    page={i + 1}
+                    onTotal={(n) => setTotals((old) => (old[i + 1] === n ? old : { ...old, [i + 1]: n }))}
+                  />
+                ))}
+              </ul>
+              {!loadedAll && (
+                <Button variant="ghost" className="self-center" onClick={() => setPages((p) => p + 1)}>
+                  {t('more')}
+                </Button>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

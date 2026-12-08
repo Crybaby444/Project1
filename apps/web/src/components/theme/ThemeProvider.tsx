@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  THEME_COOKIE,
-  resolveTheme,
-  type ResolvedTheme,
-  type ThemePreference,
-} from '@yoyo/shared';
+import { THEME_COOKIE, resolveTheme, type ResolvedTheme, type ThemePreference } from '@yoyo/shared';
 import {
   createContext,
   useCallback,
@@ -87,7 +82,10 @@ export function ThemeProvider({
     setPreferenceState(next);
   }, []);
 
-  const value = useMemo(() => ({ preference, resolved, setPreference }), [preference, resolved, setPreference]);
+  const value = useMemo(
+    () => ({ preference, resolved, setPreference }),
+    [preference, resolved, setPreference],
+  );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

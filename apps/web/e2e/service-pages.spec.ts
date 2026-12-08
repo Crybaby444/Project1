@@ -14,16 +14,28 @@ const LANGUAGES = [
 
 for (const { locale, prefix, m } of LANGUAGES) {
   test.describe(`service pages in ${locale}`, () => {
-    test('how it works lives on What is Yoyo: the old address moves there, with both sides, the deposit rule and the real numbers', async ({ page }) => {
+    test('how it works lives on What is Yoyo: the old address moves there, with both sides, the deposit rule and the real numbers', async ({
+      page,
+    }) => {
       const response = await page.goto(`${prefix}/how-it-works`);
       expect(response?.status()).toBe(200);
       await expect(page).toHaveURL(new RegExp(`${prefix}/what-is-yoyo$`));
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.getByRole('heading', { level: 2, name: m.howItWorks.rulesTitle })).toBeAttached();
       // The steps of both sides are in the Two sides section; the rules each once in the rules section.
-      await expect(page.locator('[data-home="sides"]').getByRole('heading', { level: 3, name: m.howItWorks.renter.steps.request.title })).toBeAttached();
-      for (const heading of [m.howItWorks.deposit.heading, m.howItWorks.cancel.heading, m.howItWorks.reviews.heading]) {
-        await expect(page.locator('[data-home="rules"]').getByRole('heading', { level: 3, name: heading, exact: true })).toBeAttached();
+      await expect(
+        page
+          .locator('[data-home="sides"]')
+          .getByRole('heading', { level: 3, name: m.howItWorks.renter.steps.request.title }),
+      ).toBeAttached();
+      for (const heading of [
+        m.howItWorks.deposit.heading,
+        m.howItWorks.cancel.heading,
+        m.howItWorks.reviews.heading,
+      ]) {
+        await expect(
+          page.locator('[data-home="rules"]').getByRole('heading', { level: 3, name: heading, exact: true }),
+        ).toBeAttached();
       }
       // The facts come from one place and are filled in, never left as {placeholders}.
       await expect(page.locator('main')).not.toContainText('{');
@@ -38,10 +50,14 @@ for (const { locale, prefix, m } of LANGUAGES) {
       const questions = Object.values(m.faq.groups).flatMap((group) => Object.values(group.items));
       await expect(page.locator('main details')).toHaveCount(questions.length);
 
-      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
+      const data = JSON.parse(
+        (await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}',
+      );
       expect(data['@type']).toBe('FAQPage');
       expect(data.mainEntity).toHaveLength(questions.length);
-      expect(data.mainEntity.map((entry: { name: string }) => entry.name)).toEqual(questions.map((item) => item.q));
+      expect(data.mainEntity.map((entry: { name: string }) => entry.name)).toEqual(
+        questions.map((item) => item.q),
+      );
       expect(data.mainEntity[0].acceptedAnswer.text).toBe(questions[0]!.a);
       expect(data.url).toBe(`https://yoyo.rent${prefix}/faq`);
     });
@@ -71,7 +87,9 @@ for (const { locale, prefix } of LANGUAGES) {
       const response = await page.goto(`${prefix}${path}`);
       expect(response?.status()).toBe(200);
       await expect(page.getByRole('heading', { level: 1, name: doc.title })).toBeVisible();
-      const contents = page.getByRole('navigation', { name: LANGUAGES.find((l) => l.locale === locale)!.m.legal.contents });
+      const contents = page.getByRole('navigation', {
+        name: LANGUAGES.find((l) => l.locale === locale)!.m.legal.contents,
+      });
       await expect(contents.getByRole('link')).toHaveCount(doc.sections.length);
       for (const section of doc.sections) {
         await expect(page.locator(`h2#${section.id}`)).toHaveText(section.heading);

@@ -7,10 +7,12 @@ import { usePathname } from '@/i18n/navigation';
 
 /** A key press that is typing into something: the slash belongs to the field then, not to the search. */
 const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement && Boolean(target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+  target instanceof HTMLElement &&
+  Boolean(target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
 
 /** What was searched, on the results page (useSearchParams would need a Suspense boundary in the layout). */
-const searchedWords = (pathname: string) => (pathname === '/search' ? (new URLSearchParams(window.location.search).get('q') ?? '') : '');
+const searchedWords = (pathname: string) =>
+  pathname === '/search' ? (new URLSearchParams(window.location.search).get('q') ?? '') : '';
 
 /**
  * The header's search (owner, 2026-11-29): one button in the same place on every page that, pressed, stretches
@@ -44,7 +46,8 @@ export function SearchButton({ open, onOpenChange }: { open: boolean; onOpenChan
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const slash = event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !typing(event.target);
+      const slash =
+        event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !typing(event.target);
       const command = event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey);
       if (!slash && !command) return;
       event.preventDefault();
@@ -93,7 +96,14 @@ export function SearchButton({ open, onOpenChange }: { open: boolean; onOpenChan
         data-header-search=""
         className="animate-search-open flex min-w-0 flex-1 items-center gap-2 [--search-from:6rem] motion-reduce:animate-none lg:[--search-from:8rem]"
       >
-        <SearchBox key={`bar-${query}`} compact initialQuery={query} label={t('search')} onGo={() => fold(false)} className="min-w-0 flex-1" />
+        <SearchBox
+          key={`bar-${query}`}
+          compact
+          initialQuery={query}
+          label={t('search')}
+          onGo={() => fold(false)}
+          className="min-w-0 flex-1"
+        />
         <button
           type="button"
           aria-label={t('closeSearch')}
@@ -101,7 +111,13 @@ export function SearchButton({ open, onOpenChange }: { open: boolean; onOpenChan
           className="border-ink/15 hover:border-ink/50 bg-surface rounded-pill ease-yoyo grid size-10 shrink-0 place-items-center border transition-[transform,border-color] duration-150 active:scale-[0.94]"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-            <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path
+              d="m7 7 10 10M17 7 7 17"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           </svg>
         </button>
       </div>
@@ -124,7 +140,10 @@ export function SearchButton({ open, onOpenChange }: { open: boolean; onOpenChan
       <span aria-hidden="true" className="max-lg:hidden">
         {t('searchShort')}
       </span>
-      <kbd aria-hidden="true" className="border-ink/20 text-ink/60 rounded-tile hidden h-5 min-w-5 items-center justify-center border px-1 font-sans text-xs font-bold xl:inline-flex">
+      <kbd
+        aria-hidden="true"
+        className="border-ink/20 text-ink/60 rounded-tile hidden h-5 min-w-5 items-center justify-center border px-1 font-sans text-xs font-bold xl:inline-flex"
+      >
         /
       </kbd>
     </button>

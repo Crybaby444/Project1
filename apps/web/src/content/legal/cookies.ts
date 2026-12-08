@@ -319,12 +319,20 @@ const ru: LegalDoc = {
 export const COOKIES_POLICY: LegalTexts = { en, lv, ru };
 
 /** What the policy says once analytics is on (NEXT_PUBLIC_GA_ID set): per language. */
-const ANALYTICS: Record<'en' | 'lv' | 'ru', { summary: string; rows: [string, string, string][]; heading: string; body: string[] }> = {
+const ANALYTICS: Record<
+  'en' | 'lv' | 'ru',
+  { summary: string; rows: [string, string, string][]; heading: string; body: string[] }
+> = {
   en: {
-    summary: 'Analytics (Google Analytics) only if you agree in the cookie question; you can change your mind under "Cookie settings" at the bottom of every page.',
+    summary:
+      'Analytics (Google Analytics) only if you agree in the cookie question; you can change your mind under "Cookie settings" at the bottom of every page.',
     rows: [
       ['yoyo-consent', 'Remembers your answer to the cookie question.', '1 year'],
-      ['_ga', 'Google Analytics, only with your consent: tells visits apart, without your name or account.', '2 years'],
+      [
+        '_ga',
+        'Google Analytics, only with your consent: tells visits apart, without your name or account.',
+        '2 years',
+      ],
       ['_ga_<id>', 'Google Analytics, only with your consent: keeps the state of a visit.', '2 years'],
     ],
     heading: 'Analytics, only with your consent',
@@ -334,10 +342,15 @@ const ANALYTICS: Record<'en' | 'lv' | 'ru', { summary: string; rows: [string, st
     ],
   },
   lv: {
-    summary: 'Analītika (Google Analytics) tikai tad, ja piekrītat sīkdatņu jautājumā; domas varat mainīt sadaļā "Sīkdatņu iestatījumi" katras lapas apakšā.',
+    summary:
+      'Analītika (Google Analytics) tikai tad, ja piekrītat sīkdatņu jautājumā; domas varat mainīt sadaļā "Sīkdatņu iestatījumi" katras lapas apakšā.',
     rows: [
       ['yoyo-consent', 'Atceras jūsu atbildi uz sīkdatņu jautājumu.', '1 gads'],
-      ['_ga', 'Google Analytics, tikai ar jūsu piekrišanu: atšķir apmeklējumus, bez jūsu vārda vai konta.', '2 gadi'],
+      [
+        '_ga',
+        'Google Analytics, tikai ar jūsu piekrišanu: atšķir apmeklējumus, bez jūsu vārda vai konta.',
+        '2 gadi',
+      ],
       ['_ga_<id>', 'Google Analytics, tikai ar jūsu piekrišanu: saglabā apmeklējuma stāvokli.', '2 gadi'],
     ],
     heading: 'Analītika, tikai ar jūsu piekrišanu',
@@ -347,10 +360,15 @@ const ANALYTICS: Record<'en' | 'lv' | 'ru', { summary: string; rows: [string, st
     ],
   },
   ru: {
-    summary: 'Аналитика (Google Analytics) — только если вы согласитесь в вопросе о cookie; передумать можно в «Настройках cookie» внизу каждой страницы.',
+    summary:
+      'Аналитика (Google Analytics) — только если вы согласитесь в вопросе о cookie; передумать можно в «Настройках cookie» внизу каждой страницы.',
     rows: [
       ['yoyo-consent', 'Запоминает ваш ответ на вопрос о cookie.', '1 год'],
-      ['_ga', 'Google Analytics, только с вашего согласия: различает посещения, без имени и аккаунта.', '2 года'],
+      [
+        '_ga',
+        'Google Analytics, только с вашего согласия: различает посещения, без имени и аккаунта.',
+        '2 года',
+      ],
       ['_ga_<id>', 'Google Analytics, только с вашего согласия: хранит состояние посещения.', '2 года'],
     ],
     heading: 'Аналитика — только с вашего согласия',
@@ -374,12 +392,20 @@ export function cookiesPolicy(analytics: boolean): LegalTexts {
         ? section
         : {
             ...section,
-            blocks: section.blocks.map((block) => ('table' in block ? { table: { ...block.table, rows: [...block.table.rows, ...a.rows] } } : block)),
+            blocks: section.blocks.map((block) =>
+              'table' in block
+                ? { table: { ...block.table, rows: [...block.table.rows, ...a.rows] } }
+                : block,
+            ),
           },
     );
     const at = sections.findIndex((section) => section.id === 'list') + 1;
     sections.splice(at, 0, { id: 'analytics', heading: a.heading, blocks: a.body.map((p) => ({ p })) });
     return { ...doc, summary: doc.summary.map((line, i) => (i === 1 ? a.summary : line)), sections };
   };
-  return { en: withAnalytics(COOKIES_POLICY.en, 'en'), lv: withAnalytics(COOKIES_POLICY.lv, 'lv'), ru: withAnalytics(COOKIES_POLICY.ru, 'ru') };
+  return {
+    en: withAnalytics(COOKIES_POLICY.en, 'en'),
+    lv: withAnalytics(COOKIES_POLICY.lv, 'lv'),
+    ru: withAnalytics(COOKIES_POLICY.ru, 'ru'),
+  };
 }

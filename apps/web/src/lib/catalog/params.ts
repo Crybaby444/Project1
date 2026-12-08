@@ -60,7 +60,8 @@ export function parseCatalogParams(raw: Raw): CatalogParams {
     }
   }
   const city = read(raw, 'city');
-  if (city && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(city) && city.length <= CATALOG_LIMITS.place) params.city = city;
+  if (city && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(city) && city.length <= CATALOG_LIMITS.place)
+    params.city = city;
   const sort = read(raw, 'sort');
   if ((SORTS as readonly string[]).includes(sort ?? '')) params.sort = sort as Sort;
   return params;

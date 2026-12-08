@@ -29,7 +29,10 @@ describe('legacyHostRedirects', () => {
   it('normalizes the origin and the hosts, and never redirects the site to itself', () => {
     const [rule, ...rest] = legacyHostRedirects('https://yoyo.rent/', ' Yoyo-Rent.Vercel.App ,yoyo.rent');
     expect(rest).toEqual([]);
-    expect(rule).toMatchObject({ has: [{ value: 'yoyo-rent\\.vercel\\.app' }], destination: 'https://yoyo.rent/:path*' });
+    expect(rule).toMatchObject({
+      has: [{ value: 'yoyo-rent\\.vercel\\.app' }],
+      destination: 'https://yoyo.rent/:path*',
+    });
   });
 
   it('refuses a SITE_ORIGIN that is not an http(s) URL', () => {

@@ -18,14 +18,22 @@ test.beforeEach(async ({ context }) => {
 });
 
 test.beforeAll(async ({ browser }) => {
-  latvian = await publishListing(browser, { title: `Spēļu konsole ${uniqueWord('ps')}`, fields: { contentLocale: 'lv' } });
+  latvian = await publishListing(browser, {
+    title: `Spēļu konsole ${uniqueWord('ps')}`,
+    fields: { contentLocale: 'lv' },
+  });
   // Three items make a category indexable (owner's rule); projectors are only filled here.
   projector = [];
-  for (let i = 0; i < 3; i++) projector.push(await publishListing(browser, { title: `Projector ${uniqueWord('beam')}`, categorySlug: 'projectors' }));
+  for (let i = 0; i < 3; i++)
+    projector.push(
+      await publishListing(browser, { title: `Projector ${uniqueWord('beam')}`, categorySlug: 'projectors' }),
+    );
 });
 
 test.describe('item pages', () => {
-  test('under every language: canonical in the item’s own language, no hreflang, html lang and JSON-LD to match', async ({ page }) => {
+  test('under every language: canonical in the item’s own language, no hreflang, html lang and JSON-LD to match', async ({
+    page,
+  }) => {
     const path = `/listings/${latvian.id}-${latvian.slug}`;
     for (const prefix of ['', '/lv', '/ru']) {
       const response = await page.goto(`${prefix}${path}`);
@@ -37,14 +45,18 @@ test.describe('item pages', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', 'lv');
       expect(await robots(page)).toBe('index, follow');
       // The breadcrumb trail has its own block now; pick the Product.
-      const blocks = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? '{}')));
+      const blocks = await page
+        .locator('script[type="application/ld+json"]')
+        .evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? '{}')));
       const product = blocks.find((d) => d['@type'] === 'Product') ?? {};
       expect(product).toMatchObject({ '@type': 'Product', name: latvian.title, url: `${SITE}/lv${path}` });
       expect(product.offers).toMatchObject({ '@type': 'Offer', priceCurrency: 'EUR', price: '15.00' });
     }
   });
 
-  test('a wrong or missing slug moves permanently to the right address, in the same language', async ({ request }) => {
+  test('a wrong or missing slug moves permanently to the right address, in the same language', async ({
+    request,
+  }) => {
     const right = `/ru/listings/${latvian.id}-${latvian.slug}`;
     for (const wrong of [`/ru/listings/${latvian.id}-old-title`, `/ru/listings/${latvian.id}`]) {
       const response = await request.get(wrong, { maxRedirects: 0 });
@@ -53,8 +65,15 @@ test.describe('item pages', () => {
     }
   });
 
-  test('an item hidden for now stays, not indexed, with similar items; a removed one shows its own page, kept out of search', async ({ page, browser, request }) => {
-    const away = await publishListing(browser, { title: `Hidden ${uniqueWord('cam')}`, categorySlug: 'projectors' });
+  test('an item hidden for now stays, not indexed, with similar items; a removed one shows its own page, kept out of search', async ({
+    page,
+    browser,
+    request,
+  }) => {
+    const away = await publishListing(browser, {
+      title: `Hidden ${uniqueWord('cam')}`,
+      categorySlug: 'projectors',
+    });
     expect((await away.ownerRequest.post(`/api/v1/listings/${away.id}/hide`)).status()).toBe(200);
     const response = await page.goto(`/listings/${away.id}-${away.slug}`);
     expect(response?.status()).toBe(200);
@@ -72,7 +91,10 @@ test.describe('item pages', () => {
 });
 
 test.describe('category pages', () => {
-  test('localized slugs, with the language alternates in the Link header; a foreign slug moves to this language’s', async ({ page, request }) => {
+  test('localized slugs, with the language alternates in the Link header; a foreign slug moves to this language’s', async ({
+    page,
+    request,
+  }) => {
     const response = await page.goto('/lv/c/instrumenti');
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1, name: 'Instrumenti' })).toBeVisible();
@@ -84,7 +106,9 @@ test.describe('category pages', () => {
 
     const foreign = await request.get('/lv/c/tools', { maxRedirects: 0 });
     expect([307, 308, 301]).toContain(foreign.status());
-    expect(new URL(foreign.headers()['location']!, 'http://localhost:3000').pathname).toBe('/lv/c/instrumenti');
+    expect(new URL(foreign.headers()['location']!, 'http://localhost:3000').pathname).toBe(
+      '/lv/c/instrumenti',
+    );
   });
 
   test('with 3 items it is indexed; fewer, it is noindex but followed', async ({ page }) => {
@@ -94,7 +118,9 @@ test.describe('category pages', () => {
     expect(await robots(page)).toBe('noindex, follow');
   });
 
-  test('filters and sorts point at the bare category and are not indexed; ?page=N alone is', async ({ page }) => {
+  test('filters and sorts point at the bare category and are not indexed; ?page=N alone is', async ({
+    page,
+  }) => {
     for (const query of ['?price_min=5', '?sort=price_asc', '?city=riga&page=2']) {
       await page.goto(`/c/projectors${query}`);
       expect(await canonical(page), query).toBe(`${SITE}/c/projectors`);

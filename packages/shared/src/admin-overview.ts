@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { AdminUserSchema } from './auth';
 
-export const ADMIN_ACTIVITY_KINDS = ['USER_JOINED', 'LISTING_SUBMITTED', 'DEAL_REQUESTED', 'DISPUTE_OPENED'] as const;
+export const ADMIN_ACTIVITY_KINDS = [
+  'USER_JOINED',
+  'LISTING_SUBMITTED',
+  'DEAL_REQUESTED',
+  'DISPUTE_OPENED',
+] as const;
 export type AdminActivityKind = (typeof ADMIN_ACTIVITY_KINDS)[number];
 
 /** One line of the admin activity feed: what happened, when, to what (`id` of the user, listing or deal). */
@@ -20,7 +25,11 @@ export type AdminActivity = z.infer<typeof AdminActivitySchema>;
  */
 export const AdminOverviewSchema = z.object({
   users: z.object({ total: z.number().int(), new7d: z.number().int(), blocked: z.number().int() }),
-  listings: z.object({ pendingReview: z.number().int(), published: z.number().int(), total: z.number().int() }),
+  listings: z.object({
+    pendingReview: z.number().int(),
+    published: z.number().int(),
+    total: z.number().int(),
+  }),
   deals: z.object({
     /** Deals still going. */
     open: z.number().int(),

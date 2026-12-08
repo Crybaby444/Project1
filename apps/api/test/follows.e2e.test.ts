@@ -38,9 +38,13 @@ describe('following people, their feed and finding people', () => {
     const profile = (await request(t.server).get(`/api/v1/users/${olga.user.id}`).expect(200)).body;
     expect(profile.user).toMatchObject({ followers: 1, following: 0 });
     expect((await janis.get('/me/following/ids').expect(200)).body.ids).toEqual([olga.user.id]);
-    expect((await janis.get('/me/following').expect(200)).body.items).toEqual([expect.objectContaining({ id: olga.user.id, name: `@${olga.user.username}`, followers: 1 })]);
+    expect((await janis.get('/me/following').expect(200)).body.items).toEqual([
+      expect.objectContaining({ id: olga.user.id, name: `@${olga.user.username}`, followers: 1 }),
+    ]);
     await janis.delete(`/users/${olga.user.id}/follow`).expect(204);
-    expect((await request(t.server).get(`/api/v1/users/${olga.user.id}`).expect(200)).body.user.followers).toBe(0);
+    expect(
+      (await request(t.server).get(`/api/v1/users/${olga.user.id}`).expect(200)).body.user.followers,
+    ).toBe(0);
   });
 
   it('anyone sees who follows a person and whom they follow, newest first; blocked people are left out', async () => {
@@ -49,12 +53,21 @@ describe('following people, their feed and finding people', () => {
     t.clock.advance(60_000);
     await rita.post(`/users/${olga.user.id}/follow`).expect(204);
     await olga.post(`/users/${janis.user.id}/follow`).expect(204);
-    const followers = (await request(t.server).get(`/api/v1/users/${olga.user.id}/followers`).expect(200)).body.items;
-    expect(followers.map((p: { name: string }) => p.name)).toEqual([`@${rita.user.username}`, `@${janis.user.username}`]);
-    const following = (await request(t.server).get(`/api/v1/users/${olga.user.id}/following`).expect(200)).body.items;
-    expect(following).toEqual([expect.objectContaining({ id: janis.user.id, name: `@${janis.user.username}` })]);
+    const followers = (await request(t.server).get(`/api/v1/users/${olga.user.id}/followers`).expect(200))
+      .body.items;
+    expect(followers.map((p: { name: string }) => p.name)).toEqual([
+      `@${rita.user.username}`,
+      `@${janis.user.username}`,
+    ]);
+    const following = (await request(t.server).get(`/api/v1/users/${olga.user.id}/following`).expect(200))
+      .body.items;
+    expect(following).toEqual([
+      expect.objectContaining({ id: janis.user.id, name: `@${janis.user.username}` }),
+    ]);
     await t.prisma.user.update({ where: { id: rita.user.id }, data: { blockedAt: new Date() } });
-    expect((await request(t.server).get(`/api/v1/users/${olga.user.id}/followers`).expect(200)).body.items).toHaveLength(1);
+    expect(
+      (await request(t.server).get(`/api/v1/users/${olga.user.id}/followers`).expect(200)).body.items,
+    ).toHaveLength(1);
     await request(t.server).get(`/api/v1/users/${admin.user.id}/followers`).expect(404); // staff have no public profile
   });
 
@@ -62,13 +75,20 @@ describe('following people, their feed and finding people', () => {
     await janis.post(`/users/${olga.user.id}/follow`).expect(204);
     const old = await seedListing(t, olga.user, { status: 'PUBLISHED', title: 'Old drill' });
     const pending = await seedListing(t, olga.user, { status: 'PENDING_REVIEW', title: 'New ladder' });
-    await admin.post(`/admin/listings/${pending.id}/approve`).send({ version: pending.version }).expect((r) => expect([200, 201, 204]).toContain(r.status));
+    await admin
+      .post(`/admin/listings/${pending.id}/approve`)
+      .send({ version: pending.version })
+      .expect((r) => expect([200, 201, 204]).toContain(r.status));
     const feed = (await janis.get('/me/following/feed').expect(200)).body;
     expect(feed.total).toBe(2);
     expect(feed.items.map((i: { id: string }) => i.id)).toEqual(expect.arrayContaining([old.id, pending.id]));
     expect(feed.items[0].owner).toEqual({ id: olga.user.id, name: 'Olga Kalniņa' });
     const bell = (await janis.get('/me/notifications').expect(200)).body.items;
-    expect(bell).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'FOLLOW', event: 'NEW_LISTING', listingId: pending.id })]));
+    expect(bell).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'FOLLOW', event: 'NEW_LISTING', listingId: pending.id }),
+      ]),
+    );
   });
 
   it('finds people by name, accents ignored, never staff', async () => {
@@ -85,16 +105,28 @@ describe('following people, their feed and finding people', () => {
   });
 
   it('renting and lending need the two ticks (18 or older, the data consent); given once in the profile', async () => {
-    const google = await signedInClient(t, { name: 'Gina Google', adultConfirmed: false, dataConsent: false });
+    const google = await signedInClient(t, {
+      name: 'Gina Google',
+      adultConfirmed: false,
+      dataConsent: false,
+    });
     const listing = await seedListing(t, olga.user, { status: 'PUBLISHED' });
     const tomorrow = new Date(t.clock.now().getTime() + 3 * 86_400_000).toISOString().slice(0, 10);
-    const asked = await google.post('/bookings').set('Idempotency-Key', 'k-incomplete-1').send({ listingId: listing.id, start: tomorrow, end: tomorrow });
+    const asked = await google
+      .post('/bookings')
+      .set('Idempotency-Key', 'k-incomplete-1')
+      .send({ listingId: listing.id, start: tomorrow, end: tomorrow });
     expect(asked.status).toBe(409);
-    expect(asked.body.error).toMatchObject({ code: 'PROFILE_INCOMPLETE', details: { adult: false, dataConsent: false, username: true } });
+    expect(asked.body.error).toMatchObject({
+      code: 'PROFILE_INCOMPLETE',
+      details: { adult: false, dataConsent: false, username: true },
+    });
     await google.patch('/me').send({ adult: false }).expect(400);
     const done = (await google.patch('/me').send({ adult: true, dataConsent: true }).expect(200)).body.user;
     expect(done).toMatchObject({ adultConfirmed: true, dataConsent: true });
     await google.patch('/me').send({ username: 'olga.k' }).expect(409);
-    expect((await google.patch('/me').send({ username: 'Gina.G' }).expect(200)).body.user.username).toBe('gina.g');
+    expect((await google.patch('/me').send({ username: 'Gina.G' }).expect(200)).body.user.username).toBe(
+      'gina.g',
+    );
   });
 });

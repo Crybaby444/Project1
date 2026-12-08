@@ -37,7 +37,11 @@ const LIVE: ReadonlySet<ListingStatus> = new Set(['PUBLISHED', 'HIDDEN']);
  * ever published is archived (deals that point at it keep their item), one that never was is removed,
  * whatever its status.
  */
-export function nextStatus(current: ListingStatus, action: ListingAction, change?: EditKind): NextStatus | null {
+export function nextStatus(
+  current: ListingStatus,
+  action: ListingAction,
+  change?: EditKind,
+): NextStatus | null {
   if (current === 'ARCHIVED') return null;
   switch (action) {
     case 'submit':

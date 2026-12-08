@@ -17,7 +17,12 @@ type Db = Pick<PrismaClient, 'listing' | 'user' | 'category'>;
  * deletes every example listing with its photos, and the owner when nothing of theirs is left.
  */
 /** At most `limit` new ones a call, so one request stays short (the admin button repeats until done). */
-export async function addDemoListings(db: Db, storage: StorageProvider, now: Date, limit = Infinity): Promise<number> {
+export async function addDemoListings(
+  db: Db,
+  storage: StorageProvider,
+  now: Date,
+  limit = Infinity,
+): Promise<number> {
   if (!storage.enabled) throw new AppError('STORAGE_DISABLED', 503);
   const owner = await db.user.upsert({
     where: { email: DEMO_EMAIL },
@@ -91,7 +96,8 @@ export async function removeDemoListings(db: Db, storage: StorageProvider): Prom
     await db.listing.delete({ where: { id: listing.id } });
   }
   const owner = await db.user.findUnique({ where: { email: DEMO_EMAIL } });
-  if (owner && (await db.listing.count({ where: { ownerId: owner.id } })) === 0) await db.user.delete({ where: { id: owner.id } });
+  if (owner && (await db.listing.count({ where: { ownerId: owner.id } })) === 0)
+    await db.user.delete({ where: { id: owner.id } });
   return listings.length;
 }
 

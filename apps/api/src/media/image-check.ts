@@ -11,13 +11,26 @@ export const MAX_SIDE = 2048;
 // Spare memory on a small server: no libvips operation cache.
 sharp.cache(false);
 
-const FORMAT_OF: Record<PhotoMime, string> = { 'image/jpeg': 'jpeg', 'image/png': 'png', 'image/webp': 'webp' };
+const FORMAT_OF: Record<PhotoMime, string> = {
+  'image/jpeg': 'jpeg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
 
 /** The image type by its first bytes; the Content-Type and the file name are never trusted. */
 function sniff(data: Buffer): PhotoMime | null {
   if (data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return 'image/jpeg';
-  if (data.length >= 8 && data.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
-  if (data.length >= 12 && data.toString('latin1', 0, 4) === 'RIFF' && data.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
+  if (
+    data.length >= 8 &&
+    data.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  )
+    return 'image/png';
+  if (
+    data.length >= 12 &&
+    data.toString('latin1', 0, 4) === 'RIFF' &&
+    data.toString('latin1', 8, 12) === 'WEBP'
+  )
+    return 'image/webp';
   return null;
 }
 
@@ -40,7 +53,11 @@ export async function checkImage(data: Buffer): Promise<{ mime: PhotoMime }> {
   }
   if (meta.format !== FORMAT_OF[mime] || !meta.width || !meta.height) throw unsupported();
   if (meta.width * meta.height > MAX_PIXELS) {
-    throw new AppError('PAYLOAD_TOO_LARGE', 413, `The image has more than ${MAX_PIXELS / 1_000_000} megapixels`);
+    throw new AppError(
+      'PAYLOAD_TOO_LARGE',
+      413,
+      `The image has more than ${MAX_PIXELS / 1_000_000} megapixels`,
+    );
   }
   return { mime };
 }

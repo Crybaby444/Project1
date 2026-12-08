@@ -12,7 +12,11 @@ const GROUPS: FaqGroup[] = [
       { id: 'deposit', question: 'What about the deposit?', answer: 'It is frozen.' },
     ],
   },
-  { id: 'account', title: 'Account', items: [{ id: 'delete', question: 'How do I delete it?', answer: 'In settings.' }] },
+  {
+    id: 'account',
+    title: 'Account',
+    items: [{ id: 'delete', question: 'How do I delete it?', answer: 'In settings.' }],
+  },
 ];
 
 afterEach(() => window.history.replaceState(null, '', '/'));

@@ -7,7 +7,13 @@ import { renderWithSession } from '@/test/render';
 import { IdentityNotice, useDealReadiness } from './IdentityNotice';
 
 const m = en.identityCheck.notice;
-const none: IdentityState = { status: 'NONE', documentType: null, refusal: null, submittedAt: null, decidedAt: null };
+const none: IdentityState = {
+  status: 'NONE',
+  documentType: null,
+  refusal: null,
+  submittedAt: null,
+  decidedAt: null,
+};
 
 function Probe({ action }: { action: 'lend' | 'rent' }) {
   const readiness = useDealReadiness();
@@ -19,10 +25,17 @@ function Probe({ action }: { action: 'lend' | 'rent' }) {
   );
 }
 
-function show(user: PublicUser, { required = true, check = none }: { required?: boolean; check?: IdentityState } = {}, action: 'lend' | 'rent' = 'rent') {
+function show(
+  user: PublicUser,
+  { required = true, check = none }: { required?: boolean; check?: IdentityState } = {},
+  action: 'lend' | 'rent' = 'rent',
+) {
   const { client } = fakeApi({
     ...meRoute(user),
-    'GET /api/v1/auth/providers': { status: 200, body: { google: false, apple: false, phone: false, identityRequired: required } },
+    'GET /api/v1/auth/providers': {
+      status: 200,
+      body: { google: false, apple: false, phone: false, identityRequired: required },
+    },
     'GET /api/v1/me/identity': { status: 200, body: check },
   });
   renderWithSession(<Probe action={action} />, { client });
@@ -38,11 +51,15 @@ describe('IdentityNotice (owner, 2026-11-16)', () => {
   it('then the identity check, coming back to the same page', async () => {
     show(testUser({ identityVerified: false }), {}, 'lend');
     expect(await screen.findByText(m.identity.lend)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: m.identity.button }).getAttribute('href')).toMatch(/^\/verify-identity\?next=/);
+    expect(screen.getByRole('link', { name: m.identity.button }).getAttribute('href')).toMatch(
+      /^\/verify-identity\?next=/,
+    );
   });
 
   it('says a check is with a moderator, without a button', async () => {
-    show(testUser({ identityVerified: false }), { check: { ...none, status: 'PENDING', submittedAt: '2026-11-16T10:00:00.000Z' } });
+    show(testUser({ identityVerified: false }), {
+      check: { ...none, status: 'PENDING', submittedAt: '2026-11-16T10:00:00.000Z' },
+    });
     expect(await screen.findByText(m.pending.rent)).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
   });

@@ -75,16 +75,35 @@ function Range({
         <label htmlFor={id} className="text-base font-semibold sm:text-lg">
           {label}
         </label>
-        <span aria-hidden="true" className="font-display text-4xl leading-none font-black tabular-nums sm:text-5xl">
+        <span
+          aria-hidden="true"
+          className="font-display text-4xl leading-none font-black tabular-nums sm:text-5xl"
+        >
           {valueText}
         </span>
       </div>
       <div className="relative flex h-10 items-center">
         <span aria-hidden="true" className="bg-ink/15 absolute inset-x-0 h-1.5 rounded-full" />
-        <span aria-hidden="true" className="bg-accent absolute left-0 h-1.5 rounded-full" style={{ width: `calc(${share * 100}% + ${(0.5 - share) * THUMB}px)` }} />
-        <input id={id} type="range" min={min} max={max} value={value} aria-valuetext={valueText} onChange={(e) => onChange(Number(e.target.value))} className={RANGE} />
+        <span
+          aria-hidden="true"
+          className="bg-accent absolute left-0 h-1.5 rounded-full"
+          style={{ width: `calc(${share * 100}% + ${(0.5 - share) * THUMB}px)` }}
+        />
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          value={value}
+          aria-valuetext={valueText}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className={RANGE}
+        />
       </div>
-      <div aria-hidden="true" className="text-ink/70 flex justify-between text-xs font-semibold tabular-nums sm:text-sm">
+      <div
+        aria-hidden="true"
+        className="text-ink/70 flex justify-between text-xs font-semibold tabular-nums sm:text-sm"
+      >
         <span>{minText}</span>
         <span>{maxText}</span>
       </div>
@@ -114,7 +133,11 @@ export function LendCalculator() {
       </h2>
       <div className="flex flex-col items-center gap-4">
         <span className="text-ink/70 text-base font-semibold sm:text-lg">{t('month')}</span>
-        <output data-lend-month="" aria-live="polite" className="font-display text-[clamp(5.5rem,min(17vw,25vh),17rem)] leading-[0.8] font-black tabular-nums">
+        <output
+          data-lend-month=""
+          aria-live="polite"
+          className="font-display text-[clamp(5.5rem,min(17vw,25vh),17rem)] leading-[0.8] font-black tabular-nums"
+        >
           {euros(month)}
         </output>
         <span data-lend-year="" className="text-ink/70 text-lg font-semibold tabular-nums sm:text-xl">
@@ -143,7 +166,7 @@ export function LendCalculator() {
           onChange={setDays}
         />
       </div>
-      <p className="text-ink/70 flex max-w-read items-center gap-2 text-sm sm:text-base">
+      <p className="text-ink/70 max-w-read flex items-center gap-2 text-sm sm:text-base">
         <span aria-hidden="true" className="bg-accent size-1.5 shrink-0 rounded-full" />
         {t('note')}
       </p>

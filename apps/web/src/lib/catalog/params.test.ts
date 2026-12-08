@@ -5,7 +5,11 @@ const parse = (search: string) => parseCatalogParams(new URLSearchParams(search)
 
 describe('parseCatalogParams', () => {
   it('reads only the W03 parameters (an old `view=map` link just shows the list)', () => {
-    expect(parse('q=drill&price_min=5&price_max=20&from=2026-12-01&to=2026-12-03&city=riga&sort=price_asc&view=map&page=2&utm_source=x&gclid=y')).toEqual({
+    expect(
+      parse(
+        'q=drill&price_min=5&price_max=20&from=2026-12-01&to=2026-12-03&city=riga&sort=price_asc&view=map&page=2&utm_source=x&gclid=y',
+      ),
+    ).toEqual({
       q: 'drill',
       priceMin: 5,
       priceMax: 20,
@@ -47,11 +51,15 @@ describe('filters', () => {
     expect(hasFilters(parse('page=2'))).toBe(false);
     expect(hasFilters(parse('sort=new'))).toBe(true);
     expect(hasFilters(parse('view=map'))).toBe(false);
-    expect(filterCount(parse('price_min=1&price_max=5&from=2026-12-01&to=2026-12-02&sort=price_asc'))).toBe(2);
+    expect(filterCount(parse('price_min=1&price_max=5&from=2026-12-01&to=2026-12-02&sort=price_asc'))).toBe(
+      2,
+    );
   });
 
   it('turns euros into the API’s cents and dates into start and end', () => {
-    expect(toApiQuery(parse('price_min=5&price_max=20&from=2026-12-01&to=2026-12-03&page=2'), 'tools')).toEqual({
+    expect(
+      toApiQuery(parse('price_min=5&price_max=20&from=2026-12-01&to=2026-12-03&page=2'), 'tools'),
+    ).toEqual({
       page: 2,
       category: 'tools',
       priceMin: 500,

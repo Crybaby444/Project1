@@ -83,7 +83,12 @@ export function ProviderSign({ booking, onClose }: { booking: BookingView; onClo
           </div>
         ) : url ? (
           <>
-            <iframe src={url} title={t('frame')} className="border-ink/15 rounded-media h-[70dvh] min-h-96 w-full border bg-white" allow="publickey-credentials-get *" />
+            <iframe
+              src={url}
+              title={t('frame')}
+              className="border-ink/15 rounded-media h-[70dvh] min-h-96 w-full border bg-white"
+              allow="publickey-credentials-get *"
+            />
             <p role="status" className="text-ink/65 text-sm">
               {t('waiting')}{' '}
               <a href={url} target="_blank" rel="noopener noreferrer" className="font-bold underline">

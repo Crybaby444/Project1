@@ -13,7 +13,10 @@ const node = (slug: string, lv: string, ru: string, children: CategoryNode[] = [
   children,
 });
 
-const tree = [node('tools', 'instrumenti', 'instrumenty', [node('saws', 'zagi', 'pily')]), node('music', 'muzika', 'muzyka')];
+const tree = [
+  node('tools', 'instrumenti', 'instrumenty', [node('saws', 'zagi', 'pily')]),
+  node('music', 'muzika', 'muzyka'),
+];
 
 describe('category tree', () => {
   it('finds a category by the slug of the page language, or by another language’s', () => {
@@ -31,8 +34,14 @@ describe('category tree', () => {
 });
 
 describe('coversByRoot', () => {
-  const tree = [node('tools', 'instrumenti', 'instrumenty', [node('drills', 'urbji', 'dreli')]), node('sport', 'sports', 'sport')];
-  const item = (categoryId: string | null, thumb: string | null) => ({ categoryId, cover: thumb ? { thumb } : null });
+  const tree = [
+    node('tools', 'instrumenti', 'instrumenty', [node('drills', 'urbji', 'dreli')]),
+    node('sport', 'sports', 'sport'),
+  ];
+  const item = (categoryId: string | null, thumb: string | null) => ({
+    categoryId,
+    cover: thumb ? { thumb } : null,
+  });
 
   it('gives each root up to three thumbnails of its items, newest first, from any depth', () => {
     const covers = coversByRoot(tree, [
@@ -46,7 +55,15 @@ describe('coversByRoot', () => {
   });
 
   it('skips items without a photo or a known category, and repeats', () => {
-    expect(coversByRoot(tree, [item('id-drills', null), item(null, 'x'), item('gone', 'y'), item('id-sport', 's1'), item('id-sport', 's1')])).toEqual({
+    expect(
+      coversByRoot(tree, [
+        item('id-drills', null),
+        item(null, 'x'),
+        item('gone', 'y'),
+        item('id-sport', 's1'),
+        item('id-sport', 's1'),
+      ]),
+    ).toEqual({
       'id-sport': ['s1'],
     });
   });

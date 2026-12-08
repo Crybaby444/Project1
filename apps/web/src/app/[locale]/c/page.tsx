@@ -35,7 +35,9 @@ export default async function CategoriesPage({ params }: Props) {
   // Each category's own newest covers; an API one release behind gives none, so the newest page stands in.
   const newest = overview?.covers ? null : await loadSearch({ sort: 'new', page: 1 } as CatalogQuery);
   const covers = overview?.covers
-    ? Object.fromEntries(Object.entries(overview.covers).map(([root, list]) => [root, list.map((cover) => cover.thumb)]))
+    ? Object.fromEntries(
+        Object.entries(overview.covers).map(([root, list]) => [root, list.map((cover) => cover.thumb)]),
+      )
     : tree.ok && newest?.ok
       ? coversByRoot(tree.data, newest.data.items)
       : undefined;
@@ -44,7 +46,12 @@ export default async function CategoriesPage({ params }: Props) {
       <PageHeader
         title={t('allTitle')}
         count={total}
-        crumbs={<Breadcrumbs items={[{ label: t('breadcrumbs.home'), href: '/' }, { label: t('breadcrumbs.catalog') }]} label={t('breadcrumbs.label')} />}
+        crumbs={
+          <Breadcrumbs
+            items={[{ label: t('breadcrumbs.home'), href: '/' }, { label: t('breadcrumbs.catalog') }]}
+            label={t('breadcrumbs.label')}
+          />
+        }
       />
       {!tree.ok ? (
         <p role="alert" className="text-center font-bold">

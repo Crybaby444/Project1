@@ -69,8 +69,8 @@ describe('@yoyo/domain entry point', () => {
         'availableActions',
         // reviews
         'canReview',
-      'reviewDeadline',
-      'reviewIsPublic',
+        'reviewDeadline',
+        'reviewIsPublic',
       ].sort(),
     );
   });

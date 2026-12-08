@@ -69,7 +69,9 @@ describe('every route without a session', () => {
         const route = `${method.toUpperCase()} ${path}`;
         if (PUBLIC.has(route)) continue;
         const call = (request(t.server) as unknown as Record<string, (url: string) => request.Test>)[method]!;
-        const res = await call(path.replace(/\{[^}]+\}/g, 'x0')).set('Origin', 'http://localhost:3000').send({});
+        const res = await call(path.replace(/\{[^}]+\}/g, 'x0'))
+          .set('Origin', 'http://localhost:3000')
+          .send({});
         if (res.status !== 401) unexpected.push(`${route} -> ${res.status}`);
       }
     }

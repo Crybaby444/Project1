@@ -54,7 +54,9 @@ describe('password reset by email', () => {
     expect(res.status).toBe(202);
     expect(t.mail.to(email)).toHaveLength(1);
     expect(t.mail.to(email)[0]!.subject).toBe(ru.resetPassword.subject);
-    expect(t.mail.to(email)[0]!.text).toMatch(/http:\/\/localhost:3000\/ru\/reset-password\?token=[A-Za-z0-9_-]{43}/);
+    expect(t.mail.to(email)[0]!.text).toMatch(
+      /http:\/\/localhost:3000\/ru\/reset-password\?token=[A-Za-z0-9_-]{43}/,
+    );
   });
 
   it('sets the new password, ends every session and confirms the email', async () => {
@@ -106,7 +108,9 @@ describe('password reset by email', () => {
 
     expect((await reset(token, 'short')).body.error.fields.password).toEqual(expect.any(String));
 
-    await request(t.server).post('/api/v1/auth/register').send(withIdentity({ email: 'eve@mail.lv', password: 'correct horse', name: 'Eve' }));
+    await request(t.server)
+      .post('/api/v1/auth/register')
+      .send(withIdentity({ email: 'eve@mail.lv', password: 'correct horse', name: 'Eve' }));
     await t.mailSent();
     const verifyToken = tokenFrom(t.mail.to('eve@mail.lv')[0]!.text);
     expect((await reset(verifyToken, 'new correct horse')).status).toBe(400);
@@ -130,7 +134,10 @@ describe('the per-email reset limit behind a proxy', () => {
       await resetAccounts(t.prisma);
       const { email } = await seedUser(t);
       const attempt = (i: number) =>
-        request(t.server).post('/api/v1/auth/forgot-password').set('X-Forwarded-For', `198.51.100.${i}`).send({ email });
+        request(t.server)
+          .post('/api/v1/auth/forgot-password')
+          .set('X-Forwarded-For', `198.51.100.${i}`)
+          .send({ email });
 
       for (let i = 1; i <= 5; i++) expect((await attempt(i)).status).toBe(202);
       expect((await attempt(6)).status).toBe(429);

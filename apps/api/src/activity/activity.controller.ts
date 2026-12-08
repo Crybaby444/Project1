@@ -20,7 +20,11 @@ export class AdminActivityController {
   constructor(private readonly activity: ActivityService) {}
 
   @Get()
-  @ZodResponse({ status: 200, type: ActivityPageDto, description: 'Activity, newest first; `next` pages back' })
+  @ZodResponse({
+    status: 200,
+    type: ActivityPageDto,
+    description: 'Activity, newest first; `next` pages back',
+  })
   @ApiErrors(400, 401, 403)
   list(@Query() query: ActivityQueryDto): Promise<ActivityPage> {
     return this.activity.list(query);

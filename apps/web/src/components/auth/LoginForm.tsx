@@ -107,7 +107,9 @@ export function LoginForm({ next, oauthError }: { next: string | null; oauthErro
                 pattern="[0-9]*"
                 maxLength={6}
                 className={`${INPUT_CLASS} font-mono text-2xl tracking-[0.4em]`}
-                {...form.register('code', { setValueAs: (v: string) => (v ? v.replace(/\D/g, '') : undefined) })}
+                {...form.register('code', {
+                  setValueAs: (v: string) => (v ? v.replace(/\D/g, '') : undefined),
+                })}
               />
             </Field>
           </div>

@@ -23,14 +23,20 @@ describe('my account', () => {
   async function signedIn(seed: Parameters<typeof seedUser>[1] = {}) {
     const seeded = await seedUser(t, seed);
     const agent = request.agent(t.server);
-    const res = await agent.post('/api/v1/auth/login').send({ email: seeded.email, password: seeded.password }).expect(200);
+    const res = await agent
+      .post('/api/v1/auth/login')
+      .send({ email: seeded.email, password: seeded.password })
+      .expect(200);
     return { ...seeded, agent, accessToken: cookieValue(res.headers['set-cookie'], 'yoyo_at')! };
   }
 
   /** The 6-digit code from the newest phone-code email to `email`. */
   async function phoneCodeFor(email: string): Promise<string> {
     await t.mailSent();
-    const mail = t.mail.to(email).filter((m) => m.template === 'phone-code').at(-1);
+    const mail = t.mail
+      .to(email)
+      .filter((m) => m.template === 'phone-code')
+      .at(-1);
     return /\b(\d{6})\b/.exec(mail!.text)![1]!;
   }
 
@@ -55,7 +61,9 @@ describe('my account', () => {
 
       const googleOnly = await seedUser(t, { password: null, emailVerified: true });
       const agent = request.agent(t.server);
-      const session = await t.app.get(AuthService).startSession(googleOnly.user, { ip: '127.0.0.1', userAgent: 'test' });
+      const session = await t.app
+        .get(AuthService)
+        .startSession(googleOnly.user, { ip: '127.0.0.1', userAgent: 'test' });
       const res = await agent.get('/api/v1/me').set('Authorization', `Bearer ${session.accessToken}`);
       expect(res.status).toBe(200);
       expect(res.body.user.hasPassword).toBe(false);
@@ -66,12 +74,22 @@ describe('my account', () => {
     it('updates the profile, and an empty city or about clears it', async () => {
       const { agent } = await signedIn();
 
-      const res = await agent
-        .patch('/api/v1/me')
-        .send({ name: '  Anna Bērziņa ', city: 'Rīga', about: 'Lending my tools.', locale: 'lv', theme: 'dark' });
+      const res = await agent.patch('/api/v1/me').send({
+        name: '  Anna Bērziņa ',
+        city: 'Rīga',
+        about: 'Lending my tools.',
+        locale: 'lv',
+        theme: 'dark',
+      });
 
       expect(res.status).toBe(200);
-      expect(res.body.user).toMatchObject({ name: 'Anna Bērziņa', city: 'Rīga', about: 'Lending my tools.', locale: 'lv', theme: 'dark' });
+      expect(res.body.user).toMatchObject({
+        name: 'Anna Bērziņa',
+        city: 'Rīga',
+        about: 'Lending my tools.',
+        locale: 'lv',
+        theme: 'dark',
+      });
       const cleared = await agent.patch('/api/v1/me').send({ city: '', about: null });
       expect(cleared.body.user).toMatchObject({ city: null, about: null, name: 'Anna Bērziņa' });
     });
@@ -87,7 +105,9 @@ describe('my account', () => {
 
     it('ignores fields that are not part of the profile, such as role or email', async () => {
       const { agent, email } = await signedIn();
-      const res = await agent.patch('/api/v1/me').send({ role: 'ADMIN', email: 'boss@yoyo.rent', name: 'Anna' });
+      const res = await agent
+        .patch('/api/v1/me')
+        .send({ role: 'ADMIN', email: 'boss@yoyo.rent', name: 'Anna' });
       expect(res.status).toBe(200);
       expect(res.body.user).toMatchObject({ role: 'USER', email });
     });
@@ -100,7 +120,9 @@ describe('my account', () => {
   describe('POST /me/password', () => {
     it('refuses a wrong current password with 401', async () => {
       const { agent } = await signedIn();
-      const res = await agent.post('/api/v1/me/password').send({ currentPassword: 'nope-nope', newPassword: 'new correct horse' });
+      const res = await agent
+        .post('/api/v1/me/password')
+        .send({ currentPassword: 'nope-nope', newPassword: 'new correct horse' });
       expect(res.status).toBe(401);
       expect(res.body.error.code).toBe('AUTH_INVALID_CREDENTIALS');
     });
@@ -110,13 +132,16 @@ describe('my account', () => {
       const other = request.agent(t.server);
       await other.post('/api/v1/auth/login').send({ email, password }).expect(200);
 
-      const res = await agent.post('/api/v1/me/password').send({ currentPassword: password, newPassword: 'new correct horse' });
+      const res = await agent
+        .post('/api/v1/me/password')
+        .send({ currentPassword: password, newPassword: 'new correct horse' });
 
       expect(res.status).toBe(200);
       expect(res.body.user.email).toBe(email);
       expect((await other.post('/api/v1/auth/refresh')).status).toBe(401);
       expect((await agent.post('/api/v1/auth/refresh')).status).toBe(200);
-      const login = (pw: string) => request(t.server).post('/api/v1/auth/login').send({ email, password: pw });
+      const login = (pw: string) =>
+        request(t.server).post('/api/v1/auth/login').send({ email, password: pw });
       expect((await login(password)).status).toBe(401);
       expect((await login('new correct horse')).status).toBe(200);
     });
@@ -124,9 +149,12 @@ describe('my account', () => {
     it('limits guesses of the current password like logins: the 6th within a minute is 429, here or on DELETE /me', async () => {
       const { agent } = await signedIn();
       const wrongChange = () =>
-        agent.post('/api/v1/me/password').send({ currentPassword: 'nope-nope', newPassword: 'new correct horse' });
+        agent
+          .post('/api/v1/me/password')
+          .send({ currentPassword: 'nope-nope', newPassword: 'new correct horse' });
       for (let i = 0; i < 3; i++) expect((await wrongChange()).status).toBe(401);
-      for (let i = 0; i < 2; i++) expect((await agent.delete('/api/v1/me').send({ password: 'nope-nope' })).status).toBe(401);
+      for (let i = 0; i < 2; i++)
+        expect((await agent.delete('/api/v1/me').send({ password: 'nope-nope' })).status).toBe(401);
 
       const sixth = await wrongChange();
 
@@ -137,7 +165,9 @@ describe('my account', () => {
 
     it('checks the new password', async () => {
       const { agent, password } = await signedIn();
-      const res = await agent.post('/api/v1/me/password').send({ currentPassword: password, newPassword: 'short' });
+      const res = await agent
+        .post('/api/v1/me/password')
+        .send({ currentPassword: password, newPassword: 'short' });
       expect(res.body.error.fields.newPassword).toEqual(expect.any(String));
     });
   });
@@ -145,25 +175,39 @@ describe('my account', () => {
   describe('DELETE /me', () => {
     it('deletes the account softly: personal data goes, sessions end, the email is free again', async () => {
       const { agent, user, email, password } = await signedIn();
-      await t.prisma.oAuthAccount.create({ data: { userId: user.id, provider: 'google', providerAccountId: 'g-anna' } });
+      await t.prisma.oAuthAccount.create({
+        data: { userId: user.id, provider: 'google', providerAccountId: 'g-anna' },
+      });
 
       const res = await agent.delete('/api/v1/me').send({ password });
 
       expect(res.status).toBe(204);
       expect(cookieLine(res.headers['set-cookie'], 'yoyo_at')).toMatch(/Max-Age=0/);
       const row = await t.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-      expect(row).toMatchObject({ email: `deleted+${user.id}@yoyo.invalid`, name: 'Deleted user', passwordHash: null, city: null, phone: null });
+      expect(row).toMatchObject({
+        email: `deleted+${user.id}@yoyo.invalid`,
+        name: 'Deleted user',
+        passwordHash: null,
+        city: null,
+        phone: null,
+      });
       expect(row.deletedAt).not.toBeNull();
       expect(await t.prisma.oAuthAccount.count({ where: { userId: user.id } })).toBe(0);
       expect((await agent.get('/api/v1/me')).status).toBe(401);
       expect((await request(t.server).post('/api/v1/auth/login').send({ email, password })).status).toBe(401);
-      const again = await request(t.server).post('/api/v1/auth/register').send(withIdentity({ email, password, name: 'Anna again' }));
+      const again = await request(t.server)
+        .post('/api/v1/auth/register')
+        .send(withIdentity({ email, password, name: 'Anna again' }));
       expect(again.status).toBe(201);
     });
 
     it('keeps no session records (device, address) and no block reason of a deleted account', async () => {
       const { agent, user, email, password } = await signedIn();
-      await request(t.server).post('/api/v1/auth/login').set('User-Agent', 'Second phone').send({ email, password }).expect(200);
+      await request(t.server)
+        .post('/api/v1/auth/login')
+        .set('User-Agent', 'Second phone')
+        .send({ email, password })
+        .expect(200);
       await t.prisma.user.update({ where: { id: user.id }, data: { blockedReason: 'Spam to Anna Bērziņa' } });
       expect(await t.prisma.refreshToken.count({ where: { userId: user.id } })).toBe(2);
 
@@ -190,7 +234,11 @@ describe('my account', () => {
       expect(existsSync(storage.pathOf(draftPhoto.storageKey))).toBe(false);
       for (const id of [published.id, hidden.id]) {
         // Kept for the deals that point at it, but out of the catalog and without the owner's address.
-        expect(await t.prisma.listing.findUniqueOrThrow({ where: { id } })).toMatchObject({ status: 'ARCHIVED', lat: null, lng: null });
+        expect(await t.prisma.listing.findUniqueOrThrow({ where: { id } })).toMatchObject({
+          status: 'ARCHIVED',
+          lat: null,
+          lng: null,
+        });
       }
     });
 
@@ -239,7 +287,8 @@ describe('my account', () => {
       await agent.post('/api/v1/me/phone').send({ phone: '+37120000000' }).expect(202);
       const second = await phoneCodeFor(email);
 
-      if (first !== second) expect((await agent.post('/api/v1/me/phone/verify').send({ code: first })).status).toBe(400);
+      if (first !== second)
+        expect((await agent.post('/api/v1/me/phone/verify').send({ code: first })).status).toBe(400);
       expect((await agent.post('/api/v1/me/phone/verify').send({ code: second })).status).toBe(200);
     });
 
@@ -276,7 +325,12 @@ describe('my account', () => {
     });
 
     it('reports phone confirmation as available', async () => {
-      expect((await request(t.server).get('/api/v1/auth/providers')).body).toEqual({ google: false, apple: false, phone: true, identityRequired: true });
+      expect((await request(t.server).get('/api/v1/auth/providers')).body).toEqual({
+        google: false,
+        apple: false,
+        phone: true,
+        identityRequired: true,
+      });
     });
   });
 });
@@ -286,7 +340,12 @@ describe('phone confirmation in production without an SMS provider', () => {
     const t = await createTestApp({ env: { NODE_ENV: 'production', WEB_ORIGIN: 'https://yoyo.rent' } });
     try {
       await resetAccounts(t.prisma);
-      expect((await request(t.server).get('/api/v1/auth/providers')).body).toEqual({ google: false, apple: false, phone: false, identityRequired: true });
+      expect((await request(t.server).get('/api/v1/auth/providers')).body).toEqual({
+        google: false,
+        apple: false,
+        phone: false,
+        identityRequired: true,
+      });
       const { email, password } = await seedUser(t);
       // Production cookies are Secure, so this plain-HTTP test signs in like an app, with a Bearer token.
       const login = await request(t.server).post('/api/v1/auth/login').send({ email, password }).expect(200);

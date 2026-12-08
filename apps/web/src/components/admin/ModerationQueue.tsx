@@ -125,8 +125,8 @@ export function ModerationQueue({ page, queue = 'review' }: { page: number; queu
       toast.show(t(decision.action === 'approve' ? 'bulk.approved' : 'bulk.rejected', { count: done }));
     else setNotice(t('bulk.partly', { done, failed }));
     await queryClient.invalidateQueries({ queryKey: listingKeys.queue(page, queue) });
-      // The sidebar's "waiting" counts come from the overview: they move with every decision.
-      void queryClient.invalidateQueries({ queryKey: adminKeys.overview });
+    // The sidebar's "waiting" counts come from the overview: they move with every decision.
+    void queryClient.invalidateQueries({ queryKey: adminKeys.overview });
   }
 
   const pickable = (query.data?.items ?? []).filter((listing) => listing.status === 'PENDING_REVIEW');

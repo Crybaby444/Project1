@@ -40,12 +40,18 @@ export function BookingPanel({ item, similarPath }: { item: AvailableItem; simil
               </li>
             )}
             <li className="border-ink rounded-pill border px-2.5 py-0.5">
-              {listing.depositCents > 0 ? t('deposit', { amount: formatEuros(listing.depositCents, locale) }) : t('noDeposit')}
+              {listing.depositCents > 0
+                ? t('deposit', { amount: formatEuros(listing.depositCents, locale) })
+                : t('noDeposit')}
             </li>
             <li className="border-ink rounded-pill border px-2.5 py-0.5">
-              {listing.minDays === listing.maxDays ? t('exactDays', { days: listing.minDays }) : t('days', { min: listing.minDays, max: listing.maxDays })}
+              {listing.minDays === listing.maxDays
+                ? t('exactDays', { days: listing.minDays })
+                : t('days', { min: listing.minDays, max: listing.maxDays })}
             </li>
-            {takesOffers(daily) && <li className="border-ink rounded-pill border px-2.5 py-0.5">{t('offers')}</li>}
+            {takesOffers(daily) && (
+              <li className="border-ink rounded-pill border px-2.5 py-0.5">{t('offers')}</li>
+            )}
           </ul>
         </div>
         <DealBookingPanel listingId={listing.id} layout="stacked" similarPath={similarPath} />
@@ -57,7 +63,7 @@ export function BookingPanel({ item, similarPath }: { item: AvailableItem; simil
       <div
         aria-hidden={panelInView || undefined}
         data-book-bar={panelInView ? 'away' : 'shown'}
-        className={`border-ink bg-surface ease-yoyo fixed inset-x-4 bottom-[calc(max(10px,env(safe-area-inset-bottom))+80px)] z-30 flex items-center justify-between gap-3 rounded-float border py-2 pr-2 pl-4 shadow-[0_18px_40px_-18px_rgba(10,11,14,0.45)] transition-[translate,opacity] duration-300 motion-reduce:transition-none lg:hidden ${
+        className={`border-ink bg-surface ease-yoyo rounded-float fixed inset-x-4 bottom-[calc(max(10px,env(safe-area-inset-bottom))+80px)] z-30 flex items-center justify-between gap-3 border py-2 pr-2 pl-4 shadow-[0_18px_40px_-18px_rgba(10,11,14,0.45)] transition-[translate,opacity] duration-300 motion-reduce:transition-none lg:hidden ${
           panelInView ? 'pointer-events-none translate-y-3 opacity-0' : ''
         }`}
       >
@@ -66,7 +72,9 @@ export function BookingPanel({ item, similarPath }: { item: AvailableItem; simil
           tabIndex={panelInView ? -1 : undefined}
           onClick={() => {
             panel.current?.scrollIntoView({ block: 'start' });
-            panel.current?.querySelector<HTMLButtonElement>('[role="grid"] button[tabindex="0"]')?.focus({ preventScroll: true });
+            panel.current
+              ?.querySelector<HTMLButtonElement>('[role="grid"] button[tabindex="0"]')
+              ?.focus({ preventScroll: true });
           }}
         >
           {t('choose')}
@@ -86,7 +94,9 @@ function useInView(ref: RefObject<HTMLElement | null>): boolean {
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry?.isIntersecting ?? false), { threshold: 0.15 });
+    const observer = new IntersectionObserver(([entry]) => setInView(entry?.isIntersecting ?? false), {
+      threshold: 0.15,
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, [ref]);

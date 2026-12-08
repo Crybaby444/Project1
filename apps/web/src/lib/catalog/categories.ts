@@ -22,7 +22,11 @@ export function pathTo(tree: CategoryNode[], key: string | null | undefined): Ca
  * The category a page address names: by the slug of the page's language; a slug of another language
  * is found too, so the page can send the visitor to the right address.
  */
-export function findBySlug(tree: CategoryNode[], locale: Locale, slug: string): { node: CategoryNode; exact: boolean } | null {
+export function findBySlug(
+  tree: CategoryNode[],
+  locale: Locale,
+  slug: string,
+): { node: CategoryNode; exact: boolean } | null {
   const all = allCategories(tree);
   const exact = all.find((node) => node.slugs[locale] === slug);
   if (exact) return { node: exact, exact: true };

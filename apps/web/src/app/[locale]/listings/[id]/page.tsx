@@ -1,4 +1,10 @@
-import { splitListingParam, type AvailableItem, type CatalogItem, type CategoryNode, type Locale } from '@yoyo/shared';
+import {
+  splitListingParam,
+  type AvailableItem,
+  type CatalogItem,
+  type CategoryNode,
+  type Locale,
+} from '@yoyo/shared';
 import { DemoNotice } from '@/components/item/DemoNotice';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -54,7 +60,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = detail.listing.title ?? t('untitled');
   const seo = itemSeo(detail.listing, detail.available);
   if (!detail.available) return { title: `${title} · Yoyo`, ...seoMetadata(seo) };
-  const description = detail.listing.description ? shorten(detail.listing.description) : t('metaDescription', { title });
+  const description = detail.listing.description
+    ? shorten(detail.listing.description)
+    : t('metaDescription', { title });
   const cover = detail.listing.photos[0];
   // What people search for: the thing, "for rent", and where (SEO audit 2026-11-16: titles were the bare name).
   const place = [detail.listing.city, detail.listing.district].filter(Boolean).join(', ');
@@ -114,7 +122,10 @@ export default async function ItemPage({ params }: Props) {
           <p className="bg-ink text-canvas rounded-pill inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase before:size-1.5 before:rounded-full before:bg-[var(--glow)] before:content-['']">
             {t('away.badge')}
           </p>
-          <h1 className="type-title hyphens-auto [overflow-wrap:anywhere]" lang={detail.listing.contentLocale}>
+          <h1
+            className="type-title [overflow-wrap:anywhere] hyphens-auto"
+            lang={detail.listing.contentLocale}
+          >
             {title}
           </h1>
           <p className="max-w-lead text-lg">{t('away.body')}</p>
@@ -142,7 +153,17 @@ export default async function ItemPage({ params }: Props) {
   );
 }
 
-async function Available({ item, title, category, locale }: { item: AvailableItem; title: string; category: CategoryNode | undefined; locale: Locale }) {
+async function Available({
+  item,
+  title,
+  category,
+  locale,
+}: {
+  item: AvailableItem;
+  title: string;
+  category: CategoryNode | undefined;
+  locale: Locale;
+}) {
   const t = await getTranslations('item');
   const tr = await getTranslations('reviews');
   const { listing, owner } = item;
@@ -177,7 +198,10 @@ async function Available({ item, title, category, locale }: { item: AvailableIte
         <div className="flex min-w-0 flex-col gap-8">
           <Gallery listingId={listing.id} title={title} photos={listing.photos} />
           <div className="flex items-start justify-between gap-4">
-            <h1 className="type-title min-w-0 hyphens-auto [overflow-wrap:anywhere]" lang={listing.contentLocale}>
+            <h1
+              className="type-title min-w-0 [overflow-wrap:anywhere] hyphens-auto"
+              lang={listing.contentLocale}
+            >
               {title}
             </h1>
             <div className="flex shrink-0 gap-2">
@@ -191,12 +215,17 @@ async function Available({ item, title, category, locale }: { item: AvailableIte
               {t('booking.perDay', { price: formatEuros(listing.dailyCents ?? 0, locale) })}
             </span>
             <span className="text-sm font-semibold">
-              {listing.depositCents > 0 ? t('booking.deposit', { amount: formatEuros(listing.depositCents, locale) }) : t('booking.noDeposit')}
+              {listing.depositCents > 0
+                ? t('booking.deposit', { amount: formatEuros(listing.depositCents, locale) })
+                : t('booking.noDeposit')}
             </span>
           </a>
           {category && (
             <p className="-mt-5 text-sm">
-              {t.rich('inCategory', { name: categoryName(category, locale), b: (chunks) => <span className="font-bold">{chunks}</span> })}
+              {t.rich('inCategory', {
+                name: categoryName(category, locale),
+                b: (chunks) => <span className="font-bold">{chunks}</span>,
+              })}
             </p>
           )}
           {listing.description && (
@@ -204,7 +233,10 @@ async function Available({ item, title, category, locale }: { item: AvailableIte
               <h2 id="item-about" className="type-block">
                 {t('about')}
               </h2>
-              <p className="max-w-read text-lg leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]" lang={listing.contentLocale}>
+              <p
+                className="max-w-read text-lg leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line"
+                lang={listing.contentLocale}
+              >
                 {listing.description}
               </p>
             </section>
@@ -212,13 +244,15 @@ async function Available({ item, title, category, locale }: { item: AvailableIte
           <ItemFacts listing={listing} attributes={category?.attributes ?? []} />
           <ReviewsFeed
             source={{ kind: 'listing', id: listing.id }}
-            heading={
-              <h2 className="type-block m-0">{tr('itemHeading')}</h2>
-            }
+            heading={<h2 className="type-block m-0">{tr('itemHeading')}</h2>}
           />
         </div>
         <aside className="stack-sheets lg:sticky lg:top-24">
-          {item.demo ? <DemoNotice /> : <BookingPanel item={item} similarPath={category ? categoryLink(category, locale) : undefined} />}
+          {item.demo ? (
+            <DemoNotice />
+          ) : (
+            <BookingPanel item={item} similarPath={category ? categoryLink(category, locale) : undefined} />
+          )}
           <OwnerCard owner={owner} />
           <ReportButton target="LISTING" id={listing.id} ownerId={owner.id} className="self-start" />
         </aside>

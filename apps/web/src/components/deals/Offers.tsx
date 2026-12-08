@@ -61,10 +61,19 @@ function OfferCard({ offer, role, flat = false }: { offer: OfferView; role: Offe
   const actions =
     waiting && role === 'owner' ? (
       <>
-        <Button loading={answering === 'accept'} disabled={answering !== null} onClick={() => void answer('accept')}>
+        <Button
+          loading={answering === 'accept'}
+          disabled={answering !== null}
+          onClick={() => void answer('accept')}
+        >
           {t('accept')}
         </Button>
-        <Button variant="ghost" loading={answering === 'decline'} disabled={answering !== null} onClick={() => void answer('decline')}>
+        <Button
+          variant="ghost"
+          loading={answering === 'decline'}
+          disabled={answering !== null}
+          onClick={() => void answer('decline')}
+        >
           {t('decline')}
         </Button>
       </>
@@ -73,7 +82,9 @@ function OfferCard({ offer, role, flat = false }: { offer: OfferView; role: Offe
         {t('withdraw')}
       </Button>
     ) : role === 'renter' ? (
-      <Button href={`/listings/${offer.listing.id}?from=${offer.start}&to=${offer.end}#booking`}>{t('book')}</Button>
+      <Button href={`/listings/${offer.listing.id}?from=${offer.start}&to=${offer.end}#booking`}>
+        {t('book')}
+      </Button>
     ) : null;
 
   return (
@@ -83,11 +94,16 @@ function OfferCard({ offer, role, flat = false }: { offer: OfferView; role: Offe
       data-offer-card={offer.id}
       data-offer-status={offer.status}
       className={`flex flex-col gap-3 ${
-        flat ? 'border-ink/15 border-t pt-4' : `sheet rounded-media p-4 sm:p-5 ${ring ? 'border-ink border-2' : 'border-ink/15 border'}`
+        flat
+          ? 'border-ink/15 border-t pt-4'
+          : `sheet rounded-media p-4 sm:p-5 ${ring ? 'border-ink border-2' : 'border-ink/15 border'}`
       }`}
     >
       <div className="flex items-start gap-3 sm:gap-4">
-        <DealCover booking={{ id: offer.id, listing: { ...offer.listing, city: null, district: null } }} size="card" />
+        <DealCover
+          booking={{ id: offer.id, listing: { ...offer.listing, city: null, district: null } }}
+          size="card"
+        />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <TransitionLink
             href={`/listings/${offer.listing.id}`}
@@ -97,13 +113,19 @@ function OfferCard({ offer, role, flat = false }: { offer: OfferView; role: Offe
             {offer.listing.title}
           </TransitionLink>
           <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-lg font-bold tabular-nums">{t('perDay', { price: money(offer.dailyCents) })}</span>
-            <span className="text-ink/70 text-sm tabular-nums">{t('instead', { price: money(offer.listedDailyCents) })}</span>
+            <span className="text-lg font-bold tabular-nums">
+              {t('perDay', { price: money(offer.dailyCents) })}
+            </span>
+            <span className="text-ink/70 text-sm tabular-nums">
+              {t('instead', { price: money(offer.listedDailyCents) })}
+            </span>
           </p>
           <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-sm">
             <span>{t(role === 'owner' ? 'from' : 'to', { name: other })}</span>
             <span className="font-bold">{formatPeriod(offer.start, offer.end, locale)}</span>
-            <span className="tabular-nums">{t(role === 'owner' ? 'youGet' : 'comesTo', { total: money(total), days })}</span>
+            <span className="tabular-nums">
+              {t(role === 'owner' ? 'youGet' : 'comesTo', { total: money(total), days })}
+            </span>
           </p>
           {status && (
             <p className="text-sm tabular-nums" data-offer-line="">

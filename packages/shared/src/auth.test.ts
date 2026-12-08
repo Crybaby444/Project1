@@ -23,7 +23,14 @@ describe('PasswordSchema', () => {
 });
 
 describe('RegisterRequestSchema', () => {
-  const anna = { email: 'anna@mail.lv', password: 'correct horse', name: 'Anna Ozola', username: 'anna.o', adult: true, dataConsent: true };
+  const anna = {
+    email: 'anna@mail.lv',
+    password: 'correct horse',
+    name: 'Anna Ozola',
+    username: 'anna.o',
+    adult: true,
+    dataConsent: true,
+  };
 
   it('makes the language optional and accepts only supported ones', () => {
     expect(RegisterRequestSchema.parse(anna)).toEqual(anna);

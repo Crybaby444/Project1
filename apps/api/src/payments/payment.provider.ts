@@ -20,9 +20,18 @@ export interface PaymentProvider {
   tokenize(card: CardInput): CardToken;
   /** Apple Pay / Google Pay: the phone's wallet hands over a card; the result is a card token like `tokenize`. */
   tokenizeWallet(kind: WalletPayKind): CardToken;
-  charge(input: { token: string; amountCents: number; idempotencyKey: string; description: string }): Promise<ChargeResult>;
+  charge(input: {
+    token: string;
+    amountCents: number;
+    idempotencyKey: string;
+    description: string;
+  }): Promise<ChargeResult>;
   /** Gives back (part of) a charge to the card it came from. */
-  refund(input: { paymentRef: string; amountCents: number; idempotencyKey: string }): Promise<{ ref: string }>;
+  refund(input: {
+    paymentRef: string;
+    amountCents: number;
+    idempotencyKey: string;
+  }): Promise<{ ref: string }>;
   /** Sends money to a card token, or to a bank account (`iban:<IBAN>|<holder>`, a SEPA transfer). */
   payout(input: { token: string; amountCents: number; idempotencyKey: string }): Promise<{ ref: string }>;
   /** The brand and last digits of a token, for receipts; null when the token is not one of ours. */

@@ -50,18 +50,20 @@ export interface CategoryNode {
 }
 
 /** A category with its attributes and subcategories. Only leaves (no children) take listings. */
-export const CategoryNodeSchema: z.ZodType<CategoryNode> = z.object({
-  id: z.string(),
-  slug: z.string(),
-  sticker: z.enum(STICKERS),
-  icon: z.string(),
-  names: LocalizedTextSchema,
-  slugs: LocalizedTextSchema,
-  attributes: z.array(AttributeDefSchema),
-  get children() {
-    return z.array(CategoryNodeSchema);
-  },
-}).meta({ id: 'CategoryNode' });
+export const CategoryNodeSchema: z.ZodType<CategoryNode> = z
+  .object({
+    id: z.string(),
+    slug: z.string(),
+    sticker: z.enum(STICKERS),
+    icon: z.string(),
+    names: LocalizedTextSchema,
+    slugs: LocalizedTextSchema,
+    attributes: z.array(AttributeDefSchema),
+    get children() {
+      return z.array(CategoryNodeSchema);
+    },
+  })
+  .meta({ id: 'CategoryNode' });
 
 export const CategoriesResponseSchema = z.object({ categories: z.array(CategoryNodeSchema) });
 
@@ -73,8 +75,7 @@ export type AttributeMode = 'draft' | 'submit';
 export type AttributeValue = string | number | boolean;
 
 export type AttributesResult =
-  | { ok: true; value: Record<string, AttributeValue> }
-  | { ok: false; fields: Record<string, string> };
+  { ok: true; value: Record<string, AttributeValue> } | { ok: false; fields: Record<string, string> };
 
 type Checked = { value: AttributeValue | undefined } | { error: string };
 
@@ -108,7 +109,11 @@ function checkValue(raw: unknown, def: AttributeDef): Checked {
  * the wrong type (a number sent as text), a choice outside the list, and in `submit` mode a missing
  * required value. Empty values (null, blank text) are dropped; text is cleaned of HTML.
  */
-export function validateAttributes(values: Record<string, unknown>, defs: AttributeDef[], mode: AttributeMode): AttributesResult {
+export function validateAttributes(
+  values: Record<string, unknown>,
+  defs: AttributeDef[],
+  mode: AttributeMode,
+): AttributesResult {
   if (typeof values !== 'object' || values === null || Array.isArray(values)) {
     return { ok: false, fields: { attributes: 'Expected an object of attribute values' } };
   }

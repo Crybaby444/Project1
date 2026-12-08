@@ -58,7 +58,11 @@ describe('CountryPicker (owner, 2026-11-29: chosen the same way as the language)
     const user = userEvent.setup();
     renderWithIntl(<CountryPicker country="LV" />);
     await user.click(screen.getByRole('button', { name: /^Country: Latvia/ }));
-    await user.click(within(screen.getByRole('menu', { name: 'Your country' })).getByRole('menuitemradio', { name: /Latvia/ }));
+    await user.click(
+      within(screen.getByRole('menu', { name: 'Your country' })).getByRole('menuitemradio', {
+        name: /Latvia/,
+      }),
+    );
     expect(refresh).not.toHaveBeenCalled();
   });
 });

@@ -49,11 +49,15 @@ class DisabledStorageProvider implements StorageProvider {
   }
 }
 
-export function createStorageProvider(env: Pick<Env, 'STORAGE' | 'CLOUDINARY_URL' | 'CLOUDINARY_API_URL' | 'UPLOADS_DIR'>): StorageProvider {
+export function createStorageProvider(
+  env: Pick<Env, 'STORAGE' | 'CLOUDINARY_URL' | 'CLOUDINARY_API_URL' | 'UPLOADS_DIR'>,
+): StorageProvider {
   const logger = new Logger('Storage');
   if (env.STORAGE === 'local') return new LocalStorageProvider(env.UPLOADS_DIR);
   if (env.STORAGE === 'cloudinary' && env.CLOUDINARY_URL) {
-    return new CloudinaryStorageProvider(parseCloudinaryUrl(env.CLOUDINARY_URL), { apiUrl: env.CLOUDINARY_API_URL });
+    return new CloudinaryStorageProvider(parseCloudinaryUrl(env.CLOUDINARY_URL), {
+      apiUrl: env.CLOUDINARY_API_URL,
+    });
   }
   logger.warn(
     env.STORAGE === 'cloudinary'

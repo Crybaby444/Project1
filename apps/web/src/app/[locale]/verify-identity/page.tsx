@@ -7,7 +7,10 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { RequireSession } from '@/lib/session/RequireSession';
 import { safeNext } from '@/lib/session/safe-next';
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

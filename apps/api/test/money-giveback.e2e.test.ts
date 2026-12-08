@@ -51,7 +51,12 @@ beforeAll(async () => {
   // The provider reads the same fake clock the app uses, so card tokens stay fresh in the test.
   const clock = new FakeClock();
   cards = new FlakyRefunds('test-only-jwt-secret-0123456789abcdef', clock);
-  t = await createTestApp({ providers: [{ provide: PAYMENT_PROVIDER, useValue: cards }, { provide: CLOCK, useValue: clock }] });
+  t = await createTestApp({
+    providers: [
+      { provide: PAYMENT_PROVIDER, useValue: cards },
+      { provide: CLOCK, useValue: clock },
+    ],
+  });
 });
 
 afterAll(async () => {
@@ -77,16 +82,27 @@ describe('giving back a charge the deal did not take', () => {
     cards.failures = 1;
     cards.meet = 2;
     const pay = (token: string) =>
-      renter.post(`/bookings/${booking.id}/events`).set('Idempotency-Key', newKey()).send({ version: 3, event: { type: 'PAY', method: 'CARD', cardToken: token } });
+      renter
+        .post(`/bookings/${booking.id}/events`)
+        .set('Idempotency-Key', newKey())
+        .send({ version: 3, event: { type: 'PAY', method: 'CARD', cardToken: token } });
     const results = await Promise.all([pay(t1), pay(t2)]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(results.find((r) => r.status === 409)!.body.error.code).toBe('INVALID_STATUS');
 
-    const orphan = await t.prisma.payment.findFirstOrThrow({ where: { refundedCents: { gt: 0 } }, include: { refunds: true } });
+    const orphan = await t.prisma.payment.findFirstOrThrow({
+      where: { refundedCents: { gt: 0 } },
+      include: { refunds: true },
+    });
     expect(orphan).toMatchObject({ amountCents: 9_950, refundedCents: 9_950 });
-    expect(orphan.refunds).toMatchObject([{ amountCents: 9_950, status: 'PENDING', attempts: 1, lastError: 'provider unavailable' }]);
+    expect(orphan.refunds).toMatchObject([
+      { amountCents: 9_950, status: 'PENDING', attempts: 1, lastError: 'provider unavailable' },
+    ]);
 
     await t.app.get(TimersService).runDue();
-    expect(await t.prisma.paymentRefund.findFirstOrThrow({ where: { paymentId: orphan.id } })).toMatchObject({ status: 'DONE', attempts: 2 });
+    expect(await t.prisma.paymentRefund.findFirstOrThrow({ where: { paymentId: orphan.id } })).toMatchObject({
+      status: 'DONE',
+      attempts: 2,
+    });
   });
 });

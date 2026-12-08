@@ -34,7 +34,9 @@ beforeEach(async () => {
 });
 
 const upload = (client: Client, id: string, kind: string, file: Buffer = images.jpeg) =>
-  client.post(`/bookings/${id}/photos?kind=${kind}`).attach('file', file, { filename: 'p.jpg', contentType: 'image/jpeg' });
+  client
+    .post(`/bookings/${id}/photos?kind=${kind}`)
+    .attach('file', file, { filename: 'p.jpg', contentType: 'image/jpeg' });
 
 async function paidDeal(): Promise<string> {
   const listing = await seedListing(t, owner.user, { status: 'PUBLISHED' });
@@ -61,7 +63,11 @@ describe('deal photos', () => {
     const id = await paidDeal();
     const res = await upload(owner, id, 'HANDOVER');
     expect(res.status).toBe(201);
-    expect(res.body.photo).toMatchObject({ kind: 'HANDOVER', uploaderId: owner.user.id, urls: { thumb: expect.any(String) } });
+    expect(res.body.photo).toMatchObject({
+      kind: 'HANDOVER',
+      uploaderId: owner.user.id,
+      urls: { thumb: expect.any(String) },
+    });
     expect((await renter.get(`/bookings/${id}/photos`).expect(200)).body.items).toHaveLength(1);
   });
 
@@ -95,14 +101,39 @@ describe('deal photos', () => {
     const other = await returnedDeal();
     const foreign = (await upload(owner, other, 'DAMAGE').expect(201)).body.photo.id;
     const handover = await t.prisma.bookingPhoto.create({
-      data: { bookingId: id, uploaderId: owner.user.id, kind: 'RETURN', storageKey: crypto.randomUUID(), width: 1, height: 1, bytes: 1, format: 'webp' },
+      data: {
+        bookingId: id,
+        uploaderId: owner.user.id,
+        kind: 'RETURN',
+        storageKey: crypto.randomUUID(),
+        width: 1,
+        height: 1,
+        bytes: 1,
+        format: 'webp',
+      },
     });
-    const bad = await act(owner, id, { type: 'REPORT_DAMAGE', description: 'The chuck is cracked.', photoIds: [foreign] });
+    const bad = await act(owner, id, {
+      type: 'REPORT_DAMAGE',
+      description: 'The chuck is cracked.',
+      photoIds: [foreign],
+    });
     expect(bad.status).toBe(400);
     expect(bad.body.error).toMatchObject({ code: 'VALIDATION_FAILED' });
-    expect((await act(owner, id, { type: 'REPORT_DAMAGE', description: 'The chuck is cracked.', photoIds: [handover.id] })).status).toBe(400);
+    expect(
+      (
+        await act(owner, id, {
+          type: 'REPORT_DAMAGE',
+          description: 'The chuck is cracked.',
+          photoIds: [handover.id],
+        })
+      ).status,
+    ).toBe(400);
     const own = (await upload(owner, id, 'DAMAGE').expect(201)).body.photo.id;
-    const claimed = await step(owner, id, { type: 'REPORT_DAMAGE', description: 'The chuck is cracked.', photoIds: [own] });
+    const claimed = await step(owner, id, {
+      type: 'REPORT_DAMAGE',
+      description: 'The chuck is cracked.',
+      photoIds: [own],
+    });
     expect(claimed).toMatchObject({ status: 'DAMAGE_CLAIMED', damage: { photoIds: [own] } });
   });
 });

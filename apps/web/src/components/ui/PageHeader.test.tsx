@@ -4,7 +4,14 @@ import { PageHeader } from './PageHeader';
 
 describe('PageHeader', () => {
   it('composes the head on the centre axis by default (owner, 2026-11-29: centre the whole design)', () => {
-    render(<PageHeader title="Catalog" count={12} crumbs={<nav aria-label="Crumbs">Home</nav>} action={<button type="button">Act</button>} />);
+    render(
+      <PageHeader
+        title="Catalog"
+        count={12}
+        crumbs={<nav aria-label="Crumbs">Home</nav>}
+        action={<button type="button">Act</button>}
+      />,
+    );
     const header = screen.getByRole('banner');
     expect(header).toHaveAttribute('data-align', 'center');
     expect(header).toHaveClass('items-center', 'text-center');

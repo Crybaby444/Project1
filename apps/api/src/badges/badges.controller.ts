@@ -26,7 +26,11 @@ export class BadgesController {
   ) {}
 
   @Get('badges')
-  @ZodResponse({ status: 200, type: BadgesDto, description: 'Unread messages and notifications, and my open deals with those waiting for my step' })
+  @ZodResponse({
+    status: 200,
+    type: BadgesDto,
+    description: 'Unread messages and notifications, and my open deals with those waiting for my step',
+  })
   @ApiErrors(401, 403)
   async badges(@CurrentUser() user: PublicUser): Promise<Badges> {
     const [messages, notifications, deals] = await Promise.all([

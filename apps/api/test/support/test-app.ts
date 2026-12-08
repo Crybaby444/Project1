@@ -45,7 +45,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     imports: [AppModule],
     controllers: options.controllers ?? [],
   });
-  for (const { provide, useValue } of options.providers ?? []) builder = builder.overrideProvider(provide).useValue(useValue);
+  for (const { provide, useValue } of options.providers ?? [])
+    builder = builder.overrideProvider(provide).useValue(useValue);
   const moduleRef = await builder
     .overrideProvider(ENV)
     .useValue(env)

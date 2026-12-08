@@ -23,6 +23,10 @@ export function resolveApiUrl(configured: string | undefined, nodeEnv: string | 
  * Where the typed client sends requests. In the browser: the site's own origin (`''`), whose /api/*
  * Next.js proxies to the API, so the session cookies are first-party. On the server: the API itself.
  */
-export function apiBaseUrl(isBrowser: boolean, configured: string | undefined, nodeEnv: string | undefined): string {
+export function apiBaseUrl(
+  isBrowser: boolean,
+  configured: string | undefined,
+  nodeEnv: string | undefined,
+): string {
   return isBrowser ? '' : resolveApiUrl(configured, nodeEnv);
 }

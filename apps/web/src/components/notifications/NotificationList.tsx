@@ -20,7 +20,15 @@ function useNotificationText() {
  * The notifications, newest first: unread ones carry a dot and bold words; opening one marks it read
  * and goes to its deal or item. Used by the bell's panel (compact, the newest few) and the page.
  */
-export function NotificationList({ limit, compact = false, onNavigate }: { limit?: number; compact?: boolean; onNavigate?: () => void }) {
+export function NotificationList({
+  limit,
+  compact = false,
+  onNavigate,
+}: {
+  limit?: number;
+  compact?: boolean;
+  onNavigate?: () => void;
+}) {
   const t = useTranslations('notifications');
   const notifications = useNotifications();
   const read = useMarkNotificationRead();
@@ -36,7 +44,8 @@ export function NotificationList({ limit, compact = false, onNavigate }: { limit
     return rtf.format(Math.round(hours / 24), 'day');
   };
 
-  if (notifications.isPending) return <div aria-busy="true" className={compact ? 'h-40' : 'bg-mist rounded-media h-64'} />;
+  if (notifications.isPending)
+    return <div aria-busy="true" className={compact ? 'h-40' : 'bg-mist rounded-media h-64'} />;
   if (notifications.isError) {
     return (
       <div role="alert" className="flex flex-col items-start gap-3 p-4">
@@ -52,12 +61,18 @@ export function NotificationList({ limit, compact = false, onNavigate }: { limit
 
   return (
     <div className="flex flex-col">
-      <div className={`flex items-center justify-between gap-3 ${compact ? 'border-ink/15 border-b px-4 py-3' : 'pb-3'}`}>
+      <div
+        className={`flex items-center justify-between gap-3 ${compact ? 'border-ink/15 border-b px-4 py-3' : 'pb-3'}`}
+      >
         <p className={compact ? 'type-label' : 'text-ink/75 text-sm font-semibold'}>
           {compact ? t('title') : unread > 0 ? t('unread', { count: unread }) : ''}
         </p>
         {unread > 0 && (
-          <button type="button" onClick={() => read.mutate('all')} className="min-h-9 text-sm font-bold underline decoration-1 underline-offset-4">
+          <button
+            type="button"
+            onClick={() => read.mutate('all')}
+            className="min-h-9 text-sm font-bold underline decoration-1 underline-offset-4"
+          >
             {t('markAll')}
           </button>
         )}
@@ -70,7 +85,9 @@ export function NotificationList({ limit, compact = false, onNavigate }: { limit
           <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
         )
       ) : (
-        <ul className={`divide-ink/10 divide-y ${compact ? 'max-h-[min(60vh,28rem)] overflow-y-auto' : 'sheet border-ink/15 rounded-media overflow-hidden border'}`}>
+        <ul
+          className={`divide-ink/10 divide-y ${compact ? 'max-h-[min(60vh,28rem)] overflow-y-auto' : 'sheet border-ink/15 rounded-media overflow-hidden border'}`}
+        >
           {shown.map((n) => (
             <li key={n.id}>
               <Link
@@ -81,9 +98,16 @@ export function NotificationList({ limit, compact = false, onNavigate }: { limit
                 }}
                 className="hover:bg-mist flex items-start gap-3 px-4 py-3"
               >
-                <span aria-hidden="true" className={`mt-2 inline-block size-2 shrink-0 rounded-full ${n.readAt ? 'border-ink/30 border' : 'bg-accent'}`} />
+                <span
+                  aria-hidden="true"
+                  className={`mt-2 inline-block size-2 shrink-0 rounded-full ${n.readAt ? 'border-ink/30 border' : 'bg-accent'}`}
+                />
                 <span className="min-w-0 flex-1">
-                  <span className={`block text-base leading-snug [overflow-wrap:anywhere] ${n.readAt ? '' : 'font-semibold'}`}>{text(n)}</span>
+                  <span
+                    className={`block text-base leading-snug [overflow-wrap:anywhere] ${n.readAt ? '' : 'font-semibold'}`}
+                  >
+                    {text(n)}
+                  </span>
                   <time dateTime={n.createdAt} className="text-ink/70 mt-0.5 block text-xs">
                     {ago(n.createdAt)}
                   </time>

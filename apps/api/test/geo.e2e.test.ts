@@ -45,8 +45,22 @@ describe('address search', () => {
 
       expect(res.body).toEqual({
         results: [
-          { label: 'Brīvības iela 1, Centrs, Rīga, LV-1010, Latvija', city: 'Rīga', district: 'Centrs', country: 'LV', lat: 56.949649, lng: 24.105187 },
-          { label: 'Jomas iela, Majori, Jūrmala, Latvija', city: 'Jūrmala', district: 'Majori', country: 'LV', lat: 56.968, lng: 23.7703 },
+          {
+            label: 'Brīvības iela 1, Centrs, Rīga, LV-1010, Latvija',
+            city: 'Rīga',
+            district: 'Centrs',
+            country: 'LV',
+            lat: 56.949649,
+            lng: 24.105187,
+          },
+          {
+            label: 'Jomas iela, Majori, Jūrmala, Latvija',
+            city: 'Jūrmala',
+            district: 'Majori',
+            country: 'LV',
+            lat: 56.968,
+            lng: 23.7703,
+          },
         ],
         attribution: '© OpenStreetMap contributors',
       });
@@ -92,7 +106,9 @@ describe('address search', () => {
       const offline = await createTestApp({ env: { NOMINATIM_URL: 'http://127.0.0.1:9' } });
       try {
         const user = await signedInClient(offline);
-        expect((await user.get('/geo/search?q=Riga&lang=en').expect(503)).body.error.code).toBe('GEO_UNAVAILABLE');
+        expect((await user.get('/geo/search?q=Riga&lang=en').expect(503)).body.error.code).toBe(
+          'GEO_UNAVAILABLE',
+        );
       } finally {
         await offline.close();
       }
@@ -114,14 +130,25 @@ describe('address search', () => {
   describe('GET /geo/reverse', () => {
     it('names the city and district of a point', async () => {
       const res = await anna.get('/geo/reverse?lat=56.9496&lng=24.1052&lang=lv').expect(200);
-      expect(res.body).toEqual({ city: 'Rīga', district: 'Centrs', country: 'LV', attribution: '© OpenStreetMap contributors' });
-      expect(Object.fromEntries(nominatim.requests[0]!.query)).toMatchObject({ lat: '56.9496', lon: '24.1052' });
+      expect(res.body).toEqual({
+        city: 'Rīga',
+        district: 'Centrs',
+        country: 'LV',
+        attribution: '© OpenStreetMap contributors',
+      });
+      expect(Object.fromEntries(nominatim.requests[0]!.query)).toMatchObject({
+        lat: '56.9496',
+        lon: '24.1052',
+      });
       // The place's own names, whatever the page's language (a listing's city is grouped and filtered by it).
       expect(nominatim.requests[0]!.query.has('accept-language')).toBe(false);
     });
 
     it('answers nulls for a point with no address, and refuses points off the globe', async () => {
-      expect((await anna.get('/geo/reverse?lat=-60&lng=0&lang=en').expect(200)).body).toMatchObject({ city: null, district: null });
+      expect((await anna.get('/geo/reverse?lat=-60&lng=0&lang=en').expect(200)).body).toMatchObject({
+        city: null,
+        district: null,
+      });
       await anna.get('/geo/reverse?lat=91&lng=0').expect(400);
       await anna.get('/geo/reverse?lat=56.9').expect(400);
     });

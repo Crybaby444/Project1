@@ -111,7 +111,12 @@ export function welcomeFeeEnds(settings: BookingSettings, joinedAt: Date | null)
  * `servicePercent`. Without a renter (a price shown to a visitor) the regular fee. `createRequest` freezes
  * the answer into the booking's quote.
  */
-export function serviceFeeAt(settings: BookingSettings, now: Date, timeZone: string, renterJoinedAt: Date | null = null): ServiceFee {
+export function serviceFeeAt(
+  settings: BookingSettings,
+  now: Date,
+  timeZone: string,
+  renterJoinedAt: Date | null = null,
+): ServiceFee {
   const ends = welcomeFeeEnds(settings, renterJoinedAt);
   if (ends !== null && now.getTime() < ends.getTime()) {
     return { percent: 0, promoUntil: localDateIn(new Date(ends.getTime() - 1), timeZone) };

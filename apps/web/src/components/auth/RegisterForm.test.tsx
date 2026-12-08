@@ -29,7 +29,6 @@ function renderRegister(
   return calls;
 }
 
-
 /** The full name, a username and the two ticks (18+, the data consent), as sign-up asks since 2026-11-16. */
 async function fillIdentity(user: ReturnType<typeof userEvent.setup>, m: typeof en) {
   await user.type(screen.getByLabelText(m.auth.fields.fullName), 'Anna Bērziņa');

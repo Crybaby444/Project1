@@ -20,9 +20,16 @@ function useQrSvg(uri: string | null): string | null {
     if (!uri) return;
     let live = true;
     void import('qrcode').then((qr) =>
-      qr.toString(uri, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0a0b0e', light: '#ffffff' } }).then((text) => {
-        if (live) setSvg({ uri, svg: text });
-      }),
+      qr
+        .toString(uri, {
+          type: 'svg',
+          margin: 0,
+          errorCorrectionLevel: 'M',
+          color: { dark: '#0a0b0e', light: '#ffffff' },
+        })
+        .then((text) => {
+          if (live) setSvg({ uri, svg: text });
+        }),
     );
     return () => {
       live = false;
@@ -62,12 +69,18 @@ export function TwoFactorSettings({ hasPassword }: { hasPassword: boolean }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const errorText = useErrorText();
-  const status = useQuery({ queryKey: KEY, queryFn: async () => unwrap(client.GET('/api/v1/me/two-factor')) });
+  const status = useQuery({
+    queryKey: KEY,
+    queryFn: async () => unwrap(client.GET('/api/v1/me/two-factor')),
+  });
   const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
   const [code, setCode] = useState('');
   const qr = useQrSvg(setup?.uri ?? null);
 
-  const start = useMutation({ mutationFn: async () => unwrap(client.POST('/api/v1/me/two-factor/setup')), onSuccess: (s) => setSetup(s) });
+  const start = useMutation({
+    mutationFn: async () => unwrap(client.POST('/api/v1/me/two-factor/setup')),
+    onSuccess: (s) => setSetup(s),
+  });
   const enable = useMutation({
     mutationFn: async () => unwrap(client.POST('/api/v1/me/two-factor/enable', { body: { code } })),
     onSuccess: (s) => {
@@ -105,7 +118,13 @@ export function TwoFactorSettings({ hasPassword }: { hasPassword: boolean }) {
         </p>
         <FormError message={disable.error ? errorText(disable.error) : null} />
         <CodeInput value={code} onChange={setCode} label={t('codeToTurnOff')} />
-        <Button type="submit" variant="ghost" loading={disable.isPending} disabled={code.length !== 6} className="self-start">
+        <Button
+          type="submit"
+          variant="ghost"
+          loading={disable.isPending}
+          disabled={code.length !== 6}
+          className="self-start"
+        >
           {t('turnOff')}
         </Button>
       </form>
@@ -139,7 +158,16 @@ export function TwoFactorSettings({ hasPassword }: { hasPassword: boolean }) {
       </ol>
       <div className="flex flex-wrap items-center gap-6">
         <div className="rounded-media grid size-44 shrink-0 place-items-center border border-[color-mix(in_srgb,var(--ink)_15%,transparent)] bg-white p-3">
-          {qr ? <div role="img" aria-label={t('qrLabel')} className="size-full [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} /> : <div aria-busy="true" className="bg-mist size-full rounded-tile" />}
+          {qr ? (
+            <div
+              role="img"
+              aria-label={t('qrLabel')}
+              className="size-full [&>svg]:size-full"
+              dangerouslySetInnerHTML={{ __html: qr }}
+            />
+          ) : (
+            <div aria-busy="true" className="bg-mist rounded-tile size-full" />
+          )}
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-ink/75 text-sm">{t('keyLabel')}</p>

@@ -42,12 +42,17 @@ export class AuditService {
         },
       });
     } catch (error) {
-      this.logger.error(`audit ${entry.action} failed: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.error(
+        `audit ${entry.action} failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 
   async list(query: { action?: AuditAction; targetId?: string; page: number }): Promise<AdminAuditList> {
-    const where: Prisma.AdminAuditLogWhereInput = { ...(query.action && { action: query.action }), ...(query.targetId && { targetId: query.targetId }) };
+    const where: Prisma.AdminAuditLogWhereInput = {
+      ...(query.action && { action: query.action }),
+      ...(query.targetId && { targetId: query.targetId }),
+    };
     const [rows, total] = await Promise.all([
       this.prisma.adminAuditLog.findMany({
         where,

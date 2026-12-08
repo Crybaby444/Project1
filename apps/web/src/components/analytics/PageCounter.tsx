@@ -20,7 +20,13 @@ export function PageCounter() {
   const first = useRef(true);
 
   useEffect(() => {
-    if (status === 'loading' || user?.role === 'ADMIN' || pathname.startsWith('/admin') || navigator.webdriver) return;
+    if (
+      status === 'loading' ||
+      user?.role === 'ADMIN' ||
+      pathname.startsWith('/admin') ||
+      navigator.webdriver
+    )
+      return;
     // A tick later, so the new page's search marker is in the document.
     const timer = window.setTimeout(() => {
       const marker = document.querySelector<HTMLElement>('[data-search-q]');

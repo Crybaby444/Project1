@@ -6,12 +6,27 @@
  * Stripe's iframe and never reach Yoyo; Stripe hands back a PaymentMethod id that pays like a card token.
  * Without the key the test-card form stays (spec §0).
  */
-type StripeElement = { mount(el: HTMLElement): void; destroy(): void; on(event: 'change', cb: (e: { complete: boolean; error?: { message: string } }) => void): void };
+type StripeElement = {
+  mount(el: HTMLElement): void;
+  destroy(): void;
+  on(event: 'change', cb: (e: { complete: boolean; error?: { message: string } }) => void): void;
+};
 type StripeJs = {
-  handleNextAction(input: { clientSecret: string }): Promise<{ paymentIntent?: { id: string; status: string }; error?: { message: string } }>;
-  elements(options?: Record<string, unknown>): { create(type: 'card', options?: Record<string, unknown>): StripeElement };
-  createPaymentMethod(input: { type: 'card'; card: StripeElement; billing_details?: { name?: string } }): Promise<{
-    paymentMethod?: { id: string; card?: { brand: string; last4: string; exp_month: number; exp_year: number } };
+  handleNextAction(input: {
+    clientSecret: string;
+  }): Promise<{ paymentIntent?: { id: string; status: string }; error?: { message: string } }>;
+  elements(options?: Record<string, unknown>): {
+    create(type: 'card', options?: Record<string, unknown>): StripeElement;
+  };
+  createPaymentMethod(input: {
+    type: 'card';
+    card: StripeElement;
+    billing_details?: { name?: string };
+  }): Promise<{
+    paymentMethod?: {
+      id: string;
+      card?: { brand: string; last4: string; exp_month: number; exp_year: number };
+    };
     error?: { message: string };
   }>;
 };
@@ -34,7 +49,8 @@ export function loadStripe(): Promise<StripeJs> {
     const script = document.createElement('script');
     script.src = 'https://js.stripe.com/v3/';
     script.async = true;
-    script.onload = () => (window.Stripe ? resolve(window.Stripe(STRIPE_KEY)) : reject(new Error('Stripe.js did not load')));
+    script.onload = () =>
+      window.Stripe ? resolve(window.Stripe(STRIPE_KEY)) : reject(new Error('Stripe.js did not load'));
     script.onerror = () => {
       loading = null;
       reject(new Error('Stripe.js did not load'));
@@ -47,7 +63,10 @@ export function loadStripe(): Promise<StripeJs> {
 /** The mounted card field of the open form (one at a time). */
 let mounted: { stripe: StripeJs; card: StripeElement } | null = null;
 
-export async function mountStripeCard(host: HTMLElement, onChange: (state: { complete: boolean; error?: string }) => void): Promise<() => void> {
+export async function mountStripeCard(
+  host: HTMLElement,
+  onChange: (state: { complete: boolean; error?: string }) => void,
+): Promise<() => void> {
   const stripe = await loadStripe();
   const card = stripe.elements({ locale: document.documentElement.lang || 'auto' }).create('card', {
     hidePostalCode: true,
@@ -63,9 +82,15 @@ export async function mountStripeCard(host: HTMLElement, onChange: (state: { com
 }
 
 /** The PaymentMethod for what was typed: the token the API charges or pays out to. */
-export async function stripeCardToken(holder: string): Promise<{ token: string; brand: string; last4: string; expMonth: number; expYear: number }> {
+export async function stripeCardToken(
+  holder: string,
+): Promise<{ token: string; brand: string; last4: string; expMonth: number; expYear: number }> {
   if (!mounted) throw new Error('The card field is not open');
-  const { paymentMethod, error } = await mounted.stripe.createPaymentMethod({ type: 'card', card: mounted.card, billing_details: { name: holder } });
+  const { paymentMethod, error } = await mounted.stripe.createPaymentMethod({
+    type: 'card',
+    card: mounted.card,
+    billing_details: { name: holder },
+  });
   if (error || !paymentMethod) throw new Error(error?.message ?? 'The card was not accepted');
   return {
     token: paymentMethod.id,

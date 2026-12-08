@@ -3,7 +3,14 @@ import { rentRefundPercent } from '../cancellation';
 import { addDays, compareDates, endOfDayIn, firstConflict, localDateIn } from '../dates';
 import { DomainError } from '../errors';
 import { validateBookingSettings } from '../settings';
-import { bookingPartialRefund, bookingPayment, bookingRefund, depositRefund, depositToOwner, rentRelease } from '../ledger';
+import {
+  bookingPartialRefund,
+  bookingPayment,
+  bookingRefund,
+  depositRefund,
+  depositToOwner,
+  rentRelease,
+} from '../ledger';
 import type { LedgerOperation, PaymentMethod } from '../ledger';
 import { TIMER_KINDS } from './types';
 import type {
@@ -321,13 +328,23 @@ export const TRANSITIONS: readonly Transition[] = [
     // The renter signs first and the signed contract goes to the owner, who countersigns (owner, 2026-11-15).
     guard(s, actor) {
       if (side(actor) === 'OWNER' && s.renterSignedAt === undefined) {
-        throw new DomainError('CONTRACT_NOT_SIGNED', { renterSigned: false, ownerSigned: false, why: 'RENTER_SIGNS_FIRST' });
+        throw new DomainError('CONTRACT_NOT_SIGNED', {
+          renterSigned: false,
+          ownerSigned: false,
+          why: 'RENTER_SIGNS_FIRST',
+        });
       }
     },
     run: (_s, actor, _event, ctx) =>
       side(actor) === 'RENTER'
-        ? { patch: { renterSignedAt: ctx.now }, effects: [message('SIGNED'), notify('OWNER', 'RENTER_SIGNED')] }
-        : { patch: { ownerSignedAt: ctx.now }, effects: [message('SIGNED'), notify('RENTER', 'CONTRACT_SIGNED')] },
+        ? {
+            patch: { renterSignedAt: ctx.now },
+            effects: [message('SIGNED'), notify('OWNER', 'RENTER_SIGNED')],
+          }
+        : {
+            patch: { ownerSignedAt: ctx.now },
+            effects: [message('SIGNED'), notify('RENTER', 'CONTRACT_SIGNED')],
+          },
   }),
   row({
     from: 'ACCEPTED',
@@ -480,22 +497,34 @@ export const TRANSITIONS: readonly Transition[] = [
     },
     run: (s, actor, event, ctx) => {
       // A renter's cancellation follows the item's policy; an owner's always gives everything back.
-      const percent = side(actor) === 'RENTER' ? rentRefundPercent(s.cancellationPolicy ?? 'FLEXIBLE', -sinceStart(s, ctx.now)) : 100;
+      const percent =
+        side(actor) === 'RENTER'
+          ? rentRefundPercent(s.cancellationPolicy ?? 'FLEXIBLE', -sinceStart(s, ctx.now))
+          : 100;
       const rentRefund = cents(Math.round((s.quote.rentCents * percent) / 100));
       const partial = percent < 100;
       return {
-      patch: {
-        cancellation: { by: side(actor), reason: text(event.reason, 'reason'), at: ctx.now },
-        outcome: partial ? 'REFUNDED_PART' : 'REFUNDED_ALL',
-      },
-      effects: [
-        ...(partial
-          ? ledger(bookingPartialRefund({ bookingId: s.id, renterId: s.renterId, ownerId: s.ownerId, quote: s.quote, method: paidWith(s), rentRefundCents: rentRefund }))
-          : refundEverything(s)),
-        RELEASE_DATES,
-        notify(otherSide(actor), 'CANCELLED'),
-        message('CANCELLED'),
-      ],
+        patch: {
+          cancellation: { by: side(actor), reason: text(event.reason, 'reason'), at: ctx.now },
+          outcome: partial ? 'REFUNDED_PART' : 'REFUNDED_ALL',
+        },
+        effects: [
+          ...(partial
+            ? ledger(
+                bookingPartialRefund({
+                  bookingId: s.id,
+                  renterId: s.renterId,
+                  ownerId: s.ownerId,
+                  quote: s.quote,
+                  method: paidWith(s),
+                  rentRefundCents: rentRefund,
+                }),
+              )
+            : refundEverything(s)),
+          RELEASE_DATES,
+          notify(otherSide(actor), 'CANCELLED'),
+          message('CANCELLED'),
+        ],
       };
     },
   }),

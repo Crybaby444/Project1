@@ -16,7 +16,7 @@ export default async function MessagesPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <main className="page flex flex-1 flex-col page-y">
+    <main className="page page-y flex flex-1 flex-col">
       <RequireSession>
         <MessagesView />
       </RequireSession>

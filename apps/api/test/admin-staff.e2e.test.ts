@@ -63,7 +63,10 @@ describe('admin: staff roles', () => {
       ['Ada', 'OWNER'],
       ['Ivo', 'SUPPORT'],
     ]);
-    expect((await ivo.get('/me').expect(200)).body.user).toMatchObject({ role: 'ADMIN', staffRole: 'SUPPORT' });
+    expect((await ivo.get('/me').expect(200)).body.user).toMatchObject({
+      role: 'ADMIN',
+      staffRole: 'SUPPORT',
+    });
 
     await owner.put(`/admin/users/${ivo.user.id}/staff`).send({ staffRole: null }).expect(200);
     expect((await ivo.get('/me').expect(200)).body.user).toMatchObject({ role: 'USER', staffRole: null });

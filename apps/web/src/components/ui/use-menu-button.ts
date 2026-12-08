@@ -34,7 +34,8 @@ export function useMenuButton() {
   const animation = useRef<Animation | null>(null);
   const typed = useRef({ text: '', at: 0 });
 
-  const items = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []);
+  const items = () =>
+    Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []);
 
   /** Plays the menu in (scale and fade from the pill) or out; nothing when motion is not welcome. */
   const animate = useCallback((direction: 'in' | 'out', done?: () => void) => {
@@ -164,9 +165,11 @@ export function useMenuButton() {
       const find = (text: string, from: number) => {
         const order = [...list.slice(from), ...list.slice(0, from)];
         return order.find((item) =>
-          [item.textContent ?? '', item.getAttribute('lang') ?? '', item.getAttribute('data-typeahead') ?? ''].some((label) =>
-            label.toLocaleLowerCase().startsWith(text),
-          ),
+          [
+            item.textContent ?? '',
+            item.getAttribute('lang') ?? '',
+            item.getAttribute('data-typeahead') ?? '',
+          ].some((label) => label.toLocaleLowerCase().startsWith(text)),
         );
       };
       let text = now - typed.current.at < TYPEAHEAD_MS ? typed.current.text + key : key;
@@ -184,7 +187,18 @@ export function useMenuButton() {
     }
   }
 
-  return { open, shown, placement, rootRef, buttonRef, menuRef, openMenu, closeMenu, onButtonKeyDown, onMenuKeyDown };
+  return {
+    open,
+    shown,
+    placement,
+    rootRef,
+    buttonRef,
+    menuRef,
+    openMenu,
+    closeMenu,
+    onButtonKeyDown,
+    onMenuKeyDown,
+  };
 }
 
 /** The pill of a header menu (the language, the country): the same face for both. */

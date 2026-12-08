@@ -7,9 +7,23 @@ import { attributeText, ItemFacts } from './ItemFacts';
 
 const l = (en: string, lv = en, ru = en) => ({ en, lv, ru });
 const DEFS: AttributeDef[] = [
-  { key: 'power', type: 'SELECT', required: true, unit: null, labels: l('Power supply', 'Barošana', 'Питание'), options: [{ value: 'battery', labels: l('Battery', 'Akumulators', 'Аккумулятор') }] },
+  {
+    key: 'power',
+    type: 'SELECT',
+    required: true,
+    unit: null,
+    labels: l('Power supply', 'Barošana', 'Питание'),
+    options: [{ value: 'battery', labels: l('Battery', 'Akumulators', 'Аккумулятор') }],
+  },
   { key: 'watts', type: 'NUMBER', required: false, unit: 'W', labels: l('Power'), options: null },
-  { key: 'case', type: 'BOOLEAN', required: false, unit: null, labels: l('Case included', 'Ar somu', 'С кейсом'), options: null },
+  {
+    key: 'case',
+    type: 'BOOLEAN',
+    required: false,
+    unit: null,
+    labels: l('Case included', 'Ar somu', 'С кейсом'),
+    options: null,
+  },
   { key: 'gone', type: 'TEXT', required: false, unit: null, labels: l('Unused'), options: null },
 ];
 

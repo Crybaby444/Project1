@@ -8,7 +8,7 @@ import { displayFit } from '@/lib/display-fit';
 export default function GlobalNotFound() {
   return (
     <html lang="en" className={fontVariables}>
-      <body className="min-h-dvh bg-canvas text-ink">
+      <body className="bg-canvas text-ink min-h-dvh">
         <main className="page @container flex min-h-dvh flex-col items-center justify-center gap-6 py-16 text-center">
           <p
             aria-hidden="true"
@@ -17,11 +17,11 @@ export default function GlobalNotFound() {
           >
             404
           </p>
-          <h1 className="type-title hyphens-auto [overflow-wrap:anywhere]">{en.notFound.title}</h1>
+          <h1 className="type-title [overflow-wrap:anywhere] hyphens-auto">{en.notFound.title}</h1>
           <p className="max-w-lead leading-relaxed">{en.notFound.body}</p>
           <Link
             href="/"
-            className="inline-flex min-h-10 items-center rounded-pill bg-cta px-5 text-sm font-bold tracking-[0.03em] text-cta-fg uppercase"
+            className="rounded-pill bg-cta text-cta-fg inline-flex min-h-10 items-center px-5 text-sm font-bold tracking-[0.03em] uppercase"
           >
             {en.notFound.back}
           </Link>

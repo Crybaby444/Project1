@@ -4,7 +4,11 @@ import { itemJsonLd } from './item-json-ld';
 
 describe('itemJsonLd', () => {
   it('is a Product with a daily Offer at the canonical address, and only the city', () => {
-    const data = itemJsonLd(availableItem({ condition: 'NEW', lat: 1 } as never), 'https://yoyo.rent', '/lv/listings/cm1abcdefg-x') as Record<string, unknown>;
+    const data = itemJsonLd(
+      availableItem({ condition: 'NEW', lat: 1 } as never),
+      'https://yoyo.rent',
+      '/lv/listings/cm1abcdefg-x',
+    ) as Record<string, unknown>;
     expect(data).toMatchObject({
       '@type': 'Product',
       name: 'Cordless drill',

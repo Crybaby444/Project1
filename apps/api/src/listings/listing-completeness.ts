@@ -1,11 +1,19 @@
 import { DomainError, PRICING_LIMITS, validatePricing, type ListingPricing } from '@yoyo/domain';
-import { HOME_COUNTRY, LISTING_LIMITS, ListingSubmitSchema, stepOfField, validateAttributes, type ListingStep } from '@yoyo/shared';
+import {
+  HOME_COUNTRY,
+  LISTING_LIMITS,
+  ListingSubmitSchema,
+  stepOfField,
+  validateAttributes,
+  type ListingStep,
+} from '@yoyo/shared';
 import type { CategoryForListing } from '../categories/categories.service';
 import { AppError } from '../common/app-error';
 import type { Listing } from '../generated/prisma/client';
 
 /** A coordinate as stored (Decimal) or as just changed (number). */
-const toNumber = (value: { toNumber(): number } | number | null) => (value === null ? null : typeof value === 'number' ? value : value.toNumber());
+const toNumber = (value: { toNumber(): number } | number | null) =>
+  value === null ? null : typeof value === 'number' ? value : value.toNumber();
 
 const euros = (cents: number) => (cents / 100).toFixed(2);
 
@@ -22,7 +30,11 @@ const PRICE_MESSAGES: Record<keyof ListingPricing, string> = {
  * ListingSubmitSchema (texts, condition, place, point, price present), a leaf category with every
  * required attribute, the price rules of @yoyo/domain (`validatePricing`) and 1–8 photos.
  */
-export function incompleteFields(listing: Listing, photoCount: number, category: CategoryForListing | null): Record<string, string> {
+export function incompleteFields(
+  listing: Listing,
+  photoCount: number,
+  category: CategoryForListing | null,
+): Record<string, string> {
   const fields: Record<string, string> = {};
   const parsed = ListingSubmitSchema.safeParse({
     title: listing.title,
@@ -48,7 +60,11 @@ export function incompleteFields(listing: Listing, photoCount: number, category:
     if (category === null) fields['categoryId'] = 'No such category';
     else if (!category.leaf) fields['categoryId'] = 'Choose a subcategory';
     else {
-      const checked = validateAttributes(listing.attributes as Record<string, unknown>, category.attributes, 'submit');
+      const checked = validateAttributes(
+        listing.attributes as Record<string, unknown>,
+        category.attributes,
+        'submit',
+      );
       if (!checked.ok) Object.assign(fields, checked.fields);
     }
   }

@@ -1,6 +1,23 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Patch, Post, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Patch,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiAcceptedResponse, ApiBody, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { DeleteAccountRequestSchema, type PublicUser, type RefreshResponse, type UserResponse } from '@yoyo/shared';
+import {
+  DeleteAccountRequestSchema,
+  type PublicUser,
+  type RefreshResponse,
+  type UserResponse,
+} from '@yoyo/shared';
 import type { Request, Response } from 'express';
 import { ZodResponse } from 'nestjs-zod';
 import { RefreshResponseDto, UserResponseDto } from '../auth/auth.dto';
@@ -41,10 +58,16 @@ export class MeController {
   @Get('export')
   @ApiOkResponse({ description: 'A JSON download of all my data' })
   @ApiErrors(401, 403, 429)
-  async export(@CurrentUser() user: PublicUser, @Res({ passthrough: true }) res: Response): Promise<Record<string, unknown>> {
+  async export(
+    @CurrentUser() user: PublicUser,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<Record<string, unknown>> {
     this.limiter.hit(RATE_LIMITS.dataExport(user.id));
     const data = await this.dataExport.export(user.id);
-    res.setHeader('Content-Disposition', `attachment; filename="yoyo-data-${new Date().toISOString().slice(0, 10)}.json"`);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="yoyo-data-${new Date().toISOString().slice(0, 10)}.json"`,
+    );
     res.setHeader('Cache-Control', 'no-store');
     return data;
   }
@@ -65,7 +88,11 @@ export class MeController {
 
   /** Every other session ends; this device gets a fresh one (cookies, and tokens in the body for apps). */
   @Post('password')
-  @ZodResponse({ status: 200, type: RefreshResponseDto, description: 'Password changed; other sessions ended' })
+  @ZodResponse({
+    status: 200,
+    type: RefreshResponseDto,
+    description: 'Password changed; other sessions ended',
+  })
   @ApiErrors(400, 401, 403, 429)
   async changePassword(
     @CurrentUser() user: PublicUser,
@@ -74,10 +101,17 @@ export class MeController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<RefreshResponse> {
     this.limiter.hit(RATE_LIMITS.passwordCheck(user.id));
-    const changed = await this.me.changePassword(user.id, body.currentPassword, body.newPassword, sessionMeta(req));
+    const changed = await this.me.changePassword(
+      user.id,
+      body.currentPassword,
+      body.newPassword,
+      sessionMeta(req),
+    );
     setAuthCookies(res, changed.session, this.secureCookies);
     const forApp = req.get('authorization') !== undefined;
-    return forApp ? { user: toPublicUser(changed.user), ...changed.session } : { user: toPublicUser(changed.user) };
+    return forApp
+      ? { user: toPublicUser(changed.user), ...changed.session }
+      : { user: toPublicUser(changed.user) };
   }
 
   @Delete()
@@ -85,7 +119,11 @@ export class MeController {
   @ApiBody({ type: DeleteAccountDto, required: false })
   @ApiNoContentResponse({ description: 'Account deleted; every session ended; cookies cleared' })
   @ApiErrors(400, 401, 403, 409, 429)
-  async delete(@CurrentUser() user: PublicUser, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+  async delete(
+    @CurrentUser() user: PublicUser,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
     const body = parseOptionalBody(DeleteAccountRequestSchema, req.body);
     this.limiter.hit(RATE_LIMITS.passwordCheck(user.id));
     await this.me.deleteAccount(user.id, body.password);

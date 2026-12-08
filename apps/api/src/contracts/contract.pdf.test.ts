@@ -15,7 +15,10 @@ const terms: ContractInput['terms'] = {
     condition: 'GOOD',
     city: 'Rīga',
     district: 'Centrs',
-    rules: { preset: ['ID_AT_PICKUP', 'NO_SMOKING'], custom: ['Ļoti garš noteikums bez atstarpēm: ' + 'ā'.repeat(90)] },
+    rules: {
+      preset: ['ID_AT_PICKUP', 'NO_SMOKING'],
+      custom: ['Ļoti garš noteikums bez atstarpēm: ' + 'ā'.repeat(90)],
+    },
   },
   period: { start: '2027-03-02', end: '2027-03-09' },
   timeZone: 'Europe/Riga',
@@ -40,7 +43,16 @@ const terms: ContractInput['terms'] = {
 const input = (locale: 'en' | 'lv' | 'ru'): ContractInput => ({
   terms,
   termsHash: 'a'.repeat(64),
-  signatures: [{ id: 'sig1', side: 'RENTER', fullName: 'Rita Bērziņa', termsHash: 'a'.repeat(64), method: 'SIMULATED', createdAt: new Date('2027-03-01T10:00:00Z') }],
+  signatures: [
+    {
+      id: 'sig1',
+      side: 'RENTER',
+      fullName: 'Rita Bērziņa',
+      termsHash: 'a'.repeat(64),
+      method: 'SIMULATED',
+      createdAt: new Date('2027-03-01T10:00:00Z'),
+    },
+  ],
   locale,
   now: new Date('2027-03-01T12:00:00Z'),
 });
@@ -65,7 +77,9 @@ describe('renderContract', () => {
     const all = [JSON.stringify(CONTRACT_TEXTS), JSON.stringify(terms), '€ № – —'].join('');
     for (const file of FONT_FILES) {
       const font = fontkit.create(fonts[file]);
-      const missing = [...new Set(all)].filter((ch) => ch.trim() !== '' && !font.hasGlyphForCodePoint(ch.codePointAt(0)!));
+      const missing = [...new Set(all)].filter(
+        (ch) => ch.trim() !== '' && !font.hasGlyphForCodePoint(ch.codePointAt(0)!),
+      );
       expect({ file, missing }).toEqual({ file, missing: [] });
     }
   });

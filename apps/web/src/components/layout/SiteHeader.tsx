@@ -18,14 +18,23 @@ import { NavPills } from './NavPills';
 import { SearchButton } from './SearchButton';
 import { UserMenu } from './UserMenu';
 
-const ROUND = 'border-ink/15 hover:border-ink/50 bg-surface text-ink rounded-pill ease-yoyo relative inline-grid size-10 shrink-0 place-items-center border transition-[transform,border-color] duration-200 hover:-translate-y-0.5';
+const ROUND =
+  'border-ink/15 hover:border-ink/50 bg-surface text-ink rounded-pill ease-yoyo relative inline-grid size-10 shrink-0 place-items-center border transition-[transform,border-color] duration-200 hover:-translate-y-0.5';
 
 function MessagesLink() {
   const t = useTranslations('header');
   const unread = useUnreadCount().data ?? 0;
   return (
-    <Link href="/messages" aria-label={unread > 0 ? t('messagesUnread', { count: unread }) : t('messages')} className={ROUND}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7]">
+    <Link
+      href="/messages"
+      aria-label={unread > 0 ? t('messagesUnread', { count: unread }) : t('messages')}
+      className={ROUND}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="size-[18px] fill-none stroke-current [stroke-width:1.7] [stroke-linecap:round] [stroke-linejoin:round]"
+      >
         <path d="M4 5.5h16v10.5H9l-5 4z" />
       </svg>
       {unread > 0 && (
@@ -58,7 +67,12 @@ export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
   // The search stretches out inside the bar (owner, 2026-11-29); while it is open the links and the
   // preferences step aside (and on a phone everything but the mark).
   const [searching, setSearching] = useState(false);
-  const active = pathname === '/c' || pathname.startsWith('/c/') || pathname === '/search' ? '/c' : pathname.startsWith('/what-is-yoyo') ? '/what-is-yoyo' : null;
+  const active =
+    pathname === '/c' || pathname.startsWith('/c/') || pathname === '/search'
+      ? '/c'
+      : pathname.startsWith('/what-is-yoyo')
+        ? '/what-is-yoyo'
+        : null;
 
   return (
     <>
@@ -68,106 +82,138 @@ export function SiteHeader({ country = HOME_COUNTRY }: { country?: Country }) {
       >
         {/* The capsule sits on the page's grid: its edges are the content's edges on every width. */}
         <div className="page">
-        <div
-          data-header-capsule=""
-          className="border-ink/10 bg-canvas pointer-events-auto relative flex h-14 items-center gap-2 rounded-full border pr-2 pl-4 shadow-[0_16px_40px_-22px_rgba(10,11,14,0.45),0_1px_0_rgba(255,255,255,0.6)_inset] backdrop-blur-xl lg:h-[60px] lg:gap-3 lg:pl-5"
-        >
-          <Link href="/" data-site-brand aria-label={tn('homeLabel')} className="rounded-pill flex shrink-0 items-center gap-2 pr-1">
-            <Mark size={22} />
-            {/* On the narrowest phones (320px) the mark alone, so the search, the country, the language and
+          <div
+            data-header-capsule=""
+            className="border-ink/10 bg-canvas pointer-events-auto relative flex h-14 items-center gap-2 rounded-full border pr-2 pl-4 shadow-[0_16px_40px_-22px_rgba(10,11,14,0.45),0_1px_0_rgba(255,255,255,0.6)_inset] backdrop-blur-xl lg:h-[60px] lg:gap-3 lg:pl-5"
+          >
+            <Link
+              href="/"
+              data-site-brand
+              aria-label={tn('homeLabel')}
+              className="rounded-pill flex shrink-0 items-center gap-2 pr-1"
+            >
+              <Mark size={22} />
+              {/* On the narrowest phones (320px) the mark alone, so the search, the country, the language and
                 signing in all fit; the link keeps its name. */}
-            <Wordmark className={`text-2xl max-[359px]:hidden lg:text-2xl ${searching ? 'max-sm:hidden' : ''}`} />
-          </Link>
+              <Wordmark
+                className={`text-2xl max-[359px]:hidden lg:text-2xl ${searching ? 'max-sm:hidden' : ''}`}
+              />
+            </Link>
 
-          {!searching && (
-          <nav aria-label={tn('main')} className="hidden lg:block">
-            <NavPills activeHref={active}>
-              {(
-                [
-                  ['/c', tn('catalog')],
-                  ['/what-is-yoyo', tn('whatIsYoyo')],
-                ] as const
-              ).map(([href, label]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  data-nav-item=""
-                  data-nav-href={href}
-                  aria-current={active === href ? 'page' : undefined}
-                  className={`rounded-pill flex h-10 items-center gap-2 px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${active === href ? 'text-ink' : 'text-ink/75 hover:text-ink'}`}
-                >
-                  {href === '/c' && (
-                    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
-                      <path d="M2 2.5h5v5H2zM9 2.5h5v5H9zM2 9.5h5v5H2zM9 9.5h5v5H9z" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                    </svg>
-                  )}
-                  {label}
-                </Link>
-              ))}
-            </NavPills>
-          </nav>
-          )}
-
-          {/* Open, the search grows from its button's side of the bar (the right) across it (justify-end). */}
-          <div className={`ml-auto flex items-center gap-1.5 sm:gap-2 ${searching ? 'min-w-0 flex-1 justify-end' : 'shrink-0'}`}>
-            <SearchButton open={searching} onOpenChange={setSearching} />
-            {/* Preferences in one group: the theme (a computer; a phone has it in the footer), the country and the
-                language (a signed-in phone finds the language under You). One outline around them from lg. */}
             {!searching && (
-            <div data-preferences="" className="flex items-center gap-1.5 sm:gap-2 lg:gap-0 lg:rounded-pill lg:border lg:border-ink/15 lg:bg-surface lg:p-0.5">
-              <div data-desktop-only data-theme-control className="max-lg:hidden">
-                <ThemeToggle tone="bare" />
-              </div>
-              <CountryPicker country={country} grouped />
-              <div className={signedIn ? 'max-lg:hidden' : ''}>
-                <LanguageSwitcher grouped />
-              </div>
-            </div>
+              <nav aria-label={tn('main')} className="hidden lg:block">
+                <NavPills activeHref={active}>
+                  {(
+                    [
+                      ['/c', tn('catalog')],
+                      ['/what-is-yoyo', tn('whatIsYoyo')],
+                    ] as const
+                  ).map(([href, label]) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      data-nav-item=""
+                      data-nav-href={href}
+                      aria-current={active === href ? 'page' : undefined}
+                      className={`rounded-pill flex h-10 items-center gap-2 px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${active === href ? 'text-ink' : 'text-ink/75 hover:text-ink'}`}
+                    >
+                      {href === '/c' && (
+                        <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
+                          <path
+                            d="M2 2.5h5v5H2zM9 2.5h5v5H9zM2 9.5h5v5H2zM9 9.5h5v5H9z"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.4"
+                          />
+                        </svg>
+                      )}
+                      {label}
+                    </Link>
+                  ))}
+                </NavPills>
+              </nav>
             )}
-            {signedIn ? (
-              <>
-                {user.role !== 'ADMIN' && (
-                  <Link
-                    href="/listings/new"
-                    className="group bg-ink text-canvas rounded-pill ease-yoyo hidden h-10 items-center gap-1.5 px-4 text-sm font-bold tracking-[0.03em] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-transform duration-200 hover:-translate-y-0.5 lg:inline-flex"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="ease-yoyo size-4 transition-transform duration-300 group-hover:rotate-90">
-                      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
-                    </svg>
-                    <span className="max-xl:sr-only">{t('lendItem')}</span>
-                  </Link>
-                )}
-                {user.role !== 'ADMIN' && (
-                  <div className="max-lg:hidden">
-                    <MessagesLink />
-                  </div>
-                )}
-                {user.role !== 'ADMIN' && (
-                  <div className={searching ? 'max-lg:hidden' : 'contents'}>
-                    <NotificationBell />
-                  </div>
-                )}
-                {/* On a phone the account is the tab bar's You (owner, 2026-11-29: one place at each width). */}
-                <div data-account-menu="" className="max-lg:hidden">
-                  <UserMenu user={user} />
-                </div>
-              </>
-            ) : status === 'anonymous' ? (
-              <>
-                {/* On a phone the tab bar below has "Sign in"; the capsule keeps its room for the search. */}
-                <Link href="/login" className="rounded-pill hover:bg-ink/[0.06] hidden h-10 items-center px-3.5 text-sm font-bold tracking-[0.03em] whitespace-nowrap uppercase sm:inline-flex">
-                  {t('signIn')}
-                </Link>
-                <Link href="/register" className="bg-ink text-canvas rounded-pill hidden h-10 items-center px-4 text-sm font-bold tracking-[0.03em] whitespace-nowrap uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-transform hover:-translate-y-0.5 sm:inline-flex">
-                  {t('signUp')}
-                </Link>
-              </>
-            ) : (
-              <span aria-hidden="true" className="bg-mist rounded-pill size-10" />
-            )}
-          </div>
 
-        </div>
+            {/* Open, the search grows from its button's side of the bar (the right) across it (justify-end). */}
+            <div
+              className={`ml-auto flex items-center gap-1.5 sm:gap-2 ${searching ? 'min-w-0 flex-1 justify-end' : 'shrink-0'}`}
+            >
+              <SearchButton open={searching} onOpenChange={setSearching} />
+              {/* Preferences in one group: the theme (a computer; a phone has it in the footer), the country and the
+                language (a signed-in phone finds the language under You). One outline around them from lg. */}
+              {!searching && (
+                <div
+                  data-preferences=""
+                  className="lg:rounded-pill lg:border-ink/15 lg:bg-surface flex items-center gap-1.5 sm:gap-2 lg:gap-0 lg:border lg:p-0.5"
+                >
+                  <div data-desktop-only data-theme-control className="max-lg:hidden">
+                    <ThemeToggle tone="bare" />
+                  </div>
+                  <CountryPicker country={country} grouped />
+                  <div className={signedIn ? 'max-lg:hidden' : ''}>
+                    <LanguageSwitcher grouped />
+                  </div>
+                </div>
+              )}
+              {signedIn ? (
+                <>
+                  {user.role !== 'ADMIN' && (
+                    <Link
+                      href="/listings/new"
+                      className="group bg-ink text-canvas rounded-pill ease-yoyo hidden h-10 items-center gap-1.5 px-4 text-sm font-bold tracking-[0.03em] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-transform duration-200 hover:-translate-y-0.5 lg:inline-flex"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        className="ease-yoyo size-4 transition-transform duration-300 group-hover:rotate-90"
+                      >
+                        <path
+                          d="M12 5v14M5 12h14"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.25"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <span className="max-xl:sr-only">{t('lendItem')}</span>
+                    </Link>
+                  )}
+                  {user.role !== 'ADMIN' && (
+                    <div className="max-lg:hidden">
+                      <MessagesLink />
+                    </div>
+                  )}
+                  {user.role !== 'ADMIN' && (
+                    <div className={searching ? 'max-lg:hidden' : 'contents'}>
+                      <NotificationBell />
+                    </div>
+                  )}
+                  {/* On a phone the account is the tab bar's You (owner, 2026-11-29: one place at each width). */}
+                  <div data-account-menu="" className="max-lg:hidden">
+                    <UserMenu user={user} />
+                  </div>
+                </>
+              ) : status === 'anonymous' ? (
+                <>
+                  {/* On a phone the tab bar below has "Sign in"; the capsule keeps its room for the search. */}
+                  <Link
+                    href="/login"
+                    className="rounded-pill hover:bg-ink/[0.06] hidden h-10 items-center px-3.5 text-sm font-bold tracking-[0.03em] whitespace-nowrap uppercase sm:inline-flex"
+                  >
+                    {t('signIn')}
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="bg-ink text-canvas rounded-pill hidden h-10 items-center px-4 text-sm font-bold tracking-[0.03em] whitespace-nowrap uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-transform hover:-translate-y-0.5 sm:inline-flex"
+                  >
+                    {t('signUp')}
+                  </Link>
+                </>
+              ) : (
+                <span aria-hidden="true" className="bg-mist rounded-pill size-10" />
+              )}
+            </div>
+          </div>
         </div>
       </header>
       {/* Room for the floating bar at the top of every page (the cinematic page runs under it). */}

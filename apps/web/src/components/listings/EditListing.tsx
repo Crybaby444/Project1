@@ -41,7 +41,10 @@ export function EditListing({ id, initialStep }: { id: string; initialStep: Buil
     return (
       <main className="page page-y @container flex flex-col items-start gap-5">
         <h1
-          style={displayFit(notFound ? t('notFound.title') : t('loadFailed'), { min: '1.75rem', max: 'var(--text-display-l)' })}
+          style={displayFit(notFound ? t('notFound.title') : t('loadFailed'), {
+            min: '1.75rem',
+            max: 'var(--text-display-l)',
+          })}
           className="font-display text-display-fit leading-[0.88] font-black uppercase"
         >
           {notFound ? t('notFound.title') : t('loadFailed')}

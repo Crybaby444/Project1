@@ -4,8 +4,10 @@ import { LEDGER_KINDS, type LedgerKind } from '@yoyo/shared';
 import { AdminMoney } from '@/components/admin/panel/AdminMoney';
 import { first, pageOf } from '@/lib/search-params';
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
-
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -19,7 +21,11 @@ export default async function Page({ params, searchParams }: Props) {
   const query = await searchParams;
   return (
     <AdminMoney
-      kind={LEDGER_KINDS.includes(first(query['kind']) as LedgerKind) ? (first(query['kind']) as LedgerKind) : undefined}
+      kind={
+        LEDGER_KINDS.includes(first(query['kind']) as LedgerKind)
+          ? (first(query['kind']) as LedgerKind)
+          : undefined
+      }
       page={pageOf(query['page'])}
     />
   );

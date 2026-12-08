@@ -20,7 +20,8 @@ describe('DropCursor', () => {
 
   it('stays off under automation (no GPU in CI: a full-screen shader every frame starves the tests)', () => {
     const base = window.matchMedia;
-    window.matchMedia = (q: string) => ({ ...base(q), matches: q.includes('pointer: fine') }) as MediaQueryList;
+    window.matchMedia = (q: string) =>
+      ({ ...base(q), matches: q.includes('pointer: fine') }) as MediaQueryList;
     const on = render(<DropCursor />);
     expect(on.container.querySelector('canvas'), 'a mouse gets the drop').not.toBeNull();
     on.unmount();

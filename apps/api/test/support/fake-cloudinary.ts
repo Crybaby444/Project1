@@ -30,7 +30,9 @@ export function cloudinarySignature(params: Record<string, string>, secret: stri
     .sort()
     .map((key) => `${key}=${params[key]}`)
     .join('&');
-  return createHash('sha1').update(signed + secret).digest('hex');
+  return createHash('sha1')
+    .update(signed + secret)
+    .digest('hex');
 }
 
 /**
@@ -69,10 +71,18 @@ export async function startFakeCloudinary(): Promise<FakeCloudinary> {
         return reply(401, { error: { message: 'Invalid Signature' } });
       }
       if (req.url === `/v1_1/${cloud}/image/upload` && file) {
-        const publicId = params['folder'] ? `${params['folder']}/${params['public_id']}` : params['public_id']!;
+        const publicId = params['folder']
+          ? `${params['folder']}/${params['public_id']}`
+          : params['public_id']!;
         uploads.set(publicId, { publicId, params, file });
         const meta = await sharp(file).metadata();
-        return reply(200, { public_id: publicId, width: meta.width, height: meta.height, bytes: file.length, format: meta.format });
+        return reply(200, {
+          public_id: publicId,
+          width: meta.width,
+          height: meta.height,
+          bytes: file.length,
+          format: meta.format,
+        });
       }
       if (req.url === `/v1_1/${cloud}/image/destroy`) {
         const found = uploads.delete(params['public_id'] ?? '');

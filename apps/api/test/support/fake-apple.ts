@@ -64,19 +64,31 @@ export async function startFakeApple(now: () => Date): Promise<FakeApple> {
         const issued = codes.get(form.get('code') ?? '');
         let secretOk = false;
         try {
-          const { payload, protectedHeader } = await jwtVerify(form.get('client_secret') ?? '', team.publicKey, {
-            algorithms: ['ES256'],
-            issuer: teamId,
-            audience: 'https://appleid.apple.com',
-            subject: clientId,
-            currentDate: now(),
-          });
+          const { payload, protectedHeader } = await jwtVerify(
+            form.get('client_secret') ?? '',
+            team.publicKey,
+            {
+              algorithms: ['ES256'],
+              issuer: teamId,
+              audience: 'https://appleid.apple.com',
+              subject: clientId,
+              currentDate: now(),
+            },
+          );
           secretOk = protectedHeader.kid === keyId && typeof payload.exp === 'number';
         } catch {
           // A forged or expired client secret: secretOk stays false.
         }
-        if (!issued || !secretOk || form.get('grant_type') !== 'authorization_code' || form.get('client_id') !== clientId || form.get('redirect_uri') !== issued.redirectUri) {
-          res.writeHead(400, { 'content-type': 'application/json' }).end(JSON.stringify({ error: 'invalid_grant' }));
+        if (
+          !issued ||
+          !secretOk ||
+          form.get('grant_type') !== 'authorization_code' ||
+          form.get('client_id') !== clientId ||
+          form.get('redirect_uri') !== issued.redirectUri
+        ) {
+          res
+            .writeHead(400, { 'content-type': 'application/json' })
+            .end(JSON.stringify({ error: 'invalid_grant' }));
           return;
         }
         codes.delete(form.get('code')!);
@@ -94,7 +106,9 @@ export async function startFakeApple(now: () => Date): Promise<FakeApple> {
           .setIssuedAt(iat)
           .setExpirationTime(iat + 600)
           .sign(signing.privateKey);
-        res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id_token: idToken, access_token: 'fake', token_type: 'Bearer' }));
+        res
+          .writeHead(200, { 'content-type': 'application/json' })
+          .end(JSON.stringify({ id_token: idToken, access_token: 'fake', token_type: 'Bearer' }));
         return;
       }
       if (req.method === 'GET' && url.pathname === '/auth/keys') {
@@ -120,14 +134,22 @@ export async function startFakeApple(now: () => Date): Promise<FakeApple> {
     },
     consent: async (authorizeUrl) => {
       const p = new URL(authorizeUrl).searchParams;
-      if (p.get('client_id') !== clientId || p.get('response_type') !== 'code' || p.get('response_mode') !== 'form_post' || !identity) {
+      if (
+        p.get('client_id') !== clientId ||
+        p.get('response_type') !== 'code' ||
+        p.get('response_mode') !== 'form_post' ||
+        !identity
+      ) {
         throw new Error('bad authorize request');
       }
       const code = randomBytes(16).toString('hex');
       codes.set(code, { identity, redirectUri: p.get('redirect_uri') ?? '', nonce: p.get('nonce') });
       const form: Record<string, string> = { code, state: p.get('state') ?? '' };
       if (identity.firstName || identity.lastName) {
-        form['user'] = JSON.stringify({ name: { firstName: identity.firstName, lastName: identity.lastName }, email: identity.email });
+        form['user'] = JSON.stringify({
+          name: { firstName: identity.firstName, lastName: identity.lastName },
+          email: identity.email,
+        });
       }
       return { redirectUri: p.get('redirect_uri') ?? '', form };
     },

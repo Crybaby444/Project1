@@ -27,7 +27,10 @@ function sameSecret(given: string | undefined, expected: string): boolean {
  *   fewer (Render: the address its balancer saw). A direct call to the API therefore cannot pick its
  *   own address by sending `X-Forwarded-For: <anything>, x`.
  */
-export function resolveClientIp(req: Request, env: Pick<Env, 'TRUST_PROXY_HOPS'> & { PROXY_SECRET?: string | undefined }): string {
+export function resolveClientIp(
+  req: Request,
+  env: Pick<Env, 'TRUST_PROXY_HOPS'> & { PROXY_SECRET?: string | undefined },
+): string {
   const socketAddress = req.socket.remoteAddress ?? 'unknown';
   if (!env.PROXY_SECRET) return req.ip ?? socketAddress;
 

@@ -13,7 +13,8 @@ interface CloudinaryCredentials {
 /** `cloudinary://<api_key>:<api_secret>@<cloud_name>`, the format Cloudinary's console shows. */
 export function parseCloudinaryUrl(value: string): CloudinaryCredentials {
   const match = /^cloudinary:\/\/([^:@/\s]+):([^:@/\s]+)@([^:@/\s]+)$/.exec(value);
-  if (!match) throw new Error('CLOUDINARY_URL must look like cloudinary://<api_key>:<api_secret>@<cloud_name>');
+  if (!match)
+    throw new Error('CLOUDINARY_URL must look like cloudinary://<api_key>:<api_secret>@<cloud_name>');
   return { apiKey: match[1]!, apiSecret: match[2]!, cloud: match[3]! };
 }
 
@@ -36,7 +37,9 @@ export function sign(params: Record<string, string>, secret: string): string {
     .sort()
     .map((key) => `${key}=${params[key]}`)
     .join('&');
-  return createHash('sha1').update(signed + secret).digest('hex');
+  return createHash('sha1')
+    .update(signed + secret)
+    .digest('hex');
 }
 
 /**
@@ -58,13 +61,17 @@ export class CloudinaryStorageProvider implements StorageProvider {
 
   async put(key: string, data: Buffer, _mime: PhotoMime): Promise<StoredPhoto> {
     const photo = await normalizePhoto(data);
-    const answer = await this.call<{ public_id?: string; width?: number; height?: number; bytes?: number; format?: string }>(
-      'upload',
-      { folder: FOLDER, public_id: key, transformation: INCOMING },
-      photo.data,
-    );
+    const answer = await this.call<{
+      public_id?: string;
+      width?: number;
+      height?: number;
+      bytes?: number;
+      format?: string;
+    }>('upload', { folder: FOLDER, public_id: key, transformation: INCOMING }, photo.data);
     if (answer.public_id !== `${FOLDER}/${key}`) {
-      this.logger.error(`Cloudinary stored ${key} as "${answer.public_id}", expected "${FOLDER}/${key}" (check the folder mode)`);
+      this.logger.error(
+        `Cloudinary stored ${key} as "${answer.public_id}", expected "${FOLDER}/${key}" (check the folder mode)`,
+      );
       await this.delete(key).catch(() => undefined);
       throw new AppError('STORAGE_DISABLED', 503, 'Photo storage is not available right now');
     }
@@ -84,7 +91,11 @@ export class CloudinaryStorageProvider implements StorageProvider {
     return `${DELIVERY}/${this.credentials.cloud}/image/upload/${VARIANTS[variant]}/${FOLDER}/${key}`;
   }
 
-  private async call<T>(action: 'upload' | 'destroy', params: Record<string, string>, file?: Buffer): Promise<T> {
+  private async call<T>(
+    action: 'upload' | 'destroy',
+    params: Record<string, string>,
+    file?: Buffer,
+  ): Promise<T> {
     const signed = { ...params, timestamp: String(Math.floor(Date.now() / 1000)) };
     const form = new FormData();
     if (file) form.append('file', new Blob([new Uint8Array(file)], { type: 'image/webp' }), 'photo.webp');
@@ -100,12 +111,16 @@ export class CloudinaryStorageProvider implements StorageProvider {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch (error) {
-      this.logger.error(`Cloudinary ${action} failed: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.error(
+        `Cloudinary ${action} failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
       throw new AppError('STORAGE_DISABLED', 503, 'Photo storage is not available right now');
     }
     const body = (await res.json().catch(() => ({}))) as T & { error?: { message?: string } };
     if (!res.ok) {
-      this.logger.error(`Cloudinary ${action} answered ${res.status}: ${body.error?.message ?? 'no message'}`);
+      this.logger.error(
+        `Cloudinary ${action} answered ${res.status}: ${body.error?.message ?? 'no message'}`,
+      );
       throw new AppError('STORAGE_DISABLED', 503, 'Photo storage is not available right now');
     }
     return body;

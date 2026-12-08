@@ -30,13 +30,19 @@ describe('AccessTokenService', () => {
     const { tokens } = setup();
     const at = await tokens.issue({ id: 'u1', role: 'USER' }, 's1');
     const tampered = at.slice(0, -2) + (at.endsWith('xx') ? 'yy' : 'xx');
-    await expect(tokens.verify(tampered)).rejects.toMatchObject({ code: 'AUTH_UNAUTHENTICATED', status: 401 });
+    await expect(tokens.verify(tampered)).rejects.toMatchObject({
+      code: 'AUTH_UNAUTHENTICATED',
+      status: 401,
+    });
     await expect(tokens.verify('garbage')).rejects.toMatchObject({ code: 'AUTH_UNAUTHENTICATED' });
   });
 
   it('rejects a token signed with another secret', async () => {
     const { clock, tokens } = setup();
-    const foreign = new AccessTokenService({ JWT_SECRET: 'another-secret-that-is-long-enough-for-hs256' }, clock);
+    const foreign = new AccessTokenService(
+      { JWT_SECRET: 'another-secret-that-is-long-enough-for-hs256' },
+      clock,
+    );
     await expect(tokens.verify(await foreign.issue({ id: 'u1', role: 'USER' }, 's1'))).rejects.toMatchObject({
       code: 'AUTH_UNAUTHENTICATED',
     });
@@ -47,7 +53,10 @@ describe('AccessTokenService', () => {
     const key = new TextEncoder().encode(SECRET);
     const now = Math.floor(clock.now().getTime() / 1000);
     const base = () => new SignJWT({ role: 'USER' }).setProtectedHeader({ alg: 'HS256' }).setSubject('u1');
-    const noAudience = await base().setIssuedAt(now).setExpirationTime(now + 60).sign(key);
+    const noAudience = await base()
+      .setIssuedAt(now)
+      .setExpirationTime(now + 60)
+      .sign(key);
     await expect(tokens.verify(noAudience)).rejects.toMatchObject({ code: 'AUTH_UNAUTHENTICATED' });
 
     const noSession = await new SignJWT({ role: 'USER' })

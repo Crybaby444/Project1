@@ -38,10 +38,37 @@ const row: ListingWithRelations = {
   createdAt: at,
   updatedAt: at,
   photos: [
-    { id: 'p2', listingId: 'l1', storageKey: 'k2', width: 800, height: 600, bytes: 1000, format: 'webp', position: 1, createdAt: at },
-    { id: 'p1', listingId: 'l1', storageKey: 'k1', width: 800, height: 600, bytes: 1000, format: 'webp', position: 0, createdAt: at },
+    {
+      id: 'p2',
+      listingId: 'l1',
+      storageKey: 'k2',
+      width: 800,
+      height: 600,
+      bytes: 1000,
+      format: 'webp',
+      position: 1,
+      createdAt: at,
+    },
+    {
+      id: 'p1',
+      listingId: 'l1',
+      storageKey: 'k1',
+      width: 800,
+      height: 600,
+      bytes: 1000,
+      format: 'webp',
+      position: 0,
+      createdAt: at,
+    },
   ],
-  unavailability: [{ id: 'u1', listingId: 'l1', start: new Date('2026-12-01T00:00:00Z'), end: new Date('2026-12-05T00:00:00Z') }],
+  unavailability: [
+    {
+      id: 'u1',
+      listingId: 'l1',
+      start: new Date('2026-12-01T00:00:00Z'),
+      end: new Date('2026-12-05T00:00:00Z'),
+    },
+  ],
 };
 
 const urls = (key: string, variant: string) => `https://cdn.test/${variant}/${key}`;

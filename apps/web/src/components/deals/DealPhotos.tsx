@@ -99,9 +99,20 @@ function Uploader({
 function Thumb({ photo, n, kindLabel }: { photo: BookingPhoto; n: number; kindLabel: string }) {
   const t = useTranslations('deal.photos');
   return (
-    <a href={photo.urls.full} target="_blank" rel="noreferrer" className="border-ink/15 rounded-media ease-yoyo block size-24 overflow-hidden border transition-transform duration-150 hover:-translate-y-0.5">
+    <a
+      href={photo.urls.full}
+      target="_blank"
+      rel="noreferrer"
+      className="border-ink/15 rounded-media ease-yoyo block size-24 overflow-hidden border transition-transform duration-150 hover:-translate-y-0.5"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- sized by the API's storage */}
-      <img src={photo.urls.thumb} alt={t('alt', { n, kind: kindLabel })} width={96} height={96} className="size-full object-cover" />
+      <img
+        src={photo.urls.thumb}
+        alt={t('alt', { n, kind: kindLabel })}
+        width={96}
+        height={96}
+        className="size-full object-cover"
+      />
     </a>
   );
 }
@@ -122,7 +133,7 @@ export function DamagePhotos({
   const [photos, setPhotos] = useState<BookingPhoto[]>([]);
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 type-label">{t('damage.photos')}</legend>
+      <legend className="type-label mb-1">{t('damage.photos')}</legend>
       <div className="flex flex-wrap gap-3">
         {photos.map((photo, index) => (
           <Thumb key={photo.id} photo={photo} n={index + 1} kindLabel={t('photos.DAMAGE')} />
@@ -141,7 +152,10 @@ export function DamagePhotos({
       </div>
       {error && (
         <p className="flex items-start gap-2 text-sm font-bold" aria-live="polite">
-          <span aria-hidden="true" className="bg-[var(--danger)] mt-0.5 inline-block size-4 shrink-0 rounded-full border border-ink/15" />
+          <span
+            aria-hidden="true"
+            className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
+          />
           {error}
         </p>
       )}
@@ -182,7 +196,9 @@ export function DealPhotos({ booking }: { booking: BookingView }) {
                 bookingId={booking.id}
                 kind={group.kind}
                 label={t('add')}
-                onUploaded={() => void queryClient.invalidateQueries({ queryKey: dealKeys.photos(booking.id) })}
+                onUploaded={() =>
+                  void queryClient.invalidateQueries({ queryKey: dealKeys.photos(booking.id) })
+                }
               />
             )}
           </div>

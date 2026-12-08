@@ -29,7 +29,7 @@ export function StickyStack({ children, label, labelledBy, className = '' }: Sti
         <li
           key={index}
           data-stack-item=""
-          style={{ '--i': index, '--tip': '0deg' } as CSSProperties}   // v16: the cards land square, no tilt
+          style={{ '--i': index, '--tip': '0deg' } as CSSProperties} // v16: the cards land square, no tilt
         >
           {child}
         </li>

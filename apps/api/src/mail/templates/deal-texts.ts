@@ -6,7 +6,16 @@ export function dealRole(to: 'RENTER' | 'OWNER' | 'ADMINS'): DealRole {
 }
 
 /** Values a deal email's texts may use. */
-export const DEAL_PLACEHOLDERS = ['title', 'start', 'end', 'total', 'rent', 'deposit', 'other', 'price'] as const;
+export const DEAL_PLACEHOLDERS = [
+  'title',
+  'start',
+  'end',
+  'total',
+  'rent',
+  'deposit',
+  'other',
+  'price',
+] as const;
 
 /**
  * Reminders the timers send (not steps of the deal): the day before the handover and before the return, to
@@ -14,6 +23,13 @@ export const DEAL_PLACEHOLDERS = ['title', 'start', 'end', 'total', 'rent', 'dep
  * answer or to countersign, the renter to sign and pay; and, three days after a deal is completed, to the
  * sides that have not reviewed it.
  */
-export const REMINDER_TEMPLATES = ['REMINDER_START', 'REMINDER_END', 'REMINDER_ANSWER', 'REMINDER_SIGN', 'REMINDER_PAY', 'REMINDER_REVIEW'] as const;
+export const REMINDER_TEMPLATES = [
+  'REMINDER_START',
+  'REMINDER_END',
+  'REMINDER_ANSWER',
+  'REMINDER_SIGN',
+  'REMINDER_PAY',
+  'REMINDER_REVIEW',
+] as const;
 
 export type ReminderTemplate = (typeof REMINDER_TEMPLATES)[number];

@@ -4,8 +4,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AdminReports } from '@/components/admin/panel/AdminReports';
 import { first } from '@/lib/search-params';
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
-
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -21,7 +23,9 @@ export default async function Page({ params, searchParams }: Props) {
   const page = Number(first(query['page']));
   return (
     <AdminReports
-      status={(REPORT_STATUSES as readonly string[]).includes(status ?? '') ? (status as ReportStatus) : 'OPEN'}
+      status={
+        (REPORT_STATUSES as readonly string[]).includes(status ?? '') ? (status as ReportStatus) : 'OPEN'
+      }
       page={Number.isInteger(page) && page >= 1 ? page : 1}
     />
   );

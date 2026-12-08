@@ -56,7 +56,10 @@ export function DealSummary({ booking }: { booking: BookingView }) {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <dt className="flex flex-wrap items-center gap-2">
             {t('deposit')}
-            <span data-deposit-state={deposit} className={`rounded-pill inline-flex min-h-6 items-center border border-ink/15 px-2.5 text-xs font-bold ${DEPOSIT_FILL[deposit]}`}>
+            <span
+              data-deposit-state={deposit}
+              className={`rounded-pill border-ink/15 inline-flex min-h-6 items-center border px-2.5 text-xs font-bold ${DEPOSIT_FILL[deposit]}`}
+            >
               {t(`depositState.${deposit}`)}
             </span>
           </dt>
@@ -73,7 +76,9 @@ export function DealSummary({ booking }: { booking: BookingView }) {
           </div>
         )}
       </dl>
-      {booking.paymentMethod && <p className="text-sm">{t('paidBy', { method: t(booking.paymentMethod) })}</p>}
+      {booking.paymentMethod && (
+        <p className="text-sm">{t('paidBy', { method: t(booking.paymentMethod) })}</p>
+      )}
     </Sheet>
   );
 }

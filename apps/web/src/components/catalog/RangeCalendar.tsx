@@ -6,7 +6,17 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { IconButton } from '@/components/ui/IconButton';
 import { dayRole, isBlockedDay, pickDay, type Range } from '@/lib/catalog/range';
 import { useTwoMonths } from '@/components/ui/use-two-months';
-import { addDays, monthGrid, monthKey, monthOf, sameDayIn, shiftMonth, utcDate, weekStartFor, type Month } from '@/lib/listings/calendar';
+import {
+  addDays,
+  monthGrid,
+  monthKey,
+  monthOf,
+  sameDayIn,
+  shiftMonth,
+  utcDate,
+  weekStartFor,
+  type Month,
+} from '@/lib/listings/calendar';
 import { monthLabel } from '@/lib/month-label';
 import { dateLocale } from '@/lib/deals/dates';
 
@@ -49,12 +59,19 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
     buttons.current.get(focused)?.focus();
   }, [focused, view]);
 
-  const dayLabel = new Intl.DateTimeFormat(dateLocale(locale), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const dayLabel = new Intl.DateTimeFormat(dateLocale(locale), {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
   const monthHeading = monthLabel(locale);
   const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
   const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
 
-  const unavailable = (day: string) => day < today || (lastDay !== undefined && day > lastDay) || isBlockedDay(blocked, day);
+  const unavailable = (day: string) =>
+    day < today || (lastDay !== undefined && day > lastDay) || isBlockedDay(blocked, day);
 
   function goTo(day: string) {
     const lastShown = monthKey(months.at(-1)!);
@@ -100,7 +117,11 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
         {t('keys')}
       </p>
       <div className="flex items-center justify-between gap-3">
-        <IconButton label={t('previous')} onClick={() => setView(shiftMonth(view, -1))} disabled={firstMonth <= today.slice(0, 7)}>
+        <IconButton
+          label={t('previous')}
+          onClick={() => setView(shiftMonth(view, -1))}
+          disabled={firstMonth <= today.slice(0, 7)}
+        >
           <span aria-hidden="true">←</span>
         </IconButton>
         <p className="text-sm font-bold" aria-live="polite">
@@ -114,8 +135,16 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
         {months.map((month) => {
           const captionId = `${keysId}-${monthKey(month)}`;
           return (
-            <table key={monthKey(month)} role="grid" aria-labelledby={captionId} className="w-full table-fixed border-separate border-spacing-y-1">
-              <caption id={captionId} className="font-display pb-2 text-left text-2xl leading-none font-black uppercase">
+            <table
+              key={monthKey(month)}
+              role="grid"
+              aria-labelledby={captionId}
+              className="w-full table-fixed border-separate border-spacing-y-1"
+            >
+              <caption
+                id={captionId}
+                className="font-display pb-2 text-left text-2xl leading-none font-black uppercase"
+              >
                 {monthHeading.format(utcDate(`${monthKey(month)}-01`))}
               </caption>
               <thead>
@@ -141,7 +170,13 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
                       const label = [
                         dayLabel.format(utcDate(date)),
                         taken ? t('taken') : date < today ? t('past') : off ? t('tooFar') : null,
-                        role === 'start' ? t('start') : role === 'end' ? t('end') : role === 'inside' ? t('selected') : null,
+                        role === 'start'
+                          ? t('start')
+                          : role === 'end'
+                            ? t('end')
+                            : role === 'inside'
+                              ? t('selected')
+                              : null,
                       ]
                         .filter(Boolean)
                         .join(', ');
@@ -157,7 +192,12 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
                               : null;
                       return (
                         <td key={date} role="gridcell" aria-selected={chosen} className="relative p-0">
-                          {band && <span aria-hidden="true" className={`bg-accent-soft absolute inset-y-0 ${band}`} />}
+                          {band && (
+                            <span
+                              aria-hidden="true"
+                              className={`bg-accent-soft absolute inset-y-0 ${band}`}
+                            />
+                          )}
                           <button
                             ref={(element) => {
                               if (element) buttons.current.set(date, element);
@@ -180,7 +220,7 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
                                   ? 'text-ink/45 cursor-default border-transparent'
                                   : role === 'start' || role === 'end'
                                     ? 'bg-accent text-accent-fg border-accent'
-                                    : 'border-transparent hover:border-ink hover:-translate-y-0.5 active:scale-[0.92]'
+                                    : 'hover:border-ink border-transparent hover:-translate-y-0.5 active:scale-[0.92]'
                             } ${date === today ? 'outline-accent outline-2 outline-dashed' : ''}`}
                           >
                             {Number(date.slice(8, 10))}

@@ -26,8 +26,22 @@ export class AdminOverviewService {
     const seriesFrom = new Date(`${utcDay(new Date(now.getTime() - (SERIES_DAYS - 1) * DAY))}T00:00:00.000Z`);
     const p = this.prisma;
     const [
-      usersTotal, usersNew, usersBlocked, pending, published, listingsTotal,
-      open, requested, disputed, completed, turnover, ledger, newUsers, newDeals, activity, reportsOpen,
+      usersTotal,
+      usersNew,
+      usersBlocked,
+      pending,
+      published,
+      listingsTotal,
+      open,
+      requested,
+      disputed,
+      completed,
+      turnover,
+      ledger,
+      newUsers,
+      newDeals,
+      activity,
+      reportsOpen,
     ] = await Promise.all([
       p.user.count({ where: { deletedAt: null } }),
       p.user.count({ where: { deletedAt: null, createdAt: { gte: weekAgo } } }),
@@ -39,7 +53,10 @@ export class AdminOverviewService {
       p.booking.count({ where: { status: 'REQUESTED' } }),
       p.booking.count({ where: { status: 'DISPUTED' } }),
       p.booking.count({ where: { status: 'COMPLETED', completedAt: { gte: monthAgo } } }),
-      p.booking.aggregate({ _sum: { totalCents: true }, where: { status: 'COMPLETED', completedAt: { gte: monthAgo } } }),
+      p.booking.aggregate({
+        _sum: { totalCents: true },
+        where: { status: 'COMPLETED', completedAt: { gte: monthAgo } },
+      }),
       this.deals.summary(),
       p.user.findMany({ where: { createdAt: { gte: seriesFrom } }, select: { createdAt: true } }),
       p.booking.findMany({ where: { createdAt: { gte: seriesFrom } }, select: { createdAt: true } }),
@@ -75,7 +92,11 @@ export class AdminOverviewService {
         walletsCents: ledger.walletsCents,
       },
       reports: { open: reportsOpen },
-      ledgerOk: audit.sumOfAll === 0 && audit.mismatched.length === 0 && audit.unbalancedOperations.length === 0 && audit.negative.length === 0,
+      ledgerOk:
+        audit.sumOfAll === 0 &&
+        audit.mismatched.length === 0 &&
+        audit.unbalancedOperations.length === 0 &&
+        audit.negative.length === 0,
       series,
       activity,
     };
@@ -85,7 +106,12 @@ export class AdminOverviewService {
   private async activity(): Promise<AdminActivity[]> {
     const p = this.prisma;
     const [users, listings, deals, disputes] = await Promise.all([
-      p.user.findMany({ where: { deletedAt: null }, orderBy: { createdAt: 'desc' }, take: ACTIVITY, select: { id: true, name: true, email: true, createdAt: true } }),
+      p.user.findMany({
+        where: { deletedAt: null },
+        orderBy: { createdAt: 'desc' },
+        take: ACTIVITY,
+        select: { id: true, name: true, email: true, createdAt: true },
+      }),
       p.listing.findMany({
         where: { submittedAt: { not: null } },
         orderBy: { submittedAt: 'desc' },
@@ -95,20 +121,54 @@ export class AdminOverviewService {
       p.booking.findMany({
         orderBy: { createdAt: 'desc' },
         take: ACTIVITY,
-        select: { id: true, createdAt: true, listing: { select: { title: true } }, renter: { select: { name: true } } },
+        select: {
+          id: true,
+          createdAt: true,
+          listing: { select: { title: true } },
+          renter: { select: { name: true } },
+        },
       }),
       p.booking.findMany({
         where: { disputeOpenedAt: { not: null } },
         orderBy: { disputeOpenedAt: 'desc' },
         take: ACTIVITY,
-        select: { id: true, disputeOpenedAt: true, listing: { select: { title: true } }, owner: { select: { name: true } } },
+        select: {
+          id: true,
+          disputeOpenedAt: true,
+          listing: { select: { title: true } },
+          owner: { select: { name: true } },
+        },
       }),
     ]);
     const all: AdminActivity[] = [
-      ...users.map((u) => ({ kind: 'USER_JOINED' as const, at: u.createdAt.toISOString(), id: u.id, title: u.email, who: u.name })),
-      ...listings.map((l) => ({ kind: 'LISTING_SUBMITTED' as const, at: l.submittedAt!.toISOString(), id: l.id, title: l.title ?? '', who: l.owner.name })),
-      ...deals.map((b) => ({ kind: 'DEAL_REQUESTED' as const, at: b.createdAt.toISOString(), id: b.id, title: b.listing.title ?? '', who: b.renter.name })),
-      ...disputes.map((b) => ({ kind: 'DISPUTE_OPENED' as const, at: b.disputeOpenedAt!.toISOString(), id: b.id, title: b.listing.title ?? '', who: b.owner.name })),
+      ...users.map((u) => ({
+        kind: 'USER_JOINED' as const,
+        at: u.createdAt.toISOString(),
+        id: u.id,
+        title: u.email,
+        who: u.name,
+      })),
+      ...listings.map((l) => ({
+        kind: 'LISTING_SUBMITTED' as const,
+        at: l.submittedAt!.toISOString(),
+        id: l.id,
+        title: l.title ?? '',
+        who: l.owner.name,
+      })),
+      ...deals.map((b) => ({
+        kind: 'DEAL_REQUESTED' as const,
+        at: b.createdAt.toISOString(),
+        id: b.id,
+        title: b.listing.title ?? '',
+        who: b.renter.name,
+      })),
+      ...disputes.map((b) => ({
+        kind: 'DISPUTE_OPENED' as const,
+        at: b.disputeOpenedAt!.toISOString(),
+        id: b.id,
+        title: b.listing.title ?? '',
+        who: b.owner.name,
+      })),
     ];
     return all.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, ACTIVITY);
   }

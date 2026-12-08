@@ -24,7 +24,11 @@ export function pickDay(range: Range | null, day: string, blocked: DatePeriod[] 
 }
 
 /** Where `day` stands in the range, for the calendar's look and its screen-reader names. */
-export function dayRole(range: Range | null, day: string, hover: string | null = null): 'start' | 'end' | 'inside' | 'preview' | null {
+export function dayRole(
+  range: Range | null,
+  day: string,
+  hover: string | null = null,
+): 'start' | 'end' | 'inside' | 'preview' | null {
   if (!range) return null;
   if (day === range.start) return 'start';
   if (range.end !== null) {

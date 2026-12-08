@@ -14,7 +14,6 @@ type ChipProps = {
   className?: string;
 };
 
-
 /** Pill toggle (filters, categories). A pressed chip is filled with the blue (what is chosen). */
 export function Chip({
   children,
@@ -26,15 +25,18 @@ export function Chip({
   className = '',
 }: ChipProps) {
   // v16: quiet pills. `color` and `tilt` are still accepted (callers pass them) but no longer drawn.
-  void color; void tilt;
-  const fill = pressed ? 'bg-accent text-accent-fg border-accent' : 'bg-transparent text-ink border-ink hover:bg-mist';
+  void color;
+  void tilt;
+  const fill = pressed
+    ? 'bg-accent text-accent-fg border-accent'
+    : 'bg-transparent text-ink border-ink hover:bg-mist';
 
   return (
     <button
       type="button"
       aria-pressed={pressed}
       onClick={() => onPressedChange(!pressed)}
-      className={`inline-flex min-h-10 items-center gap-2 rounded-pill border px-4 text-sm font-bold transition-[transform,background-color,color] duration-250 ease-yoyo active:scale-[0.96] ${fill} ${className}`}
+      className={`rounded-pill ease-yoyo inline-flex min-h-10 items-center gap-2 border px-4 text-sm font-bold transition-[transform,background-color,color] duration-250 active:scale-[0.96] ${fill} ${className}`}
     >
       {icon}
       {children}

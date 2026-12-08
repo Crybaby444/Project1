@@ -91,7 +91,9 @@ export function useListingDraft({
     ...(initial ? valuesFromListing(initial) : emptyValues(locale)),
     ...backup,
   }));
-  const [state, setState] = useState<SaveState>(initial?.status === 'ARCHIVED' ? 'readonly' : backup ? 'saving' : 'idle');
+  const [state, setState] = useState<SaveState>(
+    initial?.status === 'ARCHIVED' ? 'readonly' : backup ? 'saving' : 'idle',
+  );
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
 
   const live = useRef({

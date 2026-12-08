@@ -24,16 +24,23 @@ const abs = (prefix: string, path: string) => `${SITE}${at(prefix, path)}`.repla
 
 for (const { locale, prefix, m } of LANGUAGES) {
   for (const [path, key] of PAGES) {
-    test(`${at(prefix, path)}: title, description, canonical, hreflang and a preview image`, async ({ page, request }) => {
+    test(`${at(prefix, path)}: title, description, canonical, hreflang and a preview image`, async ({
+      page,
+      request,
+    }) => {
       await page.goto(at(prefix, path));
       const meta = m.pages[key];
-      await expect(page).toHaveTitle(key === 'home' || key === 'whatIs' ? meta.title : `${meta.title} · Yoyo`);
+      await expect(page).toHaveTitle(
+        key === 'home' || key === 'whatIs' ? meta.title : `${meta.title} · Yoyo`,
+      );
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', meta.description);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', abs(prefix, path));
 
       const hreflang = await page
         .locator('link[rel="alternate"][hreflang]')
-        .evaluateAll((links) => Object.fromEntries(links.map((l) => [l.getAttribute('hreflang'), l.getAttribute('href')])));
+        .evaluateAll((links) =>
+          Object.fromEntries(links.map((l) => [l.getAttribute('hreflang'), l.getAttribute('href')])),
+        );
       expect(hreflang).toEqual({
         en: abs('', path),
         lv: abs('/lv', path),
@@ -41,7 +48,10 @@ for (const { locale, prefix, m } of LANGUAGES) {
         'x-default': abs('', path),
       });
 
-      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', { en: 'en_US', lv: 'lv_LV', ru: 'ru_RU' }[locale]);
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
+        'content',
+        { en: 'en_US', lv: 'lv_LV', ru: 'ru_RU' }[locale],
+      );
       const image = await page.locator('meta[property="og:image"]').getAttribute('content');
       expect(image).toMatch(new RegExp(`^${SITE}/`));
       const response = await request.get(image!.replace(SITE, ''));
@@ -51,7 +61,9 @@ for (const { locale, prefix, m } of LANGUAGES) {
   }
 }
 
-test('sitemap.xml is an index; its pages sitemap lists every page in every language with alternates', async ({ request }) => {
+test('sitemap.xml is an index; its pages sitemap lists every page in every language with alternates', async ({
+  request,
+}) => {
   const index = await request.get('/sitemap.xml');
   expect(index.status()).toBe(200);
   const indexXml = await index.text();
@@ -106,17 +118,24 @@ test('llms.txt explains Yoyo for AI assistants and lists the categories', async 
 
 test('a category page gives search engines its breadcrumb trail', async ({ page }) => {
   await page.goto('/c');
-  const trails = await page.locator('script[type="application/ld+json"]').evaluateAll((els) =>
-    els.map((e) => JSON.parse(e.textContent ?? '{}')).filter((d) => d['@type'] === 'BreadcrumbList'),
-  );
+  const trails = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((els) =>
+      els.map((e) => JSON.parse(e.textContent ?? '{}')).filter((d) => d['@type'] === 'BreadcrumbList'),
+    );
   expect(trails).toHaveLength(1);
   expect(trails[0].itemListElement.map((i: { name: string }) => i.name)).toEqual(['Home', 'Catalog']);
 });
 
-test('a category page opens with what people rent there and closes with the rules every rental keeps', async ({ page }) => {
+test('a category page opens with what people rent there and closes with the rules every rental keeps', async ({
+  page,
+}) => {
   const site = (await import('../messages/site/en.json', { with: { type: 'json' } })).default;
   await page.goto('/c/tools');
   await expect(page.getByText(site.categoryIntro.roots.tools)).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Renting Tools on Yoyo' })).toBeVisible();
-  await expect(page.getByRole('link', { name: site.categoryIntro.about.more })).toHaveAttribute('href', '/what-is-yoyo');
+  await expect(page.getByRole('link', { name: site.categoryIntro.about.more })).toHaveAttribute(
+    'href',
+    '/what-is-yoyo',
+  );
 });

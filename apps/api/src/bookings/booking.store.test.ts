@@ -18,7 +18,13 @@ const hours = (h: number) => new Date(now0.getTime() + h * 3_600_000);
 const renter: Actor = { kind: 'RENTER', userId: 'renter' };
 const owner: Actor = { kind: 'OWNER', userId: 'owner' };
 const admin: Actor = { kind: 'ADMIN', userId: 'admin' };
-const ctx = (now: Date, extra: object = {}) => ({ now, settings: DEFAULT_BOOKING_SETTINGS, blocked: [], walletAvailableCents: cents(1_000_000), ...extra });
+const ctx = (now: Date, extra: object = {}) => ({
+  now,
+  settings: DEFAULT_BOOKING_SETTINGS,
+  blocked: [],
+  walletAvailableCents: cents(1_000_000),
+  ...extra,
+});
 
 /** Snapshots of one deal along the way, through every field the store keeps. */
 function journey(): BookingSnapshot[] {
@@ -30,7 +36,13 @@ function journey(): BookingSnapshot[] {
       ownerId: 'owner',
       period: period(localDate('2027-03-02'), localDate('2027-03-04')),
       timeZone: 'Europe/Riga',
-      pricing: { dailyCents: cents(1500), weeklyDiscountPercent: 10, depositCents: cents(10000), minDays: 1, maxDays: 30 },
+      pricing: {
+        dailyCents: cents(1500),
+        weeklyDiscountPercent: 10,
+        depositCents: cents(10000),
+        minDays: 1,
+        maxDays: 30,
+      },
       blocked: [],
     },
     ctx(now0),
@@ -81,7 +93,10 @@ describe('booking.store', () => {
 
   it('stores the one armed timer in two columns', () => {
     const [requested] = journey();
-    expect(snapshotData(requested!)).toMatchObject({ timerKind: 'REQUEST_EXPIRY', timerDueAt: requested!.timers.REQUEST_EXPIRY });
+    expect(snapshotData(requested!)).toMatchObject({
+      timerKind: 'REQUEST_EXPIRY',
+      timerDueAt: requested!.timers.REQUEST_EXPIRY,
+    });
     expect(snapshotData(journey().at(-1)!)).toMatchObject({ timerKind: null, timerDueAt: null });
   });
 });

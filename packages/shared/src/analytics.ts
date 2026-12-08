@@ -34,11 +34,19 @@ export const AdminAnalyticsSchema = z.object({
 export type AdminAnalytics = z.infer<typeof AdminAnalyticsSchema>;
 
 /** One published item with what holds it back in search and on the page. */
-export const SeoIssueSchema = z.enum(['SHORT_TITLE', 'LONG_TITLE', 'SHORT_DESCRIPTION', 'FEW_PHOTOS', 'NO_DISTRICT']);
+export const SeoIssueSchema = z.enum([
+  'SHORT_TITLE',
+  'LONG_TITLE',
+  'SHORT_DESCRIPTION',
+  'FEW_PHOTOS',
+  'NO_DISTRICT',
+]);
 export const AdminSeoSchema = z.object({
   published: z.number().int(),
   healthy: z.number().int(),
   issues: z.array(z.object({ key: SeoIssueSchema, value: z.number().int() })),
-  listings: z.array(z.object({ id: z.string(), title: z.string(), score: z.number().int(), issues: z.array(SeoIssueSchema) })),
+  listings: z.array(
+    z.object({ id: z.string(), title: z.string(), score: z.number().int(), issues: z.array(SeoIssueSchema) }),
+  ),
 });
 export type AdminSeo = z.infer<typeof AdminSeoSchema>;

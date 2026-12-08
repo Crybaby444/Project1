@@ -74,7 +74,14 @@ export function ListingActions({
   return (
     <div className="flex flex-wrap gap-2">
       {menuLabel ? (
-        <ActionMenu label={menuLabel} actions={actions.map((action) => ({ label: t(action), onSelect: () => choose(action), disabled: busy !== null }))}>
+        <ActionMenu
+          label={menuLabel}
+          actions={actions.map((action) => ({
+            label: t(action),
+            onSelect: () => choose(action),
+            disabled: busy !== null,
+          }))}
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
             <circle cx="5" cy="12" r="1.8" fill="currentColor" />
             <circle cx="12" cy="12" r="1.8" fill="currentColor" />
@@ -83,7 +90,13 @@ export function ListingActions({
         </ActionMenu>
       ) : (
         actions.map((action) => (
-          <Button key={action} variant="ghost" loading={busy === action} disabled={busy !== null} onClick={() => choose(action)}>
+          <Button
+            key={action}
+            variant="ghost"
+            loading={busy === action}
+            disabled={busy !== null}
+            onClick={() => choose(action)}
+          >
             {t(action)}
           </Button>
         ))

@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { administrator, person, publishedListing, reloadDeal, returnedDealByApi, rigaDay, signContract, takeStep } from './support/deals';
+import {
+  administrator,
+  person,
+  publishedListing,
+  reloadDeal,
+  returnedDealByApi,
+  rigaDay,
+  signContract,
+  takeStep,
+} from './support/deals';
 import { fixture, serveBlankMapTiles } from './support/listings';
 
 /**
@@ -26,7 +35,9 @@ test('owner lists, renter books, pays, handover, return, deposit released', asyn
   await r.locator(`[data-date="${rigaDay(1)}"]`).click();
   await expect(r.locator('[data-range-status]')).toContainText('2 days');
   // 30 € rent + the service fee in force (from the settings, 10 %; the specs turn a new account's free month off) + 100 € deposit.
-  const terms = (await (await r.request.get(`/api/v1/listings/${listingId}/booking-terms`)).json()) as { servicePercent: number };
+  const terms = (await (await r.request.get(`/api/v1/listings/${listingId}/booking-terms`)).json()) as {
+    servicePercent: number;
+  };
   const total = `€${(30 + Math.round(30 * terms.servicePercent) / 100 + 100).toFixed(2)}`;
   await expect(r.locator('[data-total]')).toHaveText(total);
   await r.getByLabel('Message to the owner (optional)').fill('Could I pick it up after 18:00?');
@@ -113,7 +124,10 @@ test('owner lists, renter books, pays, handover, return, deposit released', asyn
   await expect(r.getByRole('link', { name: new RegExp(title) })).toBeVisible();
 });
 
-test('a price offer: the renter offers, the owner accepts in My deals, the request goes at that price', async ({ browser, baseURL }) => {
+test('a price offer: the renter offers, the owner accepts in My deals, the request goes at that price', async ({
+  browser,
+  baseURL,
+}) => {
   const admin = await administrator(browser, baseURL);
   const owner = await person(browser, baseURL, 'Andris Kalniņš');
   const renter = await person(browser, baseURL, 'Anna Bērziņa');
@@ -178,10 +192,16 @@ test('damage claimed with a photo, rejected by the renter, decided by Yoyo', asy
   await expect(r.locator('[data-deposit-state="frozen"]')).toBeVisible();
 
   // An administrator decides (the admin screens are plan 11); both sides see the decision.
-  const { booking } = (await (await admin.get(`/api/v1/bookings/${id}`)).json()) as { booking: { version: number } };
+  const { booking } = (await (await admin.get(`/api/v1/bookings/${id}`)).json()) as {
+    booking: { version: number };
+  };
   const resolved = await admin.post(`/api/v1/admin/bookings/${id}/resolve`, {
     headers: { 'Idempotency-Key': `e2e-resolve-${id}` },
-    data: { version: booking.version, decision: 'REFUND_DEPOSIT', comment: 'The handover photos show the crack.' },
+    data: {
+      version: booking.version,
+      decision: 'REFUND_DEPOSIT',
+      comment: 'The handover photos show the crack.',
+    },
   });
   expect(resolved.status(), await resolved.text()).toBe(200);
   await reloadDeal(o);
@@ -200,7 +220,9 @@ test('a deal that is not yours does not exist', async ({ browser, baseURL }) => 
   const renter = await person(browser, baseURL, 'Anna Bērziņa');
   const stranger = await person(browser, baseURL, 'Pēteris Ozols');
   const listingId = await publishedListing(owner.page, admin, `Kayak ${Date.now()}`);
-  const res = await renter.page.request.post('/api/v1/bookings', { data: { listingId, start: rigaDay(2), end: rigaDay(3) } });
+  const res = await renter.page.request.post('/api/v1/bookings', {
+    data: { listingId, start: rigaDay(2), end: rigaDay(3) },
+  });
   const { booking } = (await res.json()) as { booking: { id: string } };
   await stranger.page.goto(`/bookings/${booking.id}`);
   await expect(stranger.page.getByRole('heading', { name: 'Deal not found' })).toBeVisible();

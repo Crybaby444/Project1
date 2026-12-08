@@ -54,29 +54,45 @@ describe('listings', () => {
       const powerTools = await categoryId(t, 'drills-drivers');
       const ok = await anna
         .post('/listings')
-        .send({ title: '<b>Drill</b>', categoryId: powerTools, attributes: { power: 'battery', included: '<i>case</i>' } })
+        .send({
+          title: '<b>Drill</b>',
+          categoryId: powerTools,
+          attributes: { power: 'battery', included: '<i>case</i>' },
+        })
         .expect(201);
-      expect(ok.body.listing).toMatchObject({ title: 'Drill', attributes: { power: 'battery', included: 'case' } });
+      expect(ok.body.listing).toMatchObject({
+        title: 'Drill',
+        attributes: { power: 'battery', included: 'case' },
+      });
 
       const bad = await anna
         .post('/listings')
         .send({ categoryId: powerTools, attributes: { power: 'solar', watts: '750', model: 'ps5' } })
         .expect(400);
       expect(bad.body.error.code).toBe('VALIDATION_FAILED');
-      expect(Object.keys(bad.body.error.fields).sort()).toEqual(['attributes.model', 'attributes.power', 'attributes.watts']);
+      expect(Object.keys(bad.body.error.fields).sort()).toEqual([
+        'attributes.model',
+        'attributes.power',
+        'attributes.watts',
+      ]);
     });
 
     it('takes the author’s language as the language of the texts, unless the draft names one', async () => {
       const liga = await signedInClient(t, { name: 'Līga', locale: 'lv' });
       expect((await liga.post('/listings').send({}).expect(201)).body.listing.contentLocale).toBe('lv');
-      expect((await liga.post('/listings').send({ contentLocale: 'ru' }).expect(201)).body.listing.contentLocale).toBe('ru');
+      expect(
+        (await liga.post('/listings').send({ contentLocale: 'ru' }).expect(201)).body.listing.contentLocale,
+      ).toBe('ru');
       expect((await anna.post('/listings').send({}).expect(201)).body.listing.contentLocale).toBe('en');
       await liga.post('/listings').send({ contentLocale: 'de' }).expect(400);
     });
 
     it('changing the language of a live listing is a term: it stays published', async () => {
       const listing = await seedListing(t, anna.user, { status: 'PUBLISHED' });
-      const res = await anna.patch(`/listings/${listing.id}`).send({ contentLocale: 'lv', version: listing.version }).expect(200);
+      const res = await anna
+        .patch(`/listings/${listing.id}`)
+        .send({ contentLocale: 'lv', version: listing.version })
+        .expect(200);
       expect(res.body.listing).toMatchObject({ status: 'PUBLISHED', contentLocale: 'lv' });
     });
 
@@ -119,17 +135,28 @@ describe('listings', () => {
     it('shows the owner the whole listing, exact point included', async () => {
       const listing = await seedListing(t, anna.user);
       const res = await anna.get(`/listings/${listing.id}`).expect(200);
-      expect(res.body.listing).toMatchObject({ id: listing.id, lat: 56.949651, lng: 24.10519, district: 'Centrs' });
+      expect(res.body.listing).toMatchObject({
+        id: listing.id,
+        lat: 56.949651,
+        lng: 24.10519,
+        district: 'Centrs',
+      });
       expect(res.body.listing.photos).toHaveLength(1);
     });
 
     it('lists my listings newest change first, filtered by status, without archived ones unless asked', async () => {
       const draft = await seedListing(t, anna.user, { title: 'Draft one' });
       t.clock.advance(1000);
-      const rejected = await seedListing(t, anna.user, { status: 'REJECTED', rejectionReason: 'The photos are blurry.' });
+      const rejected = await seedListing(t, anna.user, {
+        status: 'REJECTED',
+        rejectionReason: 'The photos are blurry.',
+      });
       await seedListing(t, anna.user, { status: 'ARCHIVED' });
       await seedListing(t, boris.user);
-      await t.prisma.listing.update({ where: { id: rejected.id }, data: { updatedAt: new Date(Date.now() + 1000) } });
+      await t.prisma.listing.update({
+        where: { id: rejected.id },
+        data: { updatedAt: new Date(Date.now() + 1000) },
+      });
 
       const all = await anna.get('/me/listings').expect(200);
       expect(all.body.items.map((item: { id: string }) => item.id)).toEqual([rejected.id, draft.id]);
@@ -152,7 +179,12 @@ describe('listings', () => {
 
       const res = await anna
         .patch(`/listings/${body.listing.id}`)
-        .send({ version: 0, description: 'Strong drill', dailyCents: 1500, rules: { preset: ['NO_SMOKING'], custom: [] } })
+        .send({
+          version: 0,
+          description: 'Strong drill',
+          dailyCents: 1500,
+          rules: { preset: ['NO_SMOKING'], custom: [] },
+        })
         .expect(200);
 
       expect(res.body.listing).toMatchObject({
@@ -169,7 +201,10 @@ describe('listings', () => {
       const { body } = await anna.post('/listings').send({ title: 'Drill' }).expect(201);
       await anna.patch(`/listings/${body.listing.id}`).send({ version: 0, title: 'Tab one' }).expect(200);
 
-      const stale = await anna.patch(`/listings/${body.listing.id}`).send({ version: 0, title: 'Tab two' }).expect(409);
+      const stale = await anna
+        .patch(`/listings/${body.listing.id}`)
+        .send({ version: 0, title: 'Tab two' })
+        .expect(409);
 
       expect(stale.body.error).toMatchObject({ code: 'INVALID_STATUS', details: { currentVersion: 1 } });
       expect((await anna.get(`/listings/${body.listing.id}`)).body.listing.title).toBe('Tab one');
@@ -181,9 +216,15 @@ describe('listings', () => {
       const before = t.clock.now();
       t.clock.advance(5000);
 
-      const res = await anna.patch(`/listings/${listing.id}`).send({ version: listing.version, title: 'Bosch drill, two batteries' }).expect(200);
+      const res = await anna
+        .patch(`/listings/${listing.id}`)
+        .send({ version: listing.version, title: 'Bosch drill, two batteries' })
+        .expect(200);
 
-      expect(res.body.listing).toMatchObject({ status: 'PENDING_REVIEW', title: 'Bosch drill, two batteries' });
+      expect(res.body.listing).toMatchObject({
+        status: 'PENDING_REVIEW',
+        title: 'Bosch drill, two batteries',
+      });
       expect(new Date(res.body.listing.submittedAt).getTime()).toBeGreaterThan(before.getTime());
     });
 
@@ -192,10 +233,22 @@ describe('listings', () => {
 
       const res = await anna
         .patch(`/listings/${listing.id}`)
-        .send({ version: listing.version, dailyCents: 1800, depositCents: 6000, rules: { preset: ['PETS_OK'], custom: [] }, lat: 56.95, lng: 24.08 })
+        .send({
+          version: listing.version,
+          dailyCents: 1800,
+          depositCents: 6000,
+          rules: { preset: ['PETS_OK'], custom: [] },
+          lat: 56.95,
+          lng: 24.08,
+        })
         .expect(200);
 
-      expect(res.body.listing).toMatchObject({ status: 'PUBLISHED', dailyCents: 1800, lat: 56.95, rules: { preset: ['PETS_OK'], custom: [] } });
+      expect(res.body.listing).toMatchObject({
+        status: 'PUBLISHED',
+        dailyCents: 1800,
+        lat: 56.95,
+        rules: { preset: ['PETS_OK'], custom: [] },
+      });
     });
 
     it('sends a published listing back to review when text the public reads changes: own rules, city or district', async () => {
@@ -206,11 +259,17 @@ describe('listings', () => {
         { district: 'Call +371 20000000 now' },
       ]) {
         const listing = await seedListing(t, anna.user, { status: 'PUBLISHED' });
-        const res = await anna.patch(`/listings/${listing.id}`).send({ version: listing.version, ...change }).expect(200);
+        const res = await anna
+          .patch(`/listings/${listing.id}`)
+          .send({ version: listing.version, ...change })
+          .expect(200);
         expect(res.body.listing.status, JSON.stringify(change)).toBe('PENDING_REVIEW');
       }
       // Ticking a ready-made rule while keeping the own ones is still only a term.
-      const kept = await seedListing(t, anna.user, { status: 'PUBLISHED', rules: { preset: [], custom: ['Handle with care'] } });
+      const kept = await seedListing(t, anna.user, {
+        status: 'PUBLISHED',
+        rules: { preset: [], custom: ['Handle with care'] },
+      });
       const res = await anna
         .patch(`/listings/${kept.id}`)
         .send({ version: kept.version, rules: { preset: ['NO_SMOKING'], custom: ['Handle with care'] } })
@@ -220,7 +279,10 @@ describe('listings', () => {
 
     it('treats a change of category or attributes as content, and setting the same title again as no change', async () => {
       const published = await seedListing(t, anna.user, { status: 'PUBLISHED' });
-      const same = await anna.patch(`/listings/${published.id}`).send({ version: published.version, title: published.title }).expect(200);
+      const same = await anna
+        .patch(`/listings/${published.id}`)
+        .send({ version: published.version, title: published.title })
+        .expect(200);
       expect(same.body.listing).toMatchObject({ status: 'PUBLISHED', version: published.version });
 
       const changed = await anna
@@ -233,13 +295,19 @@ describe('listings', () => {
     it('clears the attributes of the old category when the category changes', async () => {
       const listing = await seedListing(t, anna.user);
       const bikes = await categoryId(t, 'cycling');
-      const res = await anna.patch(`/listings/${listing.id}`).send({ version: listing.version, categoryId: bikes }).expect(200);
+      const res = await anna
+        .patch(`/listings/${listing.id}`)
+        .send({ version: listing.version, categoryId: bikes })
+        .expect(200);
       expect(res.body.listing).toMatchObject({ categoryId: bikes, attributes: {} });
     });
 
     it('refuses any change to an archived listing', async () => {
       const listing = await seedListing(t, anna.user, { status: 'ARCHIVED' });
-      const res = await anna.patch(`/listings/${listing.id}`).send({ version: listing.version, dailyCents: 2000 }).expect(409);
+      const res = await anna
+        .patch(`/listings/${listing.id}`)
+        .send({ version: listing.version, dailyCents: 2000 })
+        .expect(409);
       expect(res.body.error.code).toBe('INVALID_STATUS');
     });
   });
@@ -256,7 +324,9 @@ describe('listings', () => {
       for (const status of ['PUBLISHED', 'HIDDEN'] as const) {
         const listing = await seedListing(t, anna.user, { status });
         await anna.delete(`/listings/${listing.id}`).expect(204);
-        expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe('ARCHIVED');
+        expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe(
+          'ARCHIVED',
+        );
       }
     });
 
@@ -265,15 +335,22 @@ describe('listings', () => {
       await anna.delete(`/listings/${fresh.id}`).expect(204);
       expect(await t.prisma.listing.findUnique({ where: { id: fresh.id } })).toBeNull();
 
-      const edited = await seedListing(t, anna.user, { status: 'PENDING_REVIEW', publishedAt: t.clock.now() });
+      const edited = await seedListing(t, anna.user, {
+        status: 'PENDING_REVIEW',
+        publishedAt: t.clock.now(),
+      });
       await anna.delete(`/listings/${edited.id}`).expect(204);
-      expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: edited.id } })).status).toBe('ARCHIVED');
+      expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: edited.id } })).status).toBe(
+        'ARCHIVED',
+      );
     });
 
     it('archives a rejected listing that was published before', async () => {
       const listing = await seedListing(t, anna.user, { status: 'REJECTED', publishedAt: t.clock.now() });
       await anna.delete(`/listings/${listing.id}`).expect(204);
-      expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe('ARCHIVED');
+      expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe(
+        'ARCHIVED',
+      );
       await anna.delete(`/listings/${listing.id}`).expect(409);
     });
   });

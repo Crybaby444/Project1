@@ -34,7 +34,10 @@ export type DealRole = (typeof DEAL_ROLES)[number];
  * rental before its last day (shared with the API's count in the menu: `waitsForStep`). `now` is the page's
  * clock (next-intl `useNow`); the day is the deal's own, where the item is.
  */
-export function isMyTurn(booking: Pick<BookingView, 'status' | 'actions' | 'period' | 'timeZone'>, now: Date): boolean {
+export function isMyTurn(
+  booking: Pick<BookingView, 'status' | 'actions' | 'period' | 'timeZone'>,
+  now: Date,
+): boolean {
   return waitsForStep(booking, todayIn(booking.timeZone, now));
 }
 

@@ -1,6 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { administrator, person, publishedListing, returnedDealByApi, stepByApi, topUpByApi, rigaDay } from './support/deals';
+import {
+  administrator,
+  person,
+  publishedListing,
+  returnedDealByApi,
+  stepByApi,
+  topUpByApi,
+  rigaDay,
+} from './support/deals';
 import { overflows } from './support/layout';
 
 /**
@@ -18,7 +26,10 @@ async function noSeriousIssues(page: Page, what: string) {
   expect.soft(serious).toEqual([]);
 }
 
-test('deal, lists, wallet, booking and checkout: accessible in both themes, fit phones in three languages', async ({ browser, baseURL }) => {
+test('deal, lists, wallet, booking and checkout: accessible in both themes, fit phones in three languages', async ({
+  browser,
+  baseURL,
+}) => {
   const admin = await administrator(browser, baseURL);
   const owner = await person(browser, baseURL, 'Andris Kalniņš');
   const renter = await person(browser, baseURL, 'Anna Bērziņa');
@@ -26,7 +37,9 @@ test('deal, lists, wallet, booking and checkout: accessible in both themes, fit 
   // One deal back with the owner (the longest page: a full timeline, photos, the frozen deposit) and
   // one waiting for payment (checkout).
   const disputed = await returnedDealByApi(renter.page.request, owner.page.request, listingId);
-  const res = await renter.page.request.post('/api/v1/bookings', { data: { listingId, start: rigaDay(5), end: rigaDay(6) } });
+  const res = await renter.page.request.post('/api/v1/bookings', {
+    data: { listingId, start: rigaDay(5), end: rigaDay(6) },
+  });
   const { booking } = (await res.json()) as { booking: { id: string } };
   await stepByApi(owner.page.request, booking.id, { type: 'ACCEPT' });
   await stepByApi(renter.page.request, booking.id, { type: 'SIGN' });
@@ -59,7 +72,11 @@ test('deal, lists, wallet, booking and checkout: accessible in both themes, fit 
     await noSeriousIssues(page, `checkout ${theme}`);
   }
 
-  for (const [locale, prefix] of [['en', ''], ['lv', '/lv'], ['ru', '/ru']] as const) {
+  for (const [locale, prefix] of [
+    ['en', ''],
+    ['lv', '/lv'],
+    ['ru', '/ru'],
+  ] as const) {
     await page.request.patch('/api/v1/me', { data: { locale } });
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 800 });
@@ -79,14 +96,22 @@ test.describe('with reduced motion', () => {
     const renter = await person(browser, baseURL, 'Anna Bērziņa');
     const listingId = await publishedListing(owner.page, admin, `Ladder ${Date.now()}`);
     const id = await returnedDealByApi(renter.page.request, owner.page.request, listingId);
-    const context = await browser.newContext({ baseURL, reducedMotion: 'reduce', storageState: await renter.context.storageState() });
+    const context = await browser.newContext({
+      baseURL,
+      reducedMotion: 'reduce',
+      storageState: await renter.context.storageState(),
+    });
     const page = await context.newPage();
     await page.goto(`/bookings/${id}`);
     await expect(page.locator('[data-deal]')).toBeVisible();
-    const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+    const moving = await page.evaluate(
+      () => document.getAnimations().filter((a) => a.playState === 'running').length,
+    );
     expect(moving).toBe(0);
     await page.goto('/wallet');
     await expect(page.locator('[data-tile="available"]')).toBeVisible();
-    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
+    expect(
+      await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length),
+    ).toBe(0);
   });
 });

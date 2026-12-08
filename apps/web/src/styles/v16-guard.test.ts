@@ -33,7 +33,8 @@ const PORTED = [
 ];
 /** The old primitives themselves, kept only for the developer styleguide (not a public page). */
 const LEGACY = ['components/ui/Sticker.tsx', 'components/ui/Card.tsx'];
-const BANNED = /bg-sticker-|[\s:'\"`]-?rotate-(?:[1-9]|1[0-2])\b|rounded-card\b|rounded-card-xl|<Sticker\b|<Card\b/;   // tilts of 1–12° are the sticker look; an icon turning 45/90/180° is fine
+const BANNED =
+  /bg-sticker-|[\s:'\"`]-?rotate-(?:[1-9]|1[0-2])\b|rounded-card\b|rounded-card-xl|<Sticker\b|<Card\b/; // tilts of 1–12° are the sticker look; an icon turning 45/90/180° is fine
 
 const files = (p: string): string[] => {
   const abs = join(__dirname, '..', p);

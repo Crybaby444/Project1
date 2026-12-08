@@ -229,7 +229,7 @@ function Body({ data }: { data: AdminBookingDetail }) {
                         alt={p.kind}
                         width={p.width}
                         height={p.height}
-                        className="bg-mist aspect-square w-full rounded-tile object-cover"
+                        className="bg-mist rounded-tile aspect-square w-full object-cover"
                       />
                     </a>
                   </li>

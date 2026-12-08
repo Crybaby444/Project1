@@ -18,32 +18,60 @@ function floodAway(loader: HTMLElement): Promise<void> {
     c.style.cssText = 'position:fixed;inset:0;z-index:101;width:100%;height:100%;pointer-events:none';
     document.body.append(c);
     const g = c.getContext('2d');
-    if (!g) { loader.remove(); c.remove(); done(); return; }
-    const dpr = Math.min(window.devicePixelRatio, 2), W = innerWidth, H = innerHeight;
-    c.width = W * dpr; c.height = H * dpr; g.scale(dpr, dpr);
-    const colour = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#f4f1e6';
-    const sp = W < 640 ? 24 : 32, rows = Math.ceil(H / (sp * 0.866)) + 2, cols = Math.ceil(W / sp) + 2;
-    const cx = W / 2, cy = H * 0.47, maxD = Math.hypot(W, H) / 2;
-    const dots: [number, number, number][] = [];
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const x = i * sp + (j % 2) * sp / 2, y = j * sp * 0.866;
-      dots.push([x, y, (Math.hypot(x - cx, y - cy) / maxD) * 0.6 + Math.random() * 0.12]);
+    if (!g) {
+      loader.remove();
+      c.remove();
+      done();
+      return;
     }
-    loader.querySelectorAll<HTMLElement>('svg, b').forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }));
-    const start = performance.now(), dur = 1250;
+    const dpr = Math.min(window.devicePixelRatio, 2),
+      W = innerWidth,
+      H = innerHeight;
+    c.width = W * dpr;
+    c.height = H * dpr;
+    g.scale(dpr, dpr);
+    const colour =
+      getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#f4f1e6';
+    const sp = W < 640 ? 24 : 32,
+      rows = Math.ceil(H / (sp * 0.866)) + 2,
+      cols = Math.ceil(W / sp) + 2;
+    const cx = W / 2,
+      cy = H * 0.47,
+      maxD = Math.hypot(W, H) / 2;
+    const dots: [number, number, number][] = [];
+    for (let j = 0; j < rows; j++)
+      for (let i = 0; i < cols; i++) {
+        const x = i * sp + ((j % 2) * sp) / 2,
+          y = j * sp * 0.866;
+        dots.push([x, y, (Math.hypot(x - cx, y - cy) / maxD) * 0.6 + Math.random() * 0.12]);
+      }
+    loader
+      .querySelectorAll<HTMLElement>('svg, b')
+      .forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }));
+    const start = performance.now(),
+      dur = 1250;
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / dur);
-      g.clearRect(0, 0, W, H); g.fillStyle = colour; g.beginPath();
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = colour;
+      g.beginPath();
       for (const [x, y, d] of dots) {
         const k = Math.min(1, Math.max(0, (t - d) / 0.28));
         if (k <= 0) continue;
         const r = sp * 0.64 * (1 - Math.pow(1 - k, 3));
-        g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2);
+        g.moveTo(x + r, y);
+        g.arc(x, y, r, 0, Math.PI * 2);
       }
       g.fill();
-      if (t < 1) { requestAnimationFrame(step); return; }
+      if (t < 1) {
+        requestAnimationFrame(step);
+        return;
+      }
       loader.remove();
-      c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished.then(() => { c.remove(); done(); });
+      c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished.then(() => {
+        c.remove();
+        done();
+      });
     };
     requestAnimationFrame(step);
   });
@@ -97,7 +125,10 @@ export default function HomeStage() {
       unmount = mountTimelines(stage, root, { mobile: window.matchMedia('(max-width: 639px)').matches });
       const stopRepaint = repaintOnThemeChange(() => requestAnimationFrame(() => stage.paintLetters()));
       const stopTimelines = unmount;
-      unmount = () => { stopRepaint(); stopTimelines(); };
+      unmount = () => {
+        stopRepaint();
+        stopTimelines();
+      };
     });
     return () => {
       alive = false;
@@ -111,5 +142,11 @@ export default function HomeStage() {
   }, [reduce]);
 
   if (reduce) return null;
-  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[5] h-lvh w-full" />;
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[5] h-lvh w-full"
+    />
+  );
 }

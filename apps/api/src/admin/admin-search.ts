@@ -27,7 +27,11 @@ export class AdminSearchController {
 
   @Section('overview')
   @Get('search')
-  @ZodResponse({ status: 200, type: AdminSearchDto, description: 'People, items and deals matching the words, an email or an id' })
+  @ZodResponse({
+    status: 200,
+    type: AdminSearchDto,
+    description: 'People, items and deals matching the words, an email or an id',
+  })
   @ApiErrors(400, 401, 403)
   async search(@Query() query: AdminSearchQueryDto): Promise<AdminSearch> {
     const like = `%${escapeLike(query.q)}%`;
@@ -41,7 +45,9 @@ export class AdminSearchController {
         SELECT l."id", l."title", l."status"::text AS status, u."name" AS owner FROM "Listing" l JOIN "User" u ON u."id" = l."ownerId"
         WHERE yoyo_fold(coalesce(l."title", '')) LIKE yoyo_fold(${like}) ESCAPE '\\' OR l."id" LIKE ${idPrefix} ESCAPE '\\'
         ORDER BY l."updatedAt" DESC LIMIT ${LIMIT}`,
-      this.prisma.$queryRaw<{ id: string; title: string | null; status: string; renter: string; owner: string }[]>`
+      this.prisma.$queryRaw<
+        { id: string; title: string | null; status: string; renter: string; owner: string }[]
+      >`
         SELECT b."id", l."title", b."status"::text AS status, r."name" AS renter, o."name" AS owner
         FROM "Booking" b JOIN "Listing" l ON l."id" = b."listingId" JOIN "User" r ON r."id" = b."renterId" JOIN "User" o ON o."id" = b."ownerId"
         WHERE b."id" LIKE ${idPrefix} ESCAPE '\\' OR yoyo_fold(coalesce(l."title", '')) LIKE yoyo_fold(${like}) ESCAPE '\\'
@@ -50,7 +56,13 @@ export class AdminSearchController {
     return {
       users: users.map((u) => ({ id: u.id, name: u.name, email: u.email, blocked: u.blockedAt !== null })),
       listings: listings.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status, owner: l.owner })),
-      deals: deals.map((d) => ({ id: d.id, title: d.title ?? '', status: d.status, renter: d.renter, owner: d.owner })),
+      deals: deals.map((d) => ({
+        id: d.id,
+        title: d.title ?? '',
+        status: d.status,
+        renter: d.renter,
+        owner: d.owner,
+      })),
     };
   }
 }

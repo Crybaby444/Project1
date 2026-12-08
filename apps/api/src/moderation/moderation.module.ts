@@ -11,7 +11,15 @@ import { ModerationController } from './moderation.controller';
 import { ModerationService } from './moderation.service';
 
 @Module({
-  imports: [AuthModule, CategoriesModule, ListingsModule, MailModule, NotificationsModule, SavedSearchesModule, FollowsModule],
+  imports: [
+    AuthModule,
+    CategoriesModule,
+    ListingsModule,
+    MailModule,
+    NotificationsModule,
+    SavedSearchesModule,
+    FollowsModule,
+  ],
   controllers: [ModerationController],
   providers: [ModerationService, RolesGuard],
 })

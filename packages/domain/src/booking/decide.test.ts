@@ -910,7 +910,9 @@ describe('conditions of a transition', () => {
 
   it('the owner signs only after the renter (the renter signs first and sends it back)', () => {
     const accepted = given('ACCEPTED');
-    expect(() => decide(accepted, owner, { type: 'SIGN' }, later(ctx, 1))).toThrow(code('CONTRACT_NOT_SIGNED'));
+    expect(() => decide(accepted, owner, { type: 'SIGN' }, later(ctx, 1))).toThrow(
+      code('CONTRACT_NOT_SIGNED'),
+    );
     expect(availableActions(accepted, owner, later(ctx, 1))).not.toContain('SIGN');
     const renterSigned = step(accepted, renter, { type: 'SIGN' });
     expect(availableActions(renterSigned, owner, later(ctx, 1))).toContain('SIGN');
@@ -1185,7 +1187,10 @@ describe('the handover deadline (F2)', () => {
     const paid = paidEarly();
     const tooEarly = { ...ctx, now: new Date('2026-11-08T21:59:59Z') }; // 23:59:59 on 8 Nov in Riga
     expect(() => decide(paid, renter, { type: 'CONFIRM_RECEIVED' }, tooEarly)).toThrow(
-      expect.objectContaining({ code: 'TRANSITION_NOT_ALLOWED', details: expect.objectContaining({ why: 'TOO_EARLY' }) }),
+      expect.objectContaining({
+        code: 'TRANSITION_NOT_ALLOWED',
+        details: expect.objectContaining({ why: 'TOO_EARLY' }),
+      }),
     );
     expect(availableActions(paid, renter, tooEarly)).not.toContain('CONFIRM_RECEIVED');
     const eveningBefore = { ...ctx, now: new Date('2026-11-08T22:00:00Z') }; // 00:00 on 9 Nov in Riga

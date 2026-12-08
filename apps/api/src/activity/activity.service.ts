@@ -1,5 +1,11 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ACTIVITY_GROUPS, type ActivityEvent, type ActivityKind, type ActivityPage, type ActivityQuery } from '@yoyo/shared';
+import {
+  ACTIVITY_GROUPS,
+  type ActivityEvent,
+  type ActivityKind,
+  type ActivityPage,
+  type ActivityQuery,
+} from '@yoyo/shared';
 import { CLOCK, type Clock } from '../clock/clock';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -23,8 +29,21 @@ export class ActivityService {
 
   record(kind: ActivityKind, actorId: string | null, target: Target | null, summary = ''): void {
     void this.prisma.activityEvent
-      .create({ data: { kind, actorId, targetType: target?.type ?? null, targetId: target?.id ?? null, summary: summary.slice(0, 200), createdAt: this.clock.now() } })
-      .catch((error: unknown) => this.logger.error(`Could not record ${kind}: ${error instanceof Error ? error.message : String(error)}`));
+      .create({
+        data: {
+          kind,
+          actorId,
+          targetType: target?.type ?? null,
+          targetId: target?.id ?? null,
+          summary: summary.slice(0, 200),
+          createdAt: this.clock.now(),
+        },
+      })
+      .catch((error: unknown) =>
+        this.logger.error(
+          `Could not record ${kind}: ${error instanceof Error ? error.message : String(error)}`,
+        ),
+      );
   }
 
   /** Newest first; `next` is the cursor for the page after (created time and id). */
@@ -39,7 +58,9 @@ export class ActivityService {
       where: {
         ...(kinds && { kind: { in: kinds } }),
         ...(query.userId && { actorId: query.userId }),
-        ...(cursor && { OR: [{ createdAt: { lt: cursor.at } }, { createdAt: cursor.at, id: { lt: cursor.id } }] }),
+        ...(cursor && {
+          OR: [{ createdAt: { lt: cursor.at } }, { createdAt: cursor.at, id: { lt: cursor.id } }],
+        }),
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: query.limit + 1,
@@ -47,7 +68,12 @@ export class ActivityService {
     const page = rows.slice(0, query.limit);
     const actorIds = [...new Set(page.map((r) => r.actorId).filter((id): id is string => id !== null))];
     const actors = new Map(
-      (await this.prisma.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, name: true, username: true, deletedAt: true } })).map((u) => [u.id, u]),
+      (
+        await this.prisma.user.findMany({
+          where: { id: { in: actorIds } },
+          select: { id: true, name: true, username: true, deletedAt: true },
+        })
+      ).map((u) => [u.id, u]),
     );
     const last = page.at(-1);
     return {
@@ -57,7 +83,9 @@ export class ActivityService {
           id: r.id,
           kind: r.kind as ActivityKind,
           // The admin sees full names (owner, 2026-11-16: full names stay in the admin).
-          actor: actor ? { id: actor.id, name: actor.deletedAt ? 'Deleted user' : actor.name, username: actor.username } : null,
+          actor: actor
+            ? { id: actor.id, name: actor.deletedAt ? 'Deleted user' : actor.name, username: actor.username }
+            : null,
           targetType: (r.targetType as ActivityEvent['targetType']) ?? null,
           targetId: r.targetId,
           summary: r.summary,
@@ -73,4 +101,3 @@ export class ActivityService {
     return (await this.prisma.activityEvent.deleteMany({ where: { createdAt: { lt: before } } })).count;
   }
 }
-

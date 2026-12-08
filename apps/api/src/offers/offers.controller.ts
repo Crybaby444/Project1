@@ -34,15 +34,27 @@ export class OffersController {
 
   @Post('listings/:id/offers')
   @Idempotent({ required: false })
-  @ZodResponse({ status: 201, type: OfferResponseDto, description: 'The offer, waiting for the owner (24 hours at most)' })
+  @ZodResponse({
+    status: 201,
+    type: OfferResponseDto,
+    description: 'The offer, waiting for the owner (24 hours at most)',
+  })
   @ApiErrors(400, 401, 403, 404, 409, 429)
-  async create(@CurrentUser() user: PublicUser, @Param('id') id: string, @Body() body: OfferRequestDto): Promise<OfferResponse> {
+  async create(
+    @CurrentUser() user: PublicUser,
+    @Param('id') id: string,
+    @Body() body: OfferRequestDto,
+  ): Promise<OfferResponse> {
     this.limiter.hit(RATE_LIMITS.offer(user.id));
     return { offer: await this.offers.create(user, id, body) };
   }
 
   @Get('me/offers')
-  @ZodResponse({ status: 200, type: OffersResponseDto, description: 'Offers I made (renter) or got (owner), newest first' })
+  @ZodResponse({
+    status: 200,
+    type: OffersResponseDto,
+    description: 'Offers I made (renter) or got (owner), newest first',
+  })
   @ApiErrors(400, 401, 403)
   async list(@CurrentUser() user: PublicUser, @Query() query: MyOffersQueryDto): Promise<OffersResponse> {
     return { items: await this.offers.listMine(user, query.role) };
@@ -50,7 +62,11 @@ export class OffersController {
 
   @Post('offers/:id/accept')
   @HttpCode(200)
-  @ZodResponse({ status: 200, type: OfferResponseDto, description: 'Accepted: the renter can book these days at this price' })
+  @ZodResponse({
+    status: 200,
+    type: OfferResponseDto,
+    description: 'Accepted: the renter can book these days at this price',
+  })
   @ApiErrors(401, 403, 404, 409)
   async accept(@CurrentUser() user: PublicUser, @Param('id') id: string): Promise<OfferResponse> {
     return { offer: await this.offers.answer(user, id, true) };

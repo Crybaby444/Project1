@@ -34,7 +34,10 @@ function OpenDialog({ onClose, title, children, wide = false }: DialogProps) {
     if (!dialog.open) dialog.showModal();
     // The chosen option of a choice dialog (or one marked data-autofocus) takes the focus, not the first one:
     // a ring on another option read as a second selection (owner, 2026-11-26).
-    (dialog.querySelector<HTMLElement>('[data-autofocus], [aria-pressed="true"], [aria-checked="true"]') ?? dialog.querySelector<HTMLElement>(FOCUSABLE))?.focus();
+    (
+      dialog.querySelector<HTMLElement>('[data-autofocus], [aria-pressed="true"], [aria-checked="true"]') ??
+      dialog.querySelector<HTMLElement>(FOCUSABLE)
+    )?.focus();
     return () => {
       if (dialog.open) dialog.close();
       opener?.focus();
@@ -69,7 +72,7 @@ function OpenDialog({ onClose, title, children, wide = false }: DialogProps) {
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className={`relative border-ink/15 bg-surface text-ink animate-pop-in rounded-float m-auto w-[calc(100%-2rem)] border p-6 backdrop:bg-black/60 sm:p-8 ${wide ? 'max-w-2xl' : 'max-w-md'}`}
+      className={`border-ink/15 bg-surface text-ink animate-pop-in rounded-float relative m-auto w-[calc(100%-2rem)] border p-6 backdrop:bg-black/60 sm:p-8 ${wide ? 'max-w-2xl' : 'max-w-md'}`}
     >
       <h2 id={titleId} className="type-block mb-3 pr-12 [overflow-wrap:anywhere]">
         {title}
@@ -83,7 +86,15 @@ function OpenDialog({ onClose, title, children, wide = false }: DialogProps) {
         aria-label={t('close')}
         className="border-ink/20 hover:bg-mist absolute top-3 right-3 inline-grid size-10 place-items-center rounded-full border transition-colors"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="size-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        >
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
