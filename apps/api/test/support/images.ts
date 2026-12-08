@@ -4,9 +4,8 @@ import sharp from 'sharp';
 async function picture(width: number, height: number, format: 'jpeg' | 'png' | 'webp'): Promise<Buffer> {
   const pixels = Buffer.alloc(width * height * 3);
   for (let i = 0; i < pixels.length; i++) pixels[i] = (i * 2654435761) >>> 24;
-  return sharp(pixels, { raw: { width, height, channels: 3 } })
-    [format]()
-    .toBuffer();
+  const image = sharp(pixels, { raw: { width, height, channels: 3 } });
+  return image[format]().toBuffer();
 }
 
 /** A JPEG whose EXIF says where it was taken (Riga), as a phone writes it. */
