@@ -105,3 +105,25 @@ export function toggleRange(periods: DatePeriod[], a: string, b: string): DatePe
     ? mergePeriods(removeRange(periods, start, end))
     : mergePeriods([...periods, { start, end }]);
 }
+
+/** A calendar month: the year and its month 1–12. */
+export type Month = { year: number; month: number };
+
+export const monthOf = (day: string): Month => ({ year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) });
+
+export const shiftMonth = ({ year, month }: Month, by: number): Month => {
+  const index = year * 12 + (month - 1) + by;
+  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
+};
+
+export const monthKey = ({ year, month }: Month) => `${year}-${String(month).padStart(2, '0')}`;
+
+/** The same day of another month, or its last day when that month is shorter. */
+export function sameDayIn(day: string, target: Month): string {
+  const wanted = Number(day.slice(8, 10));
+  const last = Number(addDays(`${monthKey(shiftMonth(target, 1))}-01`, -1).slice(8, 10));
+  return `${monthKey(target)}-${String(Math.min(wanted, last)).padStart(2, '0')}`;
+}
+
+/** A calendar day as a Date at its UTC midnight, for formatting with `timeZone: 'UTC'`. */
+export const utcDate = (day: string) => new Date(`${day}T00:00:00Z`);

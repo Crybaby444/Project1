@@ -5,20 +5,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { IconButton } from '@/components/ui/IconButton';
 import { dateLocale } from '@/lib/deals/dates';
-import { addDays, isUnavailable, monthGrid, weekStartFor } from '@/lib/listings/calendar';
+import { useTwoMonths } from '@/components/ui/use-two-months';
+import { addDays, isUnavailable, monthGrid, monthKey, monthOf, shiftMonth, utcDate, weekStartFor, type Month } from '@/lib/listings/calendar';
 import { monthLabel } from '@/lib/month-label';
 
 export type Range = { start: string; end: string | null };
 
-type Month = { year: number; month: number };
-
-const monthOf = (day: string): Month => ({ year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) });
-const shiftMonth = ({ year, month }: Month, by: number): Month => {
-  const index = year * 12 + (month - 1) + by;
-  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
-};
-const monthKey = ({ year, month }: Month) => `${year}-${String(month).padStart(2, '0')}`;
-const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
 /** Whether a taken day lies between `start` and `end` (both included). */
 export function crossesTaken(blocked: DatePeriod[], start: string, end: string): boolean {
@@ -32,20 +24,6 @@ export function crossesTaken(blocked: DatePeriod[], start: string, end: string):
 export function nextRange(range: Range | null, day: string): Range {
   if (!range || range.end !== null || day < range.start) return { start: day, end: null };
   return { start: range.start, end: day };
-}
-
-function useTwoMonths(allowed: boolean): boolean {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    if (!allowed) return;
-    const query = window.matchMedia?.('(min-width: 768px)');
-    if (!query) return;
-    const update = () => setWide(query.matches);
-    update();
-    query.addEventListener?.('change', update);
-    return () => query.removeEventListener?.('change', update);
-  }, [allowed]);
-  return allowed && wide;
 }
 
 /**
@@ -163,14 +141,14 @@ export function DateRangePicker({
           return (
             <table key={monthKey(month)} role="grid" aria-labelledby={captionId} className="w-full table-fixed border-collapse">
               <caption id={captionId} className="font-display pb-3 text-left text-3xl leading-none font-black uppercase">
-                {monthHeading.format(asDate(`${monthKey(month)}-01`))}
+                {monthHeading.format(utcDate(`${monthKey(month)}-01`))}
               </caption>
               <thead>
                 <tr>
                   {header.map(({ date }) => (
                     <th key={date} scope="col" className="pb-1 text-xs font-bold uppercase">
-                      <abbr title={weekdayLong.format(asDate(date))} className="no-underline">
-                        {weekdayShort.format(asDate(date))}
+                      <abbr title={weekdayLong.format(utcDate(date))} className="no-underline">
+                        {weekdayShort.format(utcDate(date))}
                       </abbr>
                     </th>
                   ))}
@@ -187,7 +165,7 @@ export function DateRangePicker({
                       const isEnd = end === date;
                       const inside = end !== null && range !== null && date > range.start && date < end;
                       const state = isStart && isEnd ? `${t('first')}, ${t('last')}` : isStart ? t('first') : isEnd ? t('last') : inside ? t('inRange') : '';
-                      const label = [dayLabel.format(asDate(date)), taken ? t('taken') : off ? t('past') : '', state].filter(Boolean).join(', ');
+                      const label = [dayLabel.format(utcDate(date)), taken ? t('taken') : off ? t('past') : '', state].filter(Boolean).join(', ');
                       return (
                         <td
                           key={date}

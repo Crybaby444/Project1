@@ -9,6 +9,7 @@ import { INPUT_CLASS } from '@/components/ui/inputs';
 import { catalogSearch, filterCount, SORTS, type CatalogParams, type Sort } from '@/lib/catalog/params';
 import type { Range } from '@/lib/catalog/range';
 import { dateLocale, plainDates } from '@/lib/deals/dates';
+import { utcDate } from '@/lib/listings/calendar';
 import { useCatalogNavigation } from './CatalogShell';
 import { CityInput } from './CityInput';
 import { RangeCalendar } from './RangeCalendar';
@@ -25,7 +26,6 @@ type FiltersProps = {
 };
 
 const euros = (value: string) => (value.trim() === '' ? undefined : /^\d{1,5}$/.test(value.trim()) ? Number(value.trim()) : Number.NaN);
-const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
 /** A city's name: from the cities with items, else its slug written out. */
 const cityName = (slug: string, cities: PlacesResponse['cities']) =>
   cities.find((c) => c.slug === slug)?.city ?? slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -403,7 +403,7 @@ export function FilterBar({ params, cities, country, today, total, save }: Filte
   let dates: string | undefined;
   if (params.from && params.to) {
     const format = new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' });
-    dates = ta('dates', { dates: plainDates(params.from === params.to ? format.format(asDate(params.from)) : format.formatRange(asDate(params.from), asDate(params.to))) });
+    dates = ta('dates', { dates: plainDates(params.from === params.to ? format.format(utcDate(params.from)) : format.formatRange(utcDate(params.from), utcDate(params.to))) });
   }
   const city = params.city ? cityName(params.city, cities) : undefined;
 

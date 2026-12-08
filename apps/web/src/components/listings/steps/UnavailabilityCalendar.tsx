@@ -4,13 +4,20 @@ import type { DatePeriod } from '@yoyo/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { IconButton } from '@/components/ui/IconButton';
+import { useTwoMonths } from '@/components/ui/use-two-months';
 import {
   addDays,
   isUnavailable,
   monthGrid,
+  monthKey,
+  monthOf,
+  sameDayIn,
+  shiftMonth,
   toggleDay,
   toggleRange,
+  utcDate,
   weekStartFor,
+  type Month,
 } from '@/lib/listings/calendar';
 import { plainDates } from '@/lib/deals/dates';
 import { monthLabel } from '@/lib/month-label';
@@ -22,36 +29,6 @@ type Props = {
   onChange(periods: DatePeriod[]): void;
   readOnly: boolean;
 };
-
-type Month = { year: number; month: number };
-
-const monthOf = (day: string): Month => ({ year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) });
-const shiftMonth = ({ year, month }: Month, by: number): Month => {
-  const index = year * 12 + (month - 1) + by;
-  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
-};
-const monthKey = ({ year, month }: Month) => `${year}-${String(month).padStart(2, '0')}`;
-/** The same day of another month, or its last day when that month is shorter. */
-function sameDayIn(day: string, target: Month): string {
-  const wanted = Number(day.slice(8, 10));
-  const last = Number(addDays(`${monthKey(shiftMonth(target, 1))}-01`, -1).slice(8, 10));
-  return `${monthKey(target)}-${String(Math.min(wanted, last)).padStart(2, '0')}`;
-}
-const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
-
-/** Whether the screen is wide enough for two months side by side. */
-function useTwoMonths(): boolean {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia?.('(min-width: 768px)');
-    if (!query) return;
-    const update = () => setWide(query.matches);
-    update();
-    query.addEventListener?.('change', update);
-    return () => query.removeEventListener?.('change', update);
-  }, []);
-  return wide;
-}
 
 /**
  * The days a listing is not available, as a date grid (one month on a phone, two on wider screens).
@@ -98,8 +75,8 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
   const describe = (period: DatePeriod) =>
     plainDates(
       period.start === period.end
-        ? rangeLabel.format(asDate(period.start))
-        : rangeLabel.formatRange(asDate(period.start), asDate(period.end)),
+        ? rangeLabel.format(utcDate(period.start))
+        : rangeLabel.formatRange(utcDate(period.start), utcDate(period.end)),
     );
 
   function goTo(day: string) {
@@ -124,8 +101,8 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
       ArrowRight: () => addDays(day, 1),
       ArrowUp: () => addDays(day, -7),
       ArrowDown: () => addDays(day, 7),
-      Home: () => addDays(day, -position(asDate(day).getUTCDay())),
-      End: () => addDays(day, 6 - position(asDate(day).getUTCDay())),
+      Home: () => addDays(day, -position(utcDate(day).getUTCDay())),
+      End: () => addDays(day, 6 - position(utcDate(day).getUTCDay())),
       PageUp: () => sameDayIn(day, shiftMonth(monthOf(day), -1)),
       PageDown: () => sameDayIn(day, shiftMonth(monthOf(day), 1)),
     };
@@ -169,14 +146,14 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
               className="w-full table-fixed border-separate border-spacing-1"
             >
               <caption id={captionId} className="pb-2 text-left text-lg font-bold capitalize">
-                {monthHeading.format(asDate(`${monthKey(month)}-01`))}
+                {monthHeading.format(utcDate(`${monthKey(month)}-01`))}
               </caption>
               <thead>
                 <tr>
                   {header.map(({ date }) => (
                     <th key={date} scope="col" className="pb-1 text-xs font-bold uppercase">
-                      <abbr title={weekdayLong.format(asDate(date))} className="no-underline">
-                        {weekdayShort.format(asDate(date))}
+                      <abbr title={weekdayLong.format(utcDate(date))} className="no-underline">
+                        {weekdayShort.format(utcDate(date))}
                       </abbr>
                     </th>
                   ))}
@@ -189,7 +166,7 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
                       if (!inMonth) return <td key={date} role="gridcell" />;
                       const past = date < today;
                       const off = isUnavailable(periods, date);
-                      const label = `${dayLabel.format(asDate(date))}${off ? `, ${t('unavailable')}` : ''}${past ? `, ${t('past')}` : ''}`;
+                      const label = `${dayLabel.format(utcDate(date))}${off ? `, ${t('unavailable')}` : ''}${past ? `, ${t('past')}` : ''}`;
                       return (
                         <td key={date} role="gridcell" className="p-0">
                           <button
