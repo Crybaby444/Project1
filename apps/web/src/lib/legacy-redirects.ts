@@ -15,7 +15,10 @@ const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * build time (SITE_ORIGIN, LEGACY_HOSTS = comma-separated hosts); when either is unset there are no
  * redirects, so preview deployments and local development are untouched.
  */
-export function legacyHostRedirects(siteOrigin: string | undefined, legacyHosts: string | undefined): HostRedirect[] {
+export function legacyHostRedirects(
+  siteOrigin: string | undefined,
+  legacyHosts: string | undefined,
+): HostRedirect[] {
   const site = siteOrigin?.trim();
   const hosts = (legacyHosts ?? '')
     .split(',')

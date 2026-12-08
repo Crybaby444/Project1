@@ -31,7 +31,14 @@ const PAD = { md: 'p-5 sm:p-6', sm: 'p-4 sm:p-5', none: '' } as const;
  * Every block of an account page, a deal, a booking or the settings is one of these; nothing is nested in
  * another sheet.
  */
-export function Sheet({ as: Tag = 'section', tone = 'quiet', pad = 'md', className = '', children, ...rest }: SheetProps) {
+export function Sheet({
+  as: Tag = 'section',
+  tone = 'quiet',
+  pad = 'md',
+  className = '',
+  children,
+  ...rest
+}: SheetProps) {
   return (
     <Tag className={`rounded-media ${TONE[tone]} ${PAD[pad]} ${className}`} {...rest}>
       {children}

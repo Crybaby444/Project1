@@ -4,7 +4,16 @@ import { isDeepStrictEqual } from 'node:util';
 import { assertIdentityVerified, assertProfileComplete } from '../auth/identity';
 import { ENV, type Env } from '../config/env';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { compareDates, diffDays, DomainError, localDate, localDateIn, period, type LocalDate, type Period } from '@yoyo/domain';
+import {
+  compareDates,
+  diffDays,
+  DomainError,
+  localDate,
+  localDateIn,
+  period,
+  type LocalDate,
+  type Period,
+} from '@yoyo/domain';
 import {
   validateAttributes,
   type DatePeriod,
@@ -25,19 +34,38 @@ import { STORAGE_PROVIDER, type StorageProvider } from '../media/storage.provide
 import { PrismaService } from '../prisma/prisma.service';
 import { incomplete, incompleteFields } from './listing-completeness';
 import { nextStatus, type EditKind } from './listing-status';
-import { serializeListing, serializePeriods, serializeSummary, type ListingWithRelations, type UrlFor } from './listing.serializer';
+import {
+  serializeListing,
+  serializePeriods,
+  serializeSummary,
+  type ListingWithRelations,
+  type UrlFor,
+} from './listing.serializer';
 
 /**
  * Fields whose change sends a live listing back to review: what moderation checked, and every text the
  * owner writes that the public reads (city and district are shown on the card). Every other field is
  * a term. Own rules are free text too, so `rules` counts as content when its `custom` part changes.
  */
-const CONTENT_FIELDS: ReadonlySet<string> = new Set(['title', 'description', 'categoryId', 'attributes', 'condition', 'city', 'district', 'country']);
+const CONTENT_FIELDS: ReadonlySet<string> = new Set([
+  'title',
+  'description',
+  'categoryId',
+  'attributes',
+  'condition',
+  'city',
+  'district',
+  'country',
+]);
 
 /** Whether changing `key` of `listing` to `value` is a change of content (see CONTENT_FIELDS). */
 function isContentChange(listing: Listing, key: keyof ListingDraft, value: unknown): boolean {
   if (CONTENT_FIELDS.has(key)) return true;
-  if (key === 'rules') return !isDeepStrictEqual((value as ListingRules).custom, (listing.rules as ListingRules | null)?.custom ?? []);
+  if (key === 'rules')
+    return !isDeepStrictEqual(
+      (value as ListingRules).custom,
+      (listing.rules as ListingRules | null)?.custom ?? [],
+    );
   return false;
 }
 
@@ -46,7 +74,8 @@ const WITH_RELATIONS = { photos: true, unavailability: true } as const;
 type DraftData = Omit<Prisma.ListingUncheckedUpdateInput, 'id' | 'ownerId' | 'status' | 'version'>;
 
 /** Statuses in which a listing has been (or is being) checked by moderation, so it must stay complete. */
-export const mustStayComplete = (status: ListingStatus) => status === 'PENDING_REVIEW' || status === 'PUBLISHED' || status === 'HIDDEN';
+export const mustStayComplete = (status: ListingStatus) =>
+  status === 'PENDING_REVIEW' || status === 'PUBLISHED' || status === 'HIDDEN';
 
 /**
  * Checks every period with the core and returns them sorted, overlapping or touching ones merged
@@ -80,7 +109,9 @@ export function mergePeriods(input: DatePeriod[], today: LocalDate): DatePeriod[
   if (Object.keys(fields).length > 0) throw new AppError('VALIDATION_FAILED', 400, undefined, fields);
 
   const merged: Period[] = [];
-  for (const p of checked.filter((p) => compareDates(p.end, today) >= 0).sort((a, b) => compareDates(a.start, b.start))) {
+  for (const p of checked
+    .filter((p) => compareDates(p.end, today) >= 0)
+    .sort((a, b) => compareDates(a.start, b.start))) {
     const last = merged.at(-1);
     // diffDays, not addDays: `last.end + 1` would not exist after 9999-12-31.
     if (last && diffDays(last.end, p.start) <= 1) {
@@ -124,10 +155,20 @@ export class ListingsService {
   async create(ownerId: string, draft: ListingDraft, authorLocale: Locale = 'en'): Promise<OwnerListing> {
     const { data } = await this.draftData(null, draft);
     const listing = await this.prisma.listing.create({
-      data: { contentLocale: authorLocale, ...(data as Prisma.ListingUncheckedCreateInput), ownerId, status: 'DRAFT' },
+      data: {
+        contentLocale: authorLocale,
+        ...(data as Prisma.ListingUncheckedCreateInput),
+        ownerId,
+        status: 'DRAFT',
+      },
       include: WITH_RELATIONS,
     });
-    this.activity.record('LISTING_CREATED', ownerId, { type: 'LISTING', id: listing.id }, listing.title ?? '');
+    this.activity.record(
+      'LISTING_CREATED',
+      ownerId,
+      { type: 'LISTING', id: listing.id },
+      listing.title ?? '',
+    );
     return serializeListing(listing, 'owner', this.urlFor);
   }
 
@@ -147,15 +188,32 @@ export class ListingsService {
     if (ids.length === 0) return out;
     const today = new Date(`${this.clock.now().toISOString().slice(0, 10)}T00:00:00.000Z`);
     const [requests, offers, next, earned] = await Promise.all([
-      this.prisma.booking.groupBy({ by: ['listingId'], where: { listingId: { in: ids }, status: 'REQUESTED' }, _count: { _all: true } }),
-      this.prisma.offer.groupBy({ by: ['listingId'], where: { listingId: { in: ids }, status: 'PENDING', expiresAt: { gt: this.clock.now() } }, _count: { _all: true } }),
-      this.prisma.booking.groupBy({ by: ['listingId'], where: { listingId: { in: ids }, status: { in: ['PAID', 'ACTIVE'] }, end: { gte: today } }, _min: { start: true } }),
-      this.prisma.booking.groupBy({ by: ['listingId'], where: { listingId: { in: ids }, status: 'COMPLETED' }, _sum: { ownerPayoutCents: true } }),
+      this.prisma.booking.groupBy({
+        by: ['listingId'],
+        where: { listingId: { in: ids }, status: 'REQUESTED' },
+        _count: { _all: true },
+      }),
+      this.prisma.offer.groupBy({
+        by: ['listingId'],
+        where: { listingId: { in: ids }, status: 'PENDING', expiresAt: { gt: this.clock.now() } },
+        _count: { _all: true },
+      }),
+      this.prisma.booking.groupBy({
+        by: ['listingId'],
+        where: { listingId: { in: ids }, status: { in: ['PAID', 'ACTIVE'] }, end: { gte: today } },
+        _min: { start: true },
+      }),
+      this.prisma.booking.groupBy({
+        by: ['listingId'],
+        where: { listingId: { in: ids }, status: 'COMPLETED' },
+        _sum: { ownerPayoutCents: true },
+      }),
     ]);
     for (const id of ids) out.set(id, { requests: 0, offers: 0, nextStart: null, earnedCents: 0 });
     for (const r of requests) out.get(r.listingId)!.requests = r._count._all;
     for (const r of offers) out.get(r.listingId)!.offers = r._count._all;
-    for (const r of next) if (r._min.start) out.get(r.listingId)!.nextStart = r._min.start.toISOString().slice(0, 10);
+    for (const r of next)
+      if (r._min.start) out.get(r.listingId)!.nextStart = r._min.start.toISOString().slice(0, 10);
     for (const r of earned) out.get(r.listingId)!.earnedCents = r._sum.ownerPayoutCents ?? 0;
     return out;
   }
@@ -196,14 +254,24 @@ export class ListingsService {
       (key) => !isDeepStrictEqual(data[key as keyof DraftData], currentValue(listing, key)),
     );
     if (changed.length === 0) return serializeListing(listing, 'owner', this.urlFor);
-    const kind: EditKind = changed.some((key) => isContentChange(listing, key, data[key as keyof DraftData])) ? 'content' : 'terms';
-    const changes = Object.fromEntries(changed.map((key) => [key, data[key as keyof DraftData]])) as DraftData;
+    const kind: EditKind = changed.some((key) => isContentChange(listing, key, data[key as keyof DraftData]))
+      ? 'content'
+      : 'terms';
+    const changes = Object.fromEntries(
+      changed.map((key) => [key, data[key as keyof DraftData]]),
+    ) as DraftData;
     if (mustStayComplete(listing.status)) {
       // Only problems this change brings are refused: if the catalog changed under a live listing
       // (an attribute retired, say), its owner can still change the price, place or rules.
-      const before = incompleteFields(listing, listing.photos.length, await this.categoryOf(listing, category));
+      const before = incompleteFields(
+        listing,
+        listing.photos.length,
+        await this.categoryOf(listing, category),
+      );
       const after = incompleteFields({ ...listing, ...changes } as Listing, listing.photos.length, category);
-      const added = Object.fromEntries(Object.entries(after).filter(([field, message]) => before[field] !== message));
+      const added = Object.fromEntries(
+        Object.entries(after).filter(([field, message]) => before[field] !== message),
+      );
       if (Object.keys(added).length > 0) throw incomplete(added);
     }
     await this.write(listing, changes, kind);
@@ -211,14 +279,18 @@ export class ListingsService {
   }
 
   /** The listing's current category, reusing `known` when it is that one. */
-  private async categoryOf(listing: Listing, known: CategoryForListing | null): Promise<CategoryForListing | null> {
+  private async categoryOf(
+    listing: Listing,
+    known: CategoryForListing | null,
+  ): Promise<CategoryForListing | null> {
     if (listing.categoryId === null) return null;
     return known?.id === listing.categoryId ? known : this.categories.forListing(listing.categoryId);
   }
 
   /** 400 LISTING_INCOMPLETE unless the listing has everything review needs. */
   async assertComplete(listing: Listing, photoCount: number): Promise<void> {
-    const category = listing.categoryId === null ? null : await this.categories.forListing(listing.categoryId);
+    const category =
+      listing.categoryId === null ? null : await this.categories.forListing(listing.categoryId);
     const fields = incompleteFields(listing, photoCount, category);
     if (Object.keys(fields).length > 0) throw incomplete(fields);
   }
@@ -232,8 +304,13 @@ export class ListingsService {
     if (status === null || status === 'REMOVED') throw invalidStatus(listing.status);
     await this.assertComplete(listing, listing.photos.length);
     // Until every builder sends the country (2026-11-16), a listing without one is where Yoyo started.
-    const place = listing.country === null ? { country: HOME_COUNTRY, timeZone: timeZoneOf(HOME_COUNTRY) } : {};
-    await this.transition(listing, status, { submittedAt: this.clock.now(), rejectionReason: null, ...place });
+    const place =
+      listing.country === null ? { country: HOME_COUNTRY, timeZone: timeZoneOf(HOME_COUNTRY) } : {};
+    await this.transition(listing, status, {
+      submittedAt: this.clock.now(),
+      rejectionReason: null,
+      ...place,
+    });
     this.activity.record('LISTING_SUBMITTED', ownerId, { type: 'LISTING', id }, listing.title ?? '');
     return this.serialize(id);
   }
@@ -263,11 +340,16 @@ export class ListingsService {
     if (version !== undefined && version !== listing.version) throw this.stale(listing.version);
     const periods = mergePeriods(input, localDateIn(this.clock.now(), listing.timeZone));
     // The same dates again (an autosave) change nothing: no new version, no new place in the queue.
-    if (isDeepStrictEqual(periods, serializePeriods(listing.unavailability))) return { periods, version: listing.version };
+    if (isDeepStrictEqual(periods, serializePeriods(listing.unavailability)))
+      return { periods, version: listing.version };
     await this.prisma.$transaction(async (tx) => {
       await tx.unavailability.deleteMany({ where: { listingId: id } });
       await tx.unavailability.createMany({
-        data: periods.map((p) => ({ listingId: id, start: new Date(`${p.start}T00:00:00Z`), end: new Date(`${p.end}T00:00:00Z`) })),
+        data: periods.map((p) => ({
+          listingId: id,
+          start: new Date(`${p.start}T00:00:00Z`),
+          end: new Date(`${p.end}T00:00:00Z`),
+        })),
       });
       await this.write(listing, {}, 'terms', tx);
     });
@@ -293,7 +375,12 @@ export class ListingsService {
    * Saves an owner's change of `kind` with the status the table gives, counting the version up. Fails
    * with 409 when the listing changed in between (its version moved on).
    */
-  async write(listing: Listing, data: DraftData, kind: EditKind, tx: Prisma.TransactionClient = this.prisma): Promise<void> {
+  async write(
+    listing: Listing,
+    data: DraftData,
+    kind: EditKind,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<void> {
     const status = nextStatus(listing.status, 'edit', kind);
     if (status === null || status === 'REMOVED') throw invalidStatus(listing.status);
     const changes = { ...data, ...(status === 'PENDING_REVIEW' && { submittedAt: this.clock.now() }) };
@@ -333,7 +420,10 @@ export class ListingsService {
     // Locked, so a photo upload or a submit at the same moment is either before or after, as in `remove`.
     await tx.$queryRaw`SELECT id FROM "Listing" WHERE "ownerId" = ${ownerId} FOR UPDATE`;
     const neverPublished = { ownerId, publishedAt: null };
-    const photos = await tx.listingPhoto.findMany({ where: { listing: neverPublished }, select: { storageKey: true } });
+    const photos = await tx.listingPhoto.findMany({
+      where: { listing: neverPublished },
+      select: { storageKey: true },
+    });
     await tx.listing.deleteMany({ where: neverPublished });
     await tx.listing.updateMany({
       where: { ownerId, publishedAt: { not: null } },
@@ -354,7 +444,9 @@ export class ListingsService {
   }
 
   stale(currentVersion: number): AppError {
-    return new AppError('INVALID_STATUS', 409, 'The listing changed elsewhere; reload it', undefined, { currentVersion });
+    return new AppError('INVALID_STATUS', 409, 'The listing changed elsewhere; reload it', undefined, {
+      currentVersion,
+    });
   }
 
   async staleNow(id: string): Promise<AppError> {
@@ -367,7 +459,10 @@ export class ListingsService {
    * checked against it (draft mode: required ones may be missing). A new category clears the
    * attributes of the old one unless new attributes come along.
    */
-  private async draftData(listing: Listing | null, draft: ListingDraft): Promise<{ data: DraftData; category: CategoryForListing | null }> {
+  private async draftData(
+    listing: Listing | null,
+    draft: ListingDraft,
+  ): Promise<{ data: DraftData; category: CategoryForListing | null }> {
     const { attributes, rules, ...plain } = draft;
     const data: DraftData = { ...plain };
     const fields: Record<string, string> = {};
@@ -377,7 +472,8 @@ export class ListingsService {
     if (categoryId !== null && category === null && draft.categoryId !== undefined) {
       fields['categoryId'] = 'No such category';
     }
-    const categoryChanged = draft.categoryId !== undefined && draft.categoryId !== (listing?.categoryId ?? null);
+    const categoryChanged =
+      draft.categoryId !== undefined && draft.categoryId !== (listing?.categoryId ?? null);
 
     if (attributes !== undefined) {
       if (category === null) {

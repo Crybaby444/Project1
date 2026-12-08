@@ -5,7 +5,10 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 
 type Navigate = (search: string, pathname?: string) => void;
 
-const ShellContext = createContext<{ navigate: Navigate; pending: boolean }>({ navigate: () => {}, pending: false });
+const ShellContext = createContext<{ navigate: Navigate; pending: boolean }>({
+  navigate: () => {},
+  pending: false,
+});
 
 /**
  * The catalog's filters live in the address (W03 §H). A change replaces the address inside a
@@ -35,7 +38,11 @@ export function ResultsRegion({ children, status }: { children: ReactNode; statu
       <p role="status" aria-live="polite" className="sr-only">
         {status}
       </p>
-      <div className={`ease-yoyo transition-opacity duration-250 ${pending ? 'pointer-events-none opacity-50' : ''}`}>{children}</div>
+      <div
+        className={`ease-yoyo transition-opacity duration-250 ${pending ? 'pointer-events-none opacity-50' : ''}`}
+      >
+        {children}
+      </div>
     </section>
   );
 }

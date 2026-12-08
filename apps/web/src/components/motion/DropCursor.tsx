@@ -1,7 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { hoverTarget, spring, stepSpring, stepTail, stretch, type HoverTarget, type Point } from './cursor-physics';
+import {
+  hoverTarget,
+  spring,
+  stepSpring,
+  stepTail,
+  stretch,
+  type HoverTarget,
+  type Point,
+} from './cursor-physics';
 import { moved, stepsAside } from './drop-cursor';
 import { useReducedMotion } from './hooks';
 
@@ -19,7 +27,8 @@ const CLICKABLE =
  * A choice (a tab, a pressed or checked option, a radio): pouring ink into it looks exactly like choosing it
  * (owner, 2026-11-26: "the wrong one is highlighted"), so over these the drop stays a drop.
  */
-const CHOICE = '[role="tab"], [role="radio"], [role="option"], [aria-pressed], [aria-checked], [aria-selected]';
+const CHOICE =
+  '[role="tab"], [role="radio"], [role="option"], [aria-pressed], [aria-checked], [aria-selected]';
 
 const VERT = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
 // One signed-distance field: the stretched drop melted (smooth-min) into its tapering tail, morphing into the
@@ -68,10 +77,18 @@ function radiusOf(el: Element): number {
  * mouse or trackpad, never with reduced motion or under automation; it draws only while something moves.
  */
 export function DropCursor() {
-  const fine = useSyncExternalStore(subscribeFine, () => window.matchMedia?.(FINE).matches === true, () => false);
+  const fine = useSyncExternalStore(
+    subscribeFine,
+    () => window.matchMedia?.(FINE).matches === true,
+    () => false,
+  );
   const reduce = useReducedMotion();
   // Under automation (navigator.webdriver) there is no GPU: the shader would starve the tests beside it.
-  const automated = useSyncExternalStore(subscribeNone, () => navigator.webdriver === true, () => false);
+  const automated = useSyncExternalStore(
+    subscribeNone,
+    () => navigator.webdriver === true,
+    () => false,
+  );
   const on = fine && !reduce && !automated;
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -80,7 +97,12 @@ export function DropCursor() {
     if (!on || !c) return;
     const gl = c.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true });
     if (!gl) return;
-    const shader = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const shader = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
     const prog = gl.createProgram()!;
     gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
@@ -89,19 +111,34 @@ export function DropCursor() {
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = (name: string) => gl.getUniformLocation(prog, name);
-    const u = { dpr: U('uDpr'), head: U('uHead'), str: U('uStr'), tail: U('uTail'), box: U('uBox'), boxR: U('uBoxR'), hover: U('uHover'), ring: U('uRing'), rip: U('uRip'), a: U('uA') };
+    const u = {
+      dpr: U('uDpr'),
+      head: U('uHead'),
+      str: U('uStr'),
+      tail: U('uTail'),
+      box: U('uBox'),
+      boxR: U('uBoxR'),
+      hover: U('uHover'),
+      ring: U('uRing'),
+      rip: U('uRip'),
+      a: U('uA'),
+    };
 
     // Uniform state as one array, so a frame that changes nothing is skipped (moved()).
     const frameData = new Float32Array(4 + 2 + TAIL * 3 + 4 + 1 + 1 + 1 + 4 + 1);
     const drawn = new Float32Array(frameData.length).fill(-1e9);
-    let dpr = 1, H = 0;
+    let dpr = 1,
+      H = 0;
     const size = () => {
       // The drop is a soft shape: 1.5× is sharp enough and halves the full-screen shader's work on Retina.
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       H = c.clientHeight;
-      c.width = Math.round(c.clientWidth * dpr); c.height = Math.round(H * dpr);
+      c.width = Math.round(c.clientWidth * dpr);
+      c.height = Math.round(H * dpr);
       gl.viewport(0, 0, c.width, c.height);
       drawn.fill(-1e9);
       wake();
@@ -109,17 +146,26 @@ export function DropCursor() {
 
     // Everything the frame animates.
     const pointer: Point = { x: -200, y: -200 };
-    const hx = spring(-200), hy = spring(-200);
+    const hx = spring(-200),
+      hy = spring(-200);
     const tail: Point[] = Array.from({ length: TAIL }, () => ({ x: -200, y: -200 }));
-    const alpha = spring(0), hover = spring(0), ring = spring(0), plop = spring(0), squash = spring(1);
+    const alpha = spring(0),
+      hover = spring(0),
+      ring = spring(0),
+      plop = spring(0),
+      squash = spring(1);
     let alphaTarget = 0;
-    let el: Element | null = null, elRadius = 0, typing = false;
+    let el: Element | null = null,
+      elRadius = 0,
+      typing = false;
     let target: HoverTarget | null = null;
     const box = { cx: -200, cy: -200, hw: 0, hh: 0, r: 0 };
     const rip = { x: 0, y: 0, t: 1 };
     let angle = 0;
     const range = document.createRange();
-    let raf = 0, last = performance.now(), running = false;
+    let raf = 0,
+      last = performance.now(),
+      running = false;
 
     /** The words of a label or link (or its [data-cursor-text]), for a wide element. */
     const textRect = (node: Element): DOMRect | null => {
@@ -136,20 +182,28 @@ export function DropCursor() {
       if (next !== el) {
         el = next;
         elRadius = el ? radiusOf(el) : 0;
-        if (el) { plop.x = 0; plop.v = 0; }
+        if (el) {
+          plop.x = 0;
+          plop.v = 0;
+        }
       }
     };
 
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
       if (el && !el.isConnected) el = null;
 
       // Where the drop wants to be: the pointer, drawn a little towards the middle of what it pours into.
       target = el ? hoverTarget(el.getBoundingClientRect(), textRect(el), elRadius) : null;
-      let tx = pointer.x, ty = pointer.y;
+      let tx = pointer.x,
+        ty = pointer.y;
       // A light pull only: the drop must stay over the real click point (owner 2026-11-15: the heart was
       // hard to hit when the drop looked on it and the pointer was not).
-      if (target) { tx += (target.cx - pointer.x) * 0.08; ty += (target.cy - pointer.y) * 0.08; }
+      if (target) {
+        tx += (target.cx - pointer.x) * 0.08;
+        ty += (target.cy - pointer.y) * 0.08;
+      }
       stepSpring(hx, tx, dt, 1600, 0.8);
       stepSpring(hy, ty, dt, 1600, 0.8);
       stepTail(tail, { x: hx.x, y: hy.x }, dt);
@@ -165,8 +219,11 @@ export function DropCursor() {
         // The box grows out of the drop with an elastic overshoot, then follows the element.
         const k = Math.max(0, plop.x);
         const m = Math.min(1, k);
-        box.cx = hx.x + (target.cx - hx.x) * m; box.cy = hy.x + (target.cy - hy.x) * m;
-        box.hw = target.hw * k; box.hh = target.hh * k; box.r = Math.min(target.r, target.hh) * k;
+        box.cx = hx.x + (target.cx - hx.x) * m;
+        box.cy = hy.x + (target.cy - hy.x) * m;
+        box.hw = target.hw * k;
+        box.hh = target.hh * k;
+        box.r = Math.min(target.r, target.hh) * k;
       }
 
       const speed = Math.hypot(hx.v, hy.v);
@@ -176,15 +233,22 @@ export function DropCursor() {
       const r = 9 * Math.max(0.3, squash.x) * (1 - 0.55 * h);
       const G = (y: number) => (H - y) * dpr;
       let o = 0;
-      frameData.set([hx.x * dpr, G(hy.x), r * dpr, angle], o); o += 4;
-      frameData.set([st.along, st.across], o); o += 2;
-      tail.forEach((d, i) => { frameData.set([d.x * dpr, G(d.y), r * dpr * Math.pow(0.8, i + 1)], o); o += 3; });
-      frameData.set([box.cx * dpr, G(box.cy), Math.max(0, box.hw) * dpr, Math.max(0, box.hh) * dpr], o); o += 4;
+      frameData.set([hx.x * dpr, G(hy.x), r * dpr, angle], o);
+      o += 4;
+      frameData.set([st.along, st.across], o);
+      o += 2;
+      tail.forEach((d, i) => {
+        frameData.set([d.x * dpr, G(d.y), r * dpr * Math.pow(0.8, i + 1)], o);
+        o += 3;
+      });
+      frameData.set([box.cx * dpr, G(box.cy), Math.max(0, box.hw) * dpr, Math.max(0, box.hh) * dpr], o);
+      o += 4;
       frameData[o++] = Math.max(0, box.r) * dpr;
       frameData[o++] = Math.max(0, Math.min(1.2, hover.x));
       frameData[o++] = Math.max(0, Math.min(1, ring.x));
       const e = 1 - Math.pow(1 - rip.t, 3);
-      frameData.set([rip.x * dpr, G(rip.y), (6 + 40 * e) * dpr, rip.t < 1 ? 0.9 * (1 - rip.t) : 0], o); o += 4;
+      frameData.set([rip.x * dpr, G(rip.y), (6 + 40 * e) * dpr, rip.t < 1 ? 0.9 * (1 - rip.t) : 0], o);
+      o += 4;
       frameData[o++] = Math.max(0, Math.min(1, alpha.x));
 
       if (!moved(drawn, frameData, 0.02)) {
@@ -194,30 +258,55 @@ export function DropCursor() {
       }
       let i = 0;
       gl.uniform1f(u.dpr, dpr);
-      gl.uniform4f(u.head, frameData[i]!, frameData[i + 1]!, frameData[i + 2]!, frameData[i + 3]!); i += 4;
-      gl.uniform2f(u.str, frameData[i]!, frameData[i + 1]!); i += 2;
-      gl.uniform3fv(u.tail, frameData.subarray(i, i + TAIL * 3)); i += TAIL * 3;
-      gl.uniform4f(u.box, frameData[i]!, frameData[i + 1]!, frameData[i + 2]!, frameData[i + 3]!); i += 4;
+      gl.uniform4f(u.head, frameData[i]!, frameData[i + 1]!, frameData[i + 2]!, frameData[i + 3]!);
+      i += 4;
+      gl.uniform2f(u.str, frameData[i]!, frameData[i + 1]!);
+      i += 2;
+      gl.uniform3fv(u.tail, frameData.subarray(i, i + TAIL * 3));
+      i += TAIL * 3;
+      gl.uniform4f(u.box, frameData[i]!, frameData[i + 1]!, frameData[i + 2]!, frameData[i + 3]!);
+      i += 4;
       gl.uniform1f(u.boxR, frameData[i++]!);
       gl.uniform1f(u.hover, frameData[i++]!);
       gl.uniform1f(u.ring, frameData[i++]!);
-      gl.uniform4f(u.rip, frameData[i]!, frameData[i + 1]!, frameData[i + 2]!, frameData[i + 3]!); i += 4;
+      gl.uniform4f(u.rip, frameData[i]!, frameData[i + 1]!, frameData[i + 2]!, frameData[i + 3]!);
+      i += 4;
       gl.uniform1f(u.a, frameData[i++]!);
-      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       drawn.set(frameData);
       raf = requestAnimationFrame(frame);
     };
     function wake() {
       if (running) return;
-      running = true; last = performance.now();
+      running = true;
+      last = performance.now();
       raf = requestAnimationFrame(frame);
     }
 
-    const onMove = (e: PointerEvent) => { pointer.x = e.clientX; pointer.y = e.clientY; alphaTarget = 1; pick(e.target); wake(); };
-    const onOver = (e: PointerEvent) => { pick(e.target); wake(); };
-    const onLeave = () => { alphaTarget = 0; wake(); };
-    const onDown = (e: PointerEvent) => { squash.v -= 9; rip.x = e.clientX; rip.y = e.clientY; rip.t = 0; wake(); };
+    const onMove = (e: PointerEvent) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      alphaTarget = 1;
+      pick(e.target);
+      wake();
+    };
+    const onOver = (e: PointerEvent) => {
+      pick(e.target);
+      wake();
+    };
+    const onLeave = () => {
+      alphaTarget = 0;
+      wake();
+    };
+    const onDown = (e: PointerEvent) => {
+      squash.v -= 9;
+      rip.x = e.clientX;
+      rip.y = e.clientY;
+      rip.t = 0;
+      wake();
+    };
     const onScroll = () => wake();
     document.body.classList.add('has-cursor');
     size();

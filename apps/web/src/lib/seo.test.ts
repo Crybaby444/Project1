@@ -27,11 +27,16 @@ describe('item pages', () => {
       htmlLang: 'lv',
       robots: { index: true, follow: true },
     });
-    expect(itemSeo({ ...listing, contentLocale: 'en' }, true).canonical).toBe('/listings/cm1abcdefg-spelu-konsole-ps5');
+    expect(itemSeo({ ...listing, contentLocale: 'en' }, true).canonical).toBe(
+      '/listings/cm1abcdefg-spelu-konsole-ps5',
+    );
   });
 
   it('an item away for now is not indexed', () => {
-    expect(itemSeo({ id: 'cm1abcdefg', title: 'Drill', contentLocale: 'ru' }, false).robots).toEqual({ index: false, follow: true });
+    expect(itemSeo({ id: 'cm1abcdefg', title: 'Drill', contentLocale: 'ru' }, false).robots).toEqual({
+      index: false,
+      follow: true,
+    });
   });
 });
 
@@ -41,20 +46,33 @@ describe('category pages', () => {
       canonical: '/lv/c/instrumenti',
       robots: { index: false, follow: true },
     });
-    expect(categorySeo({ slug: 'instrumenti', locale: 'lv', count: 3, params: params() }).robots.index).toBe(true);
+    expect(categorySeo({ slug: 'instrumenti', locale: 'lv', count: 3, params: params() }).robots.index).toBe(
+      true,
+    );
   });
 
   it('with filters or a sort point at the bare category and are not indexed', () => {
-    for (const search of ['price_max=20', 'from=2026-12-01&to=2026-12-02', 'city=riga', 'sort=price_asc', 'q=drill', 'price_min=5&page=2']) {
-      expect(categorySeo({ slug: 'tools', locale: 'en', count: 50, params: params(search) }), search).toEqual({
-        canonical: '/c/tools',
-        robots: { index: false, follow: true },
-      });
+    for (const search of [
+      'price_max=20',
+      'from=2026-12-01&to=2026-12-02',
+      'city=riga',
+      'sort=price_asc',
+      'q=drill',
+      'price_min=5&page=2',
+    ]) {
+      expect(categorySeo({ slug: 'tools', locale: 'en', count: 50, params: params(search) }), search).toEqual(
+        {
+          canonical: '/c/tools',
+          robots: { index: false, follow: true },
+        },
+      );
     }
   });
 
   it('a page number alone is indexed and points at itself', () => {
-    expect(categorySeo({ slug: 'instrumenty', locale: 'ru', count: 50, params: params('page=2&utm_source=x') })).toEqual({
+    expect(
+      categorySeo({ slug: 'instrumenty', locale: 'ru', count: 50, params: params('page=2&utm_source=x') }),
+    ).toEqual({
       canonical: '/ru/c/instrumenty?page=2',
       robots: { index: true, follow: true },
     });
@@ -75,7 +93,10 @@ describe('category pages', () => {
 
 describe('search and profiles', () => {
   it('search is never indexed and keeps only the text in its canonical', () => {
-    expect(searchSeo('lv', params('q=dr ill&price_max=5'))).toEqual({ canonical: '/lv/search?q=dr%20ill', robots: { index: false, follow: true } });
+    expect(searchSeo('lv', params('q=dr ill&price_max=5'))).toEqual({
+      canonical: '/lv/search?q=dr%20ill',
+      robots: { index: false, follow: true },
+    });
   });
 
   it('profiles point at English; an empty one is not indexed', () => {
@@ -93,12 +114,26 @@ describe('paths', () => {
   });
 
   it('tell the proxy what a page is', () => {
-    expect(classifyPath('/lv/listings/cm1abcdefg-ps5')).toEqual({ kind: 'listing', locale: 'lv', id: 'cm1abcdefg', slug: 'ps5' });
-    expect(classifyPath('/listings/cm1abcdefg')).toEqual({ kind: 'listing', locale: 'en', id: 'cm1abcdefg', slug: '' });
+    expect(classifyPath('/lv/listings/cm1abcdefg-ps5')).toEqual({
+      kind: 'listing',
+      locale: 'lv',
+      id: 'cm1abcdefg',
+      slug: 'ps5',
+    });
+    expect(classifyPath('/listings/cm1abcdefg')).toEqual({
+      kind: 'listing',
+      locale: 'en',
+      id: 'cm1abcdefg',
+      slug: '',
+    });
     expect(classifyPath('/listings/new')).toEqual({ kind: 'other' });
     expect(classifyPath('/listings/cm1abcdefg/edit')).toEqual({ kind: 'other' });
     expect(classifyPath('/ru/u/user1')).toEqual({ kind: 'profile', locale: 'ru' });
-    expect(classifyPath('/lv/c/instrumenti')).toEqual({ kind: 'category', locale: 'lv', slug: 'instrumenti' });
+    expect(classifyPath('/lv/c/instrumenti')).toEqual({
+      kind: 'category',
+      locale: 'lv',
+      slug: 'instrumenti',
+    });
     expect(classifyPath('/c')).toEqual({ kind: 'other' });
   });
 });
@@ -161,11 +196,23 @@ describe('pageMetadata', () => {
   });
 
   it('carries the language’s preview image, so a page’s own Open Graph does not drop the inherited one', () => {
-    const lv = pageMetadata({ locale: 'lv', path: '/faq', title: 'J', description: 'd', siteUrl: 'https://yoyo.rent' });
+    const lv = pageMetadata({
+      locale: 'lv',
+      path: '/faq',
+      title: 'J',
+      description: 'd',
+      siteUrl: 'https://yoyo.rent',
+    });
     const image = { url: 'https://yoyo.rent/lv/opengraph-image', width: 1200, height: 630, alt: 'J' };
     expect(lv.openGraph?.images).toEqual([image]);
     expect(lv.twitter?.images).toEqual([image.url]);
-    const en = pageMetadata({ locale: 'en', path: '/faq', title: 'J', description: 'd', siteUrl: 'https://yoyo.rent' });
+    const en = pageMetadata({
+      locale: 'en',
+      path: '/faq',
+      title: 'J',
+      description: 'd',
+      siteUrl: 'https://yoyo.rent',
+    });
     expect(en.openGraph?.images).toEqual([{ ...image, url: 'https://yoyo.rent/opengraph-image' }]);
   });
 
@@ -207,7 +254,16 @@ describe('breadcrumbJsonLd', () => {
   });
 
   it('English has no prefix, and the home is the bare origin with a slash', () => {
-    const data = breadcrumbJsonLd([{ label: 'Home', href: '/' }, { label: 'Catalog' }], 'en', 'https://yoyo.rent');
-    expect(data.itemListElement[0]).toEqual({ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://yoyo.rent/' });
+    const data = breadcrumbJsonLd(
+      [{ label: 'Home', href: '/' }, { label: 'Catalog' }],
+      'en',
+      'https://yoyo.rent',
+    );
+    expect(data.itemListElement[0]).toEqual({
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://yoyo.rent/',
+    });
   });
 });

@@ -65,12 +65,28 @@ export interface ContractTerms {
   };
   period: { start: string; end: string };
   timeZone: string;
-  quote: { [K in keyof BookingSnapshot['quote']]: K extends 'priceSource' ? 'LISTED' | 'AGREED' : K extends 'servicePromoUntil' ? string | null : number };
-  deadlines: { handoverConfirmHours: number; returnConfirmHours: number; inspectionHours: number; damageReplyHours: number };
+  quote: {
+    [K in keyof BookingSnapshot['quote']]: K extends 'priceSource'
+      ? 'LISTED' | 'AGREED'
+      : K extends 'servicePromoUntil'
+        ? string | null
+        : number;
+  };
+  deadlines: {
+    handoverConfirmHours: number;
+    returnConfirmHours: number;
+    inspectionHours: number;
+    damageReplyHours: number;
+  };
 }
 
 /** The contract's terms as they stand when the owner accepts; later edits of the listing do not change them. */
-export function contractTerms(row: BookingWithParties, next: BookingSnapshot, settings: BookingSettings, now: Date): ContractTerms {
+export function contractTerms(
+  row: BookingWithParties,
+  next: BookingSnapshot,
+  settings: BookingSettings,
+  now: Date,
+): ContractTerms {
   const rules = (row.listing.rules ?? { preset: [], custom: [] }) as { preset: string[]; custom: string[] };
   return {
     contractId: next.id,
@@ -96,7 +112,6 @@ export function contractTerms(row: BookingWithParties, next: BookingSnapshot, se
     },
   };
 }
-
 
 /**
  * Carries out the effects of one decision of @yoyo/domain inside the transaction that saves it, in the
@@ -125,7 +140,8 @@ export class EffectsExecutor {
           try {
             await tx.$executeRaw`UPDATE "Booking" SET reserved = daterange("start", "end", '[]') WHERE id = ${next.id}`;
           } catch (error) {
-            if (isDoubleBooking(error)) throw new AppError('DATES_UNAVAILABLE', 409, 'Another booking took some of these days');
+            if (isDoubleBooking(error))
+              throw new AppError('DATES_UNAVAILABLE', 409, 'Another booking took some of these days');
             throw error;
           }
           break;
@@ -135,7 +151,14 @@ export class EffectsExecutor {
         case 'GENERATE_CONTRACT': {
           const terms = contractTerms(ctx.row, next, ctx.settings, ctx.now);
           const termsHash = createHash('sha256').update(canonicalJson(terms)).digest('hex');
-          await tx.contract.create({ data: { bookingId: next.id, terms: terms as unknown as Prisma.InputJsonObject, termsHash, createdAt: ctx.now } });
+          await tx.contract.create({
+            data: {
+              bookingId: next.id,
+              terms: terms as unknown as Prisma.InputJsonObject,
+              termsHash,
+              createdAt: ctx.now,
+            },
+          });
           break;
         }
         case 'LEDGER': {
@@ -158,9 +181,16 @@ export class EffectsExecutor {
             });
           } else if (card.amount > 0) {
             // Money goes back the way it came (spec §0): a refund of the booking's card payment.
-            const payment = await tx.payment.findFirstOrThrow({ where: { bookingId: next.id, purpose: 'BOOKING' } });
-            await tx.payment.update({ where: { id: payment.id }, data: { refundedCents: { increment: card.amount } } });
-            const refund = await tx.paymentRefund.create({ data: { paymentId: payment.id, amountCents: card.amount, createdAt: ctx.now } });
+            const payment = await tx.payment.findFirstOrThrow({
+              where: { bookingId: next.id, purpose: 'BOOKING' },
+            });
+            await tx.payment.update({
+              where: { id: payment.id },
+              data: { refundedCents: { increment: card.amount } },
+            });
+            const refund = await tx.paymentRefund.create({
+              data: { paymentId: payment.id, amountCents: card.amount, createdAt: ctx.now },
+            });
             after.refunds.push(refund.id);
           }
           break;

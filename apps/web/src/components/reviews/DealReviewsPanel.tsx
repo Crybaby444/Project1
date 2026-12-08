@@ -21,7 +21,8 @@ export function useDealReviews(bookingId: string) {
   const client = useApiClient();
   return useQuery({
     queryKey: key(bookingId),
-    queryFn: () => unwrap(client.GET('/api/v1/bookings/{id}/reviews', { params: { path: { id: bookingId } } })),
+    queryFn: () =>
+      unwrap(client.GET('/api/v1/bookings/{id}/reviews', { params: { path: { id: bookingId } } })),
   });
 }
 
@@ -48,7 +49,11 @@ export function DealReviewsPanel({ bookingId, otherName }: { bookingId: string; 
       unwrap(
         client.POST('/api/v1/bookings/{id}/reviews', {
           params: { path: { id: bookingId } },
-          body: { rating, text: text.trim(), ...(reviews.data?.viewerRole === 'RENTER' ? { itemRating } : {}) },
+          body: {
+            rating,
+            text: text.trim(),
+            ...(reviews.data?.viewerRole === 'RENTER' ? { itemRating } : {}),
+          },
         }),
       ),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: key(bookingId) }),
@@ -58,7 +63,11 @@ export function DealReviewsPanel({ bookingId, otherName }: { bookingId: string; 
   const data: DealReviews = reviews.data;
   const asRenter = data.viewerRole === 'RENTER';
   const date = data.deadline
-    ? new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'long', timeZone: 'Europe/Riga' }).format(new Date(data.deadline))
+    ? new Intl.DateTimeFormat(dateLocale(locale), {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'Europe/Riga',
+      }).format(new Date(data.deadline))
     : '';
   const length = text.trim().length;
   const textOk = length >= REVIEW_TEXT.min && length <= REVIEW_TEXT.max;
@@ -71,14 +80,19 @@ export function DealReviewsPanel({ bookingId, otherName }: { bookingId: string; 
   }
 
   return (
-    <Sheet id="deal-reviews" aria-labelledby={`${textId}-heading`} className="flex scroll-mt-28 flex-col gap-5" data-deal-reviews="">
+    <Sheet
+      id="deal-reviews"
+      aria-labelledby={`${textId}-heading`}
+      className="flex scroll-mt-28 flex-col gap-5"
+      data-deal-reviews=""
+    >
       <h2 id={`${textId}-heading`} className="type-block m-0">
         {t('heading')}
       </h2>
 
       {data.canReview ? (
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-          <p className="m-0 max-w-read leading-relaxed">{t('intro', { name: otherName, date })}</p>
+          <p className="max-w-read m-0 leading-relaxed">{t('intro', { name: otherName, date })}</p>
           {data.theirsWaiting && <p className="m-0 text-sm font-bold">{t('waiting', { name: otherName })}</p>}
           <StarInput
             legend={t('aboutPerson', { name: otherName })}
@@ -111,7 +125,10 @@ export function DealReviewsPanel({ bookingId, otherName }: { bookingId: string; 
             />
             {tried && !textOk && (
               <p id={`${textId}-error`} className="m-0 flex items-start gap-2 text-sm font-bold">
-                <span aria-hidden="true" className="bg-[var(--danger)] border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border" />
+                <span
+                  aria-hidden="true"
+                  className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
+                />
                 {t('errors.text', { min: REVIEW_TEXT.min, max: REVIEW_TEXT.max })}
               </p>
             )}
@@ -133,7 +150,9 @@ export function DealReviewsPanel({ bookingId, otherName }: { bookingId: string; 
         </form>
       ) : null}
 
-      {data.mine && !data.theirs && <p className="m-0 max-w-read leading-relaxed">{t('sent', { name: otherName, date })}</p>}
+      {data.mine && !data.theirs && (
+        <p className="max-w-read m-0 leading-relaxed">{t('sent', { name: otherName, date })}</p>
+      )}
       {data.mine && (
         <div className="flex flex-col gap-2">
           <h3 className="type-label m-0">{t('mine')}</h3>

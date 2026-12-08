@@ -25,7 +25,8 @@ export interface CategoryForListing {
 type CategoryRow = Category & { attributes: CategoryAttribute[] };
 
 /** Where a category stands among its siblings: the administrator's place, else the catalog's. */
-export const effectiveOrder = (row: { sortOrder: number; adminSortOrder: number | null }) => row.adminSortOrder ?? row.sortOrder;
+export const effectiveOrder = (row: { sortOrder: number; adminSortOrder: number | null }) =>
+  row.adminSortOrder ?? row.sortOrder;
 
 /** The names shown: the administrator's over the catalog's, language by language. */
 export function namesOf(row: { names: unknown; adminNames: unknown }): LocalizedText {
@@ -46,7 +47,9 @@ export class CategoriesService {
       orderBy: [{ sortOrder: 'asc' }, { slug: 'asc' }],
     });
     // An administrator's order and names go over the catalog's (admin → Categories).
-    const rows = [...found].sort((a, b) => effectiveOrder(a) - effectiveOrder(b) || a.slug.localeCompare(b.slug));
+    const rows = [...found].sort(
+      (a, b) => effectiveOrder(a) - effectiveOrder(b) || a.slug.localeCompare(b.slug),
+    );
     const byParent = new Map<string | null, CategoryRow[]>();
     for (const row of rows) byParent.set(row.parentId, [...(byParent.get(row.parentId) ?? []), row]);
     const build = (parentId: string | null): CategoryNode[] =>
@@ -67,15 +70,25 @@ export class CategoriesService {
   async forListing(id: string): Promise<CategoryForListing | null> {
     const category = await this.prisma.category.findUnique({
       where: { id },
-      include: { attributes: { orderBy: { sortOrder: 'asc' } }, children: { where: { active: true }, select: { id: true } } },
+      include: {
+        attributes: { orderBy: { sortOrder: 'asc' } },
+        children: { where: { active: true }, select: { id: true } },
+      },
     });
     if (!category || !category.active) return null;
     let parentId = category.parentId;
     while (parentId !== null) {
-      const parent = await this.prisma.category.findUnique({ where: { id: parentId }, select: { active: true, parentId: true } });
+      const parent = await this.prisma.category.findUnique({
+        where: { id: parentId },
+        select: { active: true, parentId: true },
+      });
       if (!parent?.active) return null;
       parentId = parent.parentId;
     }
-    return { id: category.id, leaf: category.children.length === 0, attributes: category.attributes.map(toAttributeDef) };
+    return {
+      id: category.id,
+      leaf: category.children.length === 0,
+      attributes: category.attributes.map(toAttributeDef),
+    };
   }
 }

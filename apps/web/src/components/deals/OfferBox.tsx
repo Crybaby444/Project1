@@ -47,7 +47,12 @@ type OfferCheck = {
  * it, and cheaper than the listed price with its weekly discount (otherwise the API would price the
  * request at the listed price anyway).
  */
-export function checkOffer(terms: BookingTerms, range: Range, joined: string | null, text: string): OfferCheck {
+export function checkOffer(
+  terms: BookingTerms,
+  range: Range,
+  joined: string | null,
+  text: string,
+): OfferCheck {
   const listed = terms.pricing.dailyCents;
   const atListed = priceRange(terms, range, joined).quote;
   const days = range.end ? daysBetween(range.start, range.end) : 1;
@@ -61,7 +66,8 @@ export function checkOffer(terms: BookingTerms, range: Range, joined: string | n
   const atOffer = priceRange(terms, range, joined, value).quote;
   if (!atListed || !atOffer) return { ...none, cents: value, problem: null };
   const savingCents = atListed.totalCents - atOffer.totalCents;
-  if (atOffer.priceSource !== 'AGREED' || savingCents <= 0) return { ...none, cents: value, problem: 'notCheaper' };
+  if (atOffer.priceSource !== 'AGREED' || savingCents <= 0)
+    return { ...none, cents: value, problem: 'notCheaper' };
   return { cents: value, problem: null, quote: atOffer, savingCents, listedPerDayCents };
 }
 
@@ -128,7 +134,12 @@ export function OfferForm({
   }
 
   return (
-    <form onSubmit={(event) => void send(event)} noValidate className="flex flex-col gap-4" data-offer-form="">
+    <form
+      onSubmit={(event) => void send(event)}
+      noValidate
+      className="flex flex-col gap-4"
+      data-offer-form=""
+    >
       <Field
         label={t('label')}
         hint={t('hint', { price: money(listed), min: money(offerFloorCents(listed)) })}
@@ -147,11 +158,16 @@ export function OfferForm({
         />
       </Field>
       <p aria-live="polite" className="min-h-6 text-sm font-bold" data-offer-saving="">
-        {check.problem === null && check.savingCents > 0 && t('saving', { amount: money(check.savingCents), days })}
+        {check.problem === null &&
+          check.savingCents > 0 &&
+          t('saving', { amount: money(check.savingCents), days })}
       </p>
       {failure && (
         <p role="alert" className="flex items-start gap-2 text-sm font-bold">
-          <span aria-hidden="true" className="bg-[var(--danger)] border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border" />
+          <span
+            aria-hidden="true"
+            className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
+          />
           {failure}
         </p>
       )}
@@ -170,7 +186,15 @@ export function OfferForm({
  * The renter's accepted offer at the top of the booking panel: the price the owner agreed to and its days.
  * Picked on other days, it says so and gives those days back with one click.
  */
-export function AgreedNotice({ offer, applies, onUseDays }: { offer: OfferView; applies: boolean; onUseDays(): void }) {
+export function AgreedNotice({
+  offer,
+  applies,
+  onUseDays,
+}: {
+  offer: OfferView;
+  applies: boolean;
+  onUseDays(): void;
+}) {
   const t = useTranslations('booking.offer');
   const locale = useLocale();
   const money = useMoney();
@@ -178,10 +202,15 @@ export function AgreedNotice({ offer, applies, onUseDays }: { offer: OfferView; 
   const lastDay = formatDay(offer.start, locale);
   return (
     <div className="border-ink/15 flex items-start gap-3 border-b pb-5" data-offer-agreed="">
-      <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[var(--glow)] shadow-[0_0_0_4px_rgb(158_210_255/0.28)]" />
+      <span
+        aria-hidden="true"
+        className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[var(--glow)] shadow-[0_0_0_4px_rgb(158_210_255/0.28)]"
+      />
       <div className="flex min-w-0 flex-col gap-1">
         <p className="font-bold">{t('agreed', { price: money(offer.dailyCents), name: offer.owner.name })}</p>
-        <p className="text-sm">{applies ? t('agreedUntil', { period, day: lastDay }) : t('agreedOnly', { period })}</p>
+        <p className="text-sm">
+          {applies ? t('agreedUntil', { period, day: lastDay }) : t('agreedOnly', { period })}
+        </p>
         {!applies && (
           <Button variant="ghost" className="mt-2 self-start" onClick={onUseDays}>
             {t('useDays')}
@@ -234,9 +263,14 @@ export function OfferStatus({
           <span aria-hidden="true" className="border-ink mt-1.5 size-2.5 shrink-0 rounded-full border-2" />
           <div className="flex min-w-0 flex-col gap-1">
             <p className="font-bold">
-              {t('pending', { price: money(waiting.dailyCents), period: formatPeriod(waiting.start, waiting.end, locale) })}
+              {t('pending', {
+                price: money(waiting.dailyCents),
+                period: formatPeriod(waiting.start, waiting.end, locale),
+              })}
             </p>
-            <p className="text-sm tabular-nums">{left && !left.overdue ? t('pendingWait', { time: duration(left) }) : t('pendingSoon')}</p>
+            <p className="text-sm tabular-nums">
+              {left && !left.overdue ? t('pendingWait', { time: duration(left) }) : t('pendingSoon')}
+            </p>
           </div>
         </div>
         {failure && (

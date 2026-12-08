@@ -10,12 +10,20 @@ describe('checks that grow with the deal’s value (audit D4, like Fat Llama)', 
   });
 
   it('an ordinary deal asks for nothing more', () => {
-    expect(missingForDeal({ depositCents: 5_000, rentCents: 4_500 }, { phoneVerified: false, identityVerified: false })).toEqual([]);
+    expect(
+      missingForDeal(
+        { depositCents: 5_000, rentCents: 4_500 },
+        { phoneVerified: false, identityVerified: false },
+      ),
+    ).toEqual([]);
   });
 
   it('a high-value deal needs a confirmed phone and identity, and names what is missing', () => {
     const deal = { depositCents: 80_000, rentCents: 12_000 };
-    expect(missingForDeal(deal, { phoneVerified: false, identityVerified: false })).toEqual(['PHONE', 'IDENTITY']);
+    expect(missingForDeal(deal, { phoneVerified: false, identityVerified: false })).toEqual([
+      'PHONE',
+      'IDENTITY',
+    ]);
     expect(missingForDeal(deal, { phoneVerified: true, identityVerified: false })).toEqual(['IDENTITY']);
     expect(missingForDeal(deal, { phoneVerified: true, identityVerified: true })).toEqual([]);
   });

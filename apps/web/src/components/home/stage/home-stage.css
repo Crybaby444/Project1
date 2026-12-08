@@ -107,7 +107,7 @@ html[data-staged] [data-fact] > span {
   grid-row: 1 / 3;
   justify-self: end;
   overflow: hidden;
-  font-size: clamp(7rem, min(22vw, 40vh), 26rem);   /* big, but never over the label above it */
+  font-size: clamp(7rem, min(22vw, 40vh), 26rem); /* big, but never over the label above it */
 }
 html[data-staged] [data-fact] > h3 {
   align-self: end;

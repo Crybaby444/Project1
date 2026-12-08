@@ -21,7 +21,8 @@ describe('OwnerCard', () => {
   });
 
   it('says how fast they usually answer, in plain steps, and nothing when slow or unknown', () => {
-    const at = (responseMinutes: number | null) => renderWithIntl(<OwnerCard owner={{ ...availableItem().owner, responseMinutes }} />);
+    const at = (responseMinutes: number | null) =>
+      renderWithIntl(<OwnerCard owner={{ ...availableItem().owner, responseMinutes }} />);
     at(25);
     expect(screen.getByText('Usually answers within an hour')).toBeInTheDocument();
     at(150).unmount();

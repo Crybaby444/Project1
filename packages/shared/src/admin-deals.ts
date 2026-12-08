@@ -11,7 +11,10 @@ export const AdminBookingsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).optional(),
 });
 
-export const AdminBookingsResponseSchema = z.object({ items: z.array(BookingViewSchema), total: z.number().int() });
+export const AdminBookingsResponseSchema = z.object({
+  items: z.array(BookingViewSchema),
+  total: z.number().int(),
+});
 
 export type AdminBookingsResponse = z.infer<typeof AdminBookingsResponseSchema>;
 
@@ -47,7 +50,14 @@ export const AdminPaymentSchema = z.object({
   brand: z.string(),
   last4: z.string(),
   createdAt: z.iso.datetime(),
-  refunds: z.array(z.object({ id: z.string(), amountCents: z.number().int(), status: z.enum(['PENDING', 'DONE', 'FAILED']), createdAt: z.iso.datetime() })),
+  refunds: z.array(
+    z.object({
+      id: z.string(),
+      amountCents: z.number().int(),
+      status: z.enum(['PENDING', 'DONE', 'FAILED']),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
 });
 
 export const AdminBookingDetailSchema = z.object({
@@ -67,7 +77,10 @@ export const AdminLedgerQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).optional(),
 });
 
-export const AdminLedgerResponseSchema = z.object({ items: z.array(LedgerOperationViewSchema), total: z.number().int() });
+export const AdminLedgerResponseSchema = z.object({
+  items: z.array(LedgerOperationViewSchema),
+  total: z.number().int(),
+});
 
 export type AdminLedgerResponse = z.infer<typeof AdminLedgerResponseSchema>;
 
@@ -93,7 +106,9 @@ export const LedgerSummarySchema = z.object({
   externalCents: z.number().int(),
   audit: z.object({
     sumOfAll: z.number().int(),
-    mismatched: z.array(z.object({ account: z.string(), cached: z.number().int(), fromEntries: z.number().int() })),
+    mismatched: z.array(
+      z.object({ account: z.string(), cached: z.number().int(), fromEntries: z.number().int() }),
+    ),
     unbalancedOperations: z.array(z.string()),
     negative: z.array(z.string()),
   }),

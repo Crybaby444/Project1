@@ -23,10 +23,7 @@ export async function FinePrint() {
     >
       <div className="mx-auto flex max-w-[1280px] flex-col gap-14">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-          <h2
-            id="intro-rules"
-            className="font-display text-display-xl leading-[0.88] font-black uppercase"
-          >
+          <h2 id="intro-rules" className="font-display text-display-xl leading-[0.88] font-black uppercase">
             {t('rulesTitle')}
           </h2>
           <p className="text-ink/75 max-w-[46ch] text-lg leading-relaxed lg:pb-2">{t('rulesLead')}</p>
@@ -37,10 +34,7 @@ export async function FinePrint() {
             aria-labelledby="rules-deposit"
             className="flex flex-col gap-5 rounded-[28px] bg-[var(--night)] p-7 text-[var(--paper)] sm:p-10"
           >
-            <h3
-              id="rules-deposit"
-              className="font-display text-display-s leading-[0.9] font-black uppercase"
-            >
+            <h3 id="rules-deposit" className="font-display text-display-s leading-[0.9] font-black uppercase">
               {t('deposit.heading')}
             </h3>
             <p className="m-0 text-lg leading-relaxed">{t('deposit.lead')}</p>
@@ -60,9 +54,7 @@ export async function FinePrint() {
             <p className="m-0 text-base leading-relaxed text-[var(--paper)]/80">
               {t('deposit.timeouts', FACTS)}
             </p>
-            <p className="m-0 text-base leading-relaxed text-[var(--paper)]/80">
-              {t('deposit.notReturned')}
-            </p>
+            <p className="m-0 text-base leading-relaxed text-[var(--paper)]/80">{t('deposit.notReturned')}</p>
           </section>
           <div className="flex flex-col gap-3">
             {(['cancel', 'reviews', 'today'] as const).map((k) => (

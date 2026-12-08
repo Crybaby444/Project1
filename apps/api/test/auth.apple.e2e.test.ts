@@ -29,7 +29,12 @@ describe('sign in with Apple (owner, 2026-11-16)', () => {
     await apple.close();
   });
 
-  const anna: AppleIdentity = { sub: 'apple-anna', email: 'Anna@iCloud.com', firstName: 'Anna', lastName: 'Bērziņa' };
+  const anna: AppleIdentity = {
+    sub: 'apple-anna',
+    email: 'Anna@iCloud.com',
+    firstName: 'Anna',
+    lastName: 'Bērziņa',
+  };
 
   /** Our /auth/apple → Apple's consent screen → Apple posts the form back to our callback. */
   async function signIn(identity: AppleIdentity, returnTo = '/', agent = request.agent(t.server)) {
@@ -49,7 +54,12 @@ describe('sign in with Apple (owner, 2026-11-16)', () => {
   it('asks Apple for the name and email by form_post, remembering the attempt in a cookie Apple’s POST brings back', async () => {
     const res = await request(t.server).get('/api/v1/auth/apple?returnTo=/lv');
     const target = new URL(res.headers['location'] as string);
-    expect(Object.fromEntries(target.searchParams)).toMatchObject({ client_id: apple.clientId, response_type: 'code', response_mode: 'form_post', scope: 'name email' });
+    expect(Object.fromEntries(target.searchParams)).toMatchObject({
+      client_id: apple.clientId,
+      response_type: 'code',
+      response_mode: 'form_post',
+      scope: 'name email',
+    });
     const cookie = cookieLine(res.headers['set-cookie'], 'yoyo_oauth_apple');
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/Path=\/api\/v1\/auth\/apple;/);
@@ -68,7 +78,10 @@ describe('sign in with Apple (owner, 2026-11-16)', () => {
     const user = await t.prisma.user.findUniqueOrThrow({ where: { email: 'anna@icloud.com' } });
     expect(user).toMatchObject({ name: 'Anna Bērziņa', locale: 'lv', passwordHash: null });
     expect(user.emailVerifiedAt).not.toBeNull();
-    expect((await agent.get('/api/v1/me')).body.user).toMatchObject({ email: 'anna@icloud.com', hasPassword: false });
+    expect((await agent.get('/api/v1/me')).body.user).toMatchObject({
+      email: 'anna@icloud.com',
+      hasPassword: false,
+    });
 
     // The next time Apple sends no name: the same account, the name kept.
     const again = await signIn({ sub: 'apple-anna', email: 'Anna@iCloud.com' });
@@ -78,11 +91,19 @@ describe('sign in with Apple (owner, 2026-11-16)', () => {
   });
 
   it('a hidden (relay) address is an account of its own; an existing confirmed email gets Apple linked', async () => {
-    const relay = await signIn({ sub: 'apple-relay', email: 'x7k2@privaterelay.appleid.com', is_private_email: true });
+    const relay = await signIn({
+      sub: 'apple-relay',
+      email: 'x7k2@privaterelay.appleid.com',
+      is_private_email: true,
+    });
     expect(relay.callback.status).toBe(302);
     const { user: olga } = await seedUser(t, { email: 'olga@mail.lv', emailVerified: true });
     await signIn({ sub: 'apple-olga', email: 'olga@mail.lv' });
-    expect(await t.prisma.oAuthAccount.findFirst({ where: { provider: 'apple', providerAccountId: 'apple-olga' } })).toMatchObject({ userId: olga.id });
+    expect(
+      await t.prisma.oAuthAccount.findFirst({
+        where: { provider: 'apple', providerAccountId: 'apple-olga' },
+      }),
+    ).toMatchObject({ userId: olga.id });
   });
 
   it('a forged state or a cancelled consent goes back to sign-in, signed out', async () => {
@@ -90,12 +111,18 @@ describe('sign in with Apple (owner, 2026-11-16)', () => {
     apple.signInAs(anna);
     const start = await agent.get('/api/v1/auth/apple');
     const { form } = await apple.consent(start.headers['location'] as string);
-    const forged = await agent.post('/api/v1/auth/apple/callback').type('form').send({ ...form, state: 'not-the-state' });
+    const forged = await agent
+      .post('/api/v1/auth/apple/callback')
+      .type('form')
+      .send({ ...form, state: 'not-the-state' });
     expect(forged.headers['location']).toMatch(/\/login\?oauthError=OAUTH_STATE_INVALID/);
 
     const start2 = await agent.get('/api/v1/auth/apple?returnTo=/ru');
     const state = new URL(start2.headers['location'] as string).searchParams.get('state')!;
-    const cancelled = await agent.post('/api/v1/auth/apple/callback').type('form').send({ state, error: 'user_cancelled_authorize' });
+    const cancelled = await agent
+      .post('/api/v1/auth/apple/callback')
+      .type('form')
+      .send({ state, error: 'user_cancelled_authorize' });
     expect(cancelled.headers['location']).toBe(`${SITE}/ru/login?oauthError=OAUTH_CANCELLED`);
     expect(await t.prisma.user.count()).toBe(0);
   });

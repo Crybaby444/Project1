@@ -27,7 +27,9 @@ beforeEach(async () => {
 const published = () => seedListing(t, owner.user, { status: 'PUBLISHED' });
 
 async function offer(listingId: string, dailyCents = 1200, from = 2, to = 4) {
-  return renter.post(`/listings/${listingId}/offers`).send({ start: day(t, from), end: day(t, to), dailyCents });
+  return renter
+    .post(`/listings/${listingId}/offers`)
+    .send({ start: day(t, from), end: day(t, to), dailyCents });
 }
 
 describe('price offers', () => {
@@ -46,12 +48,22 @@ describe('price offers', () => {
     const accepted = await owner.post(`/offers/${made.body.offer.id}/accept`).expect(200);
     expect(accepted.body.offer.status).toBe('ACCEPTED');
 
-    const booking = await renter.post('/bookings').send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.body.offer.id });
+    const booking = await renter
+      .post('/bookings')
+      .send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.body.offer.id });
     expect(booking.status).toBe(201);
-    expect(booking.body.booking.quote).toMatchObject({ dailyCents: 1200, rentCents: 3600, priceSource: 'AGREED' });
-    expect((await t.prisma.offer.findUniqueOrThrow({ where: { id: made.body.offer.id } })).status).toBe('USED');
+    expect(booking.body.booking.quote).toMatchObject({
+      dailyCents: 1200,
+      rentCents: 3600,
+      priceSource: 'AGREED',
+    });
+    expect((await t.prisma.offer.findUniqueOrThrow({ where: { id: made.body.offer.id } })).status).toBe(
+      'USED',
+    );
 
-    const again = await renter.post('/bookings').send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.body.offer.id });
+    const again = await renter
+      .post('/bookings')
+      .send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.body.offer.id });
     expect(again.status).toBe(409);
     expect(again.body.error.code).toBe('OFFER_UNAVAILABLE');
   });
@@ -60,26 +72,39 @@ describe('price offers', () => {
     const listing = await published();
     const tooHigh = await offer(listing.id, 1500);
     expect(tooHigh.status).toBe(400);
-    expect(tooHigh.body.error).toMatchObject({ fields: { dailyCents: expect.any(String) }, details: { reason: 'INVALID_OFFER' } });
+    expect(tooHigh.body.error).toMatchObject({
+      fields: { dailyCents: expect.any(String) },
+      details: { reason: 'INVALID_OFFER' },
+    });
     expect((await offer(listing.id, 99)).status).toBe(400);
     // Half the listed price at least: the owner never gets a lowball offer.
     expect((await offer(listing.id, 749)).status).toBe(400);
     expect((await offer(listing.id, 750)).status).toBe(201);
-    expect((await owner.post(`/listings/${listing.id}/offers`).send({ start: day(t, 2), end: day(t, 3), dailyCents: 1000 })).body.error.code).toBe(
-      'CANNOT_RENT_OWN',
-    );
+    expect(
+      (
+        await owner
+          .post(`/listings/${listing.id}/offers`)
+          .send({ start: day(t, 2), end: day(t, 3), dailyCents: 1000 })
+      ).body.error.code,
+    ).toBe('CANNOT_RENT_OWN');
   });
 
   it('only uses an accepted offer for its own days and renter', async () => {
     const listing = await published();
     const made = (await offer(listing.id)).body.offer;
-    const pending = await renter.post('/bookings').send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.id });
+    const pending = await renter
+      .post('/bookings')
+      .send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.id });
     expect(pending.body.error.code).toBe('OFFER_UNAVAILABLE');
     await owner.post(`/offers/${made.id}/accept`).expect(200);
-    const otherDays = await renter.post('/bookings').send({ listingId: listing.id, start: day(t, 2), end: day(t, 5), offerId: made.id });
+    const otherDays = await renter
+      .post('/bookings')
+      .send({ listingId: listing.id, start: day(t, 2), end: day(t, 5), offerId: made.id });
     expect(otherDays.body.error.code).toBe('OFFER_UNAVAILABLE');
     const stranger = await signedInClient(t);
-    const notTheirs = await stranger.post('/bookings').send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.id });
+    const notTheirs = await stranger
+      .post('/bookings')
+      .send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.id });
     expect(notTheirs.body.error.code).toBe('OFFER_UNAVAILABLE');
   });
 
@@ -91,7 +116,9 @@ describe('price offers', () => {
     await stranger.post(`/offers/${made.id}/decline`).expect(404);
     await owner.post(`/offers/${made.id}/withdraw`).expect(404);
     expect((await owner.post(`/offers/${made.id}/decline`).expect(200)).body.offer.status).toBe('DECLINED');
-    expect((await owner.post(`/offers/${made.id}/accept`).expect(409)).body.error.code).toBe('OFFER_UNAVAILABLE');
+    expect((await owner.post(`/offers/${made.id}/accept`).expect(409)).body.error.code).toBe(
+      'OFFER_UNAVAILABLE',
+    );
   });
 
   it('expires an unanswered offer after 24 hours', async () => {
@@ -99,15 +126,24 @@ describe('price offers', () => {
     const made = (await offer(listing.id, 1200, 5, 6)).body.offer;
     expect(made.expiresAt).toBe(new Date(t.clock.now().getTime() + 24 * 3_600_000).toISOString());
     // 24 hours later (moved in the row: moving the clock would also end the test sessions).
-    await t.prisma.offer.update({ where: { id: made.id }, data: { expiresAt: new Date(t.clock.now().getTime() - 1) } });
-    expect((await owner.post(`/offers/${made.id}/accept`).expect(409)).body.error.code).toBe('OFFER_UNAVAILABLE');
+    await t.prisma.offer.update({
+      where: { id: made.id },
+      data: { expiresAt: new Date(t.clock.now().getTime() - 1) },
+    });
+    expect((await owner.post(`/offers/${made.id}/accept`).expect(409)).body.error.code).toBe(
+      'OFFER_UNAVAILABLE',
+    );
     expect((await renter.get('/me/offers?role=renter').expect(200)).body.items[0].status).toBe('EXPIRED');
   });
 
-  it('shows the item\'s cover with the offer', async () => {
+  it("shows the item's cover with the offer", async () => {
     const listing = await published();
     const made = (await offer(listing.id)).body.offer;
-    expect(made.listing).toEqual({ id: listing.id, title: 'Bosch cordless drill', coverUrl: expect.any(String) });
+    expect(made.listing).toEqual({
+      id: listing.id,
+      title: 'Bosch cordless drill',
+      coverUrl: expect.any(String),
+    });
   });
 
   it('counts offers as steps waiting in "My deals": the owner\'s to answer, the renter\'s to book', async () => {
@@ -121,7 +157,10 @@ describe('price offers', () => {
     expect((await summary(owner)).owner.needsAction).toBe(0);
     expect((await summary(renter)).renter.needsAction).toBe(1);
 
-    await renter.post('/bookings').send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.id }).expect(201);
+    await renter
+      .post('/bookings')
+      .send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.id })
+      .expect(201);
     // The offer is used; the request now waits for the owner as a deal.
     expect((await summary(renter)).renter).toEqual({ open: 1, needsAction: 0 });
     expect((await summary(owner)).owner).toEqual({ open: 1, needsAction: 1 });
@@ -132,10 +171,15 @@ describe('price offers', () => {
     const sameDays = (await offer(listing.id, 1200, 2, 4)).body.offer;
     const otherItem = await published();
     const elsewhere = (await offer(otherItem.id, 1200, 2, 4)).body.offer;
-    await renter.post('/bookings').send({ listingId: listing.id, start: day(t, 3), end: day(t, 5) }).expect(201);
+    await renter
+      .post('/bookings')
+      .send({ listingId: listing.id, start: day(t, 3), end: day(t, 5) })
+      .expect(201);
     expect((await t.prisma.offer.findUniqueOrThrow({ where: { id: sameDays.id } })).status).toBe('WITHDRAWN');
     expect((await t.prisma.offer.findUniqueOrThrow({ where: { id: elsewhere.id } })).status).toBe('PENDING');
-    expect((await owner.post(`/offers/${sameDays.id}/accept`).expect(409)).body.error.code).toBe('OFFER_UNAVAILABLE');
+    expect((await owner.post(`/offers/${sameDays.id}/accept`).expect(409)).body.error.code).toBe(
+      'OFFER_UNAVAILABLE',
+    );
   });
 
   it('keeps an accepted offer through a later change of the listed price, at the cheaper of the two', async () => {
@@ -144,22 +188,31 @@ describe('price offers', () => {
     await owner.post(`/offers/${made.id}/accept`).expect(200);
     // The owner cuts the price under the agreed one: the request goes at the listed price.
     await t.prisma.listing.update({ where: { id: listing.id }, data: { dailyCents: 1000 } });
-    const cut = await renter.post('/bookings').send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.id });
+    const cut = await renter
+      .post('/bookings')
+      .send({ listingId: listing.id, start: day(t, 2), end: day(t, 4), offerId: made.id });
     expect(cut.status).toBe(201);
     expect(cut.body.booking.quote).toMatchObject({ dailyCents: 1000, priceSource: 'LISTED' });
 
     // Another renter's accepted 12 € holds after the owner doubles the price.
     const second = await signedInClient(t, { name: 'Ilze' });
     await t.prisma.listing.update({ where: { id: listing.id }, data: { dailyCents: 1500 } });
-    const theirs = (await second.post(`/listings/${listing.id}/offers`).send({ start: day(t, 6), end: day(t, 7), dailyCents: 1200 }).expect(201)).body.offer;
+    const theirs = (
+      await second
+        .post(`/listings/${listing.id}/offers`)
+        .send({ start: day(t, 6), end: day(t, 7), dailyCents: 1200 })
+        .expect(201)
+    ).body.offer;
     await owner.post(`/offers/${theirs.id}/accept`).expect(200);
     await t.prisma.listing.update({ where: { id: listing.id }, data: { dailyCents: 3000 } });
-    const raised = await second.post('/bookings').send({ listingId: listing.id, start: day(t, 6), end: day(t, 7), offerId: theirs.id });
+    const raised = await second
+      .post('/bookings')
+      .send({ listingId: listing.id, start: day(t, 6), end: day(t, 7), offerId: theirs.id });
     expect(raised.status).toBe(201);
     expect(raised.body.booking.quote).toMatchObject({ dailyCents: 1200, priceSource: 'AGREED' });
   });
 
-  it('refuses offers on a blocked owner\'s listing', async () => {
+  it("refuses offers on a blocked owner's listing", async () => {
     const listing = await published();
     await t.prisma.user.update({ where: { id: owner.user.id }, data: { blockedAt: t.clock.now() } });
     expect((await offer(listing.id)).body.error.code).toBe('LISTING_UNAVAILABLE');

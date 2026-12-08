@@ -13,14 +13,20 @@ describe('DealClosing', () => {
     const booking = testBooking({ status: 'COMPLETED', viewerRole: 'RENTER', outcome: 'DEPOSIT_REFUNDED' });
     const api = fakeApi({
       ...meRoute(testUser()),
-      [`GET /api/v1/bookings/${booking.id}/reviews`]: { status: 200, body: { viewerRole: 'RENTER', canReview: true, mine: null, theirs: null, deadline: null } },
+      [`GET /api/v1/bookings/${booking.id}/reviews`]: {
+        status: 200,
+        body: { viewerRole: 'RENTER', canReview: true, mine: null, theirs: null, deadline: null },
+      },
     });
     renderWithSession(<DealClosing booking={booking} />, { client: api.client });
     expect(screen.getByRole('heading', { name: t.title })).toBeVisible();
     expect(screen.getByText(/is back in your Yoyo wallet/)).toBeVisible();
     expect(await screen.findByRole('link', { name: t.review })).toHaveAttribute('href', '#deal-reviews');
     // The same item again, one click away.
-    expect(screen.getByRole('link', { name: t.again })).toHaveAttribute('href', `/listings/${booking.listing.id}`);
+    expect(screen.getByRole('link', { name: t.again })).toHaveAttribute(
+      'href',
+      `/listings/${booking.listing.id}`,
+    );
   });
 
   it('tells the owner the rent is in the wallet', () => {

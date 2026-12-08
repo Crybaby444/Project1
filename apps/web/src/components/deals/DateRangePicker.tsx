@@ -6,11 +6,20 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { IconButton } from '@/components/ui/IconButton';
 import { dateLocale } from '@/lib/deals/dates';
 import { useTwoMonths } from '@/components/ui/use-two-months';
-import { addDays, isUnavailable, monthGrid, monthKey, monthOf, shiftMonth, utcDate, weekStartFor, type Month } from '@/lib/listings/calendar';
+import {
+  addDays,
+  isUnavailable,
+  monthGrid,
+  monthKey,
+  monthOf,
+  shiftMonth,
+  utcDate,
+  weekStartFor,
+  type Month,
+} from '@/lib/listings/calendar';
 import { monthLabel } from '@/lib/month-label';
 
 export type Range = { start: string; end: string | null };
-
 
 /** Whether a taken day lies between `start` and `end` (both included). */
 export function crossesTaken(blocked: DatePeriod[], start: string, end: string): boolean {
@@ -69,7 +78,12 @@ export function DateRangePicker({
     buttons.current.get(focused)?.focus();
   }, [focused, view]);
 
-  const dayLabel = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const dayLabel = new Intl.DateTimeFormat(intl, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
   const monthHeading = monthLabel(intl);
   const weekdayShort = new Intl.DateTimeFormat(intl, { weekday: 'narrow', timeZone: 'UTC' });
   const weekdayLong = new Intl.DateTimeFormat(intl, { weekday: 'long', timeZone: 'UTC' });
@@ -139,8 +153,16 @@ export function DateRangePicker({
         {months.map((month) => {
           const captionId = `${keysId}-${monthKey(month)}`;
           return (
-            <table key={monthKey(month)} role="grid" aria-labelledby={captionId} className="w-full table-fixed border-collapse">
-              <caption id={captionId} className="font-display pb-3 text-left text-3xl leading-none font-black uppercase">
+            <table
+              key={monthKey(month)}
+              role="grid"
+              aria-labelledby={captionId}
+              className="w-full table-fixed border-collapse"
+            >
+              <caption
+                id={captionId}
+                className="font-display pb-3 text-left text-3xl leading-none font-black uppercase"
+              >
                 {monthHeading.format(utcDate(`${monthKey(month)}-01`))}
               </caption>
               <thead>
@@ -164,8 +186,23 @@ export function DateRangePicker({
                       const isStart = range?.start === date;
                       const isEnd = end === date;
                       const inside = end !== null && range !== null && date > range.start && date < end;
-                      const state = isStart && isEnd ? `${t('first')}, ${t('last')}` : isStart ? t('first') : isEnd ? t('last') : inside ? t('inRange') : '';
-                      const label = [dayLabel.format(utcDate(date)), taken ? t('taken') : off ? t('past') : '', state].filter(Boolean).join(', ');
+                      const state =
+                        isStart && isEnd
+                          ? `${t('first')}, ${t('last')}`
+                          : isStart
+                            ? t('first')
+                            : isEnd
+                              ? t('last')
+                              : inside
+                                ? t('inRange')
+                                : '';
+                      const label = [
+                        dayLabel.format(utcDate(date)),
+                        taken ? t('taken') : off ? t('past') : '',
+                        state,
+                      ]
+                        .filter(Boolean)
+                        .join(', ');
                       return (
                         <td
                           key={date}

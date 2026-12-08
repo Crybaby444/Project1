@@ -43,16 +43,24 @@ export const RATE_LIMITS = {
   ],
   /** One phone code a minute per user. */
   /** Guessing a two-step code while setting it up or turning it off: 10 tries per 15 minutes. */
-  twoFactorCode: (userId: string): RateRule[] => [{ key: `two-factor:user:${userId}`, limit: 10, windowMs: 15 * MINUTE }],
-  phoneCode: (userId: string): RateRule[] => [{ key: `phone-code:user:${userId}`, limit: 1, windowMs: MINUTE }],
+  twoFactorCode: (userId: string): RateRule[] => [
+    { key: `two-factor:user:${userId}`, limit: 10, windowMs: 15 * MINUTE },
+  ],
+  phoneCode: (userId: string): RateRule[] => [
+    { key: `phone-code:user:${userId}`, limit: 1, windowMs: MINUTE },
+  ],
   /** At most 5 confirmation emails per account a day, the one sent at registration included. */
   verificationMail: (userId: string): RateRule[] => [
     { key: `verification-mail:user-day:${userId}`, limit: 5, windowMs: 24 * HOUR },
   ],
   /** 30 new listings an hour per user: drafts are cheap, but not free. */
-  createListing: (userId: string): RateRule[] => [{ key: `create-listing:user:${userId}`, limit: 30, windowMs: HOUR }],
+  createListing: (userId: string): RateRule[] => [
+    { key: `create-listing:user:${userId}`, limit: 30, windowMs: HOUR },
+  ],
   /** 60 photo uploads an hour per user (each one is decoded and re-encoded on the server). */
-  photoUpload: (userId: string): RateRule[] => [{ key: `photo-upload:user:${userId}`, limit: 60, windowMs: HOUR }],
+  photoUpload: (userId: string): RateRule[] => [
+    { key: `photo-upload:user:${userId}`, limit: 60, windowMs: HOUR },
+  ],
   /** 30 address searches (search and reverse together) a minute per user. */
   geo: (userId: string): RateRule[] => [{ key: `geo:user:${userId}`, limit: 30, windowMs: MINUTE }],
   /** One confirmation email a minute per user. */
@@ -60,9 +68,13 @@ export const RATE_LIMITS = {
     { key: `resend-verification:user:${userId}`, limit: 1, windowMs: MINUTE },
   ],
   /** 20 card tokens an hour per user (the payment form makes one per payment). */
-  cardToken: (userId: string): RateRule[] => [{ key: `card-token:user:${userId}`, limit: 20, windowMs: HOUR }],
+  cardToken: (userId: string): RateRule[] => [
+    { key: `card-token:user:${userId}`, limit: 20, windowMs: HOUR },
+  ],
   /** 10 top-ups and 10 payouts an hour per user. */
-  walletMove: (userId: string, kind: 'top-up' | 'payout'): RateRule[] => [{ key: `wallet-${kind}:user:${userId}`, limit: 10, windowMs: HOUR }],
+  walletMove: (userId: string, kind: 'top-up' | 'payout'): RateRule[] => [
+    { key: `wallet-${kind}:user:${userId}`, limit: 10, windowMs: HOUR },
+  ],
   /** 20 booking requests an hour and 30 a day per renter (each one emails an owner). */
   bookingRequest: (userId: string): RateRule[] => [
     { key: `booking-request:user:${userId}`, limit: 20, windowMs: HOUR },
@@ -71,8 +83,12 @@ export const RATE_LIMITS = {
   /** 120 search suggestions a minute per address (a search box asks as people type). */
   suggest: (ip: string): RateRule[] => [{ key: `suggest:ip:${ip}`, limit: 120, windowMs: MINUTE }],
   /** 120 favourite changes a minute per user. */
-  favorite: (userId: string): RateRule[] => [{ key: `favorite:user:${userId}`, limit: 120, windowMs: MINUTE }],
-  dataExport: (userId: string): RateRule[] => [{ key: `export:user:${userId}`, limit: 5, windowMs: 60 * MINUTE }],
+  favorite: (userId: string): RateRule[] => [
+    { key: `favorite:user:${userId}`, limit: 120, windowMs: MINUTE },
+  ],
+  dataExport: (userId: string): RateRule[] => [
+    { key: `export:user:${userId}`, limit: 5, windowMs: 60 * MINUTE },
+  ],
   review: (userId: string): RateRule[] => [{ key: `review:user:${userId}`, limit: 20, windowMs: MINUTE }],
   /** 30 chat messages a minute and 500 a day per user. */
   chatMessage: (userId: string): RateRule[] => [

@@ -13,7 +13,13 @@ describe('EmptyState', () => {
   });
 
   it('takes an action and a heading level', () => {
-    render(<EmptyState title="Nothing yet" headingLevel={3} action={<button type="button">Open the catalog</button>} />);
+    render(
+      <EmptyState
+        title="Nothing yet"
+        headingLevel={3}
+        action={<button type="button">Open the catalog</button>}
+      />,
+    );
     expect(screen.getByRole('heading', { level: 3, name: 'Nothing yet' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open the catalog' })).toBeInTheDocument();
   });
@@ -26,12 +32,17 @@ describe('EmptyState', () => {
   });
 
   it('lays itself across the width when there is room — the mark and the words on the left, the next step on the right — and stacks on the centre axis when narrow', () => {
-    const { container } = render(<EmptyState title="Nothing yet" body="One line." action={<button type="button">Go</button>} />);
+    const { container } = render(
+      <EmptyState title="Nothing yet" body="One line." action={<button type="button">Go</button>} />,
+    );
     const sheet = container.querySelector('[data-empty-state]')!;
     expect(sheet).toHaveClass('@container');
     const row = sheet.firstElementChild!;
     expect(row).toHaveClass('items-center', 'text-center', '@2xl:flex-row', '@2xl:text-left');
-    expect(screen.getByRole('button', { name: 'Go' }).parentElement).toHaveClass('justify-center', '@2xl:justify-end');
+    expect(screen.getByRole('button', { name: 'Go' }).parentElement).toHaveClass(
+      'justify-center',
+      '@2xl:justify-end',
+    );
   });
 
   it('keeps little air inside: no tall padding around a short message', () => {

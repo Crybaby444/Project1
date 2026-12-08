@@ -52,7 +52,9 @@ describe('admin panel: overview and blocking accounts', () => {
     expect(kinds).toContain('USER_JOINED');
     expect(kinds).toContain('LISTING_SUBMITTED');
     expect(kinds).toContain('DEAL_REQUESTED');
-    expect(body.activity.find((a: { kind: string }) => a.kind === 'LISTING_SUBMITTED').title).toBe('Tent for four');
+    expect(body.activity.find((a: { kind: string }) => a.kind === 'LISTING_SUBMITTED').title).toBe(
+      'Tent for four',
+    );
   });
 
   it('blocks an account at once, ends its sessions, and unblocks it', async () => {

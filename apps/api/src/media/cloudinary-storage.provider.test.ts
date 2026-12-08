@@ -12,7 +12,9 @@ describe('CloudinaryStorageProvider', () => {
   beforeAll(async () => {
     cloudinary = await startFakeCloudinary();
     images = await testImages();
-    provider = new CloudinaryStorageProvider(parseCloudinaryUrl(cloudinary.url), { apiUrl: cloudinary.apiUrl });
+    provider = new CloudinaryStorageProvider(parseCloudinaryUrl(cloudinary.url), {
+      apiUrl: cloudinary.apiUrl,
+    });
   });
 
   afterAll(async () => {
@@ -20,7 +22,11 @@ describe('CloudinaryStorageProvider', () => {
   });
 
   it('reads key, secret and cloud from CLOUDINARY_URL', () => {
-    expect(parseCloudinaryUrl('cloudinary://123:abc-DEF_9@my-cloud')).toEqual({ apiKey: '123', apiSecret: 'abc-DEF_9', cloud: 'my-cloud' });
+    expect(parseCloudinaryUrl('cloudinary://123:abc-DEF_9@my-cloud')).toEqual({
+      apiKey: '123',
+      apiSecret: 'abc-DEF_9',
+      cloud: 'my-cloud',
+    });
     expect(() => parseCloudinaryUrl('https://123:abc@my-cloud')).toThrow();
     expect(() => parseCloudinaryUrl('cloudinary://my-cloud')).toThrow();
   });
@@ -43,9 +49,15 @@ describe('CloudinaryStorageProvider', () => {
 
   it('builds delivery URLs for the three sizes', () => {
     const base = `https://res.cloudinary.com/${cloudinary.cloud}/image/upload`;
-    expect(provider.url('photo-1', 'thumb')).toBe(`${base}/f_auto,q_auto,c_fill,w_160,h_120/yoyo/listings/photo-1`);
-    expect(provider.url('photo-1', 'card')).toBe(`${base}/f_auto,q_auto,c_fill,w_640,h_480/yoyo/listings/photo-1`);
-    expect(provider.url('photo-1', 'full')).toBe(`${base}/f_auto,q_auto,c_limit,w_2048,h_2048/yoyo/listings/photo-1`);
+    expect(provider.url('photo-1', 'thumb')).toBe(
+      `${base}/f_auto,q_auto,c_fill,w_160,h_120/yoyo/listings/photo-1`,
+    );
+    expect(provider.url('photo-1', 'card')).toBe(
+      `${base}/f_auto,q_auto,c_fill,w_640,h_480/yoyo/listings/photo-1`,
+    );
+    expect(provider.url('photo-1', 'full')).toBe(
+      `${base}/f_auto,q_auto,c_limit,w_2048,h_2048/yoyo/listings/photo-1`,
+    );
   });
 
   it('deletes with a signed destroy request', async () => {
@@ -57,8 +69,14 @@ describe('CloudinaryStorageProvider', () => {
   });
 
   it('fails when Cloudinary refuses the request (a wrong secret, say)', async () => {
-    const wrong = new CloudinaryStorageProvider({ ...parseCloudinaryUrl(cloudinary.url), apiSecret: 'nope' }, { apiUrl: cloudinary.apiUrl });
-    await expect(wrong.put('photo-3', images.png, 'image/png')).rejects.toMatchObject({ code: 'STORAGE_DISABLED', status: 503 });
+    const wrong = new CloudinaryStorageProvider(
+      { ...parseCloudinaryUrl(cloudinary.url), apiSecret: 'nope' },
+      { apiUrl: cloudinary.apiUrl },
+    );
+    await expect(wrong.put('photo-3', images.png, 'image/png')).rejects.toMatchObject({
+      code: 'STORAGE_DISABLED',
+      status: 503,
+    });
     expect(cloudinary.badSignatures).toBe(1);
   });
 });

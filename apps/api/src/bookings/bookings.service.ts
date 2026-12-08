@@ -117,24 +117,48 @@ async function recordSignature(
 ): Promise<void> {
   const contract = await tx.contract.findUniqueOrThrow({ where: { bookingId } });
   await tx.contractSignature.create({
-    data: { bookingId, side, userId: user.id, fullName, termsHash: contract.termsHash, ip: client.ip.slice(0, 64), userAgent: client.userAgent.slice(0, 300), ...(client.method && { method: client.method.slice(0, 60) }), createdAt: now },
+    data: {
+      bookingId,
+      side,
+      userId: user.id,
+      fullName,
+      termsHash: contract.termsHash,
+      ip: client.ip.slice(0, 64),
+      userAgent: client.userAgent.slice(0, 300),
+      ...(client.method && { method: client.method.slice(0, 60) }),
+      createdAt: now,
+    },
   });
 }
 
 /** What the person has confirmed (administrators count as confirmed). */
-async function verifiedOf(tx: Prisma.TransactionClient, userId: string): Promise<{ phoneVerified: boolean; identityVerified: boolean }> {
-  const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { phoneVerifiedAt: true, identityVerifiedAt: true, role: true } });
+async function verifiedOf(
+  tx: Prisma.TransactionClient,
+  userId: string,
+): Promise<{ phoneVerified: boolean; identityVerified: boolean }> {
+  const user = await tx.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { phoneVerifiedAt: true, identityVerifiedAt: true, role: true },
+  });
   const admin = user.role === 'ADMIN';
-  return { phoneVerified: admin || user.phoneVerifiedAt !== null, identityVerified: admin || user.identityVerifiedAt !== null };
+  return {
+    phoneVerified: admin || user.phoneVerifiedAt !== null,
+    identityVerified: admin || user.identityVerifiedAt !== null,
+  };
 }
 
 /** Before payment: the renter's and then the owner's signature are on file, both for the contract's current terms. */
 async function assertBothSigned(tx: Prisma.TransactionClient, bookingId: string): Promise<void> {
   const contract = await tx.contract.findUnique({ where: { bookingId }, include: { signatures: true } });
-  const ok = (side: 'RENTER' | 'OWNER') => contract?.signatures.some((sig) => sig.side === side && sig.termsHash === contract.termsHash) ?? false;
+  const ok = (side: 'RENTER' | 'OWNER') =>
+    contract?.signatures.some((sig) => sig.side === side && sig.termsHash === contract.termsHash) ?? false;
   const renter = ok('RENTER');
   const owner = ok('OWNER');
-  if (!renter || !owner) throw new AppError('CONTRACT_NOT_SIGNED', 409, undefined, undefined, { renterSigned: renter, ownerSigned: owner });
+  if (!renter || !owner)
+    throw new AppError('CONTRACT_NOT_SIGNED', 409, undefined, undefined, {
+      renterSigned: renter,
+      ownerSigned: owner,
+    });
 }
 
 /** Nobody pays a deal whose owner was blocked or left (review of PR #3). */
@@ -289,12 +313,22 @@ export class BookingsService {
       // A check nobody can pass is not asked: with no SMS service (production today, render.yaml) no phone
       // can be confirmed, so an expensive deal asks for the confirmed identity alone.
       const verified = await verifiedOf(tx, renter.id);
-      const missing = missingForDeal(next.quote, { ...verified, phoneVerified: verified.phoneVerified || this.sms === null }, {
-        depositCents: settings.highValueDepositCents,
-        rentCents: settings.highValueRentCents,
-      });
+      const missing = missingForDeal(
+        next.quote,
+        { ...verified, phoneVerified: verified.phoneVerified || this.sms === null },
+        {
+          depositCents: settings.highValueDepositCents,
+          rentCents: settings.highValueRentCents,
+        },
+      );
       if (missing.length > 0) {
-        throw new AppError('VERIFICATION_REQUIRED', 409, 'Confirm your phone and who you are for a deal of this value', undefined, { missing });
+        throw new AppError(
+          'VERIFICATION_REQUIRED',
+          409,
+          'Confirm your phone and who you are for a deal of this value',
+          undefined,
+          { missing },
+        );
       }
       if (input.offerId !== undefined) {
         const used = await tx.offer.updateMany({
@@ -349,15 +383,33 @@ export class BookingsService {
           createdAt: now,
         },
       });
-      await writeDealLine(tx, { bookingId: next.id, listingId: row.listingId, renterId: row.renterId, ownerId: row.ownerId, status: next.status, now });
+      await writeDealLine(tx, {
+        bookingId: next.id,
+        listingId: row.listingId,
+        renterId: row.renterId,
+        ownerId: row.ownerId,
+        status: next.status,
+        now,
+      });
       if (input.message) {
-        await writeRequestNote(tx, { listingId: row.listingId, renterId: row.renterId, ownerId: row.ownerId, text: input.message, now });
+        await writeRequestNote(tx, {
+          listingId: row.listingId,
+          renterId: row.renterId,
+          ownerId: row.ownerId,
+          text: input.message,
+          now,
+        });
       }
       return { id: next.id, after: done.after };
     });
     await this.afterCommit(after);
     await this.analytics.count('FUNNEL', 'REQUEST');
-    this.activity.record('BOOKING_REQUESTED', renter.id, { type: 'BOOKING', id }, `${input.start} – ${input.end}`);
+    this.activity.record(
+      'BOOKING_REQUESTED',
+      renter.id,
+      { type: 'BOOKING', id },
+      `${input.start} – ${input.end}`,
+    );
     return this.view(id, renter);
   }
 
@@ -366,12 +418,20 @@ export class BookingsService {
    * must be the current one, the domain decides, and the answer is saved with its effects. When a
    * deadline passed first, its TIMEOUT is saved instead and the step answers 409 DEADLINE_PASSED.
    */
-  async act(id: string, user: PublicUser, version: number, input: BookingEventInput, client: SigningClient = UNKNOWN_CLIENT): Promise<BookingView> {
+  async act(
+    id: string,
+    user: PublicUser,
+    version: number,
+    input: BookingEventInput,
+    client: SigningClient = UNKNOWN_CLIENT,
+  ): Promise<BookingView> {
     const now = this.clock.now();
     const settings = await this.rules.settings();
     // With a signing provider, a signature counts only once the provider confirmed it (C1).
     if (input.type === 'SIGN' && this.env.SIGNATURES === 'dokobit' && !client.method?.startsWith('DOKOBIT')) {
-      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Sign through the signing provider', undefined, { why: 'SIGN_WITH_PROVIDER' });
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Sign through the signing provider', undefined, {
+        why: 'SIGN_WITH_PROVIDER',
+      });
     }
     const event = toDomainEvent(input);
     const charge =
@@ -418,7 +478,8 @@ export class BookingsService {
       });
     } catch (error) {
       // The card was charged but the deal did not take the payment: give the money back at once.
-      if (charge) await this.moneyOut.giveBack(charge, { userId: user.id, bookingId: id, purpose: 'BOOKING' });
+      if (charge)
+        await this.moneyOut.giveBack(charge, { userId: user.id, bookingId: id, purpose: 'BOOKING' });
       throw error;
     }
     if (charge && outcome.overdue !== null) {
@@ -454,7 +515,12 @@ export class BookingsService {
     if (version !== row.version) throw staleBooking(row.version);
     assertOwnerActive(row);
     try {
-      decide(toSnapshot(row), { kind: 'RENTER', userId: user.id }, { type: 'PAY', method: 'CARD' }, { now, settings });
+      decide(
+        toSnapshot(row),
+        { kind: 'RENTER', userId: user.id },
+        { type: 'PAY', method: 'CARD' },
+        { now, settings },
+      );
     } catch (error) {
       // The payment deadline passed: charge nothing; the transaction fires the deadline (DEADLINE_PASSED).
       if (error instanceof DomainError && error.details?.['overdueTimer'] !== undefined) return undefined;
@@ -468,7 +534,12 @@ export class BookingsService {
       description: `Yoyo booking ${id}`,
     });
     if (result.status === 'DECLINED')
-      throw result.declineCode === 'invalid_token' ? unknownCard() : declined(result.declineCode, { ...(result.clientSecret && { clientSecret: result.clientSecret }), ...(result.paymentIntent && { paymentIntent: result.paymentIntent }) });
+      throw result.declineCode === 'invalid_token'
+        ? unknownCard()
+        : declined(result.declineCode, {
+            ...(result.clientSecret && { clientSecret: result.clientSecret }),
+            ...(result.paymentIntent && { paymentIntent: result.paymentIntent }),
+          });
     return { ref: result.ref, brand: result.brand, last4: result.last4, amountCents };
   }
 
@@ -575,7 +646,14 @@ export class BookingsService {
       },
     });
     if (next.status !== before.status) {
-      await writeDealLine(tx, { bookingId: row.id, listingId: row.listingId, renterId: row.renterId, ownerId: row.ownerId, status: next.status, now: ctx.now });
+      await writeDealLine(tx, {
+        bookingId: row.id,
+        listingId: row.listingId,
+        renterId: row.renterId,
+        ownerId: row.ownerId,
+        status: next.status,
+        now: ctx.now,
+      });
     }
     return { next, after: done.after, changed: true };
   }
@@ -591,7 +669,10 @@ export class BookingsService {
 
   /** The deal's journal, oldest first, for its sides and administrators (404 to anyone else). */
   async history(id: string, user: Pick<PublicUser, 'id' | 'role'>): Promise<BookingHistoryResponse> {
-    const row = await this.prisma.booking.findUnique({ where: { id }, select: { renterId: true, ownerId: true } });
+    const row = await this.prisma.booking.findUnique({
+      where: { id },
+      select: { renterId: true, ownerId: true },
+    });
     if (!row || actorFor(row, user) === null) throw bookingNotFound();
     const events = await this.prisma.bookingEvent.findMany({
       where: { bookingId: id },
@@ -619,7 +700,10 @@ export class BookingsService {
       include: BOOKING_INCLUDE,
     });
     const settings = await this.rules.settings();
-    const summary: MyBookingsSummary = { renter: { open: 0, needsAction: 0 }, owner: { open: 0, needsAction: 0 } };
+    const summary: MyBookingsSummary = {
+      renter: { open: 0, needsAction: 0 },
+      owner: { open: 0, needsAction: 0 },
+    };
     // Price offers wait for a step too: the owner answers a new one, the renter books an accepted one.
     const until = { gt: this.clock.now() };
     const [toAnswer, toBook] = await Promise.all([
@@ -668,9 +752,16 @@ export class BookingsService {
       this.prisma.booking.count({ where }),
     ]);
     const settings = await this.rules.settings();
-    const unread = await this.unreadByDeal(user.id, rows.map((row) => row.id));
+    const unread = await this.unreadByDeal(
+      user.id,
+      rows.map((row) => row.id),
+    );
     const items: BookingView[] = [];
-    for (const row of rows) items.push({ ...(await this.serialize(row, actorFor(row, user)!, settings)), unreadMessages: unread.get(row.id) ?? 0 });
+    for (const row of rows)
+      items.push({
+        ...(await this.serialize(row, actorFor(row, user)!, settings)),
+        unreadMessages: unread.get(row.id) ?? 0,
+      });
     return { items, total };
   }
 

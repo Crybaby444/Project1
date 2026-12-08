@@ -54,7 +54,12 @@ export const BOOKING_ACTIONS = [
 
 export type BookingAction = (typeof BOOKING_ACTIONS)[number];
 
-export const RESOLVE_DECISIONS = ['REFUND_DEPOSIT', 'DEPOSIT_TO_OWNER', 'REFUND_ALL', 'CONFIRM_HANDOVER'] as const;
+export const RESOLVE_DECISIONS = [
+  'REFUND_DEPOSIT',
+  'DEPOSIT_TO_OWNER',
+  'REFUND_ALL',
+  'CONFIRM_HANDOVER',
+] as const;
 
 export const PAYMENT_METHODS = ['WALLET', 'CARD'] as const;
 
@@ -72,7 +77,12 @@ export const BOOKINGS_PAGE_SIZE = 20;
 const isoOrNull = z.iso.datetime().nullable();
 
 /** A user's text cleaned of HTML, from `min` to `max` characters after cleaning. */
-const Text = (min: number, max: number) => z.string().max(max * 4).transform(cleanText).pipe(z.string().min(min).max(max));
+const Text = (min: number, max: number) =>
+  z
+    .string()
+    .max(max * 4)
+    .transform(cleanText)
+    .pipe(z.string().min(min).max(max));
 
 export const QuoteSchema = z.object({
   days: z.number().int(),
@@ -151,16 +161,22 @@ export const BookingViewSchema = z.object({
   renterReturnedAt: isoOrNull,
   ownerReceivedBackAt: isoOrNull,
   declineReason: z.string().nullable(),
-  damage: z.object({ description: z.string(), photoIds: z.array(z.string()), claimedAt: z.iso.datetime() }).nullable(),
+  damage: z
+    .object({ description: z.string(), photoIds: z.array(z.string()), claimedAt: z.iso.datetime() })
+    .nullable(),
   dispute: z
     .object({
       reason: z.enum(['DAMAGE', 'NOT_RETURNED', 'NOT_HANDED_OVER']),
       openedAt: z.iso.datetime(),
       note: z.string().nullable(),
-      resolution: z.object({ decision: z.enum(RESOLVE_DECISIONS), comment: z.string(), at: z.iso.datetime() }).nullable(),
+      resolution: z
+        .object({ decision: z.enum(RESOLVE_DECISIONS), comment: z.string(), at: z.iso.datetime() })
+        .nullable(),
     })
     .nullable(),
-  cancellation: z.object({ by: z.enum(['RENTER', 'OWNER', 'ADMIN']), reason: z.string().nullable(), at: z.iso.datetime() }).nullable(),
+  cancellation: z
+    .object({ by: z.enum(['RENTER', 'OWNER', 'ADMIN']), reason: z.string().nullable(), at: z.iso.datetime() })
+    .nullable(),
   outcome: z.enum(['DEPOSIT_REFUNDED', 'DEPOSIT_TO_OWNER', 'REFUNDED_ALL', 'REFUNDED_PART']).nullable(),
   /** The cancellation policy the deal was requested under. */
   cancellationPolicy: z.enum(CANCELLATION_POLICIES),
@@ -173,7 +189,14 @@ export const BookingViewSchema = z.object({
   /** Lines from the other side in the deal's chat the viewer has not read yet (counted in "My deals", 0 elsewhere). */
   unreadMessages: z.number().int().min(0),
   /** The electronic signatures on file, renter first: the typed name, when, and how (SIMULATED until a provider is connected). */
-  signatures: z.array(z.object({ side: z.enum(['RENTER', 'OWNER']), fullName: z.string().min(1), signedAt: z.iso.datetime(), method: z.string().min(1) })),
+  signatures: z.array(
+    z.object({
+      side: z.enum(['RENTER', 'OWNER']),
+      fullName: z.string().min(1),
+      signedAt: z.iso.datetime(),
+      method: z.string().min(1),
+    }),
+  ),
   /** Send it back with every action (optimistic locking). */
   version: z.number().int(),
   createdAt: z.iso.datetime(),
@@ -188,7 +211,12 @@ export const BookingResponseSchema = z.object({ booking: BookingViewSchema });
 export type BookingResponse = z.infer<typeof BookingResponseSchema>;
 
 /** Statuses a deal never leaves. */
-export const CLOSED_BOOKING_STATUSES = ['COMPLETED', 'DECLINED', 'EXPIRED', 'CANCELLED'] as const satisfies readonly BookingStatus[];
+export const CLOSED_BOOKING_STATUSES = [
+  'COMPLETED',
+  'DECLINED',
+  'EXPIRED',
+  'CANCELLED',
+] as const satisfies readonly BookingStatus[];
 
 /** `open`: the deal is still going; `closed`: it ended (CLOSED_BOOKING_STATUSES). */
 export const BOOKING_GROUPS = ['open', 'closed'] as const;
@@ -285,13 +313,22 @@ export const BookingEventInputSchema = z.discriminatedUnion('type', [
    * The renter signs first, then the owner. `fullName` is the name they type as their signature and
    * `consent` their agreement to sign electronically; both optional for older clients (the account name).
    */
-  z.object({ type: z.literal('SIGN'), fullName: Text(2, 120).optional(), consent: z.literal(true).optional() }),
+  z.object({
+    type: z.literal('SIGN'),
+    fullName: Text(2, 120).optional(),
+    consent: z.literal(true).optional(),
+  }),
   /** From the wallet, or by card with a token from POST /payments/card-tokens. */
   z
     .object({
       type: z.literal('PAY'),
       method: z.enum(PAYMENT_METHODS),
-      cardToken: z.string().min(10).max(1000).regex(/^(tok|pm|pi)_[A-Za-z0-9_.-]+$/, 'Not a card token').optional(),
+      cardToken: z
+        .string()
+        .min(10)
+        .max(1000)
+        .regex(/^(tok|pm|pi)_[A-Za-z0-9_.-]+$/, 'Not a card token')
+        .optional(),
     })
     .refine((pay) => (pay.method === 'CARD') === (pay.cardToken !== undefined), {
       path: ['cardToken'],
@@ -375,7 +412,10 @@ export const WAY_OUT_STEPS: readonly string[] = ['CANCEL', 'WITHDRAW', 'RESOLVE'
  * the last day (`today`, in the deal's time zone), or "your turn" would hang over the whole rental. The deal
  * page, the list, the chat and the count in the menu all ask this one question.
  */
-export function waitsForStep(deal: { status: string; actions: readonly string[]; period: { end: string } }, today: string): boolean {
+export function waitsForStep(
+  deal: { status: string; actions: readonly string[]; period: { end: string } },
+  today: string,
+): boolean {
   if (deal.status === 'ACTIVE' && today < deal.period.end) return false;
   return deal.actions.some((action) => !WAY_OUT_STEPS.includes(action));
 }

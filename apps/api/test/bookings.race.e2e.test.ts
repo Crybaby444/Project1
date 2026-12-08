@@ -32,13 +32,19 @@ describe('double booking', () => {
     }
     const results = await Promise.all(
       requests.map((booking) =>
-        owner.post(`/bookings/${booking.id}/events`).set('Idempotency-Key', newKey()).send({ version: 0, event: { type: 'ACCEPT' } }),
+        owner
+          .post(`/bookings/${booking.id}/events`)
+          .set('Idempotency-Key', newKey())
+          .send({ version: 0, event: { type: 'ACCEPT' } }),
       ),
     );
     const statuses = results.map((r) => r.status).sort();
     expect(statuses).toEqual([200, ...Array<number>(9).fill(409)]);
-    for (const r of results.filter((res) => res.status === 409)) expect(r.body.error.code).toBe('DATES_UNAVAILABLE');
-    const [row] = await t.prisma.$queryRaw<{ count: bigint }[]>`SELECT COUNT(*) AS count FROM "Booking" WHERE reserved IS NOT NULL`;
+    for (const r of results.filter((res) => res.status === 409))
+      expect(r.body.error.code).toBe('DATES_UNAVAILABLE');
+    const [row] = await t.prisma.$queryRaw<
+      { count: bigint }[]
+    >`SELECT COUNT(*) AS count FROM "Booking" WHERE reserved IS NOT NULL`;
     expect(Number(row?.count)).toBe(1);
     expect(await t.prisma.booking.count({ where: { status: 'ACCEPTED' } })).toBe(1);
     expect(await t.prisma.contract.count()).toBe(1);

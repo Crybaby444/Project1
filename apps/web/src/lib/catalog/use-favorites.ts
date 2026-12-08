@@ -50,7 +50,11 @@ export function useToggleFavorite(listingId: string) {
     scope: { id: `favorite-${listingId}` },
     mutationFn: async (on: boolean) => {
       const params = { params: { path: { listingId } } };
-      await unwrap(on ? client.PUT('/api/v1/me/favorites/{listingId}', params) : client.DELETE('/api/v1/me/favorites/{listingId}', params));
+      await unwrap(
+        on
+          ? client.PUT('/api/v1/me/favorites/{listingId}', params)
+          : client.DELETE('/api/v1/me/favorites/{listingId}', params),
+      );
     },
     onMutate: async (on) => {
       await queryClient.cancelQueries({ queryKey: favoriteKeys.ids });
@@ -71,7 +75,9 @@ export function useToggleFavorite(listingId: string) {
       toast.show(`${on ? t('addFailed') : t('removeFailed')} ${errorText(error)}`);
     },
     onSettled: () => {
-      if (queryClient.isMutating({ predicate: (m) => m.options.scope?.id === `favorite-${listingId}` }) <= 1) {
+      if (
+        queryClient.isMutating({ predicate: (m) => m.options.scope?.id === `favorite-${listingId}` }) <= 1
+      ) {
         void queryClient.invalidateQueries({ queryKey: favoriteKeys.ids });
         // The favourites page keeps a card whose heart was just taken off (it can be put back); the
         // list is loaded again the next time the page opens.

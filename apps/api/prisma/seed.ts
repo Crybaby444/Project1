@@ -34,6 +34,8 @@ if (typeof module !== 'undefined' && require.main === module) {
   const env = EnvSchema.parse(process.env);
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) });
   runSeed(prisma, { passwords: new PasswordService(), env })
-    .then(() => console.log('Seeded setting defaults (and the admin account, if ADMIN_EMAIL/ADMIN_PASSWORD are set).'))
+    .then(() =>
+      console.log('Seeded setting defaults (and the admin account, if ADMIN_EMAIL/ADMIN_PASSWORD are set).'),
+    )
     .finally(() => prisma.$disconnect());
 }

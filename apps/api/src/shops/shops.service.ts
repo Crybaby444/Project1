@@ -12,7 +12,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ReviewsService } from '../reviews/reviews.service';
 
 const SHOP_INCLUDE = {
-  items: { orderBy: { sortOrder: 'asc' }, include: { listing: { include: { photos: { orderBy: { position: 'asc' }, take: 1 } } } } },
+  items: {
+    orderBy: { sortOrder: 'asc' },
+    include: { listing: { include: { photos: { orderBy: { position: 'asc' }, take: 1 } } } },
+  },
 } as const satisfies Prisma.ShopInclude;
 type ShopRow = Prisma.ShopGetPayload<{ include: typeof SHOP_INCLUDE }>;
 
@@ -36,15 +39,28 @@ export class ShopsService {
 
   /** A person's shops as everyone sees them: those with at least one item in the catalog. */
   async ofUser(userId: string): Promise<ShopSummary[]> {
-    const rows = await this.prisma.shop.findMany({ where: { ownerId: userId, owner: { deletedAt: null, blockedAt: null } }, include: SHOP_INCLUDE, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] });
+    const rows = await this.prisma.shop.findMany({
+      where: { ownerId: userId, owner: { deletedAt: null, blockedAt: null } },
+      include: SHOP_INCLUDE,
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    });
     return rows.map((r) => this.summary(r, true)).filter((s) => s.itemCount > 0);
   }
 
   async one(id: string): Promise<ShopResponse> {
-    const shop = await this.prisma.shop.findUnique({ where: { id }, include: { ...SHOP_INCLUDE, owner: { select: { id: true, name: true, username: true, deletedAt: true, blockedAt: true } } } });
+    const shop = await this.prisma.shop.findUnique({
+      where: { id },
+      include: {
+        ...SHOP_INCLUDE,
+        owner: { select: { id: true, name: true, username: true, deletedAt: true, blockedAt: true } },
+      },
+    });
     if (!shop || shop.owner.deletedAt !== null || shop.owner.blockedAt !== null) throw notFound();
     const ids = shop.items.map((i) => i.listingId);
-    const listings = await this.prisma.listing.findMany({ where: { ...CATALOG_VISIBLE_WHERE, id: { in: ids } }, include: { photos: true } });
+    const listings = await this.prisma.listing.findMany({
+      where: { ...CATALOG_VISIBLE_WHERE, id: { in: ids } },
+      include: { photos: true },
+    });
     const byId = new Map(listings.map((l) => [l.id, l]));
     const ordered = ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
     const ratings = await this.reviews.ratingsOfListings(ordered.map((l) => l.id));
@@ -56,13 +72,18 @@ export class ShopsService {
   }
 
   async mine(userId: string): Promise<MyShop[]> {
-    const rows = await this.prisma.shop.findMany({ where: { ownerId: userId }, include: SHOP_INCLUDE, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] });
+    const rows = await this.prisma.shop.findMany({
+      where: { ownerId: userId },
+      include: SHOP_INCLUDE,
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    });
     return rows.map((r) => ({ ...this.summary(r, false), listingIds: r.items.map((i) => i.listingId) }));
   }
 
   async create(userId: string, input: ShopInput): Promise<MyShop> {
     const count = await this.prisma.shop.count({ where: { ownerId: userId } });
-    if (count >= SHOP_LIMITS.perUser) throw new AppError('ACTION_NOT_ALLOWED', 409, 'Too many shops', undefined, { why: 'SHOP_LIMIT' });
+    if (count >= SHOP_LIMITS.perUser)
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Too many shops', undefined, { why: 'SHOP_LIMIT' });
     await this.checkInput(userId, input);
     const shop = await this.prisma.shop.create({
       data: {
@@ -94,7 +115,9 @@ export class ShopsService {
       });
       if (input.listingIds !== undefined) {
         await tx.shopItem.deleteMany({ where: { shopId: id } });
-        await tx.shopItem.createMany({ data: input.listingIds.map((listingId, sortOrder) => ({ shopId: id, listingId, sortOrder })) });
+        await tx.shopItem.createMany({
+          data: input.listingIds.map((listingId, sortOrder) => ({ shopId: id, listingId, sortOrder })),
+        });
       }
       return tx.shop.findUniqueOrThrow({ where: { id }, include: SHOP_INCLUDE });
     });
@@ -109,26 +132,40 @@ export class ShopsService {
   /** Only your own items, each once; a category that exists. */
   private async checkInput(userId: string, input: Partial<ShopInput>): Promise<void> {
     const ids = input.listingIds ?? [];
-    if (new Set(ids).size !== ids.length) throw new AppError('VALIDATION_FAILED', 400, 'An item is in the list twice', { listingIds: 'Duplicate' });
+    if (new Set(ids).size !== ids.length)
+      throw new AppError('VALIDATION_FAILED', 400, 'An item is in the list twice', {
+        listingIds: 'Duplicate',
+      });
     if (ids.length > 0) {
-      const own = await this.prisma.listing.count({ where: { id: { in: ids }, ownerId: userId, status: { not: 'ARCHIVED' } } });
-      if (own !== ids.length) throw new AppError('VALIDATION_FAILED', 400, 'Only your own items', { listingIds: 'Not yours' });
+      const own = await this.prisma.listing.count({
+        where: { id: { in: ids }, ownerId: userId, status: { not: 'ARCHIVED' } },
+      });
+      if (own !== ids.length)
+        throw new AppError('VALIDATION_FAILED', 400, 'Only your own items', { listingIds: 'Not yours' });
     }
     if (input.categoryId) {
-      const category = await this.prisma.category.findUnique({ where: { id: input.categoryId }, select: { active: true } });
-      if (!category?.active) throw new AppError('VALIDATION_FAILED', 400, 'No such category', { categoryId: 'Unknown' });
+      const category = await this.prisma.category.findUnique({
+        where: { id: input.categoryId },
+        select: { active: true },
+      });
+      if (!category?.active)
+        throw new AppError('VALIDATION_FAILED', 400, 'No such category', { categoryId: 'Unknown' });
     }
   }
 
   private summary(shop: ShopRow, publicView: boolean): ShopSummary {
-    const visible = shop.items.filter((i) => !publicView || (i.listing.status === 'PUBLISHED'));
+    const visible = shop.items.filter((i) => !publicView || i.listing.status === 'PUBLISHED');
     return {
       id: shop.id,
       name: shop.name,
       about: shop.about,
       categoryId: shop.categoryId,
       itemCount: visible.length,
-      covers: visible.flatMap((i) => (i.listing.photos[0] ? [this.storage.url(i.listing.photos[0].storageKey, 'thumb')] : [])).slice(0, 3),
+      covers: visible
+        .flatMap((i) =>
+          i.listing.photos[0] ? [this.storage.url(i.listing.photos[0].storageKey, 'thumb')] : [],
+        )
+        .slice(0, 3),
     };
   }
 }

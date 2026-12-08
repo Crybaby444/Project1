@@ -52,8 +52,15 @@ export function createRequest(input: RequestInput, ctx: DecideContext): Decision
   // cut never strands an accepted offer, and a price rise never undoes what the owner agreed to.
   if (input.agreedDailyCents !== undefined) {
     const agreed = input.agreedDailyCents;
-    if (!Number.isSafeInteger(agreed) || agreed < PRICING_LIMITS.dailyCents.min || agreed > PRICING_LIMITS.dailyCents.max) {
-      throw new DomainError('INVALID_OFFER', { offerDailyCents: agreed, dailyCents: input.pricing.dailyCents });
+    if (
+      !Number.isSafeInteger(agreed) ||
+      agreed < PRICING_LIMITS.dailyCents.min ||
+      agreed > PRICING_LIMITS.dailyCents.max
+    ) {
+      throw new DomainError('INVALID_OFFER', {
+        offerDailyCents: agreed,
+        dailyCents: input.pricing.dailyCents,
+      });
     }
   }
 

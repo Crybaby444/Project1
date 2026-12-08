@@ -20,7 +20,9 @@ describe('EmailSettings', () => {
     expect(deals_).toBeChecked();
     expect(screen.getByRole('switch', { name: new RegExp(t.OFFERS) })).not.toBeChecked();
     await userEvent.click(deals_);
-    await waitFor(() => expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({ off: ['OFFERS', 'DEALS'] }));
+    await waitFor(() =>
+      expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({ off: ['OFFERS', 'DEALS'] }),
+    );
     expect(await screen.findByText(t.saved)).toBeInTheDocument();
   });
 });

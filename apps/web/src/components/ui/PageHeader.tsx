@@ -43,7 +43,9 @@ export function PageHeader({
   align?: 'center' | 'start';
 }) {
   const heading = (centred: boolean) => (
-    <h1 className={`font-display flex flex-wrap items-baseline gap-x-4 gap-y-2 leading-[0.88] font-black uppercase ${centred ? 'justify-center' : ''}`}>
+    <h1
+      className={`font-display flex flex-wrap items-baseline gap-x-4 gap-y-2 leading-[0.88] font-black uppercase ${centred ? 'justify-center' : ''}`}
+    >
       <span
         lang={titleLang}
         style={displayFit(title, { min: '1.75rem', max: 'var(--text-display-l)' })}
@@ -67,7 +69,9 @@ export function PageHeader({
         {media && <div className="shrink-0">{media}</div>}
         <div className="@container flex w-full min-w-0 flex-col items-center gap-3">
           {heading(true)}
-          {meta && <div className="flex max-w-full flex-wrap justify-center [&>*]:justify-center">{meta}</div>}
+          {meta && (
+            <div className="flex max-w-full flex-wrap justify-center [&>*]:justify-center">{meta}</div>
+          )}
           {intro && <p className="text-ink/75 max-w-read text-base leading-relaxed">{intro}</p>}
         </div>
         {action && <div className="flex flex-wrap items-center justify-center gap-2.5">{action}</div>}

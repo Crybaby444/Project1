@@ -17,10 +17,7 @@ export async function Inside() {
     >
       <div className="mx-auto flex max-w-[1280px] flex-col gap-12">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-          <h2
-            id="intro-inside"
-            className="font-display text-display-xl leading-[0.88] font-black uppercase"
-          >
+          <h2 id="intro-inside" className="font-display text-display-xl leading-[0.88] font-black uppercase">
             {t('title')}
           </h2>
           <p className="text-ink/75 max-w-[46ch] text-lg leading-relaxed lg:pb-2">{t('lead')}</p>

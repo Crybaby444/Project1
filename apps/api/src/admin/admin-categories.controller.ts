@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
   AdminCategoriesSchema,
@@ -46,17 +57,27 @@ export class AdminCategoriesController {
   ) {}
 
   @Get()
-  @ZodResponse({ status: 200, type: AdminCategoriesDto, description: 'Every active category with its visible items, hidden ones included' })
+  @ZodResponse({
+    status: 200,
+    type: AdminCategoriesDto,
+    description: 'Every active category with its visible items, hidden ones included',
+  })
   @ApiErrors(401, 403)
   async list(): Promise<{ categories: AdminCategory[] }> {
     const [rows, counts, all] = await Promise.all([
       this.prisma.category.findMany({ where: { active: true } }),
-      this.prisma.listing.groupBy({ by: ['categoryId'], where: CATALOG_VISIBLE_WHERE, _count: { _all: true } }),
+      this.prisma.listing.groupBy({
+        by: ['categoryId'],
+        where: CATALOG_VISIBLE_WHERE,
+        _count: { _all: true },
+      }),
       this.prisma.listing.groupBy({ by: ['categoryId'], _count: { _all: true } }),
     ]);
     const count = new Map(counts.map((c) => [c.categoryId, c._count._all]));
     const allCount = new Map(all.map((c) => [c.categoryId, c._count._all]));
-    const sorted = [...rows].sort((a, b) => effectiveOrder(a) - effectiveOrder(b) || a.slug.localeCompare(b.slug));
+    const sorted = [...rows].sort(
+      (a, b) => effectiveOrder(a) - effectiveOrder(b) || a.slug.localeCompare(b.slug),
+    );
     const leaf = (r: (typeof rows)[number]) => ({
       id: r.id,
       slug: r.slug,
@@ -82,10 +103,18 @@ export class AdminCategoriesController {
   @Patch(':id')
   @HttpCode(200)
   @ApiErrors(400, 401, 403, 404)
-  async change(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Body() body: AdminCategoryChangeDto): Promise<void> {
+  async change(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Body() body: AdminCategoryChangeDto,
+  ): Promise<void> {
     const category = await this.prisma.category.findUnique({ where: { id } });
     if (!category || !category.active) throw new AppError('NOT_FOUND', 404, 'Category not found');
-    const before = { names: namesOf(category), hidden: category.adminHidden, order: effectiveOrder(category) };
+    const before = {
+      names: namesOf(category),
+      hidden: category.adminHidden,
+      order: effectiveOrder(category),
+    };
     const data: Prisma.CategoryUpdateInput = {};
     if (body.names !== undefined) data.adminNames = body.names === null ? Prisma.DbNull : body.names;
     if (body.hidden !== undefined) data.adminHidden = body.hidden;
@@ -94,14 +123,15 @@ export class AdminCategoriesController {
         await tx.category.update({ where: { id }, data });
       }
       if (body.move) {
-        const siblings = (await tx.category.findMany({ where: { parentId: category.parentId, active: true } })).sort(
-          (a, b) => effectiveOrder(a) - effectiveOrder(b) || a.slug.localeCompare(b.slug),
-        );
+        const siblings = (
+          await tx.category.findMany({ where: { parentId: category.parentId, active: true } })
+        ).sort((a, b) => effectiveOrder(a) - effectiveOrder(b) || a.slug.localeCompare(b.slug));
         const at = siblings.findIndex((s) => s.id === id);
         const to = body.move === 'up' ? at - 1 : at + 1;
         if (to >= 0 && to < siblings.length) [siblings[at], siblings[to]] = [siblings[to]!, siblings[at]!];
         // Renumber the whole group, so the order stays exact.
-        for (const [index, sibling] of siblings.entries()) await tx.category.update({ where: { id: sibling.id }, data: { adminSortOrder: index } });
+        for (const [index, sibling] of siblings.entries())
+          await tx.category.update({ where: { id: sibling.id }, data: { adminSortOrder: index } });
       }
     });
     const after = await this.prisma.category.findUniqueOrThrow({ where: { id } });
@@ -122,16 +152,39 @@ export class AdminCategoriesController {
    */
   @Post()
   @HttpCode(201)
-  @ZodResponse({ status: 201, type: AdminCategoryCreatedDto, description: 'Made; on the site within five minutes' })
+  @ZodResponse({
+    status: 201,
+    type: AdminCategoryCreatedDto,
+    description: 'Made; on the site within five minutes',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
-  async create(@CurrentUser() admin: PublicUser, @Body() body: AdminCategoryCreateDto): Promise<{ id: string }> {
-    const parent = body.parentId === null ? null : await this.prisma.category.findUnique({ where: { id: body.parentId } });
-    if (body.parentId !== null && (!parent || !parent.active)) throw new AppError('NOT_FOUND', 404, 'Parent category not found');
-    if (parent && parent.parentId !== null) throw new AppError('ACTION_NOT_ALLOWED', 409, 'The catalog has two levels', undefined, { why: 'TOO_DEEP' });
+  async create(
+    @CurrentUser() admin: PublicUser,
+    @Body() body: AdminCategoryCreateDto,
+  ): Promise<{ id: string }> {
+    const parent =
+      body.parentId === null ? null : await this.prisma.category.findUnique({ where: { id: body.parentId } });
+    if (body.parentId !== null && (!parent || !parent.active))
+      throw new AppError('NOT_FOUND', 404, 'Parent category not found');
+    if (parent && parent.parentId !== null)
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'The catalog has two levels', undefined, {
+        why: 'TOO_DEEP',
+      });
     const created = await this.prisma.$transaction(async (tx) => {
-      const everyone = await tx.category.findMany({ select: { slug: true, slugs: true, adminSortOrder: true, sortOrder: true, parentId: true } });
-      const taken = (locale: 'en' | 'lv' | 'ru') => new Set(everyone.map((c) => (c.slugs as Record<string, string | undefined>)[locale]).filter((x): x is string => Boolean(x)));
-      const slugs = { en: freeSlug(slugOf(body.names.en), taken('en')), lv: freeSlug(slugOf(body.names.lv), taken('lv')), ru: freeSlug(slugOf(body.names.ru), taken('ru')) };
+      const everyone = await tx.category.findMany({
+        select: { slug: true, slugs: true, adminSortOrder: true, sortOrder: true, parentId: true },
+      });
+      const taken = (locale: 'en' | 'lv' | 'ru') =>
+        new Set(
+          everyone
+            .map((c) => (c.slugs as Record<string, string | undefined>)[locale])
+            .filter((x): x is string => Boolean(x)),
+        );
+      const slugs = {
+        en: freeSlug(slugOf(body.names.en), taken('en')),
+        lv: freeSlug(slugOf(body.names.lv), taken('lv')),
+        ru: freeSlug(slugOf(body.names.ru), taken('ru')),
+      };
       const slug = freeSlug(`custom-${slugs.en}`, new Set(everyone.map((c) => c.slug)));
       const siblings = everyone.filter((c) => c.parentId === body.parentId);
       const last = siblings.reduce((max, c) => Math.max(max, c.adminSortOrder ?? c.sortOrder), -1);
@@ -149,7 +202,13 @@ export class AdminCategoriesController {
         },
       });
     });
-    await this.audit.record(admin, { action: 'CATEGORY_CREATED', targetType: 'CATEGORY', targetId: created.id, summary: body.names.en, after: { names: body.names, parentId: body.parentId } });
+    await this.audit.record(admin, {
+      action: 'CATEGORY_CREATED',
+      targetType: 'CATEGORY',
+      targetId: created.id,
+      summary: body.names.en,
+      after: { names: body.names, parentId: body.parentId },
+    });
     return { id: created.id };
   }
 
@@ -161,22 +220,49 @@ export class AdminCategoriesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiErrors(400, 401, 403, 404, 409)
-  async remove(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Query() query: AdminCategoryDeleteQueryDto): Promise<void> {
-    const category = await this.prisma.category.findUnique({ where: { id }, include: { children: { where: { active: true }, select: { id: true } } } });
+  async remove(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Query() query: AdminCategoryDeleteQueryDto,
+  ): Promise<void> {
+    const category = await this.prisma.category.findUnique({
+      where: { id },
+      include: { children: { where: { active: true }, select: { id: true } } },
+    });
     if (!category || !category.active) throw new AppError('NOT_FOUND', 404, 'Category not found');
-    if (category.children.length > 0) throw new AppError('ACTION_NOT_ALLOWED', 409, 'Delete its subcategories first', undefined, { why: 'HAS_CHILDREN', children: category.children.length });
+    if (category.children.length > 0)
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Delete its subcategories first', undefined, {
+        why: 'HAS_CHILDREN',
+        children: category.children.length,
+      });
     const listings = await this.prisma.listing.count({ where: { categoryId: id } });
     let target: Awaited<ReturnType<typeof this.leafWithAttributes>> = null;
     if (listings > 0) {
-      if (!query.moveTo) throw new AppError('ACTION_NOT_ALLOWED', 409, 'Choose where its listings go', undefined, { why: 'HAS_LISTINGS', listings });
+      if (!query.moveTo)
+        throw new AppError('ACTION_NOT_ALLOWED', 409, 'Choose where its listings go', undefined, {
+          why: 'HAS_LISTINGS',
+          listings,
+        });
       target = await this.leafWithAttributes(query.moveTo);
-      if (!target || target.id === id) throw new AppError('VALIDATION_FAILED', 400, 'Listings can move only to another subcategory that takes them', { moveTo: 'Not a category that takes listings' });
+      if (!target || target.id === id)
+        throw new AppError(
+          'VALIDATION_FAILED',
+          400,
+          'Listings can move only to another subcategory that takes them',
+          { moveTo: 'Not a category that takes listings' },
+        );
     }
     await this.prisma.$transaction(async (tx) => {
       if (target) {
         const defs = target.attributes.map(toAttributeDef);
-        for (const listing of await tx.listing.findMany({ where: { categoryId: id }, select: { id: true, attributes: true } })) {
-          await tx.listing.update({ where: { id: listing.id }, data: { categoryId: target.id, attributes: keepKnownAttributes(listing.attributes, defs) } });
+        for (const listing of await tx.listing.findMany({
+          where: { categoryId: id },
+          select: { id: true, attributes: true },
+        })) {
+          await tx.listing.update({
+            where: { id: listing.id },
+            data: { categoryId: target.id, attributes: keepKnownAttributes(listing.attributes, defs) },
+          });
         }
       }
       if (category.adminCreated) await tx.category.delete({ where: { id } });
@@ -196,7 +282,11 @@ export class AdminCategoriesController {
   private async leafWithAttributes(id: string) {
     const c = await this.prisma.category.findUnique({
       where: { id },
-      include: { attributes: true, children: { where: { active: true }, select: { id: true } }, parent: { select: { active: true } } },
+      include: {
+        attributes: true,
+        children: { where: { active: true }, select: { id: true } },
+        parent: { select: { active: true } },
+      },
     });
     if (!c || !c.active || c.children.length > 0 || (c.parent && !c.parent.active)) return null;
     return c;

@@ -101,7 +101,9 @@ describe('deal tables', () => {
     const renter = await user();
     const item = await listing(owner);
     await booking(item, owner, renter, '2027-03-01', '2027-03-02', 'REQUESTED');
-    await expect(booking(item, owner, renter, '2027-04-01', '2027-04-02', 'REQUESTED')).rejects.toMatchObject({ code: 'P2002' });
+    await expect(booking(item, owner, renter, '2027-04-01', '2027-04-02', 'REQUESTED')).rejects.toMatchObject(
+      { code: 'P2002' },
+    );
     await booking(item, owner, await user(), '2027-03-01', '2027-03-02', 'REQUESTED');
     await booking(await listing(owner), owner, renter, '2027-03-01', '2027-03-02', 'REQUESTED');
   });
@@ -141,7 +143,9 @@ describe('ledger tables', () => {
       ['external:card', -1000],
       ['wallet:x', 1000],
     ]);
-    await expect(prisma.$executeRaw`UPDATE "LedgerEntry" SET amount = 5 WHERE account = 'wallet:x'`).rejects.toThrow(/immutable/i);
+    await expect(
+      prisma.$executeRaw`UPDATE "LedgerEntry" SET amount = 5 WHERE account = 'wallet:x'`,
+    ).rejects.toThrow(/immutable/i);
     await expect(prisma.$executeRaw`DELETE FROM "LedgerEntry"`).rejects.toThrow(/immutable/i);
   });
 
@@ -157,7 +161,15 @@ describe('ledger tables', () => {
     const userId = await user();
     await expect(
       prisma.payment.create({
-        data: { userId, purpose: 'TOP_UP', amountCents: 1000, refundedCents: 1001, providerRef: 'ch_1', brand: 'visa', last4: '4242' },
+        data: {
+          userId,
+          purpose: 'TOP_UP',
+          amountCents: 1000,
+          refundedCents: 1001,
+          providerRef: 'ch_1',
+          brand: 'visa',
+          last4: '4242',
+        },
       }),
     ).rejects.toThrow();
   });

@@ -17,7 +17,17 @@ const ROW = 'flex min-h-14 items-center justify-between gap-3 text-lg font-semib
  * menu on a computer — your profile, your deals (with how many wait for you), the wallet, the settings — plus
  * the language, which a signed-in phone has nowhere else, and signing out.
  */
-export function AccountSheet({ user, open, onClose, waiting = 0 }: { user: PublicUser; open: boolean; onClose(): void; waiting?: number }) {
+export function AccountSheet({
+  user,
+  open,
+  onClose,
+  waiting = 0,
+}: {
+  user: PublicUser;
+  open: boolean;
+  onClose(): void;
+  waiting?: number;
+}) {
   const t = useTranslations('header');
   const td = useTranslations('dealsMenu');
   const tm = useTranslations('mySpace');
@@ -60,15 +70,22 @@ export function AccountSheet({ user, open, onClose, waiting = 0 }: { user: Publi
       aria-label={t('account')}
       onClose={onClose}
       onClick={(event) => {
-        if (event.target === dialog.current || (event.target as HTMLElement).closest('a[href]:not([hreflang])')) onClose();
+        if (
+          event.target === dialog.current ||
+          (event.target as HTMLElement).closest('a[href]:not([hreflang])')
+        )
+          onClose();
       }}
-      className="bg-canvas text-ink open:animate-sheet-up m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-y-auto rounded-t-float p-0 backdrop:bg-[color-mix(in_srgb,var(--night)_55%,transparent)] lg:hidden"
+      className="bg-canvas text-ink open:animate-sheet-up rounded-t-float m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-y-auto p-0 backdrop:bg-[color-mix(in_srgb,var(--night)_55%,transparent)] lg:hidden"
       data-account-sheet=""
     >
       <div className="flex flex-col gap-6 px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
         <span aria-hidden="true" className="bg-ink/20 mx-auto h-1.5 w-12 rounded-full" />
         <div className="flex flex-col items-center gap-3 text-center">
-          <span aria-hidden="true" className="bg-accent text-accent-fg font-display grid size-16 place-items-center rounded-full text-2xl font-black">
+          <span
+            aria-hidden="true"
+            className="bg-accent text-accent-fg font-display grid size-16 place-items-center rounded-full text-2xl font-black"
+          >
             {initials(user.name)}
           </span>
           <span className="flex min-w-0 flex-col gap-1">
@@ -111,7 +128,11 @@ export function AccountSheet({ user, open, onClose, waiting = 0 }: { user: Publi
           </li>
         </ul>
         <LanguageLinks label={tl('label')} className="flex justify-center" />
-        <button type="button" onClick={onSignOut} className="text-ink/75 hover:text-ink mx-auto inline-flex min-h-11 items-center px-4 text-base font-bold underline decoration-1 underline-offset-4">
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="text-ink/75 hover:text-ink mx-auto inline-flex min-h-11 items-center px-4 text-base font-bold underline decoration-1 underline-offset-4"
+        >
           {t('signOut')}
         </button>
       </div>
@@ -121,7 +142,11 @@ export function AccountSheet({ user, open, onClose, waiting = 0 }: { user: Publi
 
 function Arrow() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="text-ink/50 size-5 shrink-0 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.75]">
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="text-ink/50 size-5 shrink-0 fill-none stroke-current [stroke-width:1.75] [stroke-linecap:round] [stroke-linejoin:round]"
+    >
       <path d="M9 6l6 6-6 6" />
     </svg>
   );

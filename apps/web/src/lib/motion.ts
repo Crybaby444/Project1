@@ -6,5 +6,7 @@ export const DURATION = { fast: 150, base: 250, slow: 450 } as const;
 
 /** True when the visitor asked the OS for less motion. Safe to call during server rendering. */
 export function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+  return (
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+  );
 }

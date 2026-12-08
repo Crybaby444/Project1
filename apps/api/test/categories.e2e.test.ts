@@ -30,7 +30,11 @@ describe('categories', () => {
       expect(tree.map((category) => category.slug)).toEqual(CATALOG.map((category) => category.slug));
       const electronics = tree.find((category) => category.slug === 'electronics')!;
       expect(electronics).toMatchObject({ sticker: 'blue', attributes: [] });
-      expect(electronics.names).toEqual({ en: expect.any(String), lv: expect.any(String), ru: expect.any(String) });
+      expect(electronics.names).toEqual({
+        en: expect.any(String),
+        lv: expect.any(String),
+        ru: expect.any(String),
+      });
       const consoles = electronics.children.find((category) => category.slug === 'game-consoles')!;
       expect(consoles.children).toEqual([]);
       expect(consoles.attributes[0]).toMatchObject({
@@ -38,7 +42,9 @@ describe('categories', () => {
         type: 'SELECT',
         required: true,
         unit: null,
-        options: expect.arrayContaining([{ value: 'ps5', labels: expect.objectContaining({ en: 'PlayStation 5' }) }]),
+        options: expect.arrayContaining([
+          { value: 'ps5', labels: expect.objectContaining({ en: 'PlayStation 5' }) },
+        ]),
       });
       expect(consoles.attributes[1]).toMatchObject({ key: 'controllers', type: 'NUMBER', options: null });
       expect(consoles.slugs).toEqual({ en: 'game-consoles', lv: 'spelu-konsoles', ru: 'igrovye-pristavki' });
@@ -47,12 +53,34 @@ describe('categories', () => {
     it('leaves out inactive categories and everything under them', async () => {
       const electronics = await t.prisma.category.findUniqueOrThrow({ where: { slug: 'electronics' } });
       const hiddenTop = await t.prisma.category.create({
-        data: { slug: 'test-hidden-top', sortOrder: 99, sticker: 'mint', icon: 'box', names: { en: 'H', lv: 'H', ru: 'H' }, active: false },
+        data: {
+          slug: 'test-hidden-top',
+          sortOrder: 99,
+          sticker: 'mint',
+          icon: 'box',
+          names: { en: 'H', lv: 'H', ru: 'H' },
+          active: false,
+        },
       });
       await t.prisma.category.createMany({
         data: [
-          { slug: 'test-hidden-leaf', parentId: electronics.id, sortOrder: 99, sticker: 'blue', icon: 'box', names: { en: 'L', lv: 'L', ru: 'L' }, active: false },
-          { slug: 'test-under-hidden', parentId: hiddenTop.id, sortOrder: 0, sticker: 'mint', icon: 'box', names: { en: 'U', lv: 'U', ru: 'U' } },
+          {
+            slug: 'test-hidden-leaf',
+            parentId: electronics.id,
+            sortOrder: 99,
+            sticker: 'blue',
+            icon: 'box',
+            names: { en: 'L', lv: 'L', ru: 'L' },
+            active: false,
+          },
+          {
+            slug: 'test-under-hidden',
+            parentId: hiddenTop.id,
+            sortOrder: 0,
+            sticker: 'mint',
+            icon: 'box',
+            names: { en: 'U', lv: 'U', ru: 'U' },
+          },
         ],
       });
 
@@ -71,7 +99,10 @@ describe('categories', () => {
 
   describe('ensureCategories', () => {
     it('runs on start, and running it again (even from two instances at once) duplicates nothing', async () => {
-      const before = { categories: await t.prisma.category.count(), attributes: await t.prisma.categoryAttribute.count() };
+      const before = {
+        categories: await t.prisma.category.count(),
+        attributes: await t.prisma.categoryAttribute.count(),
+      };
       expect(before.categories).toBeGreaterThan(CATALOG.length);
 
       await Promise.all([ensureCategories(t.prisma), ensureCategories(t.prisma)]);
@@ -85,7 +116,10 @@ describe('categories', () => {
       const withoutKids = CATALOG.filter((category) => category.slug !== 'kids');
       await ensureCategories(t.prisma, withoutKids);
 
-      const kids = await t.prisma.category.findUniqueOrThrow({ where: { slug: 'kids' }, include: { children: true } });
+      const kids = await t.prisma.category.findUniqueOrThrow({
+        where: { slug: 'kids' },
+        include: { children: true },
+      });
       expect(kids.active).toBe(false);
       expect(kids.children.every((child) => !child.active)).toBe(true);
       const res = await request(t.server).get('/api/v1/categories').expect(200);
@@ -98,7 +132,10 @@ describe('categories', () => {
 
     it('updates changed names and attributes in place', async () => {
       const consoles = await t.prisma.category.findUniqueOrThrow({ where: { slug: 'game-consoles' } });
-      await t.prisma.category.update({ where: { id: consoles.id }, data: { names: { en: 'Old', lv: 'Old', ru: 'Old' } } });
+      await t.prisma.category.update({
+        where: { id: consoles.id },
+        data: { names: { en: 'Old', lv: 'Old', ru: 'Old' } },
+      });
       await t.prisma.categoryAttribute.update({
         where: { categoryId_key: { categoryId: consoles.id, key: 'model' } },
         data: { required: false },
@@ -106,7 +143,10 @@ describe('categories', () => {
 
       await ensureCategories(t.prisma);
 
-      const fresh = await t.prisma.category.findUniqueOrThrow({ where: { id: consoles.id }, include: { attributes: true } });
+      const fresh = await t.prisma.category.findUniqueOrThrow({
+        where: { id: consoles.id },
+        include: { attributes: true },
+      });
       expect((fresh.names as { en: string }).en).not.toBe('Old');
       expect(fresh.attributes.find((attribute) => attribute.key === 'model')!.required).toBe(true);
     });
@@ -117,27 +157,48 @@ describe('categories', () => {
       const { user } = await seedUser(t);
       const tools = await t.prisma.category.findUniqueOrThrow({ where: { slug: 'tools' } });
       const old = await t.prisma.category.create({
-        data: { slug: 'test-power-tools', parentId: tools.id, sticker: 'sun', icon: 'drill', names: { en: 'P', lv: 'P', ru: 'P' } },
+        data: {
+          slug: 'test-power-tools',
+          parentId: tools.id,
+          sticker: 'sun',
+          icon: 'drill',
+          names: { en: 'P', lv: 'P', ru: 'P' },
+        },
       });
       const listing = await t.prisma.listing.create({
-        data: { ownerId: user.id, categoryId: old.id, title: 'Drill', attributes: { power: 'battery', watts: 750, controllers: 2, brand: 7 } },
+        data: {
+          ownerId: user.id,
+          categoryId: old.id,
+          title: 'Drill',
+          attributes: { power: 'battery', watts: 750, controllers: 2, brand: 7 },
+        },
       });
-      const migration = { legacy: { 'test-power-tools': 'drills-drivers', 'test-gone': 'saws' }, version: 'test-1' };
+      const migration = {
+        legacy: { 'test-power-tools': 'drills-drivers', 'test-gone': 'saws' },
+        version: 'test-1',
+      };
       await t.prisma.setting.deleteMany({ where: { key: CATALOG_VERSION_SETTING } });
 
       await ensureCategories(t.prisma, CATALOG, migration);
 
-      const moved = await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id }, include: { category: true } });
+      const moved = await t.prisma.listing.findUniqueOrThrow({
+        where: { id: listing.id },
+        include: { category: true },
+      });
       expect(moved.category!.slug).toBe('drills-drivers');
       expect(moved.attributes).toEqual({ power: 'battery', watts: 750 });
       expect(moved.version).toBe(1);
       expect((await t.prisma.category.findUniqueOrThrow({ where: { id: old.id } })).active).toBe(false);
-      expect((await t.prisma.setting.findUniqueOrThrow({ where: { key: CATALOG_VERSION_SETTING } })).value).toBe('test-1');
+      expect(
+        (await t.prisma.setting.findUniqueOrThrow({ where: { key: CATALOG_VERSION_SETTING } })).value,
+      ).toBe('test-1');
 
       // Once per version: a listing put back on the old category is left alone on the next start.
       await t.prisma.listing.update({ where: { id: listing.id }, data: { categoryId: old.id } });
       await ensureCategories(t.prisma, CATALOG, migration);
-      expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).categoryId).toBe(old.id);
+      expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).categoryId).toBe(
+        old.id,
+      );
 
       // No listing anywhere points at nothing.
       expect(await t.prisma.listing.count({ where: { categoryId: null } })).toBe(0);

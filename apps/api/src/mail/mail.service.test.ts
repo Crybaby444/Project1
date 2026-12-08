@@ -12,13 +12,17 @@ type Tree = { [key: string]: string | Tree };
 
 function flatKeys(tree: Tree, prefix = ''): string[] {
   return Object.entries(tree)
-    .flatMap(([key, value]) => (typeof value === 'string' ? [`${prefix}${key}`] : flatKeys(value, `${prefix}${key}.`)))
+    .flatMap(([key, value]) =>
+      typeof value === 'string' ? [`${prefix}${key}`] : flatKeys(value, `${prefix}${key}.`),
+    )
     .sort();
 }
 
 function leaves(tree: Tree, prefix = ''): [string, string][] {
   return Object.entries(tree).flatMap(([key, value]) =>
-    typeof value === 'string' ? [[`${prefix}${key}`, value] as [string, string]] : leaves(value, `${prefix}${key}.`),
+    typeof value === 'string'
+      ? [[`${prefix}${key}`, value] as [string, string]]
+      : leaves(value, `${prefix}${key}.`),
   );
 }
 
@@ -35,12 +39,23 @@ describe('MailService', () => {
 
     it('keeps a fifth of the budget for account emails, so deal emails can never use it all up', async () => {
       const fake = new FakeMailProvider();
-      const mail = new MailService(fake, new FakeClock(new Date('2026-11-04T10:00:00.000Z')), { MAIL_DAILY_LIMIT: 10 });
+      const mail = new MailService(fake, new FakeClock(new Date('2026-11-04T10:00:00.000Z')), {
+        MAIL_DAILY_LIMIT: 10,
+      });
       vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
       const deal = {
         template: 'REQUESTED',
         role: 'owner' as const,
-        values: () => ({ title: 'Drill', start: '1', end: '2', total: '1', rent: '1', deposit: '1', other: 'Anna', price: '1' }),
+        values: () => ({
+          title: 'Drill',
+          start: '1',
+          end: '2',
+          total: '1',
+          rent: '1',
+          deposit: '1',
+          other: 'Anna',
+          price: '1',
+        }),
         summary: () => ({ item: 'Drill', dates: '1 – 2', total: '1' }),
         link: 'https://yoyo.test/bookings/b',
         button: 'button' as const,
@@ -49,7 +64,11 @@ describe('MailService', () => {
       await mail.sendListingApproved(anna, { title: 'Drill', link: 'https://yoyo.test/items/l' });
       expect(fake.sent).toHaveLength(8);
       for (let i = 0; i < 3; i++) await mail.sendVerifyEmail(anna, 'https://yoyo.test/verify-email?token=T');
-      expect(fake.sent.map((m) => m.template)).toEqual([...Array<string>(8).fill('deal-event'), 'verify-email', 'verify-email']);
+      expect(fake.sent.map((m) => m.template)).toEqual([
+        ...Array<string>(8).fill('deal-event'),
+        'verify-email',
+        'verify-email',
+      ]);
     });
 
     it('skips mail over the budget without failing, logs the error at most once an hour, and refills over 24 hours', async () => {
@@ -62,7 +81,9 @@ describe('MailService', () => {
       expect(fake.sent).toHaveLength(3);
       expect(errors).not.toHaveBeenCalled();
 
-      await expect(mail.sendPasswordReset(anna, 'https://yoyo.test/reset-password?token=R')).resolves.toBeUndefined();
+      await expect(
+        mail.sendPasswordReset(anna, 'https://yoyo.test/reset-password?token=R'),
+      ).resolves.toBeUndefined();
       await mail.sendPhoneCode(anna, '123456');
       expect(fake.sent).toHaveLength(3);
       expect(errors).toHaveBeenCalledTimes(1);
@@ -87,11 +108,18 @@ describe('MailService', () => {
     const fake = new FakeMailProvider();
     const mail = new MailService(fake, new FakeClock(), { MAIL_DAILY_LIMIT: 90 });
 
-    await mail.sendVerifyEmail({ email: 'a@b.lv', name: 'Anna', locale: 'lv' }, 'https://yoyo.test/lv/verify-email?token=T');
+    await mail.sendVerifyEmail(
+      { email: 'a@b.lv', name: 'Anna', locale: 'lv' },
+      'https://yoyo.test/lv/verify-email?token=T',
+    );
 
     expect(fake.sent).toHaveLength(1);
     const [message] = fake.sent as [MailMessage];
-    expect(message).toMatchObject({ to: 'a@b.lv', template: 'verify-email', subject: lv.verifyEmail.subject });
+    expect(message).toMatchObject({
+      to: 'a@b.lv',
+      template: 'verify-email',
+      subject: lv.verifyEmail.subject,
+    });
     expect(message.html).toContain('https://yoyo.test/lv/verify-email?token=T');
     expect(message.text).toContain('https://yoyo.test/lv/verify-email?token=T');
     expect(message.html).toContain(lv.verifyEmail.button);
@@ -106,14 +134,21 @@ describe('MailService', () => {
     );
 
     const [message] = fake.sent as [MailMessage];
-    expect(message).toMatchObject({ to: 'b@b.lv', template: 'reset-password', subject: ru.resetPassword.subject });
+    expect(message).toMatchObject({
+      to: 'b@b.lv',
+      template: 'reset-password',
+      subject: ru.resetPassword.subject,
+    });
     expect(message.html).toContain('https://yoyo.test/ru/reset-password?token=R');
     expect(message.text).toContain('https://yoyo.test/ru/reset-password?token=R');
   });
 
   it('sends a phone confirmation code', async () => {
     const fake = new FakeMailProvider();
-    await new MailService(fake, new FakeClock(), { MAIL_DAILY_LIMIT: 90 }).sendPhoneCode({ email: 'c@b.lv', name: 'Chris', locale: 'en' }, '042137');
+    await new MailService(fake, new FakeClock(), { MAIL_DAILY_LIMIT: 90 }).sendPhoneCode(
+      { email: 'c@b.lv', name: 'Chris', locale: 'en' },
+      '042137',
+    );
 
     const [message] = fake.sent as [MailMessage];
     expect(message).toMatchObject({ to: 'c@b.lv', template: 'phone-code', subject: en.phoneCode.subject });
@@ -123,7 +158,10 @@ describe('MailService', () => {
 
   it('falls back to English for a language it does not know', async () => {
     const fake = new FakeMailProvider();
-    await new MailService(fake, new FakeClock(), { MAIL_DAILY_LIMIT: 90 }).sendVerifyEmail({ email: 'a@b.lv', name: 'Anna', locale: 'de' }, 'https://yoyo.test/v');
+    await new MailService(fake, new FakeClock(), { MAIL_DAILY_LIMIT: 90 }).sendVerifyEmail(
+      { email: 'a@b.lv', name: 'Anna', locale: 'de' },
+      'https://yoyo.test/v',
+    );
     expect(fake.sent[0]!.subject).toBe(en.verifyEmail.subject);
   });
 
@@ -142,7 +180,10 @@ describe('MailService', () => {
     const failing: MailProvider = { send: () => Promise.reject(new Error('SMTP down for a@b.lv')) };
 
     await expect(
-      new MailService(failing, new FakeClock(), { MAIL_DAILY_LIMIT: 90 }).sendPasswordReset({ email: 'a@b.lv', name: 'Anna', locale: 'en' }, 'https://yoyo.test/r?token=SECRET'),
+      new MailService(failing, new FakeClock(), { MAIL_DAILY_LIMIT: 90 }).sendPasswordReset(
+        { email: 'a@b.lv', name: 'Anna', locale: 'en' },
+        'https://yoyo.test/r?token=SECRET',
+      ),
     ).resolves.toBeUndefined();
 
     const logged = error.mock.calls.flat().join(' ');

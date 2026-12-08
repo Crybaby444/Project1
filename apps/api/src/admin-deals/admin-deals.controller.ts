@@ -59,7 +59,12 @@ export class AdminDealsController {
 
   @Section('overview')
   @Get('overview')
-  @ZodResponse({ status: 200, type: AdminOverviewDto, description: 'The first screen of the admin panel: what waits, totals, money, 14 days and the newest activity' })
+  @ZodResponse({
+    status: 200,
+    type: AdminOverviewDto,
+    description:
+      'The first screen of the admin panel: what waits, totals, money, 14 days and the newest activity',
+  })
   @ApiErrors(401, 403)
   overview(): Promise<AdminOverview> {
     return this.overviews.overview();
@@ -67,15 +72,26 @@ export class AdminDealsController {
 
   @Section('deals')
   @Get('bookings')
-  @ZodResponse({ status: 200, type: AdminBookingsResponseDto, description: 'Deals, 50 a page; `disputed=true` for the dispute queue' })
+  @ZodResponse({
+    status: 200,
+    type: AdminBookingsResponseDto,
+    description: 'Deals, 50 a page; `disputed=true` for the dispute queue',
+  })
   @ApiErrors(400, 401, 403)
-  list(@CurrentUser() admin: PublicUser, @Query() query: AdminBookingsQueryDto): Promise<AdminBookingsResponse> {
+  list(
+    @CurrentUser() admin: PublicUser,
+    @Query() query: AdminBookingsQueryDto,
+  ): Promise<AdminBookingsResponse> {
     return this.deals.list(admin, query);
   }
 
   @Section('deals')
   @Get('bookings/:id')
-  @ZodResponse({ status: 200, type: AdminBookingDetailDto, description: 'A deal with its journal, ledger operations, card payments and photos' })
+  @ZodResponse({
+    status: 200,
+    type: AdminBookingDetailDto,
+    description: 'A deal with its journal, ledger operations, card payments and photos',
+  })
   @ApiErrors(401, 403, 404)
   detail(@CurrentUser() admin: PublicUser, @Param('id') id: string): Promise<AdminBookingDetail> {
     return this.deals.detail(admin, id);
@@ -85,17 +101,35 @@ export class AdminDealsController {
   @Post('bookings/:id/resolve')
   @HttpCode(200)
   @Idempotent({ required: true })
-  @ZodResponse({ status: 200, type: BookingResponseDto, description: 'The dispute is decided; both sides are told' })
+  @ZodResponse({
+    status: 200,
+    type: BookingResponseDto,
+    description: 'The dispute is decided; both sides are told',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
-  async resolve(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Body() body: ResolveRequestDto): Promise<BookingResponse> {
+  async resolve(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Body() body: ResolveRequestDto,
+  ): Promise<BookingResponse> {
     const booking = await this.bookings.resolve(id, admin, body.version, body.decision, body.comment);
-    await this.audit.record(admin, { action: 'DISPUTE_RESOLVED', targetType: 'BOOKING', targetId: id, summary: booking.listing.title, after: { decision: body.decision, comment: body.comment } });
+    await this.audit.record(admin, {
+      action: 'DISPUTE_RESOLVED',
+      targetType: 'BOOKING',
+      targetId: id,
+      summary: booking.listing.title,
+      after: { decision: body.decision, comment: body.comment },
+    });
     return { booking };
   }
 
   @Section('money')
   @Get('ledger/operations')
-  @ZodResponse({ status: 200, type: AdminLedgerResponseDto, description: 'Ledger operations with their postings, newest first' })
+  @ZodResponse({
+    status: 200,
+    type: AdminLedgerResponseDto,
+    description: 'Ledger operations with their postings, newest first',
+  })
   @ApiErrors(400, 401, 403)
   operations(@Query() query: AdminLedgerQueryDto): Promise<AdminLedgerResponse> {
     return this.deals.operations(query);
@@ -111,7 +145,11 @@ export class AdminDealsController {
 
   @Section('money')
   @Get('ledger/summary')
-  @ZodResponse({ status: 200, type: LedgerSummaryDto, description: 'Totals by kind of account and a check of the whole journal' })
+  @ZodResponse({
+    status: 200,
+    type: LedgerSummaryDto,
+    description: 'Totals by kind of account and a check of the whole journal',
+  })
   @ApiErrors(401, 403)
   summary(): Promise<LedgerSummary> {
     return this.deals.summary();

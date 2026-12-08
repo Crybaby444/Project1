@@ -12,7 +12,10 @@ describe('admin: users list behind the ADMIN role', () => {
   let t: TestApp;
 
   async function signedInAs(role: 'USER' | 'ADMIN') {
-    const { user, email, password } = await seedUser(t, { role, name: role === 'ADMIN' ? 'Admin' : 'Someone' });
+    const { user, email, password } = await seedUser(t, {
+      role,
+      name: role === 'ADMIN' ? 'Admin' : 'Someone',
+    });
     const agent = request.agent(t.server);
     await agent.post('/api/v1/auth/login').send({ email, password }).expect(200);
     return { user, agent };
@@ -75,11 +78,17 @@ describe('admin: users list behind the ADMIN role', () => {
   it('shows when an account was blocked or deleted', async () => {
     const { agent } = await signedInAs('ADMIN');
     const { user } = await seedUser(t, { email: 'blocked@mail.lv' });
-    await t.prisma.user.update({ where: { id: user.id }, data: { blockedAt: t.clock.now(), deletedAt: t.clock.now() } });
+    await t.prisma.user.update({
+      where: { id: user.id },
+      data: { blockedAt: t.clock.now(), deletedAt: t.clock.now() },
+    });
 
     const res = await agent.get('/api/v1/admin/users?search=blocked');
 
-    expect(res.body.items[0]).toMatchObject({ blockedAt: t.clock.now().toISOString(), deletedAt: t.clock.now().toISOString() });
+    expect(res.body.items[0]).toMatchObject({
+      blockedAt: t.clock.now().toISOString(),
+      deletedAt: t.clock.now().toISOString(),
+    });
   });
 
   it('applies a role change at once, not when the access token runs out', async () => {
@@ -93,11 +102,18 @@ describe('admin: users list behind the ADMIN role', () => {
 
   it('seeds one admin however often the seed runs, and keeps an existing password', async () => {
     const passwords = t.app.get(PasswordService);
-    await runSeed(t.prisma, { passwords, env: { ADMIN_EMAIL: 'admin@yoyo.test', ADMIN_PASSWORD: 'first admin password' } });
-    await runSeed(t.prisma, { passwords, env: { ADMIN_EMAIL: 'admin@yoyo.test', ADMIN_PASSWORD: 'second admin password' } });
+    await runSeed(t.prisma, {
+      passwords,
+      env: { ADMIN_EMAIL: 'admin@yoyo.test', ADMIN_PASSWORD: 'first admin password' },
+    });
+    await runSeed(t.prisma, {
+      passwords,
+      env: { ADMIN_EMAIL: 'admin@yoyo.test', ADMIN_PASSWORD: 'second admin password' },
+    });
 
     expect(await t.prisma.user.count({ where: { role: 'ADMIN' } })).toBe(1);
-    const login = (password: string) => request(t.server).post('/api/v1/auth/login').send({ email: 'admin@yoyo.test', password });
+    const login = (password: string) =>
+      request(t.server).post('/api/v1/auth/login').send({ email: 'admin@yoyo.test', password });
     expect((await login('first admin password')).status).toBe(200);
     expect((await login('second admin password')).status).toBe(401);
   });
@@ -131,7 +147,10 @@ describe('the admin account from ADMIN_EMAIL / ADMIN_PASSWORD at API start', () 
   it('takes over an unconfirmed account squatting ADMIN_EMAIL: its password, sessions and links die', async () => {
     const setup = await createTestApp();
     await resetAccounts(setup.prisma);
-    const { user: squatter } = await seedUser(setup, { email: 'admin@yoyo.test', password: 'squatter password' });
+    const { user: squatter } = await seedUser(setup, {
+      email: 'admin@yoyo.test',
+      password: 'squatter password',
+    });
     const login = await request(setup.server)
       .post('/api/v1/auth/login')
       .send({ email: 'admin@yoyo.test', password: 'squatter password' })
@@ -142,10 +161,20 @@ describe('the admin account from ADMIN_EMAIL / ADMIN_PASSWORD at API start', () 
       data: { userId: squatter.id, provider: 'google', providerAccountId: 'squatter-sub', createdAt: now },
     });
     await setup.prisma.emailToken.create({
-      data: { userId: squatter.id, type: 'RESET_PASSWORD', tokenHash: 'squatter-link', expiresAt: new Date(now.getTime() + 3_600_000) },
+      data: {
+        userId: squatter.id,
+        type: 'RESET_PASSWORD',
+        tokenHash: 'squatter-link',
+        expiresAt: new Date(now.getTime() + 3_600_000),
+      },
     });
     await setup.prisma.phoneCode.create({
-      data: { userId: squatter.id, phone: '+37120000000', codeHash: 'x', expiresAt: new Date(now.getTime() + 600_000) },
+      data: {
+        userId: squatter.id,
+        phone: '+37120000000',
+        codeHash: 'x',
+        expiresAt: new Date(now.getTime() + 600_000),
+      },
     });
     await setup.close();
 
@@ -155,10 +184,13 @@ describe('the admin account from ADMIN_EMAIL / ADMIN_PASSWORD at API start', () 
       const user = await t.prisma.user.findUniqueOrThrow({ where: { email: 'admin@yoyo.test' } });
       expect(user.role).toBe('ADMIN');
       expect(user.emailVerifiedAt).not.toBeNull();
-      const signIn = (password: string) => request(t.server).post('/api/v1/auth/login').send({ email: 'admin@yoyo.test', password });
+      const signIn = (password: string) =>
+        request(t.server).post('/api/v1/auth/login').send({ email: 'admin@yoyo.test', password });
       expect((await signIn('squatter password')).status).toBe(401);
       expect((await signIn('admin password 1')).status).toBe(200);
-      const refresh = await request(t.server).post('/api/v1/auth/refresh').send({ refreshToken: squatterRefresh });
+      const refresh = await request(t.server)
+        .post('/api/v1/auth/refresh')
+        .send({ refreshToken: squatterRefresh });
       expect(refresh.status).toBe(401);
       expect(await t.prisma.oAuthAccount.count({ where: { userId: user.id } })).toBe(0);
       expect(await t.prisma.emailToken.count({ where: { userId: user.id } })).toBe(0);
@@ -187,10 +219,13 @@ describe('the admin account from ADMIN_EMAIL / ADMIN_PASSWORD at API start', () 
     try {
       const user = await t.prisma.user.findUniqueOrThrow({ where: { email: 'admin@yoyo.test' } });
       expect(user.role).toBe('ADMIN');
-      const signIn = (password: string) => request(t.server).post('/api/v1/auth/login').send({ email: 'admin@yoyo.test', password });
+      const signIn = (password: string) =>
+        request(t.server).post('/api/v1/auth/login').send({ email: 'admin@yoyo.test', password });
       expect((await signIn('my own password')).status).toBe(200);
       expect((await signIn('admin password 1')).status).toBe(401);
-      expect((await request(t.server).post('/api/v1/auth/refresh').send({ refreshToken: ownRefresh })).status).toBe(200);
+      expect(
+        (await request(t.server).post('/api/v1/auth/refresh').send({ refreshToken: ownRefresh })).status,
+      ).toBe(200);
     } finally {
       await t.close();
     }

@@ -16,7 +16,9 @@ vi.mock('@/i18n/navigation', async (importOriginal) => ({
 
 afterEach(() => localStorage.clear());
 
-const fresh = ['Kayak', 'Projector', 'Ladder', 'Tent', 'Drill'].map((title, i) => catalogItem({ id: `new-${i}`, title }));
+const fresh = ['Kayak', 'Projector', 'Ladder', 'Tent', 'Drill'].map((title, i) =>
+  catalogItem({ id: `new-${i}`, title }),
+);
 const visitor = () => ({ client: fakeApi(meRoute(null)).client, hasSession: false });
 const slide = () => document.querySelector('[data-home-slide="recent"]') as HTMLElement;
 
@@ -27,22 +29,32 @@ describe('RecentSlide (the home’s second slide)', () => {
     const cards = within(slide()).getAllByRole('listitem');
     expect(cards).toHaveLength(4);
     expect(within(slide()).queryByRole('link', { name: /Drill/ })).toBeNull();
-    expect(screen.getByRole('link', { name: en.market.fresh.all })).toHaveAttribute('href', '/search?sort=new');
+    expect(screen.getByRole('link', { name: en.market.fresh.all })).toHaveAttribute(
+      'href',
+      '/search?sort=new',
+    );
     // Square photos: the row fills the screen instead of floating in it (owner, 2026-11-29: too much empty space).
     expect(slide().querySelector('article > div')).toHaveClass('aspect-square');
   });
 
   it('shows the things this browser looked at instead, newest first, up to four, and clears back to what is new', async () => {
-    for (const title of ['Saw', 'Bike', 'Camera', 'Sup board', 'Speaker']) rememberViewed(catalogItem({ id: title, title }));
+    for (const title of ['Saw', 'Bike', 'Camera', 'Sup board', 'Speaker'])
+      rememberViewed(catalogItem({ id: title, title }));
     renderWithSession(<RecentSlide fresh={fresh} />, visitor());
-    expect(await screen.findByRole('heading', { level: 2, name: en.catalog.recent.title })).toBeInTheDocument();
-    const titles = within(slide()).getAllByRole('listitem').map((card) => card.textContent ?? '');
+    expect(
+      await screen.findByRole('heading', { level: 2, name: en.catalog.recent.title }),
+    ).toBeInTheDocument();
+    const titles = within(slide())
+      .getAllByRole('listitem')
+      .map((card) => card.textContent ?? '');
     expect(titles).toHaveLength(4);
     expect(titles[0]).toContain('Speaker');
     expect(titles.join(' ')).not.toContain('Saw');
     expect(screen.queryByRole('link', { name: en.market.fresh.all })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: en.catalog.recent.clear }));
-    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: en.market.fresh.title })).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 2, name: en.market.fresh.title })).toBeInTheDocument(),
+    );
     expect(recallViewed()).toEqual([]);
   });
 
@@ -58,7 +70,10 @@ describe('RecentSlide (the home’s second slide)', () => {
     rememberViewed(catalogItem({ id: 'live', title: 'Tent', dailyCents: 1000 }));
     const api = fakeApi({
       ...meRoute(null),
-      'GET /api/v1/catalog/items': { status: 200, body: { items: [catalogItem({ id: 'live', title: 'Tent for four', dailyCents: 1200 })] } },
+      'GET /api/v1/catalog/items': {
+        status: 200,
+        body: { items: [catalogItem({ id: 'live', title: 'Tent for four', dailyCents: 1200 })] },
+      },
     });
     renderWithSession(<RecentSlide fresh={fresh} />, { client: api.client, hasSession: false });
     expect(await screen.findByRole('link', { name: /Tent for four/ })).toBeInTheDocument();
@@ -68,7 +83,10 @@ describe('RecentSlide (the home’s second slide)', () => {
 
   it('keeps what it remembers when the check cannot be made', async () => {
     rememberViewed(catalogItem({ id: 'a', title: 'Tent' }));
-    const api = fakeApi({ ...meRoute(null), 'GET /api/v1/catalog/items': { status: 503, body: { error: { code: 'INTERNAL', message: 'x' } } } });
+    const api = fakeApi({
+      ...meRoute(null),
+      'GET /api/v1/catalog/items': { status: 503, body: { error: { code: 'INTERNAL', message: 'x' } } },
+    });
     renderWithSession(<RecentSlide fresh={fresh} />, { client: api.client, hasSession: false });
     expect(await screen.findByRole('link', { name: /Tent/ })).toBeInTheDocument();
   });

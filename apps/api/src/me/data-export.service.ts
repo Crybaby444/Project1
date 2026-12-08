@@ -4,7 +4,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ReviewsService } from '../reviews/reviews.service';
 import { iso } from '../common/format';
 
-
 /**
  * Everything Yoyo holds about a person, as one machine-readable JSON document (GDPR art. 15 access and
  * art. 20 portability; privacy policy §9). Their own data in full; about other people only what the
@@ -21,7 +20,22 @@ export class DataExportService {
 
   async export(userId: string): Promise<Record<string, unknown>> {
     const now = this.clock.now();
-    const [user, oauth, sessions, listings, deals, written, favorites, payments, payouts, wallet, entries, conversations, notifications, savedSearches] = await Promise.all([
+    const [
+      user,
+      oauth,
+      sessions,
+      listings,
+      deals,
+      written,
+      favorites,
+      payments,
+      payouts,
+      wallet,
+      entries,
+      conversations,
+      notifications,
+      savedSearches,
+    ] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({ where: { id: userId } }),
       this.prisma.oAuthAccount.findMany({ where: { userId }, select: { provider: true, createdAt: true } }),
       this.prisma.refreshToken.findMany({
@@ -29,25 +43,48 @@ export class DataExportService {
         select: { createdAt: true, expiresAt: true, userAgent: true, ip: true },
         orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.listing.findMany({ where: { ownerId: userId }, include: { photos: true, unavailability: true }, orderBy: { createdAt: 'asc' } }),
-      this.prisma.booking.findMany({
-        where: { OR: [{ renterId: userId }, { ownerId: userId }] },
-        include: { listing: { select: { id: true, title: true } }, renter: { select: { name: true } }, owner: { select: { name: true } } },
+      this.prisma.listing.findMany({
+        where: { ownerId: userId },
+        include: { photos: true, unavailability: true },
         orderBy: { createdAt: 'asc' },
       }),
-      this.prisma.review.findMany({ where: { authorId: userId }, include: { listing: { select: { title: true } } }, orderBy: { createdAt: 'asc' } }),
-      this.prisma.favorite.findMany({ where: { userId }, include: { listing: { select: { id: true, title: true } } }, orderBy: { createdAt: 'asc' } }),
+      this.prisma.booking.findMany({
+        where: { OR: [{ renterId: userId }, { ownerId: userId }] },
+        include: {
+          listing: { select: { id: true, title: true } },
+          renter: { select: { name: true } },
+          owner: { select: { name: true } },
+        },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.review.findMany({
+        where: { authorId: userId },
+        include: { listing: { select: { title: true } } },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.favorite.findMany({
+        where: { userId },
+        include: { listing: { select: { id: true, title: true } } },
+        orderBy: { createdAt: 'asc' },
+      }),
       this.prisma.payment.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
       this.prisma.payout.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
       this.prisma.ledgerAccount.findUnique({ where: { id: `wallet:${userId}` } }),
-      this.prisma.ledgerEntry.findMany({ where: { account: `wallet:${userId}` }, include: { operation: true }, orderBy: { id: 'asc' } }),
+      this.prisma.ledgerEntry.findMany({
+        where: { account: `wallet:${userId}` },
+        include: { operation: true },
+        orderBy: { id: 'asc' },
+      }),
       this.prisma.conversation.findMany({
         where: { OR: [{ renterId: userId }, { ownerId: userId }] },
         include: {
           listing: { select: { title: true } },
           renter: { select: { name: true } },
           owner: { select: { name: true } },
-          messages: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], include: { author: { select: { name: true } } } },
+          messages: {
+            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+            include: { author: { select: { name: true } } },
+          },
         },
         orderBy: { createdAt: 'asc' },
       }),
@@ -84,7 +121,12 @@ export class DataExportService {
         blockedReason: user.blockedReason,
       },
       signInMethods: [...(user.passwordHash ? ['password'] : []), ...oauth.map((o) => o.provider)],
-      sessions: sessions.map((s) => ({ startedAt: iso(s.createdAt), expiresAt: iso(s.expiresAt), device: s.userAgent, ipAddress: s.ip })),
+      sessions: sessions.map((s) => ({
+        startedAt: iso(s.createdAt),
+        expiresAt: iso(s.expiresAt),
+        device: s.userAgent,
+        ipAddress: s.ip,
+      })),
       listings: listings.map((l) => ({
         id: l.id,
         status: l.status,
@@ -160,14 +202,29 @@ export class DataExportService {
           messages: c.messages.map((m) =>
             m.kind === 'SYSTEM'
               ? { from: 'Yoyo', dealStep: m.event, deal: m.bookingId, at: iso(m.createdAt) }
-              : { from: m.authorId === userId ? 'me' : (m.author?.name ?? ''), text: m.text, at: iso(m.createdAt) },
+              : {
+                  from: m.authorId === userId ? 'me' : (m.author?.name ?? ''),
+                  text: m.text,
+                  at: iso(m.createdAt),
+                },
           ),
         };
       }),
-      notifications: notifications.map((n) => ({ kind: n.kind, event: n.event, item: n.title, deal: n.bookingId, at: iso(n.createdAt), readAt: iso(n.readAt) })),
+      notifications: notifications.map((n) => ({
+        kind: n.kind,
+        event: n.event,
+        item: n.title,
+        deal: n.bookingId,
+        at: iso(n.createdAt),
+        readAt: iso(n.readAt),
+      })),
       emailTopicsOff: user.emailOff,
       savedSearches: savedSearches.map((s) => ({ filters: s.query, savedAt: iso(s.createdAt) })),
-      favourites: favorites.map((f) => ({ listing: f.listing.id, title: f.listing.title, addedAt: iso(f.createdAt) })),
+      favourites: favorites.map((f) => ({
+        listing: f.listing.id,
+        title: f.listing.title,
+        addedAt: iso(f.createdAt),
+      })),
       wallet: {
         balanceCents: wallet?.balance ?? 0,
         history: entries.map((e) => ({
@@ -184,7 +241,13 @@ export class DataExportService {
           deal: p.bookingId,
           at: iso(p.createdAt),
         })),
-        payouts: payouts.map((p) => ({ amountCents: p.amountCents, card: p.brand, status: p.status, at: iso(p.createdAt), doneAt: iso(p.doneAt) })),
+        payouts: payouts.map((p) => ({
+          amountCents: p.amountCents,
+          card: p.brand,
+          status: p.status,
+          at: iso(p.createdAt),
+          doneAt: iso(p.doneAt),
+        })),
       },
     };
   }

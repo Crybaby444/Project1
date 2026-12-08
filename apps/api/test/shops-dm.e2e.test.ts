@@ -33,18 +33,35 @@ describe('shops and direct messages', () => {
     const drill = await seedListing(t, olga.user, { status: 'PUBLISHED', title: 'Drill' });
     const draft = await seedListing(t, olga.user, { status: 'DRAFT', title: 'Saw' });
     const foreign = await seedListing(t, janis.user, { status: 'PUBLISHED', title: 'Not hers' });
-    await olga.post('/me/shops').send({ name: 'Workshop', listingIds: [foreign.id] }).expect(400);
-    const shop = (await olga.post('/me/shops').send({ name: 'Workshop', about: 'Tools for the weekend', categoryId: await categoryId(t, 'tools'), listingIds: [draft.id, drill.id] }).expect(201)).body;
+    await olga
+      .post('/me/shops')
+      .send({ name: 'Workshop', listingIds: [foreign.id] })
+      .expect(400);
+    const shop = (
+      await olga
+        .post('/me/shops')
+        .send({
+          name: 'Workshop',
+          about: 'Tools for the weekend',
+          categoryId: await categoryId(t, 'tools'),
+          listingIds: [draft.id, drill.id],
+        })
+        .expect(201)
+    ).body;
     expect(shop.listingIds).toEqual([draft.id, drill.id]);
 
-    const publicShops = (await request(t.server).get(`/api/v1/users/${olga.user.id}/shops`).expect(200)).body.items;
+    const publicShops = (await request(t.server).get(`/api/v1/users/${olga.user.id}/shops`).expect(200)).body
+      .items;
     expect(publicShops).toEqual([expect.objectContaining({ id: shop.id, name: 'Workshop', itemCount: 1 })]);
     const page = (await request(t.server).get(`/api/v1/shops/${shop.id}`).expect(200)).body;
     expect(page.items.map((i: { id: string }) => i.id)).toEqual([drill.id]);
     expect(page.owner).toMatchObject({ id: olga.user.id, name: `@${olga.user.username}` });
 
     await janis.patch(`/me/shops/${shop.id}`).send({ name: 'Mine now' }).expect(404);
-    await olga.patch(`/me/shops/${shop.id}`).send({ listingIds: [drill.id] }).expect(200);
+    await olga
+      .patch(`/me/shops/${shop.id}`)
+      .send({ listingIds: [drill.id] })
+      .expect(200);
     await olga.delete(`/me/shops/${shop.id}`).expect(204);
     await request(t.server).get(`/api/v1/shops/${shop.id}`).expect(404);
   });

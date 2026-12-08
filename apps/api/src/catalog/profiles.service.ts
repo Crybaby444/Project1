@@ -26,7 +26,8 @@ export class ProfilesService {
   /** A blocked or deleted account has no public profile. */
   async profile(id: string): Promise<PublicProfile> {
     const user = await this.prisma.user.findUnique({ where: { id } });
-    if (!user || user.blockedAt !== null || user.deletedAt !== null) throw new AppError('NOT_FOUND', 404, 'User not found');
+    if (!user || user.blockedAt !== null || user.deletedAt !== null)
+      throw new AppError('NOT_FOUND', 404, 'User not found');
     const [summary, listings] = await Promise.all([
       this.catalog.ownerSummary(user),
       this.prisma.listing.findMany({
@@ -41,6 +42,9 @@ export class ProfilesService {
       this.prisma.follow.count({ where: { followeeId: id, follower: { deletedAt: null, blockedAt: null } } }),
       this.prisma.follow.count({ where: { followerId: id, followee: { deletedAt: null, blockedAt: null } } }),
     ]);
-    return { user: { ...summary, about: user.about, followers, following }, listings: listings.map((l) => serializeCatalogItem(l, this.urlFor, ratings.get(l.id))) };
+    return {
+      user: { ...summary, about: user.about, followers, following },
+      listings: listings.map((l) => serializeCatalogItem(l, this.urlFor, ratings.get(l.id))),
+    };
   }
 }

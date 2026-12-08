@@ -38,7 +38,8 @@ export async function seedUser(
       name: seed.name ?? 'Anna',
       locale: seed.locale ?? 'en',
       role: seed.role ?? 'USER',
-      username: seed.username === undefined ? `u${randomUUID().replace(/-/g, '').slice(0, 12)}` : seed.username,
+      username:
+        seed.username === undefined ? `u${randomUUID().replace(/-/g, '').slice(0, 12)}` : seed.username,
       birthDate: seed.birthDate === null ? null : new Date(`${seed.birthDate ?? '1990-01-01'}T00:00:00Z`),
       staffRole: seed.staffRole ?? null,
       passwordHash: password === null ? null : await t.app.get(PasswordService).hash(password),
@@ -46,7 +47,10 @@ export async function seedUser(
       adultConfirmedAt: seed.adultConfirmed === false ? null : t.clock.now(),
       dataConsentAt: seed.dataConsent === false ? null : t.clock.now(),
       identityVerifiedAt: seed.identityVerified === false ? null : t.clock.now(),
-      ...(seed.phoneVerified && { phone: `+3712${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`, phoneVerifiedAt: t.clock.now() }),
+      ...(seed.phoneVerified && {
+        phone: `+3712${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`,
+        phoneVerifiedAt: t.clock.now(),
+      }),
       createdAt: t.clock.now(),
     },
   });
@@ -57,8 +61,22 @@ export async function seedUser(
  * A registration body with what sign-up asks since 2026-11-16: a full name, a username (from the email)
  * and an adult's birth date — unless the test sets them itself.
  */
-export function withIdentity<T extends { email?: string; name?: string }>(body: T): T & { username: string; adult: true; dataConsent: true } {
-  const local = (body.email ?? 'user').trim().toLowerCase().split('@')[0]!.replace(/[^a-z0-9]/g, '') || 'user';
-  const name = body.name && body.name.trim().split(/\s+/).length < 2 && body.name.trim() !== '' ? `${body.name.trim()} Tester` : body.name;
-  return { username: `${local}x`.slice(0, 20), adult: true, dataConsent: true, ...body, name } as T & { username: string; adult: true; dataConsent: true };
+export function withIdentity<T extends { email?: string; name?: string }>(
+  body: T,
+): T & { username: string; adult: true; dataConsent: true } {
+  const local =
+    (body.email ?? 'user')
+      .trim()
+      .toLowerCase()
+      .split('@')[0]!
+      .replace(/[^a-z0-9]/g, '') || 'user';
+  const name =
+    body.name && body.name.trim().split(/\s+/).length < 2 && body.name.trim() !== ''
+      ? `${body.name.trim()} Tester`
+      : body.name;
+  return { username: `${local}x`.slice(0, 20), adult: true, dataConsent: true, ...body, name } as T & {
+    username: string;
+    adult: true;
+    dataConsent: true;
+  };
 }

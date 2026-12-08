@@ -24,7 +24,10 @@ describe('item page, profiles and the sitemap', () => {
     t.clock.advance(60 * 60_000);
     anna = await signedInClient(t, { name: 'Anna' });
     boris = await signedInClient(t, { name: 'Boris' });
-    await t.prisma.user.update({ where: { id: anna.user.id }, data: { city: 'Rīga', about: 'I lend tools.', phone: '+37120000000', phoneVerifiedAt: t.clock.now() } });
+    await t.prisma.user.update({
+      where: { id: anna.user.id },
+      data: { city: 'Rīga', about: 'I lend tools.', phone: '+37120000000', phoneVerifiedAt: t.clock.now() },
+    });
   });
 
   afterAll(async () => {
@@ -46,11 +49,20 @@ describe('item page, profiles and the sitemap', () => {
     it('gives the public listing, the owner without contacts, the taken days and the fee', async () => {
       const listing = await seedListing(t, anna.user, { status: 'PUBLISHED', contentLocale: 'lv' });
       const booking = await requestBooking(t, boris, listing.id, 10, 12);
-      await t.prisma.$executeRaw`UPDATE "Booking" SET "reserved" = daterange(${day(t, 10)}::date, ${day(t, 13)}::date, '[)') WHERE "id" = ${booking.id}`;
+      await t.prisma
+        .$executeRaw`UPDATE "Booking" SET "reserved" = daterange(${day(t, 10)}::date, ${day(t, 13)}::date, '[)') WHERE "id" = ${booking.id}`;
       await t.prisma.unavailability.createMany({
         data: [
-          { listingId: listing.id, start: new Date(`${day(t, 20)}T00:00:00Z`), end: new Date(`${day(t, 21)}T00:00:00Z`) },
-          { listingId: listing.id, start: new Date(`${day(t, -5)}T00:00:00Z`), end: new Date(`${day(t, -3)}T00:00:00Z`) },
+          {
+            listingId: listing.id,
+            start: new Date(`${day(t, 20)}T00:00:00Z`),
+            end: new Date(`${day(t, 21)}T00:00:00Z`),
+          },
+          {
+            listingId: listing.id,
+            start: new Date(`${day(t, -5)}T00:00:00Z`),
+            end: new Date(`${day(t, -3)}T00:00:00Z`),
+          },
         ],
       });
 
@@ -58,7 +70,16 @@ describe('item page, profiles and the sitemap', () => {
       expect(item).toMatchObject({
         available: true,
         listing: { id: listing.id, contentLocale: 'lv', title: 'Bosch cordless drill' },
-        owner: { id: anna.user.id, name: `@${anna.user.username}`, city: 'Rīga', emailVerified: true, phoneVerified: true, completedDeals: 0, listingCount: 1, rating: null },
+        owner: {
+          id: anna.user.id,
+          name: `@${anna.user.username}`,
+          city: 'Rīga',
+          emailVerified: true,
+          phoneVerified: true,
+          completedDeals: 0,
+          listingCount: 1,
+          rating: null,
+        },
         blocked: [
           { start: day(t, 10), end: day(t, 12) },
           { start: day(t, 20), end: day(t, 21) },
@@ -72,10 +93,20 @@ describe('item page, profiles and the sitemap', () => {
     it('a hidden item stays with only its title; a removed one is gone; a draft never existed (W03 §G)', async () => {
       const hidden = await seedListing(t, anna.user, { status: 'HIDDEN' });
       const away = (await api(`/catalog/listings/${hidden.id}`).expect(200)).body.item;
-      expect(away).toEqual({ available: false, listing: { id: hidden.id, title: 'Bosch cordless drill', categoryId: hidden.categoryId, contentLocale: 'en' } });
+      expect(away).toEqual({
+        available: false,
+        listing: {
+          id: hidden.id,
+          title: 'Bosch cordless drill',
+          categoryId: hidden.categoryId,
+          contentLocale: 'en',
+        },
+      });
 
       const archived = await seedListing(t, anna.user, { status: 'ARCHIVED', publishedAt: t.clock.now() });
-      expect((await api(`/catalog/listings/${archived.id}`).expect(410)).body.error.code).toBe('LISTING_GONE');
+      expect((await api(`/catalog/listings/${archived.id}`).expect(410)).body.error.code).toBe(
+        'LISTING_GONE',
+      );
       await api(`/catalog/listings/${archived.id}/address`).expect(410);
 
       const draft = await seedListing(t, anna.user, { status: 'DRAFT' });
@@ -93,7 +124,11 @@ describe('item page, profiles and the sitemap', () => {
     });
 
     it('tells the site where the page lives', async () => {
-      const listing = await seedListing(t, anna.user, { status: 'PUBLISHED', title: 'Spēļu konsole PS5 nedēļas nogalei', contentLocale: 'lv' });
+      const listing = await seedListing(t, anna.user, {
+        status: 'PUBLISHED',
+        title: 'Spēļu konsole PS5 nedēļas nogalei',
+        contentLocale: 'lv',
+      });
       expect((await api(`/catalog/listings/${listing.id}/address`).expect(200)).body).toEqual({
         slug: 'spelu-konsole-ps5-nedelas-nogalei',
         contentLocale: 'lv',
@@ -111,7 +146,14 @@ describe('item page, profiles and the sitemap', () => {
       await t.prisma.booking.update({ where: { id: booking.id }, data: { status: 'COMPLETED' } });
 
       const res = await api(`/users/${anna.user.id}`).expect(200);
-      expect(res.body.user).toMatchObject({ id: anna.user.id, name: `@${anna.user.username}`, about: 'I lend tools.', completedDeals: 1, listingCount: 1, rating: null });
+      expect(res.body.user).toMatchObject({
+        id: anna.user.id,
+        name: `@${anna.user.username}`,
+        about: 'I lend tools.',
+        completedDeals: 1,
+        listingCount: 1,
+        rating: null,
+      });
       expect(res.body.listings.map((l: { id: string }) => l.id)).toEqual([shown.id]);
       expect(JSON.stringify(res.body)).not.toMatch(/@mail\.lv|\+371|"lat"/);
     });
@@ -127,13 +169,22 @@ describe('item page, profiles and the sitemap', () => {
     const lv = await seedListing(t, anna.user, { status: 'PUBLISHED', contentLocale: 'lv' });
     await seedListing(t, anna.user, { status: 'HIDDEN' });
     const res = await api('/catalog/sitemap').expect(200);
-    expect(res.body.listings).toEqual([{ id: lv.id, slug: listingSlug(lv.title), contentLocale: 'lv', updatedAt: expect.any(String) }]);
+    expect(res.body.listings).toEqual([
+      { id: lv.id, slug: listingSlug(lv.title), contentLocale: 'lv', updatedAt: expect.any(String) },
+    ]);
     expect(res.body.users).toEqual([{ id: anna.user.id, updatedAt: expect.any(String) }]);
     const count = (slug: string) => res.body.categories.find((c: { slug: string }) => c.slug === slug);
-    expect(count('tools')).toEqual({ slug: 'tools', slugs: { en: 'tools', lv: 'instrumenti', ru: 'instrumenty' }, count: 1 });
+    expect(count('tools')).toEqual({
+      slug: 'tools',
+      slugs: { en: 'tools', lv: 'instrumenti', ru: 'instrumenty' },
+      count: 1,
+    });
     expect(count('drills-drivers').count).toBe(1);
     expect(count('other')).toMatchObject({ slugs: { en: 'other', lv: 'citi', ru: 'drugoe' }, count: 0 });
-    expect(count('garden')).toMatchObject({ slugs: { en: 'garden', lv: 'darzs-pagalms', ru: 'sad-dvor' }, count: 0 });
+    expect(count('garden')).toMatchObject({
+      slugs: { en: 'garden', lv: 'darzs-pagalms', ru: 'sad-dvor' },
+      count: 0,
+    });
     expect(count('electronics').count).toBe(0);
   });
 });

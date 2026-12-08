@@ -1,7 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ActivityService } from '../activity/activity.service';
 import { publicName } from '../common/public-name';
-import { cents, endOfDayIn, localDate, localDateIn, period, validateOffer, validateRentalPeriod, DomainError } from '@yoyo/domain';
+import {
+  cents,
+  endOfDayIn,
+  localDate,
+  localDateIn,
+  period,
+  validateOffer,
+  validateRentalPeriod,
+  DomainError,
+} from '@yoyo/domain';
 import type { OfferRequest, OfferStatus, OfferView, PublicUser } from '@yoyo/shared';
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
@@ -53,10 +62,15 @@ export class OffersService {
       maxAdvanceDays: settings.maxAdvanceDays,
     });
     validateOffer(pricingOf(listing), cents(input.dailyCents));
-    const expiresAt = new Date(Math.min(now.getTime() + ANSWER_HOURS * HOUR, endOfDayIn(p.start, listing.timeZone).getTime()));
+    const expiresAt = new Date(
+      Math.min(now.getTime() + ANSWER_HOURS * HOUR, endOfDayIn(p.start, listing.timeZone).getTime()),
+    );
     const offer = await this.prisma.$transaction(async (tx) => {
       // One open offer per renter and item: a new one replaces the one still waiting.
-      await tx.offer.updateMany({ where: { listingId, renterId: renter.id, status: 'PENDING' }, data: { status: 'WITHDRAWN' } });
+      await tx.offer.updateMany({
+        where: { listingId, renterId: renter.id, status: 'PENDING' },
+        data: { status: 'WITHDRAWN' },
+      });
       return tx.offer.create({
         data: {
           listingId,
@@ -72,7 +86,12 @@ export class OffersService {
       });
     });
     await this.notifier.offer('OFFER_MADE', offer.id);
-    this.activity.record('OFFER_MADE', renter.id, { type: 'OFFER', id: offer.id }, `${(input.dailyCents / 100).toFixed(2)} €/day`);
+    this.activity.record(
+      'OFFER_MADE',
+      renter.id,
+      { type: 'OFFER', id: offer.id },
+      `${(input.dailyCents / 100).toFixed(2)} €/day`,
+    );
     return this.serialize(offer);
   }
 
@@ -95,7 +114,11 @@ export class OffersService {
     const updated = await this.prisma.offer.updateMany({
       where: { id, status: 'PENDING' },
       data: accept
-        ? { status: 'ACCEPTED', answeredAt: this.clock.now(), expiresAt: endOfDayIn(dayOf(offer.start), offer.listing.timeZone) }
+        ? {
+            status: 'ACCEPTED',
+            answeredAt: this.clock.now(),
+            expiresAt: endOfDayIn(dayOf(offer.start), offer.listing.timeZone),
+          }
         : { status: 'DECLINED', answeredAt: this.clock.now() },
     });
     if (updated.count !== 1) throw unavailable();
@@ -134,7 +157,11 @@ export class OffersService {
     const cover = [...offer.listing.photos].sort((a, b) => a.position - b.position)[0];
     return {
       id: offer.id,
-      listing: { id: offer.listing.id, title: offer.listing.title ?? '', coverUrl: cover ? this.storage.url(cover.storageKey, 'thumb') : null },
+      listing: {
+        id: offer.listing.id,
+        title: offer.listing.title ?? '',
+        coverUrl: cover ? this.storage.url(cover.storageKey, 'thumb') : null,
+      },
       renter: { id: offer.renter.id, name: publicName(offer.renter) },
       owner: { id: offer.owner.id, name: publicName(offer.owner) },
       start: dayOf(offer.start),

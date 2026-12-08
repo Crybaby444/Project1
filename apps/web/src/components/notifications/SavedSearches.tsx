@@ -48,7 +48,12 @@ export function SavedSearches() {
       node ? categoryName(node, locale) : null,
       s.priceMax !== null ? t('upTo', { price: formatEuros(s.priceMax, locale) }) : null,
       s.district ?? null,
-      s.city ? s.city.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : null,
+      s.city
+        ? s.city
+            .split('-')
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(' ')
+        : null,
     ].filter(Boolean);
     const params = new URLSearchParams();
     if (s.q) params.set('q', s.q);
@@ -74,7 +79,10 @@ export function SavedSearches() {
             const { text, href } = describe(s);
             return (
               <li key={s.id} className="flex items-center justify-between gap-3 py-3">
-                <Link href={href} className="min-w-0 truncate font-semibold hover:underline hover:decoration-1 hover:underline-offset-2">
+                <Link
+                  href={href}
+                  className="min-w-0 truncate font-semibold hover:underline hover:decoration-1 hover:underline-offset-2"
+                >
                   {text}
                 </Link>
                 <button
@@ -85,7 +93,11 @@ export function SavedSearches() {
                   disabled={remove.isPending}
                   className="border-ink/30 hover:border-ink rounded-pill inline-grid size-9 shrink-0 place-items-center border"
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-current [stroke-linecap:round] [stroke-width:2]">
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    className="size-4 fill-none stroke-current [stroke-width:2] [stroke-linecap:round]"
+                  >
                     <path d="M6 6l12 12M18 6L6 18" />
                   </svg>
                 </button>

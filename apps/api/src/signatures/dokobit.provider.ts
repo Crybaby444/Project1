@@ -33,7 +33,10 @@ export class DokobitSignatureProvider implements SignatureProvider {
   private async call(action: string, form?: Record<string, string>): Promise<Answer> {
     const res = await fetch(this.url(action), {
       method: form ? 'POST' : 'GET',
-      ...(form && { headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form) }),
+      ...(form && {
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(form),
+      }),
       signal: AbortSignal.timeout(30_000),
     });
     const json = (await res.json().catch(() => ({}))) as Answer;
@@ -53,8 +56,13 @@ export class DokobitSignatureProvider implements SignatureProvider {
     const fileToken = String(uploaded['token'] ?? '');
     for (let attempt = 0; ; attempt++) {
       const state = await this.call(`file/upload/${encodeURIComponent(fileToken)}/status`);
-      if (state['status'] === 'ok' && (state['file_status'] ?? state['upload_status'] ?? 'uploaded') === 'uploaded') break;
-      if (attempt >= 9) throw new AppError('INTERNAL', 502, 'The contract did not reach the signing provider');
+      if (
+        state['status'] === 'ok' &&
+        (state['file_status'] ?? state['upload_status'] ?? 'uploaded') === 'uploaded'
+      )
+        break;
+      if (attempt >= 9)
+        throw new AppError('INTERNAL', 502, 'The contract did not reach the signing provider');
       await new Promise((resolve) => setTimeout(resolve, this.options.pollMs ?? 500));
     }
     const created = await this.call('signing/create', {
@@ -71,18 +79,30 @@ export class DokobitSignatureProvider implements SignatureProvider {
     const token = String(created['token'] ?? '');
     const signers = (created['signers'] ?? {}) as Record<string, string>;
     const signerToken = signers[request.signer.id] ?? Object.values(signers)[0];
-    if (!token || !signerToken) throw new AppError('INTERNAL', 502, 'The signing provider did not open a signing');
-    return { token, url: `${this.apiUrl}/signing/${encodeURIComponent(token)}?access_token=${encodeURIComponent(signerToken)}` };
+    if (!token || !signerToken)
+      throw new AppError('INTERNAL', 502, 'The signing provider did not open a signing');
+    return {
+      token,
+      url: `${this.apiUrl}/signing/${encodeURIComponent(token)}?access_token=${encodeURIComponent(signerToken)}`,
+    };
   }
 
   async state(token: string, signerId: string): Promise<SigningState> {
     const json = await this.call(`signing/${encodeURIComponent(token)}/status`);
     const raw = json['signers'];
-    const list = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) })) : [];
-    const signer = (list as Array<Record<string, unknown>>).find((s) => s['id'] === signerId || s['signer_id'] === signerId);
+    const list = Array.isArray(raw)
+      ? raw
+      : raw && typeof raw === 'object'
+        ? Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) }))
+        : [];
+    const signer = (list as Array<Record<string, unknown>>).find(
+      (s) => s['id'] === signerId || s['signer_id'] === signerId,
+    );
     const status = String(signer?.['status'] ?? json['signing_status'] ?? '');
-    if (status === 'signed' || status === 'completed') return { status: 'SIGNED', method: `DOKOBIT:${String(signer?.['signing_option'] ?? 'eid')}` };
-    if (status === 'declined' || status === 'expired' || status === 'canceled' || status === 'cancelled') return { status: 'FAILED', reason: status };
+    if (status === 'signed' || status === 'completed')
+      return { status: 'SIGNED', method: `DOKOBIT:${String(signer?.['signing_option'] ?? 'eid')}` };
+    if (status === 'declined' || status === 'expired' || status === 'canceled' || status === 'cancelled')
+      return { status: 'FAILED', reason: status };
     return { status: 'PENDING' };
   }
 }

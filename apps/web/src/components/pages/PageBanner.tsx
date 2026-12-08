@@ -16,9 +16,7 @@ type PageBannerProps = {
 export function PageBanner({ title, lead, children }: PageBannerProps) {
   return (
     <header className="bg-canvas border-ink/15 relative overflow-x-clip border-b">
-      <div
-        className="page page-y relative flex flex-col items-center gap-6 text-center"
-      >
+      <div className="page page-y relative flex flex-col items-center gap-6 text-center">
         <div className="@container relative flex w-full justify-center">
           <h1
             style={displayFit(title, { min: '2.5rem', max: 'var(--text-display-xl)' })}
@@ -27,7 +25,7 @@ export function PageBanner({ title, lead, children }: PageBannerProps) {
             <LetterRise text={title} stagger={18} />
           </h1>
         </div>
-        {lead && <p className="relative z-10 max-w-lead text-lg leading-relaxed sm:text-xl">{lead}</p>}
+        {lead && <p className="max-w-lead relative z-10 text-lg leading-relaxed sm:text-xl">{lead}</p>}
         {children}
       </div>
     </header>

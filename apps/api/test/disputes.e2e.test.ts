@@ -48,23 +48,48 @@ async function notHandedOver(): Promise<string> {
 async function damageDispute(): Promise<string> {
   const id = await returnedDeal(t, owner, renter);
   const photo = await t.prisma.bookingPhoto.create({
-    data: { bookingId: id, uploaderId: owner.user.id, kind: 'DAMAGE', storageKey: crypto.randomUUID(), width: 1, height: 1, bytes: 1, format: 'webp' },
+    data: {
+      bookingId: id,
+      uploaderId: owner.user.id,
+      kind: 'DAMAGE',
+      storageKey: crypto.randomUUID(),
+      width: 1,
+      height: 1,
+      bytes: 1,
+      format: 'webp',
+    },
   });
-  await step(owner, id, { type: 'REPORT_DAMAGE', description: 'The chuck is cracked.', photoIds: [photo.id] });
+  await step(owner, id, {
+    type: 'REPORT_DAMAGE',
+    description: 'The chuck is cracked.',
+    photoIds: [photo.id],
+  });
   await step(renter, id, { type: 'REJECT_DAMAGE', note: 'It was cracked before' });
   return id;
 }
 
-const cleanBooks = async () => expect(await ledger.audit()).toEqual({ sumOfAll: 0, mismatched: [], unbalancedOperations: [], negative: [] });
+const cleanBooks = async () =>
+  expect(await ledger.audit()).toEqual({
+    sumOfAll: 0,
+    mismatched: [],
+    unbalancedOperations: [],
+    negative: [],
+  });
 
 describe('dispute resolution', () => {
   it('REFUND_ALL cancels a deal that was never handed over and gives everything back', async () => {
     const id = await notHandedOver();
     const res = await resolve(admin, id, 'REFUND_ALL');
     expect(res.status).toBe(200);
-    expect(res.body.booking).toMatchObject({ status: 'CANCELLED', outcome: 'REFUNDED_ALL', viewerRole: 'ADMIN' });
+    expect(res.body.booking).toMatchObject({
+      status: 'CANCELLED',
+      outcome: 'REFUNDED_ALL',
+      viewerRole: 'ADMIN',
+    });
     expect((await t.prisma.paymentRefund.findFirstOrThrow()).amountCents).toBe(9_950);
-    const [row] = await t.prisma.$queryRaw<{ r: string | null }[]>`SELECT reserved::text AS r FROM "Booking" WHERE id = ${id}`;
+    const [row] = await t.prisma.$queryRaw<
+      { r: string | null }[]
+    >`SELECT reserved::text AS r FROM "Booking" WHERE id = ${id}`;
     expect(row?.r).toBeNull();
     await cleanBooks();
   });
@@ -72,17 +97,26 @@ describe('dispute resolution', () => {
   it('CONFIRM_HANDOVER puts the deal back on track and pays the owner the rent', async () => {
     const id = await notHandedOver();
     const res = await resolve(admin, id, 'CONFIRM_HANDOVER');
-    expect(res.body.booking).toMatchObject({ status: 'ACTIVE', dispute: { resolution: { decision: 'CONFIRM_HANDOVER' } } });
+    expect(res.body.booking).toMatchObject({
+      status: 'ACTIVE',
+      dispute: { resolution: { decision: 'CONFIRM_HANDOVER' } },
+    });
     expect(await ledger.balance(`wallet:${owner.user.id}`)).toBe(4_500);
     await cleanBooks();
   });
 
   it('a damage dispute ends with the deposit with the owner or back with the renter', async () => {
     const toOwner = await damageDispute();
-    expect((await resolve(admin, toOwner, 'DEPOSIT_TO_OWNER')).body.booking).toMatchObject({ status: 'COMPLETED', outcome: 'DEPOSIT_TO_OWNER' });
+    expect((await resolve(admin, toOwner, 'DEPOSIT_TO_OWNER')).body.booking).toMatchObject({
+      status: 'COMPLETED',
+      outcome: 'DEPOSIT_TO_OWNER',
+    });
     expect(await ledger.balance(`wallet:${owner.user.id}`)).toBe(9_500);
     const back = await damageDispute();
-    expect((await resolve(admin, back, 'REFUND_DEPOSIT')).body.booking).toMatchObject({ status: 'COMPLETED', outcome: 'DEPOSIT_REFUNDED' });
+    expect((await resolve(admin, back, 'REFUND_DEPOSIT')).body.booking).toMatchObject({
+      status: 'COMPLETED',
+      outcome: 'DEPOSIT_REFUNDED',
+    });
     await cleanBooks();
   });
 
@@ -107,8 +141,13 @@ describe('dispute resolution', () => {
     const id = await notHandedOver();
     const stale = await resolve(admin, id, 'REFUND_ALL', 1);
     expect(stale.status).toBe(409);
-    expect(stale.body.error).toMatchObject({ code: 'INVALID_STATUS', details: { currentVersion: expect.any(Number) } });
-    const noKey = await admin.post(`/admin/bookings/${id}/resolve`).send({ version: 7, decision: 'REFUND_ALL', comment: 'x' });
+    expect(stale.body.error).toMatchObject({
+      code: 'INVALID_STATUS',
+      details: { currentVersion: expect.any(Number) },
+    });
+    const noKey = await admin
+      .post(`/admin/bookings/${id}/resolve`)
+      .send({ version: 7, decision: 'REFUND_ALL', comment: 'x' });
     expect(noKey.body.error.code).toBe('IDEMPOTENCY_KEY_REQUIRED');
   });
 });
@@ -118,7 +157,10 @@ describe('admin views of deals and the ledger', () => {
     const disputed = await notHandedOver();
     await paidDeal(t, owner, renter);
     expect((await admin.get('/admin/bookings').expect(200)).body.total).toBe(2);
-    expect((await admin.get('/admin/bookings?disputed=true').expect(200)).body).toMatchObject({ items: [{ id: disputed, status: 'DISPUTED' }], total: 1 });
+    expect((await admin.get('/admin/bookings?disputed=true').expect(200)).body).toMatchObject({
+      items: [{ id: disputed, status: 'DISPUTED' }],
+      total: 1,
+    });
     expect((await admin.get('/admin/bookings?status=PAID').expect(200)).body.total).toBe(1);
     await renter.get('/admin/bookings').expect(403);
   });
@@ -127,9 +169,19 @@ describe('admin views of deals and the ledger', () => {
     const id = await notHandedOver();
     const res = await admin.get(`/admin/bookings/${id}`).expect(200);
     expect(res.body.booking).toMatchObject({ id, status: 'DISPUTED', actions: ['RESOLVE'] });
-    expect(res.body.events.map((e: { type: string }) => e.type)).toEqual(['REQUEST', 'ACCEPT', 'SIGN', 'SIGN', 'PAY', 'MARK_HANDED_OVER', 'REPORT_NOT_RECEIVED']);
+    expect(res.body.events.map((e: { type: string }) => e.type)).toEqual([
+      'REQUEST',
+      'ACCEPT',
+      'SIGN',
+      'SIGN',
+      'PAY',
+      'MARK_HANDED_OVER',
+      'REPORT_NOT_RECEIVED',
+    ]);
     expect(res.body.operations).toMatchObject([{ kind: 'BOOKING_PAYMENT', bookingId: id }]);
-    expect(res.body.payments).toMatchObject([{ amountCents: 9_950, refundedCents: 0, last4: '4242', refunds: [] }]);
+    expect(res.body.payments).toMatchObject([
+      { amountCents: 9_950, refundedCents: 0, last4: '4242', refunds: [] },
+    ]);
     expect(JSON.stringify(res.body)).not.toContain('tok_');
     await renter.get(`/admin/bookings/${id}`).expect(403);
   });
@@ -137,10 +189,18 @@ describe('admin views of deals and the ledger', () => {
   it('shows the journal, the balances and a summary that adds up', async () => {
     const id = await notHandedOver();
     expect((await admin.get(`/admin/ledger/operations?bookingId=${id}`).expect(200)).body).toMatchObject({
-      items: [{ kind: 'BOOKING_PAYMENT', postings: expect.arrayContaining([{ account: `escrow:${id}`, amount: 4_500 }]) }],
+      items: [
+        {
+          kind: 'BOOKING_PAYMENT',
+          postings: expect.arrayContaining([{ account: `escrow:${id}`, amount: 4_500 }]),
+        },
+      ],
       total: 1,
     });
-    expect((await admin.get('/admin/ledger/accounts?prefix=escrow:').expect(200)).body).toEqual({ items: [{ id: `escrow:${id}`, balance: 4_500 }], total: 1 });
+    expect((await admin.get('/admin/ledger/accounts?prefix=escrow:').expect(200)).body).toEqual({
+      items: [{ id: `escrow:${id}`, balance: 4_500 }],
+      total: 1,
+    });
     expect((await admin.get('/admin/ledger/summary').expect(200)).body).toEqual({
       revenueCents: 450,
       escrowCents: 4_500,

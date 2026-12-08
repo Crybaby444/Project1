@@ -26,17 +26,27 @@ export class TwoFactorService {
 
   /** A fresh secret, kept but not yet on; replaces an unfinished one. Accounts without a password can't (Google-only). */
   async setup(user: User): Promise<TwoFactorSetup> {
-    if (this.enabled(user)) throw new AppError('ACTION_NOT_ALLOWED', 409, 'Two-step sign-in is already on', undefined, { why: 'ALREADY_ON' });
-    if (user.passwordHash === null) throw new AppError('ACTION_NOT_ALLOWED', 409, 'Set a password first', undefined, { why: 'NO_PASSWORD' });
+    if (this.enabled(user))
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Two-step sign-in is already on', undefined, {
+        why: 'ALREADY_ON',
+      });
+    if (user.passwordHash === null)
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Set a password first', undefined, {
+        why: 'NO_PASSWORD',
+      });
     const secret = newTotpSecret();
-    await this.prisma.user.update({ where: { id: user.id }, data: { totpSecret: sealTotpSecret(secret, this.env.JWT_SECRET), totpLastStep: null } });
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { totpSecret: sealTotpSecret(secret, this.env.JWT_SECRET), totpLastStep: null },
+    });
     return { secret, uri: totpUri(secret, user.email) };
   }
 
   /** Turns it on once the app shows the right code for the secret from setup(). */
   async enable(user: User, code: string): Promise<void> {
     if (this.enabled(user)) return;
-    if (!user.totpSecret) throw new AppError('ACTION_NOT_ALLOWED', 409, 'Start the set-up first', undefined, { why: 'NO_SETUP' });
+    if (!user.totpSecret)
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Start the set-up first', undefined, { why: 'NO_SETUP' });
     await this.accept(user, code);
     await this.prisma.user.update({ where: { id: user.id }, data: { totpEnabledAt: this.clock.now() } });
   }
@@ -50,7 +60,10 @@ export class TwoFactorService {
 
   /** The owner's reset for someone who lost their phone (audited by the caller). */
   async clear(userId: string): Promise<void> {
-    await this.prisma.user.update({ where: { id: userId }, data: { totpSecret: null, totpEnabledAt: null, totpLastStep: null } });
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { totpSecret: null, totpEnabledAt: null, totpLastStep: null },
+    });
   }
 
   /** Sign-in's check: nothing to do when it's off; otherwise the code must be there and right. */
@@ -64,7 +77,8 @@ export class TwoFactorService {
   private async accept(user: User, code: string): Promise<void> {
     const secret = user.totpSecret ? openTotpSecret(user.totpSecret, this.env.JWT_SECRET) : null;
     const step = secret ? verifyTotp(secret, code, Math.floor(this.clock.now().getTime() / 1000)) : null;
-    if (step === null || (user.totpLastStep !== null && step <= user.totpLastStep)) throw new AppError('AUTH_CODE_INVALID', 401, 'Wrong or used code');
+    if (step === null || (user.totpLastStep !== null && step <= user.totpLastStep))
+      throw new AppError('AUTH_CODE_INVALID', 401, 'Wrong or used code');
     // Conditional write: two requests with the same code can't both pass.
     const won = await this.prisma.user.updateMany({
       where: { id: user.id, OR: [{ totpLastStep: null }, { totpLastStep: { lt: step } }] },

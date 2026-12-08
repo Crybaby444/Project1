@@ -5,15 +5,15 @@ The reference is `docs/design/concept-v16.html`; the owner's decisions behind it
 
 ## Palette
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--canvas` (paper) | `#f4f1e6` | `#0a0b0e` | page |
-| `--ink` | `#0a0b0e` | `#f4f1e6` | text, 1px lines, solid buttons |
-| `--night` | `#0a0b0e` | `#15171c` | night blocks: always dark — in the dark theme a night lifted one step off the page |
-| `--accent` (the blue) | `#2f5ff0` deep | `#9ed2ff` ice | the third colour (owner, 2026-11-28): what is chosen, current, new or waiting for you |
-| `--accent-soft` | `#dfe7ff` | ice at 14% | a pale-blue ground: a chosen filter, the days of a booking, an avatar, an empty state's mark |
-| `--glow` | `#9ed2ff` | same | the light itself: a dot, a unit (`%`, `h`), a pool in the night — never a surface |
-| chrome | `0xbfc4cc`, metalness 1, roughness 0.2, clearcoat 0.8, envMapIntensity 2.6 | same | the yo-yo and its string |
+| Token                 | Light                                                                      | Dark          | Use                                                                                          |
+| --------------------- | -------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
+| `--canvas` (paper)    | `#f4f1e6`                                                                  | `#0a0b0e`     | page                                                                                         |
+| `--ink`               | `#0a0b0e`                                                                  | `#f4f1e6`     | text, 1px lines, solid buttons                                                               |
+| `--night`             | `#0a0b0e`                                                                  | `#15171c`     | night blocks: always dark — in the dark theme a night lifted one step off the page           |
+| `--accent` (the blue) | `#2f5ff0` deep                                                             | `#9ed2ff` ice | the third colour (owner, 2026-11-28): what is chosen, current, new or waiting for you        |
+| `--accent-soft`       | `#dfe7ff`                                                                  | ice at 14%    | a pale-blue ground: a chosen filter, the days of a booking, an avatar, an empty state's mark |
+| `--glow`              | `#9ed2ff`                                                                  | same          | the light itself: a dot, a unit (`%`, `h`), a pool in the night — never a surface            |
+| chrome                | `0xbfc4cc`, metalness 1, roughness 0.2, clearcoat 0.8, envMapIntensity 2.6 | same          | the yo-yo and its string                                                                     |
 
 **The dark theme is dark all through** (owner, 2026-11-29): no cream block in it — a night block (`moment`) is the
 lifted night with cream type and the ice blue, a card that turns over under the pointer turns a step lighter
@@ -36,19 +36,19 @@ The main button stays ink.
 "I don't want repeated things: the catalog is on the home, in the navigation and on its own page." Every block and
 every control lives once at each screen width:
 
-| Thing | Its place |
-|---|---|
-| Categories | `/c` (the header's Catalog and the tab bar's Catalog are plain links to it) |
-| Search | the header's search button, which stretches out into the field inside the bar; on the home also the first slide's big box |
-| Recently viewed | the home's second slide (the item page only remembers) |
-| Deals, wallet, settings, sign out | the account menu: the avatar on a computer, the tab bar's You sheet on a phone |
-| Messages, notifications | the header (messages: the tab bar on a phone) |
-| Language | the header; a signed-in phone has it in the You sheet |
-| Theme | the header on a computer, the footer on a phone |
-| What is Yoyo | the header on a computer, the footer on a phone |
-| A chosen filter | its own pill in the results' bar |
-| How many | the chip beside the title (a zero is not shown) |
-| Questions | `/faq`, linked from the footer |
+| Thing                             | Its place                                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Categories                        | `/c` (the header's Catalog and the tab bar's Catalog are plain links to it)                                               |
+| Search                            | the header's search button, which stretches out into the field inside the bar; on the home also the first slide's big box |
+| Recently viewed                   | the home's second slide (the item page only remembers)                                                                    |
+| Deals, wallet, settings, sign out | the account menu: the avatar on a computer, the tab bar's You sheet on a phone                                            |
+| Messages, notifications           | the header (messages: the tab bar on a phone)                                                                             |
+| Language                          | the header; a signed-in phone has it in the You sheet                                                                     |
+| Theme                             | the header on a computer, the footer on a phone                                                                           |
+| What is Yoyo                      | the header on a computer, the footer on a phone                                                                           |
+| A chosen filter                   | its own pill in the results' bar                                                                                          |
+| How many                          | the chip beside the title (a zero is not shown)                                                                           |
+| Questions                         | `/faq`, linked from the footer                                                                                            |
 
 **Centred** (same day: "centre the whole design"): page heads, the home's slides, the results' bar, card rows, tab
 tracks, empty states, the footer and pagination are composed on the page's centre axis. Lists, forms and reading
@@ -76,7 +76,7 @@ tokens in `apps/web/src/styles/tokens.css`, the components in `components/ui`.
     notifications and saved searches). The item page keeps its own 7:5 split: the calendar needs two months;
   - `layout-rail`: an **18rem** rail on the left, the content on the right (search filters, the settings'
     sections, a document's contents, the FAQ's contact card).
-  Below lg both are one column, in reading order; a sticky column sticks at `top-24`, under the header.
+    Below lg both are one column, in reading order; a sticky column sticks at `top-24`, under the header.
 - **Card grids**: `grid-cards` (2 → 4 columns) for items across the page, `grid-cards-rail` (2 → 3) beside a
   rail, `grid-tiles` (1 → 2 → 3) for wider cards (people, shops, my items). Gutter 12px, 16px from 640px; 32px
   between rows.
@@ -85,26 +85,26 @@ tokens in `apps/web/src/styles/tokens.css`, the components in `components/ui`.
 
 A 4px scale used in a few named intervals, tight inside, generous between:
 
-| Utility | Phone / from 640px | Between |
-|---|---|---|
-| `page-y` | 32 top, 56 bottom / 48, 80 | the header and the page, the page and the footer |
-| `page-chapter` | 80 / 112, top and bottom | the chapters of a page that persuades (the home) |
-| `stack-page` | 40 / 56 | the page header and each section |
-| `stack-section` | 16 / 20 | a section's heading and its content |
-| `stack-sheets` | 16 / 24 | sheets in a column |
-| `<Sheet>` padding | 20 / 24 (`pad="sm"` 16 / 20) | a sheet's edge and its content |
+| Utility           | Phone / from 640px           | Between                                          |
+| ----------------- | ---------------------------- | ------------------------------------------------ |
+| `page-y`          | 32 top, 56 bottom / 48, 80   | the header and the page, the page and the footer |
+| `page-chapter`    | 80 / 112, top and bottom     | the chapters of a page that persuades (the home) |
+| `stack-page`      | 40 / 56                      | the page header and each section                 |
+| `stack-section`   | 16 / 20                      | a section's heading and its content              |
+| `stack-sheets`    | 16 / 24                      | sheets in a column                               |
+| `<Sheet>` padding | 20 / 24 (`pad="sm"` 16 / 20) | a sheet's edge and its content                   |
 
 ### Type
 
 Four display steps about 1.4× apart (Sofia Sans Extra Condensed 900, uppercase), named by the place of the
 heading, never by a size:
 
-| Role | Size | Used for |
-|---|---|---|
-| `type-hero` | 48 → 96px | a scene, a reading page's banner |
-| `type-title` | 40 → 64px | the page's h1 (in `PageHeader`; it shrinks only so far its longest word fits) |
-| `type-section` | 32 → 46px | a section of a page; a builder step |
-| `type-block` | 26 → 34px | the heading of a sheet, or of a group inside a column |
+| Role           | Size      | Used for                                                                      |
+| -------------- | --------- | ----------------------------------------------------------------------------- |
+| `type-hero`    | 48 → 96px | a scene, a reading page's banner                                              |
+| `type-title`   | 40 → 64px | the page's h1 (in `PageHeader`; it shrinks only so far its longest word fits) |
+| `type-section` | 32 → 46px | a section of a page; a builder step                                           |
+| `type-block`   | 26 → 34px | the heading of a sheet, or of a group inside a column                         |
 
 Small caps: `type-label` (14px bold, 0.03em) names a field or a group; `type-caption` (12px, 0.04em) tags a
 fact or sits on a chip. Text is **Onest** 400–700 on Tailwind's steps (12 · 14 · 16 · 18 · 20 · 24).

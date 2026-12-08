@@ -31,7 +31,9 @@ const lookups: Lookups = {
   async categories() {
     if (categoriesCache && Date.now() - categoriesCache.at < CATEGORIES_TTL_MS) return categoriesCache.tree;
     try {
-      const res = await fetch(`${apiOrigin}/api/v1/categories`, { signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS) });
+      const res = await fetch(`${apiOrigin}/api/v1/categories`, {
+        signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
+      });
       if (!res.ok) return categoriesCache?.tree ?? null;
       const tree = ((await res.json()) as { categories: CategoryNode[] }).categories;
       categoriesCache = { at: Date.now(), tree };
@@ -63,7 +65,8 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
   // Alternates name the live site, like canonical and the sitemaps (previews point there too, site.ts).
   const origin = siteOrigin();
   const decision = await decidePage(pathname, search, origin, lookups);
-  if (decision.action === 'redirect') return NextResponse.redirect(new URL(decision.location, request.url), 301);
+  if (decision.action === 'redirect')
+    return NextResponse.redirect(new URL(decision.location, request.url), 301);
   if (decision.action === 'gone') {
     // No error status here: on Vercel a proxy rewrite with 410 shows the platform's own "deployment removed"
     // page, and with 404 the site's generic 404, never this page (2026-11-19). The page is kept out of

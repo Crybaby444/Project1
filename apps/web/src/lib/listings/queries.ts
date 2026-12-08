@@ -49,7 +49,9 @@ export function useMyListings(status: ListingStatus | 'ALL' | null) {
     queryFn: async () =>
       (
         await unwrap(
-          client.GET('/api/v1/me/listings', { params: { query: status === 'ALL' || status === null ? {} : { status } } }),
+          client.GET('/api/v1/me/listings', {
+            params: { query: status === 'ALL' || status === null ? {} : { status } },
+          }),
         )
       ).items,
     placeholderData: status === 'ARCHIVED' ? undefined : keepPreviousData,
@@ -70,7 +72,10 @@ export function useModerationQueue(page: number, queue: ModerationQueueName = 'r
     queryFn: async () =>
       unwrap(
         client.GET('/api/v1/admin/listings', {
-          params: { query: queue === 'other' ? { category: OTHER_CATEGORY, page } : { status: 'PENDING_REVIEW', page } },
+          params: {
+            query:
+              queue === 'other' ? { category: OTHER_CATEGORY, page } : { status: 'PENDING_REVIEW', page },
+          },
         }),
       ),
     placeholderData: keepPreviousData,

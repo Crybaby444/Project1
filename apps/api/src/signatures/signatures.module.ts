@@ -17,7 +17,12 @@ import { SigningService } from './signing.service';
       inject: [ENV],
       // `typed` (the default): no provider; `dokobit`: Dokobit Documents Gateway (owner: switched on later).
       useFactory: (env: Env) =>
-        env.SIGNATURES === 'dokobit' && env.DOKOBIT_ACCESS_TOKEN ? new DokobitSignatureProvider({ accessToken: env.DOKOBIT_ACCESS_TOKEN, apiUrl: env.DOKOBIT_API_URL }) : null,
+        env.SIGNATURES === 'dokobit' && env.DOKOBIT_ACCESS_TOKEN
+          ? new DokobitSignatureProvider({
+              accessToken: env.DOKOBIT_ACCESS_TOKEN,
+              apiUrl: env.DOKOBIT_API_URL,
+            })
+          : null,
     },
     ContractService,
     SigningService,

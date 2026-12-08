@@ -121,58 +121,58 @@ function History() {
       ) : (
         <>
           <Sheet as="div" pad="none" className="overflow-hidden">
-          <ul className="divide-ink/10 flex flex-col divide-y" data-ledger="">
-            {query.data.items.map((item) => {
-              const incoming = item.amountCents > 0;
-              return (
-                <li
-                  key={`${item.id}-${item.amountCents}`}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 sm:px-5"
-                  data-ledger-kind={item.kind}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`grid size-9 shrink-0 place-items-center rounded-full border ${incoming ? 'bg-ink border-ink text-canvas' : 'border-ink text-ink'}`}
+            <ul className="divide-ink/10 flex flex-col divide-y" data-ledger="">
+              {query.data.items.map((item) => {
+                const incoming = item.amountCents > 0;
+                return (
+                  <li
+                    key={`${item.id}-${item.amountCents}`}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 sm:px-5"
+                    data-ledger-kind={item.kind}
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="size-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                    <span
+                      aria-hidden="true"
+                      className={`grid size-9 shrink-0 place-items-center rounded-full border ${incoming ? 'bg-ink border-ink text-canvas' : 'border-ink text-ink'}`}
                     >
-                      <path d={incoming ? 'M12 19V5m0 14-6-6m6 6 6-6' : 'M12 5v14m0-14-6 6m6-6 6 6'} />
-                    </svg>
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-bold">{tk(item.kind)}</span>
-                    <span className="flex flex-wrap gap-x-3 text-sm">
-                      <time dateTime={item.createdAt}>
-                        {formatMoment(item.createdAt, locale, 'Europe/Riga')}
-                      </time>
-                      {item.bookingId && (
-                        <TransitionLink
-                          href={`/bookings/${item.bookingId}`}
-                          className="font-bold [overflow-wrap:anywhere] underline underline-offset-2"
-                        >
-                          {item.listingTitle ? t('deal', { item: item.listingTitle }) : t('dealFallback')}
-                        </TransitionLink>
-                      )}
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="size-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d={incoming ? 'M12 19V5m0 14-6-6m6 6 6-6' : 'M12 5v14m0-14-6 6m6-6 6 6'} />
+                      </svg>
                     </span>
-                  </div>
-                  <span
-                    className="font-display ml-auto text-3xl leading-none font-black tabular-nums"
-                    data-amount={item.amountCents}
-                  >
-                    {incoming ? '+' : ''}
-                    {money(item.amountCents)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <span className="font-bold">{tk(item.kind)}</span>
+                      <span className="flex flex-wrap gap-x-3 text-sm">
+                        <time dateTime={item.createdAt}>
+                          {formatMoment(item.createdAt, locale, 'Europe/Riga')}
+                        </time>
+                        {item.bookingId && (
+                          <TransitionLink
+                            href={`/bookings/${item.bookingId}`}
+                            className="font-bold [overflow-wrap:anywhere] underline underline-offset-2"
+                          >
+                            {item.listingTitle ? t('deal', { item: item.listingTitle }) : t('dealFallback')}
+                          </TransitionLink>
+                        )}
+                      </span>
+                    </div>
+                    <span
+                      className="font-display ml-auto text-3xl leading-none font-black tabular-nums"
+                      data-amount={item.amountCents}
+                    >
+                      {incoming ? '+' : ''}
+                      {money(item.amountCents)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </Sheet>
           {pages > 1 && (
             <nav

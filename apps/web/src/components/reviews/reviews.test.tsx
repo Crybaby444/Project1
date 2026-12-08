@@ -48,7 +48,9 @@ describe('StarInput', () => {
   it('is a group of five radio buttons named by their count', async () => {
     const user = userEvent.setup();
     let value = 0;
-    renderWithIntl(<StarInput legend="Stars for Olga" value={value} onChange={(v) => (value = v)} name="person" />);
+    renderWithIntl(
+      <StarInput legend="Stars for Olga" value={value} onChange={(v) => (value = v)} name="person" />,
+    );
     const group = screen.getByRole('radiogroup', { name: 'Stars for Olga' });
     expect(within(group).getAllByRole('radio')).toHaveLength(5);
     await user.click(within(group).getByRole('radio', { name: '4 stars' }));
@@ -94,10 +96,16 @@ describe('DealReviewsPanel', () => {
     renderPanel(state(), (body) => (sent = body));
     const person = await screen.findByRole('radiogroup', { name: 'Stars for Olga Owner' });
     await user.click(within(person).getByRole('radio', { name: '5 stars' }));
-    await user.click(within(screen.getByRole('radiogroup', { name: r.deal.aboutItem })).getByRole('radio', { name: '4 stars' }));
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: r.deal.aboutItem })).getByRole('radio', {
+        name: '4 stars',
+      }),
+    );
     await user.type(screen.getByLabelText(r.deal.text), 'Kind owner, the drill worked well.');
     await user.click(screen.getByRole('button', { name: r.deal.submit }));
-    await waitFor(() => expect(sent).toEqual({ rating: 5, itemRating: 4, text: 'Kind owner, the drill worked well.' }));
+    await waitFor(() =>
+      expect(sent).toEqual({ rating: 5, itemRating: 4, text: 'Kind owner, the drill worked well.' }),
+    );
   });
 
   it('says what is missing when sent too early, instead of doing nothing', async () => {
@@ -124,11 +132,25 @@ describe('DealReviewsPanel', () => {
 
   it('says the other side wrote theirs, without showing it (blind)', async () => {
     renderPanel(state({ theirsWaiting: true }));
-    expect(await screen.findByText('Olga Owner has written their review. It shows once you write yours.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Olga Owner has written their review. It shows once you write yours.'),
+    ).toBeInTheDocument();
   });
 
   it('shows both reviews once they are public, and no form', async () => {
-    renderPanel(state({ canReview: false, mine: review(), theirs: review({ id: 'rv2', author: { id: 'u1', name: 'Olga Owner' }, authorRole: 'OWNER', itemRating: null, text: 'Careful renter.' }) }));
+    renderPanel(
+      state({
+        canReview: false,
+        mine: review(),
+        theirs: review({
+          id: 'rv2',
+          author: { id: 'u1', name: 'Olga Owner' },
+          authorRole: 'OWNER',
+          itemRating: null,
+          text: 'Careful renter.',
+        }),
+      }),
+    );
     expect(await screen.findByText('Careful renter.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: r.deal.submit })).toBeNull();
   });

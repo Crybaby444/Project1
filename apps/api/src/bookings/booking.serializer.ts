@@ -57,25 +57,42 @@ export function serializeBooking(
     renterReturnedAt: iso(s.renterReturnedAt),
     ownerReceivedBackAt: iso(s.ownerReceivedBackAt),
     declineReason: s.declineReason ?? null,
-    damage: s.damage ? { description: s.damage.description, photoIds: [...s.damage.photoIds], claimedAt: s.damage.claimedAt.toISOString() } : null,
+    damage: s.damage
+      ? {
+          description: s.damage.description,
+          photoIds: [...s.damage.photoIds],
+          claimedAt: s.damage.claimedAt.toISOString(),
+        }
+      : null,
     dispute: s.dispute
       ? {
           reason: s.dispute.reason,
           openedAt: s.dispute.openedAt.toISOString(),
           note: s.dispute.note ?? null,
           resolution: s.dispute.resolution
-            ? { decision: s.dispute.resolution.decision, comment: s.dispute.resolution.comment, at: s.dispute.resolution.at.toISOString() }
+            ? {
+                decision: s.dispute.resolution.decision,
+                comment: s.dispute.resolution.comment,
+                at: s.dispute.resolution.at.toISOString(),
+              }
             : null,
         }
       : null,
-    cancellation: s.cancellation ? { by: s.cancellation.by, reason: s.cancellation.reason ?? null, at: s.cancellation.at.toISOString() } : null,
+    cancellation: s.cancellation
+      ? { by: s.cancellation.by, reason: s.cancellation.reason ?? null, at: s.cancellation.at.toISOString() }
+      : null,
     outcome: s.outcome ?? null,
     cancellationPolicy: s.cancellationPolicy ?? 'FLEXIBLE',
     deadline: timer ? { timer: timer[0], dueAt: timer[1].toISOString() } : null,
     actions: actions.filter((a): a is BookingAction => a !== 'TIMEOUT'),
     hasContract: row.contract !== null,
     unreadMessages: 0,
-    signatures: (row.contract?.signatures ?? []).map((sig) => ({ side: sig.side, fullName: sig.fullName, signedAt: sig.createdAt.toISOString(), method: sig.method })),
+    signatures: (row.contract?.signatures ?? []).map((sig) => ({
+      side: sig.side,
+      fullName: sig.fullName,
+      signedAt: sig.createdAt.toISOString(),
+      method: sig.method,
+    })),
     version: row.version,
     createdAt: s.createdAt.toISOString(),
     updatedAt: s.updatedAt.toISOString(),

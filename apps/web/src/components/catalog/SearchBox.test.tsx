@@ -14,12 +14,30 @@ vi.mock('@/i18n/navigation', async (importOriginal) => ({
 
 const s = en.catalog.search;
 const SUGGEST = {
-  categories: [{ slug: 'drills-drivers', slugs: { en: 'drills-drivers', lv: 'urbjmasinas', ru: 'dreli' }, names: { en: 'Drills & drivers', lv: 'Urbjmašīnas', ru: 'Дрели' }, sticker: 'sun' }],
+  categories: [
+    {
+      slug: 'drills-drivers',
+      slugs: { en: 'drills-drivers', lv: 'urbjmasinas', ru: 'dreli' },
+      names: { en: 'Drills & drivers', lv: 'Urbjmašīnas', ru: 'Дрели' },
+      sticker: 'sun',
+    },
+  ],
   listings: [{ id: 'cm1abcdefg', title: 'Cordless drill', cover: null }],
 };
 
 const PEOPLE = {
-  items: [{ id: 'u1', name: 'Dris Ozola', username: 'dris', city: 'Rīga', listingCount: 2, followers: 5, rating: null, reviewCount: 0 }],
+  items: [
+    {
+      id: 'u1',
+      name: 'Dris Ozola',
+      username: 'dris',
+      city: 'Rīga',
+      listingCount: 2,
+      followers: 5,
+      rating: null,
+      reviewCount: 0,
+    },
+  ],
 };
 
 function renderBox(people: typeof PEOPLE = { items: [] }) {
@@ -93,5 +111,4 @@ describe('SearchBox (combobox)', () => {
     await user.type(box, 'tent{Enter}');
     expect(push).toHaveBeenLastCalledWith('/search?q=tent');
   });
-
 });

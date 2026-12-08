@@ -56,12 +56,16 @@ test('a published listing can be hidden and shown again', async ({ page, browser
   await page.goto('/dashboard/lending');
   const card = page.getByRole('article').filter({ hasText: 'Kayak for two people' });
   await expect(card.getByText(en.listingStatus.PUBLISHED)).toBeVisible();
-  await card.getByRole('button', { name: en.myListings.more.replace('{title}', 'Kayak for two people') }).click();
+  await card
+    .getByRole('button', { name: en.myListings.more.replace('{title}', 'Kayak for two people') })
+    .click();
   await page.getByRole('menuitem', { name: en.listingActions.hide }).click();
   await expect(card.getByText(en.listingStatus.HIDDEN)).toBeVisible();
 
   // One list with statuses (owner, 2026-11-16): the hidden item stays in it, shown again from the same menu.
-  await card.getByRole('button', { name: en.myListings.more.replace('{title}', 'Kayak for two people') }).click();
+  await card
+    .getByRole('button', { name: en.myListings.more.replace('{title}', 'Kayak for two people') })
+    .click();
   await page.getByRole('menuitem', { name: en.listingActions.unhide }).click();
   await expect(card.getByText(en.listingStatus.PUBLISHED)).toBeVisible();
 });

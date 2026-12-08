@@ -48,8 +48,14 @@ export function AdminPageHeader({
 export function AdminEmpty({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="admin-glass border-ink/15 rounded-media flex flex-col items-start gap-4 border p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
-      <span aria-hidden="true" className="border-ink/15 text-ink/60 rounded-tile grid size-12 shrink-0 place-items-center border">
-        <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current [stroke-width:1.6] [stroke-linecap:round] [stroke-linejoin:round]">
+      <span
+        aria-hidden="true"
+        className="border-ink/15 text-ink/60 rounded-tile grid size-12 shrink-0 place-items-center border"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-6 fill-none stroke-current [stroke-width:1.6] [stroke-linecap:round] [stroke-linejoin:round]"
+        >
           <path d="M4 7h16M4 12h10M4 17h7" />
         </svg>
       </span>
@@ -160,7 +166,9 @@ export function StatCard({
     <div className="admin-glass border-ink/15 rounded-media @container flex min-w-0 flex-col gap-1 border p-5">
       <dt className="text-ink/70 text-sm font-semibold">{label}</dt>
       {/* The figure keeps to one line and shrinks with its card (five across on a laptop, two on a phone). */}
-      <dd className="font-display text-[clamp(1.375rem,13cqi,var(--text-display-m))] leading-none font-black whitespace-nowrap tabular-nums">{value}</dd>
+      <dd className="font-display text-[clamp(1.375rem,13cqi,var(--text-display-m))] leading-none font-black whitespace-nowrap tabular-nums">
+        {value}
+      </dd>
       {notes.map((note) => (
         <dd key={note} className="text-ink/70 text-sm">
           {note}

@@ -26,7 +26,8 @@ export const dealKeys = {
   one: (id: string) => ['deals', 'one', id] as const,
   history: (id: string) => ['deals', 'history', id] as const,
   photos: (id: string) => ['deals', 'photos', id] as const,
-  mine: (role: DealRole, group: 'open' | 'closed' | 'all', page: number) => ['deals', 'mine', role, group, page] as const,
+  mine: (role: DealRole, group: 'open' | 'closed' | 'all', page: number) =>
+    ['deals', 'mine', role, group, page] as const,
   summary: ['deals', 'summary'] as const,
   terms: (listingId: string) => ['booking-terms', listingId] as const,
 };
@@ -74,7 +75,12 @@ export function useMyDeals(role: DealRole, group: 'open' | 'closed' | 'all', pag
   const client = useApiClient();
   return useQuery({
     queryKey: dealKeys.mine(role, group, page),
-    queryFn: async () => unwrap(client.GET('/api/v1/me/bookings', { params: { query: group === 'all' ? { role, page } : { role, group, page } } })),
+    queryFn: async () =>
+      unwrap(
+        client.GET('/api/v1/me/bookings', {
+          params: { query: group === 'all' ? { role, page } : { role, group, page } },
+        }),
+      ),
     placeholderData: keepPreviousData,
     refetchInterval: LIST_POLL_MS,
   });
@@ -98,7 +104,10 @@ export function useBookingTerms(listingId: string) {
 
 export function useWallet() {
   const client = useApiClient();
-  return useQuery({ queryKey: walletKeys.summary, queryFn: async () => unwrap(client.GET('/api/v1/wallet')) });
+  return useQuery({
+    queryKey: walletKeys.summary,
+    queryFn: async () => unwrap(client.GET('/api/v1/wallet')),
+  });
 }
 
 export function useWalletHistory(kind: LedgerKind | 'ALL', page: number) {

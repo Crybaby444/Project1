@@ -20,7 +20,11 @@ export function DealChat({ booking }: { booking: BookingView }) {
         {t('inDealTitle')}
       </h2>
       <div className="rounded-media border-ink/15 bg-surface flex h-[min(34rem,70svh)] flex-col overflow-hidden border">
-        {conversation.data ? <Thread id={conversation.data.id} inDeal /> : <div aria-busy="true" className="flex-1" />}
+        {conversation.data ? (
+          <Thread id={conversation.data.id} inDeal />
+        ) : (
+          <div aria-busy="true" className="flex-1" />
+        )}
       </div>
     </Sheet>
   );

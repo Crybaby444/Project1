@@ -57,5 +57,8 @@ export const ActivityEventSchema = z.object({
 });
 export type ActivityEvent = z.infer<typeof ActivityEventSchema>;
 
-export const ActivityPageSchema = z.object({ items: z.array(ActivityEventSchema), next: z.string().max(80).nullable() });
+export const ActivityPageSchema = z.object({
+  items: z.array(ActivityEventSchema),
+  next: z.string().max(80).nullable(),
+});
 export type ActivityPage = z.infer<typeof ActivityPageSchema>;

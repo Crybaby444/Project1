@@ -11,7 +11,12 @@ type Params = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'pages.terms' });
-  return pageMetadata({ locale: locale as Locale, path: '/terms', title: t('title'), description: t('description') });
+  return pageMetadata({
+    locale: locale as Locale,
+    path: '/terms',
+    title: t('title'),
+    description: t('description'),
+  });
 }
 
 export default async function TermsPage({ params }: Params) {

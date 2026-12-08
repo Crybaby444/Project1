@@ -15,7 +15,9 @@ describe('slugify', () => {
 describe('listingSlug', () => {
   it('comes from the title, at most 60 characters, never ending on a hyphen', () => {
     expect(listingSlug('PlayStation 5 for the weekend')).toBe('playstation-5-for-the-weekend');
-    const long = listingSlug('Bosch professional cordless hammer drill with two batteries and a case for concrete');
+    const long = listingSlug(
+      'Bosch professional cordless hammer drill with two batteries and a case for concrete',
+    );
     expect(long.length).toBeLessThanOrEqual(60);
     expect(long).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     expect(long.startsWith('bosch-professional-cordless')).toBe(true);

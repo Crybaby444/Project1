@@ -10,7 +10,21 @@ import { UnreadablePhotoError } from '@/lib/identity/shrink';
 import { ApiError } from '@/lib/session/api-error';
 
 /** One photo: a tile you tap to pick or take it; the picture shows in its place. */
-function PhotoTile({ label, hint, file, onFile, capture, error }: { label: string; hint: string; file: File | null; onFile: (f: File | null) => void; capture?: 'user' | 'environment'; error?: string | undefined }) {
+function PhotoTile({
+  label,
+  hint,
+  file,
+  onFile,
+  capture,
+  error,
+}: {
+  label: string;
+  hint: string;
+  file: File | null;
+  onFile: (f: File | null) => void;
+  capture?: 'user' | 'environment';
+  error?: string | undefined;
+}) {
   const id = useId();
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -32,7 +46,16 @@ function PhotoTile({ label, hint, file, onFile, capture, error }: { label: strin
           <img src={url} alt="" className="absolute inset-0 size-full object-cover" />
         ) : (
           <span className="flex flex-col items-center gap-2 px-4 text-center">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="size-7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
               <circle cx="12" cy="13" r="3.5" />
             </svg>
@@ -51,7 +74,10 @@ function PhotoTile({ label, hint, file, onFile, capture, error }: { label: strin
         />
         {file && <span className="sr-only">{label}</span>}
       </label>
-      <p id={`${id}-hint`} className={`text-sm leading-snug ${error ? 'text-[var(--danger)]' : 'text-ink/70'}`}>
+      <p
+        id={`${id}-hint`}
+        className={`text-sm leading-snug ${error ? 'text-[var(--danger)]' : 'text-ink/70'}`}
+      >
         {error ?? hint}
       </p>
     </div>
@@ -62,8 +88,19 @@ function PhotoTile({ label, hint, file, onFile, capture, error }: { label: strin
 function StatusRow({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <p role="status" className="m-0 flex items-center gap-4 text-base leading-relaxed sm:text-lg">
-      <span aria-hidden="true" className="bg-accent-soft text-accent grid size-12 shrink-0 place-items-center rounded-full">
-        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <span
+        aria-hidden="true"
+        className="bg-accent-soft text-accent grid size-12 shrink-0 place-items-center rounded-full"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           {icon}
         </svg>
       </span>
@@ -102,14 +139,25 @@ export function IdentityCheck() {
   if (status === 'VERIFIED') {
     return (
       <StatusRow icon={<path d="M9 12l2 2 4-4M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />}>
-        {t('verified', { date: decidedAt ? format.dateTime(new Date(decidedAt), { dateStyle: 'medium' }) : '' })}
+        {t('verified', {
+          date: decidedAt ? format.dateTime(new Date(decidedAt), { dateStyle: 'medium' }) : '',
+        })}
       </StatusRow>
     );
   }
   if (status === 'PENDING') {
     return (
-      <StatusRow icon={<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>}>
-        {t('pending', { date: submittedAt ? format.dateTime(new Date(submittedAt), { dateStyle: 'medium' }) : '' })}
+      <StatusRow
+        icon={
+          <>
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 7.5V12l3 2" />
+          </>
+        }
+      >
+        {t('pending', {
+          date: submittedAt ? format.dateTime(new Date(submittedAt), { dateStyle: 'medium' }) : '',
+        })}
       </StatusRow>
     );
   }
@@ -121,7 +169,8 @@ export function IdentityCheck() {
     consent: tried && !consent ? t('errors.consent') : undefined,
   };
   const unreadable = submit.error instanceof UnreadablePhotoError;
-  const failure = submit.error instanceof ApiError ? submit.error : submit.error && !unreadable ? ApiError.network() : null;
+  const failure =
+    submit.error instanceof ApiError ? submit.error : submit.error && !unreadable ? ApiError.network() : null;
 
   function send(e: FormEvent) {
     e.preventDefault();
@@ -132,51 +181,82 @@ export function IdentityCheck() {
 
   return (
     <div data-identity-check="" className="@container">
-    <form noValidate onSubmit={send} className="grid gap-6 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @4xl:items-start @4xl:gap-x-10">
-      <div className="flex flex-col gap-6 @4xl:col-start-1 @4xl:row-start-1">
-      {status === 'REJECTED' && reason && (
-        <p role="alert" className="rounded-media border border-[var(--danger)] p-4 leading-relaxed">
-          {t('rejected', { reason })}
-        </p>
-      )}
-      <ul className="m-0 grid list-none gap-2 p-0 text-base leading-relaxed">
-        {(['why', 'who', 'erase'] as const).map((k) => (
-          <li key={k} className="flex gap-3">
-            <span aria-hidden="true" className="bg-ink mt-[0.6em] size-1.5 shrink-0 rounded-full" />
-            {t(`facts.${k}`)}
-          </li>
-        ))}
-      </ul>
-      <ChoicePills<IdentityDocument>
-        legend={t('documentType')}
-        choices={IDENTITY_DOCUMENTS.map((d) => ({ value: d, label: t(`documents.${d}`) }))}
-        value={documentType}
-        onChange={setDocumentType}
-        error={missing.documentType}
-      />
-      </div>
-      <div data-identity-photos="" className="grid gap-4 sm:grid-cols-2 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1">
-        <PhotoTile label={t('document.label')} hint={t('document.hint')} file={document} onFile={setDocument} capture="environment" error={missing.document} />
-        <PhotoTile label={t('selfie.label')} hint={t('selfie.hint')} file={selfie} onFile={setSelfie} capture="user" error={missing.selfie} />
-      </div>
-      <div data-identity-send="" className="flex flex-col gap-6 @4xl:col-start-1 @4xl:row-start-2">
-      <label className="flex items-start gap-3 text-base leading-relaxed">
-        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-invalid={missing.consent ? true : undefined} className="accent-ink mt-1 size-5 shrink-0" />
-        <span>
-          {t('consent')}
-          {missing.consent && <span className="mt-1 block text-sm text-[var(--danger)]">{missing.consent}</span>}
-        </span>
-      </label>
-      {(failure || unreadable) && (
-        <p role="alert" className="text-[var(--danger)]">
-          {unreadable || failure?.code === 'UNSUPPORTED_MEDIA' || failure?.code === 'PAYLOAD_TOO_LARGE' ? t('errors.photo') : t('errors.send')}
-        </p>
-      )}
-      <Button type="submit" size="lg" loading={submit.isPending} className="self-start">
-        {t('submit')}
-      </Button>
-      </div>
-    </form>
+      <form
+        noValidate
+        onSubmit={send}
+        className="grid gap-6 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @4xl:items-start @4xl:gap-x-10"
+      >
+        <div className="flex flex-col gap-6 @4xl:col-start-1 @4xl:row-start-1">
+          {status === 'REJECTED' && reason && (
+            <p role="alert" className="rounded-media border border-[var(--danger)] p-4 leading-relaxed">
+              {t('rejected', { reason })}
+            </p>
+          )}
+          <ul className="m-0 grid list-none gap-2 p-0 text-base leading-relaxed">
+            {(['why', 'who', 'erase'] as const).map((k) => (
+              <li key={k} className="flex gap-3">
+                <span aria-hidden="true" className="bg-ink mt-[0.6em] size-1.5 shrink-0 rounded-full" />
+                {t(`facts.${k}`)}
+              </li>
+            ))}
+          </ul>
+          <ChoicePills<IdentityDocument>
+            legend={t('documentType')}
+            choices={IDENTITY_DOCUMENTS.map((d) => ({ value: d, label: t(`documents.${d}`) }))}
+            value={documentType}
+            onChange={setDocumentType}
+            error={missing.documentType}
+          />
+        </div>
+        <div
+          data-identity-photos=""
+          className="grid gap-4 sm:grid-cols-2 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1"
+        >
+          <PhotoTile
+            label={t('document.label')}
+            hint={t('document.hint')}
+            file={document}
+            onFile={setDocument}
+            capture="environment"
+            error={missing.document}
+          />
+          <PhotoTile
+            label={t('selfie.label')}
+            hint={t('selfie.hint')}
+            file={selfie}
+            onFile={setSelfie}
+            capture="user"
+            error={missing.selfie}
+          />
+        </div>
+        <div data-identity-send="" className="flex flex-col gap-6 @4xl:col-start-1 @4xl:row-start-2">
+          <label className="flex items-start gap-3 text-base leading-relaxed">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              aria-invalid={missing.consent ? true : undefined}
+              className="accent-ink mt-1 size-5 shrink-0"
+            />
+            <span>
+              {t('consent')}
+              {missing.consent && (
+                <span className="mt-1 block text-sm text-[var(--danger)]">{missing.consent}</span>
+              )}
+            </span>
+          </label>
+          {(failure || unreadable) && (
+            <p role="alert" className="text-[var(--danger)]">
+              {unreadable || failure?.code === 'UNSUPPORTED_MEDIA' || failure?.code === 'PAYLOAD_TOO_LARGE'
+                ? t('errors.photo')
+                : t('errors.send')}
+            </p>
+          )}
+          <Button type="submit" size="lg" loading={submit.isPending} className="self-start">
+            {t('submit')}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

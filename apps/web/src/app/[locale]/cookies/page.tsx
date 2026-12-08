@@ -12,11 +12,21 @@ type Params = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'pages.cookies' });
-  return pageMetadata({ locale: locale as Locale, path: '/cookies', title: t('title'), description: t('description') });
+  return pageMetadata({
+    locale: locale as Locale,
+    path: '/cookies',
+    title: t('title'),
+    description: t('description'),
+  });
 }
 
 export default async function CookiesPage({ params }: Params) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <LegalDocument doc={cookiesPolicy(validGaId(process.env.NEXT_PUBLIC_GA_ID) !== null)[locale as Locale]} effective={LEGAL_EFFECTIVE_DATE} />;
+  return (
+    <LegalDocument
+      doc={cookiesPolicy(validGaId(process.env.NEXT_PUBLIC_GA_ID) !== null)[locale as Locale]}
+      effective={LEGAL_EFFECTIVE_DATE}
+    />
+  );
 }

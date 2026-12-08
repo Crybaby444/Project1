@@ -33,7 +33,9 @@ describe('checkImage', () => {
   });
 
   it('refuses a picture with too many pixels (a decompression bomb) with 413', async () => {
-    const huge = await sharp({ create: { width: 10_000, height: 8_000, channels: 3, background: '#fff' } }).png().toBuffer();
+    const huge = await sharp({ create: { width: 10_000, height: 8_000, channels: 3, background: '#fff' } })
+      .png()
+      .toBuffer();
     expect(await refusal(huge)).toMatchObject({ code: 'PAYLOAD_TOO_LARGE', status: 413 });
   });
 });

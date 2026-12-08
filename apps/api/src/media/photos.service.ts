@@ -24,7 +24,11 @@ export class PhotosService {
    * metadata and stored under a random key. The limit of 8 holds under concurrent uploads: the count
    * is taken again with the listing row locked. A photo is content: a live listing goes to review.
    */
-  async add(listingId: string, ownerId: string, file: Buffer): Promise<{ photo: ListingPhoto; version: number }> {
+  async add(
+    listingId: string,
+    ownerId: string,
+    file: Buffer,
+  ): Promise<{ photo: ListingPhoto; version: number }> {
     const listing = await this.listings.owned(listingId, ownerId);
     if (listing.status === 'ARCHIVED') throw invalidStatus(listing.status);
     if (!this.storage.enabled) throw new AppError('STORAGE_DISABLED', 503);
@@ -39,11 +43,16 @@ export class PhotosService {
         const fresh = await tx.listing.findUniqueOrThrow({ where: { id: listingId } });
         const count = await tx.listingPhoto.count({ where: { listingId } });
         if (count >= LISTING_LIMITS.photos) throw photoLimit();
-        const created = await tx.listingPhoto.create({ data: { listingId, storageKey, ...stored, position: count } });
+        const created = await tx.listingPhoto.create({
+          data: { listingId, storageKey, ...stored, position: count },
+        });
         await this.listings.write(fresh, {}, 'content', tx);
         return created;
       });
-      const { version } = await this.prisma.listing.findUniqueOrThrow({ where: { id: listingId }, select: { version: true } });
+      const { version } = await this.prisma.listing.findUniqueOrThrow({
+        where: { id: listingId },
+        select: { version: true },
+      });
       return { photo: serializePhoto(photo, this.listings.urlFor), version };
     } catch (error) {
       await this.listings.forgetFiles([storageKey]);
@@ -62,25 +71,36 @@ export class PhotosService {
     }
     await this.prisma.$transaction(async (tx) => {
       await tx.listingPhoto.delete({ where: { id: photo.id } });
-      await tx.listingPhoto.updateMany({ where: { listingId, position: { gt: photo.position } }, data: { position: { decrement: 1 } } });
+      await tx.listingPhoto.updateMany({
+        where: { listingId, position: { gt: photo.position } },
+        data: { position: { decrement: 1 } },
+      });
       await this.listings.write(listing, {}, 'content', tx);
     });
     await this.listings.forgetFiles([photo.storageKey]);
   }
 
   /** Sets the order from `ids`, which must name every photo of the listing exactly once. */
-  async reorder(listingId: string, ownerId: string, ids: string[], version?: number): Promise<{ photos: ListingPhoto[]; version: number }> {
+  async reorder(
+    listingId: string,
+    ownerId: string,
+    ids: string[],
+    version?: number,
+  ): Promise<{ photos: ListingPhoto[]; version: number }> {
     const listing = await this.listings.owned(listingId, ownerId);
     if (listing.status === 'ARCHIVED') throw invalidStatus(listing.status);
     if (version !== undefined && version !== listing.version) throw this.listings.stale(listing.version);
     const own = new Set(listing.photos.map((photo) => photo.id));
     if (ids.length !== own.size || new Set(ids).size !== ids.length || !ids.every((id) => own.has(id))) {
-      throw new AppError('VALIDATION_FAILED', 400, undefined, { ids: 'Send every photo of the listing exactly once' });
+      throw new AppError('VALIDATION_FAILED', 400, undefined, {
+        ids: 'Send every photo of the listing exactly once',
+      });
     }
     const current = [...listing.photos].sort(byPosition).map((photo) => photo.id);
     if (current.some((id, position) => ids[position] !== id)) {
       await this.prisma.$transaction(async (tx) => {
-        for (const [position, id] of ids.entries()) await tx.listingPhoto.update({ where: { id }, data: { position } });
+        for (const [position, id] of ids.entries())
+          await tx.listingPhoto.update({ where: { id }, data: { position } });
         await this.listings.write(listing, {}, 'content', tx);
       });
     }
@@ -90,5 +110,4 @@ export class PhotosService {
       version: fresh.version,
     };
   }
-
 }

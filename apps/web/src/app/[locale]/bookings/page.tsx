@@ -16,7 +16,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${t('title')} · Yoyo`, robots: { index: false } };
 }
 
-
 /** "My deals": as renter and as owner (spec §4.2, §7). Signed-in only (RequireSession). */
 export default async function MyDealsPage({ params, searchParams }: Props) {
   const { locale } = await params;

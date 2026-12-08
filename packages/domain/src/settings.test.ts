@@ -1,7 +1,6 @@
 import { SETTING_DEFAULTS } from '@yoyo/shared';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_BOOKING_SETTINGS, serviceFeeAt,
-  welcomeFeeEnds, validateBookingSettings } from './settings';
+import { DEFAULT_BOOKING_SETTINGS, serviceFeeAt, welcomeFeeEnds, validateBookingSettings } from './settings';
 import type { BookingSettings } from './settings';
 
 describe('DEFAULT_BOOKING_SETTINGS', () => {
@@ -48,7 +47,12 @@ describe('DEFAULT_BOOKING_SETTINGS', () => {
 describe('validateBookingSettings', () => {
   const FIELDS = Object.keys(DEFAULT_BOOKING_SETTINGS) as (keyof BookingSettings)[];
   // These may be 0: no fee, no free first days, every deal checked.
-  const ZERO_OK: readonly string[] = ['servicePercent', 'welcomeFeeDays', 'highValueDepositCents', 'highValueRentCents'];
+  const ZERO_OK: readonly string[] = [
+    'servicePercent',
+    'welcomeFeeDays',
+    'highValueDepositCents',
+    'highValueRentCents',
+  ];
   const invalid = (field: string) =>
     expect.objectContaining({
       code: 'INVALID_INPUT',
@@ -95,23 +99,41 @@ describe('validateBookingSettings', () => {
   });
 });
 
-describe('a new account\'s first days without the fee (owner, 2026-11-26)', () => {
+describe("a new account's first days without the fee (owner, 2026-11-26)", () => {
   const riga = 'Europe/Riga';
   // Signed up at noon (Riga) on 1 December 2026: 30 free days end at noon on 31 December.
   const joined = new Date('2026-12-01T10:00:00Z');
 
   it('charges nothing within the first days, and says until which day', () => {
-    expect(serviceFeeAt(DEFAULT_BOOKING_SETTINGS, new Date('2026-12-15T12:00:00Z'), riga, joined)).toEqual({ percent: 0, promoUntil: '2026-12-31' });
+    expect(serviceFeeAt(DEFAULT_BOOKING_SETTINGS, new Date('2026-12-15T12:00:00Z'), riga, joined)).toEqual({
+      percent: 0,
+      promoUntil: '2026-12-31',
+    });
   });
 
   it('charges the regular fee from the moment they end', () => {
-    expect(serviceFeeAt(DEFAULT_BOOKING_SETTINGS, new Date('2026-12-31T09:59:59.999Z'), riga, joined).percent).toBe(0);
-    expect(serviceFeeAt(DEFAULT_BOOKING_SETTINGS, new Date('2026-12-31T10:00:00Z'), riga, joined)).toEqual({ percent: 10, promoUntil: null });
+    expect(
+      serviceFeeAt(DEFAULT_BOOKING_SETTINGS, new Date('2026-12-31T09:59:59.999Z'), riga, joined).percent,
+    ).toBe(0);
+    expect(serviceFeeAt(DEFAULT_BOOKING_SETTINGS, new Date('2026-12-31T10:00:00Z'), riga, joined)).toEqual({
+      percent: 10,
+      promoUntil: null,
+    });
   });
 
   it('charges the regular fee to a price without a renter, and when the free days are off', () => {
-    expect(serviceFeeAt(DEFAULT_BOOKING_SETTINGS, new Date('2026-12-02T00:00:00Z'), riga)).toEqual({ percent: 10, promoUntil: null });
-    expect(serviceFeeAt({ ...DEFAULT_BOOKING_SETTINGS, welcomeFeeDays: 0 }, new Date('2026-12-02T00:00:00Z'), riga, joined)).toEqual({ percent: 10, promoUntil: null });
+    expect(serviceFeeAt(DEFAULT_BOOKING_SETTINGS, new Date('2026-12-02T00:00:00Z'), riga)).toEqual({
+      percent: 10,
+      promoUntil: null,
+    });
+    expect(
+      serviceFeeAt(
+        { ...DEFAULT_BOOKING_SETTINGS, welcomeFeeDays: 0 },
+        new Date('2026-12-02T00:00:00Z'),
+        riga,
+        joined,
+      ),
+    ).toEqual({ percent: 10, promoUntil: null });
     expect(welcomeFeeEnds({ ...DEFAULT_BOOKING_SETTINGS, welcomeFeeDays: 0 }, joined)).toBeNull();
   });
 });

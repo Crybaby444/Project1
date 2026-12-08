@@ -30,8 +30,14 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
   it('offers a visitor to sign in or sign up', async () => {
     const { client } = fakeApi(meRoute(null));
     renderWithSession(<SiteHeader />, { client });
-    expect(await within(banner()).findByRole('link', { name: en.header.signIn })).toHaveAttribute('href', '/login');
-    expect(within(banner()).getByRole('link', { name: en.header.signUp })).toHaveAttribute('href', '/register');
+    expect(await within(banner()).findByRole('link', { name: en.header.signIn })).toHaveAttribute(
+      'href',
+      '/login',
+    );
+    expect(within(banner()).getByRole('link', { name: en.header.signUp })).toHaveAttribute(
+      'href',
+      '/register',
+    );
     expect(within(banner()).queryByRole('button', { name: new RegExp(`^${en.header.account}`) })).toBeNull();
   });
 
@@ -40,14 +46,22 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
     renderWithSession(<SiteHeader />, { client });
     const avatar = await within(banner()).findByRole('button', { name: new RegExp(`^${en.header.account}`) });
     expect(avatar).toHaveTextContent('AB');
-    expect(within(banner()).getByRole('link', { name: en.header.lendItem })).toHaveAttribute('href', '/listings/new');
-    expect(within(banner()).getByRole('link', { name: en.header.messages })).toHaveAttribute('href', '/messages');
+    expect(within(banner()).getByRole('link', { name: en.header.lendItem })).toHaveAttribute(
+      'href',
+      '/listings/new',
+    );
+    expect(within(banner()).getByRole('link', { name: en.header.messages })).toHaveAttribute(
+      'href',
+      '/messages',
+    );
   });
 
   it('keeps the language one compact menu', async () => {
     const { client } = fakeApi(meRoute(null));
     renderWithSession(<SiteHeader />, { client });
-    const languages = within(banner()).getAllByRole('button', { name: new RegExp(`^${en.language.label}: English,\\s*en$`) });
+    const languages = within(banner()).getAllByRole('button', {
+      name: new RegExp(`^${en.language.label}: English,\\s*en$`),
+    });
     expect(languages.length).toBeGreaterThan(0);
     expect(languages[0]).toHaveAttribute('aria-haspopup', 'menu');
   });
@@ -59,7 +73,10 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
     expect(within(nav).getByRole('link', { name: en.nav.catalog })).toHaveAttribute('href', '/c');
     expect(within(nav).queryByRole('button', { name: en.nav.catalog })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'Tools' })).toBeNull();
-    expect(within(nav).getByRole('link', { name: en.nav.whatIsYoyo })).toHaveAttribute('href', '/what-is-yoyo');
+    expect(within(nav).getByRole('link', { name: en.nav.whatIsYoyo })).toHaveAttribute(
+      'href',
+      '/what-is-yoyo',
+    );
   });
 
   it('has one search button, in the same place on every page, the home too (owner, 2026-11-29: no search that comes and goes)', async () => {
@@ -161,7 +178,9 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
     const group = banner().querySelector('[data-preferences]') as HTMLElement;
     expect(within(group).getByRole('button', { name: en.theme.toggle })).toBeInTheDocument();
     expect(within(group).getByRole('button', { name: /Latvia/ })).toBeInTheDocument();
-    expect(within(group).getByRole('button', { name: new RegExp(`^${en.language.label}: English`) })).toBeInTheDocument();
+    expect(
+      within(group).getByRole('button', { name: new RegExp(`^${en.language.label}: English`) }),
+    ).toBeInTheDocument();
   });
 
   it('keeps the account menu for computers: on a phone the account is the You tab', async () => {
@@ -178,7 +197,10 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
     const bar = container.querySelector('[data-tab-bar]') as HTMLElement;
     expect(within(bar).getByRole('link', { name: en.nav.home })).toHaveAttribute('href', '/');
     expect(within(bar).getByRole('link', { name: en.nav.catalog })).toHaveAttribute('href', '/c');
-    expect(within(bar).getByRole('link', { name: en.header.lendItem })).toHaveAttribute('href', '/listings/new');
+    expect(within(bar).getByRole('link', { name: en.header.lendItem })).toHaveAttribute(
+      'href',
+      '/listings/new',
+    );
     expect(within(bar).getByRole('link', { name: en.header.messages })).toHaveAttribute('href', '/messages');
     expect(within(bar).getByRole('button', { name: en.nav.you })).toHaveAttribute('aria-haspopup', 'dialog');
   });
@@ -191,9 +213,18 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
     await user.click(await within(bar).findByRole('button', { name: en.nav.you }));
     const sheet = screen.getByRole('dialog', { name: en.header.account });
     expect(within(sheet).getByRole('link', { name: en.mySpace.menu })).toHaveAttribute('href', '/u/user-1');
-    expect(within(sheet).getByRole('link', { name: dealsEn.dealsMenu.myDeals })).toHaveAttribute('href', '/bookings');
-    expect(within(sheet).getByRole('link', { name: dealsEn.dealsMenu.wallet })).toHaveAttribute('href', '/wallet');
-    expect(within(sheet).getByRole('link', { name: en.header.settings })).toHaveAttribute('href', '/settings');
+    expect(within(sheet).getByRole('link', { name: dealsEn.dealsMenu.myDeals })).toHaveAttribute(
+      'href',
+      '/bookings',
+    );
+    expect(within(sheet).getByRole('link', { name: dealsEn.dealsMenu.wallet })).toHaveAttribute(
+      'href',
+      '/wallet',
+    );
+    expect(within(sheet).getByRole('link', { name: en.header.settings })).toHaveAttribute(
+      'href',
+      '/settings',
+    );
     const languages = within(sheet).getByRole('navigation', { name: en.language.label });
     expect(within(languages).getAllByRole('link')).toHaveLength(3);
     expect(within(sheet).getByRole('button', { name: en.header.signOut })).toBeInTheDocument();
@@ -203,6 +234,9 @@ describe('SiteHeader (the floating capsule and the phone tab bar)', () => {
     const { client } = fakeApi(meRoute(null));
     const { container } = renderWithSession(<SiteHeader />, { client });
     const bar = container.querySelector('[data-tab-bar]') as HTMLElement;
-    expect(await within(bar).findByRole('link', { name: en.header.signIn })).toHaveAttribute('href', '/login');
+    expect(await within(bar).findByRole('link', { name: en.header.signIn })).toHaveAttribute(
+      'href',
+      '/login',
+    );
   });
 });

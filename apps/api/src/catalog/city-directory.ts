@@ -34,7 +34,13 @@ export class CityDirectory {
           rows.map(([name, others, population]) => {
             // The file already holds the local spelling first (Rīga, not GeoNames' Riga; scripts/cities).
             const all = [name, ...others];
-            return { name, slug: slugify(name), keys: [...new Set(all.map(keyOf))], slugs: new Set(all.map(slugify)), population };
+            return {
+              name,
+              slug: slugify(name),
+              keys: [...new Set(all.map(keyOf))],
+              slugs: new Set(all.map(slugify)),
+              population,
+            };
           }),
         );
       }

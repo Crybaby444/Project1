@@ -44,10 +44,16 @@ export function fromDomainError(error: DomainError): AppError {
   const field = FIELD_OF[error.code];
   if (field !== undefined) {
     const named = typeof error.details?.['field'] === 'string' ? (error.details['field'] as string) : field;
-    return new AppError('VALIDATION_FAILED', 400, undefined, { [named]: MESSAGES[error.code] ?? 'Not valid' }, {
-      reason: error.code,
-      ...publicDetails(error),
-    });
+    return new AppError(
+      'VALIDATION_FAILED',
+      400,
+      undefined,
+      { [named]: MESSAGES[error.code] ?? 'Not valid' },
+      {
+        reason: error.code,
+        ...publicDetails(error),
+      },
+    );
   }
   switch (error.code) {
     case 'DATES_UNAVAILABLE':

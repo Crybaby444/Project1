@@ -15,8 +15,14 @@ import { Sheet } from '@/components/ui/Sheet';
  * Downloads the contract PDF through the site's /api proxy with the session renewed if needed (a plain
  * link would fail once the 15-minute access token has expired), and saves it under the API's name.
  */
-export async function downloadContract(bookingId: string, lang: Locale, fetcher: typeof fetch = fetchWithRefresh): Promise<void> {
-  const response = await fetcher(`/api/v1/bookings/${encodeURIComponent(bookingId)}/contract.pdf?lang=${lang}`);
+export async function downloadContract(
+  bookingId: string,
+  lang: Locale,
+  fetcher: typeof fetch = fetchWithRefresh,
+): Promise<void> {
+  const response = await fetcher(
+    `/api/v1/bookings/${encodeURIComponent(bookingId)}/contract.pdf?lang=${lang}`,
+  );
   if (!response.ok) throw toApiError(response, await response.json().catch(() => undefined));
   const url = URL.createObjectURL(await response.blob());
   const link = document.createElement('a');
@@ -28,7 +34,19 @@ export async function downloadContract(bookingId: string, lang: Locale, fetcher:
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-function Signature({ who, at, timeZone, typed, waiting }: { who: string; at: string | null; timeZone: string; typed?: { name: string; simulated: boolean } | undefined; waiting?: string | undefined }) {
+function Signature({
+  who,
+  at,
+  timeZone,
+  typed,
+  waiting,
+}: {
+  who: string;
+  at: string | null;
+  timeZone: string;
+  typed?: { name: string; simulated: boolean } | undefined;
+  waiting?: string | undefined;
+}) {
   const t = useTranslations('deal.contract');
   const locale = useLocale();
   return (
@@ -39,14 +57,24 @@ function Signature({ who, at, timeZone, typed, waiting }: { who: string; at: str
         className={`grid size-9 shrink-0 place-items-center rounded-full border ${at ? 'bg-ink text-canvas animate-stamp border-ink/15' : 'border-ink/40 border-dashed'}`}
       >
         {at && (
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="m6 12.5 4 4L18 8.5" />
           </svg>
         )}
       </span>
       <p className="flex flex-col">
         <span className="type-label">{who}</span>
-        <span className="text-sm">{at ? t('signed', { when: formatMoment(at, locale, timeZone) }) : (waiting ?? t('notSigned'))}</span>
+        <span className="text-sm">
+          {at ? t('signed', { when: formatMoment(at, locale, timeZone) }) : (waiting ?? t('notSigned'))}
+        </span>
         {typed && (
           <span className="text-ink/70 text-sm">
             {t('typed', { name: typed.name })}
@@ -100,7 +128,12 @@ export function ContractCard({ booking }: { booking: BookingView }) {
         <>
           <div className="grid gap-3 sm:max-lg:grid-cols-2">
             {/* The renter signs first, then the owner countersigns (owner, 2026-11-15). */}
-            <Signature who={`1 · ${t('renter')}`} at={booking.renterSignedAt} timeZone={booking.timeZone} typed={typed('RENTER')} />
+            <Signature
+              who={`1 · ${t('renter')}`}
+              at={booking.renterSignedAt}
+              timeZone={booking.timeZone}
+              typed={typed('RENTER')}
+            />
             <Signature
               who={`2 · ${t('owner')}`}
               at={booking.ownerSignedAt}
@@ -123,7 +156,16 @@ export function ContractCard({ booking }: { booking: BookingView }) {
               />
             </div>
             <Button variant="ghost" onClick={() => void download()} loading={busy} data-download-contract="">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14" />
               </svg>
               {t('download')}

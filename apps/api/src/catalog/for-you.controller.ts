@@ -16,9 +16,17 @@ export class ForYouController {
   constructor(private readonly catalog: CatalogService) {}
 
   @Get()
-  @ZodResponse({ status: 200, type: ForYouResponseDto, description: 'Items ranked by popularity and this person’s interests' })
+  @ZodResponse({
+    status: 200,
+    type: ForYouResponseDto,
+    description: 'Items ranked by popularity and this person’s interests',
+  })
   @ApiErrors(400, 401)
   forYou(@CurrentUser() user: PublicUser, @Query() query: ForYouQueryDto): Promise<ForYouResponse> {
-    return this.catalog.forYou({ ...(query.country && { country: query.country }), categories: query.categories, userId: user.id });
+    return this.catalog.forYou({
+      ...(query.country && { country: query.country }),
+      categories: query.categories,
+      userId: user.id,
+    });
   }
 }

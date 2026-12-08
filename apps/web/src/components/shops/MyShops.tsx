@@ -54,13 +54,22 @@ export function MyShops({ embedded = false }: { embedded?: boolean }) {
       ) : (
         <ul className="grid-tiles">
           {list.map((s) => (
-            <li key={s.id} className="group sheet border-ink/15 rounded-media relative flex flex-col overflow-hidden border" data-my-shop={s.id}>
+            <li
+              key={s.id}
+              className="group sheet border-ink/15 rounded-media relative flex flex-col overflow-hidden border"
+              data-my-shop={s.id}
+            >
               <ShopCovers covers={s.covers} />
               <div className="flex flex-1 flex-col gap-1 p-4 sm:p-5">
-                <Link href={`/shops/${s.id}`} className="font-display text-3xl leading-none font-black uppercase [overflow-wrap:anywhere] after:absolute after:inset-0 after:content-['']">
+                <Link
+                  href={`/shops/${s.id}`}
+                  className="font-display text-3xl leading-none font-black [overflow-wrap:anywhere] uppercase after:absolute after:inset-0 after:content-['']"
+                >
                   {s.name}
                 </Link>
-                <span className="text-ink/70 text-sm font-semibold">{t('itemCount', { count: s.listingIds.length })}</span>
+                <span className="text-ink/70 text-sm font-semibold">
+                  {t('itemCount', { count: s.listingIds.length })}
+                </span>
                 {s.about && <span className="text-ink/80 line-clamp-2 text-sm">{s.about}</span>}
                 <div className="relative z-10 mt-auto flex pt-3">
                   <Button variant="ghost" onClick={() => setEditing(s)}>
@@ -77,8 +86,14 @@ export function MyShops({ embedded = false }: { embedded?: boolean }) {
                 onClick={() => setEditing('new')}
                 className="group border-ink/25 hover:border-ink rounded-media flex size-full min-h-[16rem] flex-col items-center justify-center gap-4 border-[1.5px] border-dashed p-6 text-center transition-colors"
               >
-                <span aria-hidden="true" className="bg-ink text-canvas ease-yoyo grid size-12 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-90">
-                  <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current [stroke-linecap:round] [stroke-width:2.25]">
+                <span
+                  aria-hidden="true"
+                  className="bg-ink text-canvas ease-yoyo grid size-12 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-90"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-5 fill-none stroke-current [stroke-width:2.25] [stroke-linecap:round]"
+                  >
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </span>
@@ -119,7 +134,13 @@ function ShopEditor({ shop, onClose }: { shop: MyShop | null; onClose(): void })
       [next[i], next[j]] = [next[j]!, next[i]!];
       return next;
     });
-  const options = [{ value: '', label: t('noCategory') }, ...(categories.data ?? []).flatMap((root) => [{ value: root.id, label: root.names[locale] }, ...root.children.map((c) => ({ value: c.id, label: `${root.names[locale]} → ${c.names[locale]}` }))])];
+  const options = [
+    { value: '', label: t('noCategory') },
+    ...(categories.data ?? []).flatMap((root) => [
+      { value: root.id, label: root.names[locale] },
+      ...root.children.map((c) => ({ value: c.id, label: `${root.names[locale]} → ${c.names[locale]}` })),
+    ]),
+  ];
   const mine = (listings.data ?? []).filter((l) => l.status !== 'ARCHIVED');
   const titleOf = (id: string) => mine.find((l) => l.id === id)?.title || t('untitled');
 
@@ -131,7 +152,15 @@ function ShopEditor({ shop, onClose }: { shop: MyShop | null; onClose(): void })
           e.preventDefault();
           if (name.trim().length < 2) return setError(t('nameMissing'));
           save.mutate(
-            { id: shop?.id ?? null, body: { name: name.trim(), about: about.trim() || null, categoryId: categoryId || null, listingIds: picked } },
+            {
+              id: shop?.id ?? null,
+              body: {
+                name: name.trim(),
+                about: about.trim() || null,
+                categoryId: categoryId || null,
+                listingIds: picked,
+              },
+            },
             {
               onSuccess: () => {
                 toast.show(t('saved'));
@@ -146,13 +175,26 @@ function ShopEditor({ shop, onClose }: { shop: MyShop | null; onClose(): void })
           <label htmlFor={nameId} className="type-label">
             {t('name')}
           </label>
-          <input id={nameId} value={name} maxLength={SHOP_LIMITS.name} onChange={(e) => setName(e.target.value)} className={INPUT_CLASS} />
+          <input
+            id={nameId}
+            value={name}
+            maxLength={SHOP_LIMITS.name}
+            onChange={(e) => setName(e.target.value)}
+            className={INPUT_CLASS}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={aboutId} className="type-label">
             {t('about')}
           </label>
-          <textarea id={aboutId} value={about} rows={3} maxLength={SHOP_LIMITS.about} onChange={(e) => setAbout(e.target.value)} className={TEXTAREA_CLASS} />
+          <textarea
+            id={aboutId}
+            value={about}
+            rows={3}
+            maxLength={SHOP_LIMITS.about}
+            onChange={(e) => setAbout(e.target.value)}
+            className={TEXTAREA_CLASS}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={catId} className="type-label">
@@ -161,17 +203,23 @@ function ShopEditor({ shop, onClose }: { shop: MyShop | null; onClose(): void })
           <Select id={catId} value={categoryId} onChange={setCategoryId} options={options} />
         </div>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 type-label">{t('items')}</legend>
+          <legend className="type-label mb-1">{t('items')}</legend>
           {mine.length === 0 && <p className="text-ink/75 text-sm">{t('noItemsYet')}</p>}
-          <ul className="border-ink/15 divide-ink/10 max-h-72 divide-y overflow-y-auto rounded-media border">
+          <ul className="border-ink/15 divide-ink/10 rounded-media max-h-72 divide-y overflow-y-auto border">
             {mine.map((l) => (
               <li key={l.id} className="flex items-center gap-3 px-3 py-2">
-                <input id={`pick-${l.id}`} type="checkbox" checked={picked.includes(l.id)} onChange={() => toggle(l.id)} className="accent-ink size-5" />
+                <input
+                  id={`pick-${l.id}`}
+                  type="checkbox"
+                  checked={picked.includes(l.id)}
+                  onChange={() => toggle(l.id)}
+                  className="accent-ink size-5"
+                />
                 {l.cover ? (
                   // eslint-disable-next-line @next/next/no-img-element -- a thumbnail from the photo store
-                  <img src={l.cover.thumb} alt="" className="size-10 rounded-tile object-cover" />
+                  <img src={l.cover.thumb} alt="" className="rounded-tile size-10 object-cover" />
                 ) : (
-                  <span className="bg-mist size-10 rounded-tile" />
+                  <span className="bg-mist rounded-tile size-10" />
                 )}
                 <label htmlFor={`pick-${l.id}`} className="min-w-0 flex-1 truncate">
                   {l.title || t('untitled')}
@@ -187,10 +235,22 @@ function ShopEditor({ shop, onClose }: { shop: MyShop | null; onClose(): void })
                   <li key={id} className="flex items-center gap-2 text-sm">
                     <span className="w-6 tabular-nums">{i + 1}.</span>
                     <span className="min-w-0 flex-1 truncate">{titleOf(id)}</span>
-                    <button type="button" aria-label={t('up', { title: titleOf(id) })} disabled={i === 0} onClick={() => move(id, -1)} className="border-ink/25 rounded-pill size-8 border disabled:opacity-30">
+                    <button
+                      type="button"
+                      aria-label={t('up', { title: titleOf(id) })}
+                      disabled={i === 0}
+                      onClick={() => move(id, -1)}
+                      className="border-ink/25 rounded-pill size-8 border disabled:opacity-30"
+                    >
                       ↑
                     </button>
-                    <button type="button" aria-label={t('down', { title: titleOf(id) })} disabled={i === picked.length - 1} onClick={() => move(id, 1)} className="border-ink/25 rounded-pill size-8 border disabled:opacity-30">
+                    <button
+                      type="button"
+                      aria-label={t('down', { title: titleOf(id) })}
+                      disabled={i === picked.length - 1}
+                      onClick={() => move(id, 1)}
+                      className="border-ink/25 rounded-pill size-8 border disabled:opacity-30"
+                    >
                       ↓
                     </button>
                   </li>

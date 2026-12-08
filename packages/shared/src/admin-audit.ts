@@ -83,7 +83,10 @@ export const SETTING_RANGES = {
   'fees.welcomeDays': { min: 0, max: 365, unit: 'days' },
   'checks.highValueDepositEur': { min: 0, max: 10_000, unit: 'eur' },
   'checks.highValueRentEur': { min: 0, max: 10_000, unit: 'eur' },
-} as const satisfies Record<SettingKey, { min: number; max: number; unit: 'hours' | 'days' | 'percent' | 'eur' }>;
+} as const satisfies Record<
+  SettingKey,
+  { min: number; max: number; unit: 'hours' | 'days' | 'percent' | 'eur' }
+>;
 
 const ranged = (key: keyof typeof SETTING_RANGES) =>
   z.number().int().min(SETTING_RANGES[key].min).max(SETTING_RANGES[key].max);
@@ -136,13 +139,47 @@ export const AdminUserDetailSchema = z.object({
     earnedCents: z.number().int(),
     reportsAgainst: z.number().int(),
   }),
-  listings: z.array(z.object({ id: z.string(), title: z.string(), status: z.string(), dailyCents: z.number().int().nullable(), updatedAt: z.iso.datetime() })),
-  deals: z.array(z.object({ id: z.string(), title: z.string(), status: z.string(), role: z.enum(['RENTER', 'OWNER']), totalCents: z.number().int(), createdAt: z.iso.datetime() })),
-  reviews: z.array(
-    z.object({ id: z.string(), rating: z.number().int(), text: z.string(), author: z.string(), createdAt: z.iso.datetime(), hidden: z.boolean() }),
+  listings: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      status: z.string(),
+      dailyCents: z.number().int().nullable(),
+      updatedAt: z.iso.datetime(),
+    }),
   ),
-  reports: z.array(z.object({ id: z.string(), reason: z.string(), note: z.string(), status: z.string(), createdAt: z.iso.datetime() })),
-  notes: z.array(z.object({ id: z.string(), text: z.string(), admin: z.string(), createdAt: z.iso.datetime() })),
+  deals: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      status: z.string(),
+      role: z.enum(['RENTER', 'OWNER']),
+      totalCents: z.number().int(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  reviews: z.array(
+    z.object({
+      id: z.string(),
+      rating: z.number().int(),
+      text: z.string(),
+      author: z.string(),
+      createdAt: z.iso.datetime(),
+      hidden: z.boolean(),
+    }),
+  ),
+  reports: z.array(
+    z.object({
+      id: z.string(),
+      reason: z.string(),
+      note: z.string(),
+      status: z.string(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  notes: z.array(
+    z.object({ id: z.string(), text: z.string(), admin: z.string(), createdAt: z.iso.datetime() }),
+  ),
 });
 export type AdminUserDetail = z.infer<typeof AdminUserDetailSchema>;
 
@@ -154,7 +191,15 @@ export const AdminReasonSchema = z.object({ reason: z.string().trim().min(3).max
 export const AdminSearchSchema = z.object({
   users: z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), blocked: z.boolean() })),
   listings: z.array(z.object({ id: z.string(), title: z.string(), status: z.string(), owner: z.string() })),
-  deals: z.array(z.object({ id: z.string(), title: z.string(), status: z.string(), renter: z.string(), owner: z.string() })),
+  deals: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      status: z.string(),
+      renter: z.string(),
+      owner: z.string(),
+    }),
+  ),
 });
 export type AdminSearch = z.infer<typeof AdminSearchSchema>;
 
@@ -168,7 +213,13 @@ export const AdminSystemSchema = z.object({
   overdueTimers: z.number().int(),
   storage: z.string(),
   payments: z.string(),
-  counts: z.object({ users: z.number().int(), listings: z.number().int(), bookings: z.number().int(), messages: z.number().int(), reviews: z.number().int() }),
+  counts: z.object({
+    users: z.number().int(),
+    listings: z.number().int(),
+    bookings: z.number().int(),
+    messages: z.number().int(),
+    reviews: z.number().int(),
+  }),
 });
 export type AdminSystem = z.infer<typeof AdminSystemSchema>;
 
@@ -192,24 +243,42 @@ const AdminCategoryLeafSchema = z.object({
   allListings: z.number().int(),
 });
 /** The catalog has two levels: a root and its subcategories. */
-export const AdminCategorySchema = AdminCategoryLeafSchema.extend({ children: z.array(AdminCategoryLeafSchema) });
+export const AdminCategorySchema = AdminCategoryLeafSchema.extend({
+  children: z.array(AdminCategoryLeafSchema),
+});
 export type AdminCategory = z.infer<typeof AdminCategorySchema>;
 export const AdminCategoriesSchema = z.object({ categories: z.array(AdminCategorySchema) });
 
 /** Rename (null: back to the catalog's names), move up or down among its siblings, hide or show. */
 export const AdminCategoryChangeSchema = z
   .object({
-    names: z.object({ en: z.string().trim().min(1).max(60), lv: z.string().trim().min(1).max(60), ru: z.string().trim().min(1).max(60) }).nullable().optional(),
+    names: z
+      .object({
+        en: z.string().trim().min(1).max(60),
+        lv: z.string().trim().min(1).max(60),
+        ru: z.string().trim().min(1).max(60),
+      })
+      .nullable()
+      .optional(),
     move: z.enum(['up', 'down']).optional(),
     hidden: z.boolean().optional(),
   })
-  .refine((v) => v.names !== undefined || v.move !== undefined || v.hidden !== undefined, { message: 'Nothing to change' });
+  .refine((v) => v.names !== undefined || v.move !== undefined || v.hidden !== undefined, {
+    message: 'Nothing to change',
+  });
 export type AdminCategoryChange = z.infer<typeof AdminCategoryChangeSchema>;
 
-const CategoryNames = z.object({ en: z.string().trim().min(1).max(60), lv: z.string().trim().min(1).max(60), ru: z.string().trim().min(1).max(60) });
+const CategoryNames = z.object({
+  en: z.string().trim().min(1).max(60),
+  lv: z.string().trim().min(1).max(60),
+  ru: z.string().trim().min(1).max(60),
+});
 
 /** A new category: a root (parentId null) or a subcategory of a root. */
-export const AdminCategoryCreateSchema = z.object({ names: CategoryNames, parentId: z.string().min(1).nullable() });
+export const AdminCategoryCreateSchema = z.object({
+  names: CategoryNames,
+  parentId: z.string().min(1).nullable(),
+});
 export type AdminCategoryCreate = z.infer<typeof AdminCategoryCreateSchema>;
 export const AdminCategoryCreatedSchema = z.object({ id: z.string() });
 

@@ -33,7 +33,8 @@ describe('LendCalculator (the home’s third slide)', () => {
 
   it('is flat (no gradient fill on the tracks) and leaves the call to lend to the slide after it', () => {
     renderWithIntl(<LendCalculator />);
-    for (const slider of screen.getAllByRole('slider')) expect(slider.getAttribute('style') ?? '').not.toMatch(/gradient/);
+    for (const slider of screen.getAllByRole('slider'))
+      expect(slider.getAttribute('style') ?? '').not.toMatch(/gradient/);
     expect(screen.queryByRole('link')).toBeNull();
   });
 });

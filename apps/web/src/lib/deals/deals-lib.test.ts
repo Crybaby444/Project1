@@ -79,7 +79,13 @@ describe('statuses', () => {
 describe('deadlines and dates', () => {
   it('counts down to the second, never showing 0 before the deadline', () => {
     const due = '2026-11-07T10:00:00.000Z';
-    expect(remaining(due, Date.parse(due) - (26 * 3600 + 61) * 1000)).toMatchObject({ days: 1, hours: 2, minutes: 1, seconds: 1, overdue: false });
+    expect(remaining(due, Date.parse(due) - (26 * 3600 + 61) * 1000)).toMatchObject({
+      days: 1,
+      hours: 2,
+      minutes: 1,
+      seconds: 1,
+      overdue: false,
+    });
     expect(remaining(due, Date.parse(due) - 1)).toMatchObject({ seconds: 1, overdue: false });
     expect(remaining(due, Date.parse(due))).toMatchObject({ ms: 0, overdue: true });
     expect(tickFor(3_600_000)).toBe(1000);
@@ -111,7 +117,11 @@ describe('dealTimeline', () => {
   });
 
   it('moves from signing to paying once both signed', () => {
-    const accepted = testBooking({ status: 'ACCEPTED', hasContract: true, renterSignedAt: '2026-11-06T11:00:00.000Z' });
+    const accepted = testBooking({
+      status: 'ACCEPTED',
+      hasContract: true,
+      renterSignedAt: '2026-11-06T11:00:00.000Z',
+    });
     expect(states(accepted)).toMatchObject({ answer: 'done', sign: 'current', pay: 'upcoming' });
     const signed = { ...accepted, ownerSignedAt: '2026-11-06T12:00:00.000Z' };
     expect(states(signed)).toMatchObject({ sign: 'done', pay: 'current' });
@@ -127,14 +137,32 @@ describe('dealTimeline', () => {
   });
 
   it('adds the damage step and then the dispute after it', () => {
-    const damage = { description: 'A crack in the case', photoIds: ['p1'], claimedAt: '2026-11-13T10:00:00.000Z' };
-    expect(states(testBooking({ status: 'DAMAGE_CLAIMED', damage }))).toMatchObject({ inspect: 'done', damage: 'current' });
+    const damage = {
+      description: 'A crack in the case',
+      photoIds: ['p1'],
+      claimedAt: '2026-11-13T10:00:00.000Z',
+    };
+    expect(states(testBooking({ status: 'DAMAGE_CLAIMED', damage }))).toMatchObject({
+      inspect: 'done',
+      damage: 'current',
+    });
     const disputed = testBooking({
       status: 'DISPUTED',
       damage,
       dispute: { reason: 'DAMAGE', openedAt: '2026-11-13T12:00:00.000Z', note: 'No', resolution: null },
     });
-    expect(dealTimeline(disputed).map((s) => s.key)).toEqual(['request', 'answer', 'sign', 'pay', 'handover', 'return', 'inspect', 'damage', 'dispute', 'end']);
+    expect(dealTimeline(disputed).map((s) => s.key)).toEqual([
+      'request',
+      'answer',
+      'sign',
+      'pay',
+      'handover',
+      'return',
+      'inspect',
+      'damage',
+      'dispute',
+      'end',
+    ]);
     expect(states(disputed)).toMatchObject({ damage: 'done', dispute: 'current' });
   });
 
@@ -142,14 +170,27 @@ describe('dealTimeline', () => {
     const b = testBooking({
       status: 'DISPUTED',
       paymentMethod: 'WALLET',
-      dispute: { reason: 'NOT_HANDED_OVER', openedAt: '2026-11-10T12:00:00.000Z', note: 'Nobody came', resolution: null },
+      dispute: {
+        reason: 'NOT_HANDED_OVER',
+        openedAt: '2026-11-10T12:00:00.000Z',
+        note: 'Nobody came',
+        resolution: null,
+      },
     });
-    expect(dealTimeline(b).map((s) => s.key).slice(4, 6)).toEqual(['handover', 'dispute']);
+    expect(
+      dealTimeline(b)
+        .map((s) => s.key)
+        .slice(4, 6),
+    ).toEqual(['handover', 'dispute']);
     expect(states(b)).toMatchObject({ handover: 'done', dispute: 'current', return: 'upcoming' });
   });
 
   it('completes every step of a finished deal', () => {
-    const b = testBooking({ status: 'COMPLETED', outcome: 'DEPOSIT_REFUNDED', completedAt: '2026-11-14T10:00:00.000Z' });
+    const b = testBooking({
+      status: 'COMPLETED',
+      outcome: 'DEPOSIT_REFUNDED',
+      completedAt: '2026-11-14T10:00:00.000Z',
+    });
     expect(new Set(Object.values(states(b)))).toEqual(new Set(['done']));
   });
 
@@ -174,6 +215,10 @@ describe('dealTimeline', () => {
       historyItem('PAY', 'ACCEPTED', 'PAID', '2026-11-06T13:00:00.000Z'),
     ];
     const at = Object.fromEntries(dealTimeline(b, h).map((s) => [s.key, s.at]));
-    expect(at).toMatchObject({ answer: '2026-11-06T11:00:00.000Z', pay: '2026-11-06T13:00:00.000Z', handover: null });
+    expect(at).toMatchObject({
+      answer: '2026-11-06T11:00:00.000Z',
+      pay: '2026-11-06T13:00:00.000Z',
+      handover: null,
+    });
   });
 });

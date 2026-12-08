@@ -10,7 +10,9 @@ describe('analytics consent', () => {
   });
 
   it('remembers a choice for a year, and forgets it on request (to ask again)', () => {
-    expect(consentCookie('granted')).toBe(`${CONSENT_COOKIE}=granted; path=/; max-age=31536000; samesite=lax`);
+    expect(consentCookie('granted')).toBe(
+      `${CONSENT_COOKIE}=granted; path=/; max-age=31536000; samesite=lax`,
+    );
     expect(consentCookie(null)).toBe(`${CONSENT_COOKIE}=; path=/; max-age=0; samesite=lax`);
   });
 });

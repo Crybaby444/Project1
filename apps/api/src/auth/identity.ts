@@ -4,11 +4,11 @@ import type { Prisma, PrismaClient } from '../generated/prisma/client';
 
 type Db = Pick<PrismaClient | Prisma.TransactionClient, 'user'>;
 
-
 /** 409 USERNAME_TAKEN when someone else has it. */
 export async function assertUsernameFree(db: Db, username: string, exceptUserId?: string): Promise<void> {
   const owner = await db.user.findUnique({ where: { username }, select: { id: true } });
-  if (owner && owner.id !== exceptUserId) throw new AppError('USERNAME_TAKEN', 409, 'This username is taken', { username: 'Taken' });
+  if (owner && owner.id !== exceptUserId)
+    throw new AppError('USERNAME_TAKEN', 409, 'This username is taken', { username: 'Taken' });
 }
 
 /** A free username made from an email or a name (Google sign-ups, accounts an administrator adds). */
@@ -24,7 +24,8 @@ export async function generateUsername(db: Db, from: string): Promise<string> {
   for (let attempt = 0; attempt < 20; attempt++) {
     const candidate = attempt === 0 ? start : `${start}${Math.floor(1000 + Math.random() * 9000)}`;
     if (!UsernameSchema.safeParse(candidate).success) continue;
-    if (!(await db.user.findUnique({ where: { username: candidate }, select: { id: true } }))) return candidate;
+    if (!(await db.user.findUnique({ where: { username: candidate }, select: { id: true } })))
+      return candidate;
   }
   return `user${Date.now().toString(36)}`;
 }
@@ -33,16 +34,27 @@ export async function generateUsername(db: Db, from: string): Promise<string> {
 /** Lending and renting need a checked identity (owner, 2026-11-16); staff never lend or rent. */
 export async function assertIdentityVerified(db: Db, userId: string, required: boolean): Promise<void> {
   if (!required) return;
-  const user = await db.user.findUnique({ where: { id: userId }, select: { identityVerifiedAt: true, role: true } });
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { identityVerifiedAt: true, role: true },
+  });
   if (!user || user.role === 'ADMIN') return;
-  if (user.identityVerifiedAt === null) throw new AppError('IDENTITY_REQUIRED', 409, 'Confirm who you are first');
+  if (user.identityVerifiedAt === null)
+    throw new AppError('IDENTITY_REQUIRED', 409, 'Confirm who you are first');
 }
 
 export async function assertProfileComplete(db: Db, userId: string): Promise<void> {
-  const user = await db.user.findUnique({ where: { id: userId }, select: { adultConfirmedAt: true, dataConsentAt: true, username: true, role: true } });
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { adultConfirmedAt: true, dataConsentAt: true, username: true, role: true },
+  });
   if (!user || user.role === 'ADMIN') return;
   if (user.adultConfirmedAt === null || user.dataConsentAt === null || user.username === null) {
-    const details = { adult: user.adultConfirmedAt !== null, dataConsent: user.dataConsentAt !== null, username: user.username !== null };
+    const details = {
+      adult: user.adultConfirmedAt !== null,
+      dataConsent: user.dataConsentAt !== null,
+      username: user.username !== null,
+    };
     throw new AppError('PROFILE_INCOMPLETE', 409, undefined, undefined, details);
   }
 }

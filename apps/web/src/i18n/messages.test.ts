@@ -72,11 +72,14 @@ describe('site page messages', () => {
 });
 
 describe('API error texts', () => {
-  it.each(['en', 'lv', 'ru'] as const)('%s has a text for every error code the API can answer with', (locale) => {
-    const errors = messages[locale]['errors'] as Record<string, string>;
-    const missing = [...ERROR_CODES, 'NETWORK'].filter((code) => !errors[code]?.trim());
-    expect(missing).toEqual([]);
-  });
+  it.each(['en', 'lv', 'ru'] as const)(
+    '%s has a text for every error code the API can answer with',
+    (locale) => {
+      const errors = messages[locale]['errors'] as Record<string, string>;
+      const missing = [...ERROR_CODES, 'NETWORK'].filter((code) => !errors[code]?.trim());
+      expect(missing).toEqual([]);
+    },
+  );
 });
 
 describe('deal and wallet screen messages', () => {

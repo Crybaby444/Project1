@@ -9,7 +9,8 @@ export const iso = (date: Date | null | undefined): string | null => date?.toISO
  */
 export function formatDay(day: string, locale: string): string {
   const known: Locale = isLocale(locale) ? locale : 'en';
-  const style: Intl.DateTimeFormatOptions = known === 'lv' ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { dateStyle: 'long' };
+  const style: Intl.DateTimeFormatOptions =
+    known === 'lv' ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { dateStyle: 'long' };
   return new Intl.DateTimeFormat(known, { ...style, timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`));
 }
 

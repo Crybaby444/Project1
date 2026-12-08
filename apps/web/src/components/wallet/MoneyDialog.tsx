@@ -141,7 +141,10 @@ export function MoneyDialog({
           result = await move.run({ amountCents: cents, cardToken: current.token });
         } catch (first) {
           // 3-D Secure: the bank confirms in Stripe's window, then the confirmed payment is used.
-          const confirmed = first instanceof ApiError && first.code === 'PAYMENT_DECLINED' ? await confirmWithBank(first.details) : null;
+          const confirmed =
+            first instanceof ApiError && first.code === 'PAYMENT_DECLINED'
+              ? await confirmWithBank(first.details)
+              : null;
           if (!confirmed) throw first;
           result = await move.run({ amountCents: cents, cardToken: confirmed });
         }

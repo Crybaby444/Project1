@@ -20,7 +20,15 @@ vi.mock('@/i18n/navigation', async (importOriginal) => ({
 /** 15 € a day, 10 % off from 7 days, 50 € deposit, 1–14 days, no fee-free month. */
 function terms(overrides: Partial<BookingTerms> = {}): BookingTerms {
   return {
-    listing: { id: 'listing-1', title: 'PlayStation 5', coverUrl: null, city: 'Rīga', district: 'Centrs', ownerId: 'owner-1', ownerName: 'Andris' },
+    listing: {
+      id: 'listing-1',
+      title: 'PlayStation 5',
+      coverUrl: null,
+      city: 'Rīga',
+      district: 'Centrs',
+      ownerId: 'owner-1',
+      ownerName: 'Andris',
+    },
     pricing: { dailyCents: 1500, weeklyDiscountPercent: 10, depositCents: 5000, minDays: 1, maxDays: 14 },
     servicePercent: 10,
     servicePromoUntil: null,
@@ -73,7 +81,11 @@ describe('checkOffer', () => {
 
   it('takes half the listed price up to a cent below it, and says what it saves', () => {
     const offer = checkOffer(terms(), threeDays, null, '12');
-    expect(offer).toMatchObject({ cents: 1200, problem: null, quote: { priceSource: 'AGREED', rentCents: 3600, totalCents: 8960 } });
+    expect(offer).toMatchObject({
+      cents: 1200,
+      problem: null,
+      quote: { priceSource: 'AGREED', rentCents: 3600, totalCents: 8960 },
+    });
     // 45 € + 4.50 € fee at the listed price against 36 € + 3.60 €.
     expect(offer.savingCents).toBe(990);
     expect(checkOffer(terms(), threeDays, null, '7,50').problem).toBeNull();
@@ -89,7 +101,10 @@ describe('checkOffer', () => {
   it('refuses an offer the weekly discount already beats', () => {
     const week = { start: '2026-11-08', end: '2026-11-14' };
     // 7 × 15 € less 10 % = 94.50 €: 13.50 € a day.
-    expect(checkOffer(terms(), week, null, '14')).toMatchObject({ problem: 'notCheaper', listedPerDayCents: 1350 });
+    expect(checkOffer(terms(), week, null, '14')).toMatchObject({
+      problem: 'notCheaper',
+      listedPerDayCents: 1350,
+    });
     expect(checkOffer(terms(), week, null, '13').problem).toBeNull();
   });
 
@@ -110,7 +125,9 @@ describe('offerForItem', () => {
     expect(offerForItem([declined], 'listing-1', '2026-11-06', now)?.id).toBe('declined');
     expect(offerForItem([declined], 'listing-1', '2026-11-09', now)).toBeNull();
     expect(offerForItem([testOffer({ status: 'WITHDRAWN' })], 'listing-1', '2026-11-06', now)).toBeNull();
-    expect(offerForItem([testOffer({ expiresAt: '2026-11-06T11:00:00.000Z' })], 'listing-1', '2026-11-06', now)).toBeNull();
+    expect(
+      offerForItem([testOffer({ expiresAt: '2026-11-06T11:00:00.000Z' })], 'listing-1', '2026-11-06', now),
+    ).toBeNull();
     expect(offerForItem([accepted], 'listing-2', '2026-11-06', now)).toBeNull();
   });
 });
@@ -135,7 +152,11 @@ describe('offering a price in the booking panel', () => {
     const field = screen.getByLabelText('Your price a day');
     expect(field).toHaveValue('13');
     expect(field).toHaveFocus();
-    expect(within(screen.getByRole('region', { name: 'If the owner agrees' })).getByText('Your price €13.00 × 3 days')).toBeVisible();
+    expect(
+      within(screen.getByRole('region', { name: 'If the owner agrees' })).getByText(
+        'Your price €13.00 × 3 days',
+      ),
+    ).toBeVisible();
     await user.clear(field);
     await user.type(field, '7');
     expect(screen.getByText('At least €7.50: half the listed price.')).toBeVisible();
@@ -173,7 +194,9 @@ describe('offering a price in the booking panel', () => {
     });
     expect(await screen.findByText('Your price is accepted: €12.00 a day')).toBeVisible();
     expect(rangeStatus()).toHaveTextContent('3 days');
-    expect(within(screen.getByRole('region', { name: 'Price' })).getByText('Your price €12.00 × 3 days')).toBeVisible();
+    expect(
+      within(screen.getByRole('region', { name: 'Price' })).getByText('Your price €12.00 × 3 days'),
+    ).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Offer your price' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Send the request at your price' }));
     await waitFor(() => expect(push).toHaveBeenCalledWith('/bookings/booking-9'));
@@ -228,7 +251,9 @@ describe('OffersBlock', () => {
     await user.click(within(card).getByRole('button', { name: 'Accept' }));
     expect(await screen.findByText('Offer accepted. Anna B. can book at this price.')).toBeInTheDocument();
     expect(await screen.findByText('You agreed. Anna B. can book by the end of 8 Nov 2026')).toBeVisible();
-    expect(api.calls.some((call) => call.method === 'POST' && call.path === '/api/v1/offers/offer-1/accept')).toBe(true);
+    expect(
+      api.calls.some((call) => call.method === 'POST' && call.path === '/api/v1/offers/offer-1/accept'),
+    ).toBe(true);
   });
 
   it('shows nothing while there are no open offers', async () => {

@@ -35,15 +35,28 @@ export class SigningService {
   ) {}
 
   private need(): SignatureProvider {
-    if (!this.provider) throw new AppError('ACTION_NOT_ALLOWED', 409, 'Contracts are signed by typing the full name', undefined, { why: 'NO_SIGNING_PROVIDER' });
+    if (!this.provider)
+      throw new AppError(
+        'ACTION_NOT_ALLOWED',
+        409,
+        'Contracts are signed by typing the full name',
+        undefined,
+        { why: 'NO_SIGNING_PROVIDER' },
+      );
     return this.provider;
   }
 
   async start(bookingId: string, user: PublicUser): Promise<SigningStart> {
     const provider = this.need();
     const view = await this.bookings.view(bookingId, user);
-    if (!view.actions.includes('SIGN')) throw new AppError('ACTION_NOT_ALLOWED', 409, 'There is nothing to sign now', undefined, { why: 'NOT_YOUR_TURN' });
-    const row = await this.prisma.booking.findUniqueOrThrow({ where: { id: bookingId }, select: { renterId: true, contract: { select: { termsHash: true } } } });
+    if (!view.actions.includes('SIGN'))
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'There is nothing to sign now', undefined, {
+        why: 'NOT_YOUR_TURN',
+      });
+    const row = await this.prisma.booking.findUniqueOrThrow({
+      where: { id: bookingId },
+      select: { renterId: true, contract: { select: { termsHash: true } } },
+    });
     if (!row.contract) throw new AppError('ACTION_NOT_ALLOWED', 409, 'There is no contract yet');
     const side = row.renterId === user.id ? 'RENTER' : 'OWNER';
     const language = user.locale;
@@ -57,7 +70,15 @@ export class SigningService {
       postbackUrl: `${this.env.API_PUBLIC_URL ?? ''}/api/v1/signatures/dokobit/postback`,
     });
     await this.prisma.signingSession.create({
-      data: { bookingId, side, userId: user.id, provider: provider.name, token: started.token, termsHash: row.contract.termsHash, createdAt: this.clock.now() },
+      data: {
+        bookingId,
+        side,
+        userId: user.id,
+        provider: provider.name,
+        token: started.token,
+        termsHash: row.contract.termsHash,
+        createdAt: this.clock.now(),
+      },
     });
     return { url: started.url };
   }
@@ -74,13 +95,25 @@ export class SigningService {
     // Terms changed since this signing started: it covers old terms, so it does not count.
     if (contract?.termsHash !== session.termsHash) return 'FAILED';
     // Claim it first, so a postback and the page's check never record it twice.
-    const claimed = await this.prisma.signingSession.updateMany({ where: { id: session.id, completedAt: null }, data: { completedAt: this.clock.now() } });
+    const claimed = await this.prisma.signingSession.updateMany({
+      where: { id: session.id, completedAt: null },
+      data: { completedAt: this.clock.now() },
+    });
     if (claimed.count === 0) return 'SIGNED';
     const userRow = await this.prisma.user.findUniqueOrThrow({ where: { id: session.userId } });
     const user = toPublicUser(userRow);
     try {
-      const booking = await this.prisma.booking.findUniqueOrThrow({ where: { id: session.bookingId }, select: { version: true } });
-      await this.bookings.act(session.bookingId, user, booking.version, { type: 'SIGN', fullName: user.name }, { ip: 'signing-provider', userAgent: provider.name, method: state.method });
+      const booking = await this.prisma.booking.findUniqueOrThrow({
+        where: { id: session.bookingId },
+        select: { version: true },
+      });
+      await this.bookings.act(
+        session.bookingId,
+        user,
+        booking.version,
+        { type: 'SIGN', fullName: user.name },
+        { ip: 'signing-provider', userAgent: provider.name, method: state.method },
+      );
     } catch (error) {
       await this.prisma.signingSession.update({ where: { id: session.id }, data: { completedAt: null } });
       this.logger.error(`recording the signature of ${session.bookingId} failed: ${String(error)}`);
@@ -91,7 +124,10 @@ export class SigningService {
 
   /** The person's own check when they come back from the provider's page. */
   async check(bookingId: string, user: PublicUser): Promise<SigningCheck> {
-    const session = await this.prisma.signingSession.findFirst({ where: { bookingId, userId: user.id }, orderBy: { createdAt: 'desc' } });
+    const session = await this.prisma.signingSession.findFirst({
+      where: { bookingId, userId: user.id },
+      orderBy: { createdAt: 'desc' },
+    });
     return { state: session ? await this.confirm(session.token) : 'UNKNOWN' };
   }
 }

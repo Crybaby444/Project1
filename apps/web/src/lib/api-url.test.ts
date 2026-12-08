@@ -3,7 +3,9 @@ import { apiBaseUrl, resolveApiUrl } from './api-url';
 
 describe('resolveApiUrl', () => {
   it('uses the configured API origin', () => {
-    expect(resolveApiUrl('https://yoyo-api.onrender.com', 'production')).toBe('https://yoyo-api.onrender.com');
+    expect(resolveApiUrl('https://yoyo-api.onrender.com', 'production')).toBe(
+      'https://yoyo-api.onrender.com',
+    );
   });
 
   it('falls back to the local API in development and tests', () => {
@@ -23,7 +25,9 @@ describe('apiBaseUrl', () => {
   });
 
   it('lets server code call the API origin directly', () => {
-    expect(apiBaseUrl(false, 'https://yoyo-api.onrender.com', 'production')).toBe('https://yoyo-api.onrender.com');
+    expect(apiBaseUrl(false, 'https://yoyo-api.onrender.com', 'production')).toBe(
+      'https://yoyo-api.onrender.com',
+    );
     expect(apiBaseUrl(false, undefined, 'development')).toBe('http://localhost:4000');
   });
 });

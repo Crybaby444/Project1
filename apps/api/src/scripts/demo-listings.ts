@@ -18,7 +18,8 @@ async function main(): Promise<void> {
     UPLOADS_DIR: process.env['UPLOADS_DIR'] ?? '.uploads',
   });
   try {
-    if (process.argv.includes('--remove')) console.log(`Removed ${await removeDemoListings(prisma, storage)} demo listings.`);
+    if (process.argv.includes('--remove'))
+      console.log(`Removed ${await removeDemoListings(prisma, storage)} demo listings.`);
     else console.log(`Created ${await addDemoListings(prisma, storage, new Date())} demo listings.`);
   } finally {
     await prisma.$disconnect();

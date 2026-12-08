@@ -66,10 +66,14 @@ async function load<T>(call: () => Promise<{ data?: T; response: Response }>): P
 
 /** One request per server render, shared by the layout (menu) and the page. */
 export const loadCategories = cache(async (): Promise<Loaded<CategoryNode[]>> => {
-  const loaded = await load(() => client(CATEGORIES_REVALIDATE, CATEGORIES_TIMEOUT_MS).GET('/api/v1/categories'));
+  const loaded = await load(() =>
+    client(CATEGORIES_REVALIDATE, CATEGORIES_TIMEOUT_MS).GET('/api/v1/categories'),
+  );
   if (!loaded.ok) return loaded;
   // An API one release behind (Render deploys after Vercel) counts as no answer: no menu, no crash.
-  return isCurrentTree(loaded.data.categories) ? { ok: true, data: loaded.data.categories } : { ok: false, status: 502 };
+  return isCurrentTree(loaded.data.categories)
+    ? { ok: true, data: loaded.data.categories }
+    : { ok: false, status: 502 };
 });
 
 /**
@@ -82,37 +86,44 @@ export const loadCategoryOverview = cache(async (): Promise<CategoryCounts | und
 });
 
 export const loadItem = cache(async (id: string): Promise<Loaded<ItemDetail>> => {
-  const loaded = await load(() => client(PUBLIC_REVALIDATE).GET('/api/v1/catalog/listings/{id}', { params: { path: { id } } }));
+  const loaded = await load(() =>
+    client(PUBLIC_REVALIDATE).GET('/api/v1/catalog/listings/{id}', { params: { path: { id } } }),
+  );
   return loaded.ok ? { ok: true, data: loaded.data.item } : loaded;
 });
 
 // React's cache compares arguments by identity, so the queries go in as their JSON.
-const searchByKey = cache(
-  async (key: string): Promise<Loaded<CatalogPage>> =>
-    load(() => client(PUBLIC_REVALIDATE).GET('/api/v1/catalog/listings', { params: { query: toApiSearch(JSON.parse(key) as CatalogQuery) as never } })),
+const searchByKey = cache(async (key: string): Promise<Loaded<CatalogPage>> =>
+  load(() =>
+    client(PUBLIC_REVALIDATE).GET('/api/v1/catalog/listings', {
+      params: { query: toApiSearch(JSON.parse(key) as CatalogQuery) as never },
+    }),
+  ),
 );
 
 /** The query in the visitor's country, unless it names one (owner, 2026-11-16: one country at a time). */
-const inCountry = async (query: CatalogQuery): Promise<CatalogQuery> => (query.country ? query : { ...query, country: await currentCountry() });
+const inCountry = async (query: CatalogQuery): Promise<CatalogQuery> =>
+  query.country ? query : { ...query, country: await currentCountry() };
 
 /** One page of the catalog, in the visitor's country; the same query twice in one render is asked once. */
 export const loadSearch = async (query: CatalogQuery) => searchByKey(JSON.stringify(await inCountry(query)));
 
-const placesIn = cache(
-  async (country: string): Promise<Loaded<PlacesResponse>> =>
-    load(() => client(300).GET('/api/v1/catalog/places', { params: { query: { country } as never } })),
+const placesIn = cache(async (country: string): Promise<Loaded<PlacesResponse>> =>
+  load(() => client(300).GET('/api/v1/catalog/places', { params: { query: { country } as never } })),
 );
 
 /** The countries with items, and the cities and districts of the visitor's country (kept 5 minutes). */
 export const loadPlaces = async (): Promise<Loaded<PlacesResponse>> => placesIn(await currentCountry());
 
-export const loadProfile = cache(
-  async (id: string): Promise<Loaded<PublicProfile>> => load(() => client(PUBLIC_REVALIDATE).GET('/api/v1/users/{id}', { params: { path: { id } } })),
+export const loadProfile = cache(async (id: string): Promise<Loaded<PublicProfile>> =>
+  load(() => client(PUBLIC_REVALIDATE).GET('/api/v1/users/{id}', { params: { path: { id } } })),
 );
 
 /** People whose name or @username matches the words (the search page shows them above the items); a minute old. */
-export const loadPeople = cache(
-  async (q: string): Promise<Loaded<PeopleResponse>> => load(() => client(60).GET('/api/v1/people', { params: { query: { q } } })),
+export const loadPeople = cache(async (q: string): Promise<Loaded<PeopleResponse>> =>
+  load(() => client(60).GET('/api/v1/people', { params: { query: { q } } })),
 );
 
-export const loadSitemap = cache(async (): Promise<Loaded<SitemapResponse>> => load(() => client().GET('/api/v1/catalog/sitemap')));
+export const loadSitemap = cache(async (): Promise<Loaded<SitemapResponse>> =>
+  load(() => client().GET('/api/v1/catalog/sitemap')),
+);

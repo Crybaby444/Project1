@@ -20,7 +20,8 @@ export interface StartedSigning {
 }
 
 /** What the provider itself says about a signing: only `SIGNED` records a signature. */
-export type SigningState = { status: 'PENDING' } | { status: 'SIGNED'; method: string } | { status: 'FAILED'; reason: string };
+export type SigningState =
+  { status: 'PENDING' } | { status: 'SIGNED'; method: string } | { status: 'FAILED'; reason: string };
 
 /**
  * A qualified/advanced e-signature provider (audit 2026-11-16, C1). Today's default needs none: the typed

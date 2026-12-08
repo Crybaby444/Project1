@@ -42,7 +42,7 @@ export function ListingPreview({ values, cover, categoryName }: PreviewProps) {
           </div>
         )}
         {values.weeklyDiscountPercent > 0 && Number.isFinite(values.weeklyDiscountPercent) && (
-          <span className="bg-ink text-canvas rounded-pill absolute top-3 left-3 border border-ink/15 px-2.5 py-0.5 text-xs font-bold">
+          <span className="bg-ink text-canvas rounded-pill border-ink/15 absolute top-3 left-3 border px-2.5 py-0.5 text-xs font-bold">
             {t('weekly', { percent: values.weeklyDiscountPercent })}
           </span>
         )}
@@ -50,11 +50,7 @@ export function ListingPreview({ values, cover, categoryName }: PreviewProps) {
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
           {categoryName && (
-            <span
-              className="rounded-pill border-ink/15 border px-2.5 py-0.5"
-            >
-              {categoryName}
-            </span>
+            <span className="rounded-pill border-ink/15 border px-2.5 py-0.5">{categoryName}</span>
           )}
           {values.condition && (
             <span className="border-ink/15 rounded-pill border px-2.5 py-0.5">

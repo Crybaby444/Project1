@@ -62,13 +62,21 @@ export function GoogleButton({ next }: { next: string | null }) {
     <div className="flex flex-col gap-3">
       {/* Plain links: the API answers with a redirect to Google or Apple, not with a page. */}
       {apple && (
-        <a href={`/api/v1/auth/apple?returnTo=${returnTo}`} className={`${BUTTON} border-black bg-black text-white hover:bg-black/85`} data-sign-in="apple">
+        <a
+          href={`/api/v1/auth/apple?returnTo=${returnTo}`}
+          className={`${BUTTON} border-black bg-black text-white hover:bg-black/85`}
+          data-sign-in="apple"
+        >
           <AppleMark />
           {t('apple')}
         </a>
       )}
       {google && (
-        <a href={`/api/v1/auth/google?returnTo=${returnTo}`} className={`${BUTTON} border-ink bg-surface text-ink hover:bg-mist`} data-sign-in="google">
+        <a
+          href={`/api/v1/auth/google?returnTo=${returnTo}`}
+          className={`${BUTTON} border-ink bg-surface text-ink hover:bg-mist`}
+          data-sign-in="google"
+        >
           <GoogleMark />
           {t('google')}
         </a>

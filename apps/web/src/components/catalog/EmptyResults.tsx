@@ -27,14 +27,22 @@ export async function EmptyResults({ params, resetHref }: { params: CatalogParam
     <EmptyState
       title={t('title')}
       body={looseningHint(params, (key) => t(key as never)) ?? undefined}
-      action={<>
-        <Link href={resetHref} className="bg-ink text-canvas border-ink rounded-pill ease-yoyo inline-flex min-h-11 items-center border px-5 text-sm font-bold tracking-[0.03em] uppercase transition-transform duration-150 hover:-translate-y-0.5">
-          {t('reset')}
-        </Link>
-        <Link href="/c" className="border-ink bg-surface rounded-pill ease-yoyo inline-flex min-h-11 items-center border px-5 text-sm font-bold tracking-[0.03em] uppercase transition-transform duration-150 hover:-translate-y-0.5">
-          {t('allCategories')}
-        </Link>
-      </>}
+      action={
+        <>
+          <Link
+            href={resetHref}
+            className="bg-ink text-canvas border-ink rounded-pill ease-yoyo inline-flex min-h-11 items-center border px-5 text-sm font-bold tracking-[0.03em] uppercase transition-transform duration-150 hover:-translate-y-0.5"
+          >
+            {t('reset')}
+          </Link>
+          <Link
+            href="/c"
+            className="border-ink bg-surface rounded-pill ease-yoyo inline-flex min-h-11 items-center border px-5 text-sm font-bold tracking-[0.03em] uppercase transition-transform duration-150 hover:-translate-y-0.5"
+          >
+            {t('allCategories')}
+          </Link>
+        </>
+      }
     />
   );
 }

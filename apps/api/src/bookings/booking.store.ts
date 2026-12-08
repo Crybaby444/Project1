@@ -27,7 +27,8 @@ export function toSnapshot(row: Booking): BookingSnapshot {
     ownerPayoutCents: cents(row.ownerPayoutCents),
     priceSource: row.priceSource,
   };
-  const timers: Partial<Record<TimerKind, Date>> = row.timerKind && row.timerDueAt ? { [row.timerKind]: row.timerDueAt } : {};
+  const timers: Partial<Record<TimerKind, Date>> =
+    row.timerKind && row.timerDueAt ? { [row.timerKind]: row.timerDueAt } : {};
   return {
     id: row.id,
     listingId: row.listingId,
@@ -49,7 +50,11 @@ export function toSnapshot(row: Booking): BookingSnapshot {
     ...opt('declineReason', row.declineReason),
     ...(row.damageDescription !== null &&
       row.damageClaimedAt !== null && {
-        damage: { description: row.damageDescription, photoIds: row.damagePhotoIds, claimedAt: row.damageClaimedAt },
+        damage: {
+          description: row.damageDescription,
+          photoIds: row.damagePhotoIds,
+          claimedAt: row.damageClaimedAt,
+        },
       }),
     ...(row.disputeReason !== null &&
       row.disputeOpenedAt !== null && {
@@ -86,7 +91,8 @@ export function toSnapshot(row: Booking): BookingSnapshot {
  */
 export function snapshotData(s: BookingSnapshot) {
   const armed = Object.entries(s.timers) as [TimerKind, Date][];
-  if (armed.length > 1) throw new Error(`booking ${s.id} has ${armed.length} timers armed; the domain allows one`);
+  if (armed.length > 1)
+    throw new Error(`booking ${s.id} has ${armed.length} timers armed; the domain allows one`);
   const [timer] = armed;
   return {
     status: s.status,

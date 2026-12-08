@@ -1,6 +1,15 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { MyShopSchema, MyShopsResponseSchema, ShopInputSchema, ShopResponseSchema, ShopsResponseSchema, type MyShop, type PublicUser, type ShopResponse } from '@yoyo/shared';
+import {
+  MyShopSchema,
+  MyShopsResponseSchema,
+  ShopInputSchema,
+  ShopResponseSchema,
+  ShopsResponseSchema,
+  type MyShop,
+  type PublicUser,
+  type ShopResponse,
+} from '@yoyo/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { AuthGuard } from '../auth/auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -59,7 +68,11 @@ export class MyShopsController {
   @Patch(':id')
   @ZodResponse({ status: 200, type: MyShopDto, description: 'Saved' })
   @ApiErrors(400, 401, 404)
-  update(@CurrentUser() user: PublicUser, @Param('id') id: string, @Body() body: ShopPatchDto): Promise<MyShop> {
+  update(
+    @CurrentUser() user: PublicUser,
+    @Param('id') id: string,
+    @Body() body: ShopPatchDto,
+  ): Promise<MyShop> {
     return this.shops.update(user.id, id, body);
   }
 

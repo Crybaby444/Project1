@@ -23,7 +23,8 @@ export function useConversations() {
   const { status } = useSession();
   return useQuery({
     queryKey: chatKeys.list,
-    queryFn: async () => (await unwrap(client.GET('/api/v1/me/conversations', { params: { query: { kind: 'direct' } } }))).items,
+    queryFn: async () =>
+      (await unwrap(client.GET('/api/v1/me/conversations', { params: { query: { kind: 'direct' } } }))).items,
     enabled: status === 'authenticated',
     refetchInterval: UNREAD_POLL_MS,
   });
@@ -50,7 +51,11 @@ export function useSendMessage(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (text: string) =>
-      (await unwrap(client.POST('/api/v1/conversations/{id}/messages', { params: { path: { id } }, body: { text } }))).message,
+      (
+        await unwrap(
+          client.POST('/api/v1/conversations/{id}/messages', { params: { path: { id } }, body: { text } }),
+        )
+      ).message,
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: chatKeys.all }),
   });
 }
@@ -74,7 +79,8 @@ export function useOpenDirect() {
   const client = useApiClient();
   return useMutation({
     mutationFn: async (userId: string) =>
-      (await unwrap(client.POST('/api/v1/users/{id}/conversation', { params: { path: { id: userId } } }))).conversation,
+      (await unwrap(client.POST('/api/v1/users/{id}/conversation', { params: { path: { id: userId } } })))
+        .conversation,
   });
 }
 
@@ -84,7 +90,12 @@ export function useDealConversation(bookingId: string, enabled = true) {
   const { status } = useSession();
   return useQuery({
     queryKey: ['chat', 'deal', bookingId] as const,
-    queryFn: async () => (await unwrap(client.GET('/api/v1/bookings/{id}/conversation', { params: { path: { id: bookingId } } }))).conversation,
+    queryFn: async () =>
+      (
+        await unwrap(
+          client.GET('/api/v1/bookings/{id}/conversation', { params: { path: { id: bookingId } } }),
+        )
+      ).conversation,
     enabled: enabled && status === 'authenticated',
     staleTime: Infinity,
   });

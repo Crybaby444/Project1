@@ -191,7 +191,8 @@ describe('Google on the sign-in page', () => {
     await user.type(code, '123456');
     await user.click(submit());
     await waitFor(() => expect(replace).toHaveBeenCalled());
-    expect(calls.filter((c) => c.path === '/api/v1/auth/login').at(-1)?.body).toMatchObject({ code: '123456' });
+    expect(calls.filter((c) => c.path === '/api/v1/auth/login').at(-1)?.body).toMatchObject({
+      code: '123456',
+    });
   });
 });
-

@@ -20,19 +20,28 @@ export type UrlFor = (storageKey: string, variant: PhotoVariant) => string;
 /** Who looks at a listing: its owner, an administrator, or anyone else (plan 7). */
 type ListingViewer = 'owner' | 'admin' | 'public';
 
-
 /** `YYYY-MM-DD` of a `@db.Date` column (Prisma returns it as UTC midnight). */
 export const dayOf = (date: Date) => date.toISOString().slice(0, 10);
 
 export function photoUrls(storageKey: string, urlFor: UrlFor): PhotoUrls {
-  return { thumb: urlFor(storageKey, 'thumb'), card: urlFor(storageKey, 'card'), full: urlFor(storageKey, 'full') };
+  return {
+    thumb: urlFor(storageKey, 'thumb'),
+    card: urlFor(storageKey, 'card'),
+    full: urlFor(storageKey, 'full'),
+  };
 }
 
 /** Photos in their order: the cover first. */
 export const byPosition = (a: ListingPhoto, b: ListingPhoto) => a.position - b.position;
 
 export function serializePhoto(photo: ListingPhoto, urlFor: UrlFor) {
-  return { id: photo.id, width: photo.width, height: photo.height, position: photo.position, urls: photoUrls(photo.storageKey, urlFor) };
+  return {
+    id: photo.id,
+    width: photo.width,
+    height: photo.height,
+    position: photo.position,
+    urls: photoUrls(photo.storageKey, urlFor),
+  };
 }
 
 export function serializePeriods(periods: Unavailability[]): DatePeriod[] {
@@ -46,10 +55,26 @@ export function serializePeriods(periods: Unavailability[]): DatePeriod[] {
  * (lat, lng), the rejection reason, the reviewer and the version; everyone else gets the district.
  * Fields are listed one by one, so a new column never leaks by accident.
  */
-export function serializeListing(listing: ListingWithRelations, viewer: 'owner' | 'admin', urlFor: UrlFor): OwnerListing;
-export function serializeListing(listing: ListingWithRelations, viewer: 'public', urlFor: UrlFor): PublicListing;
-export function serializeListing(listing: ListingWithRelations, viewer: ListingViewer, urlFor: UrlFor): OwnerListing | PublicListing;
-export function serializeListing(listing: ListingWithRelations, viewer: ListingViewer, urlFor: UrlFor): OwnerListing | PublicListing {
+export function serializeListing(
+  listing: ListingWithRelations,
+  viewer: 'owner' | 'admin',
+  urlFor: UrlFor,
+): OwnerListing;
+export function serializeListing(
+  listing: ListingWithRelations,
+  viewer: 'public',
+  urlFor: UrlFor,
+): PublicListing;
+export function serializeListing(
+  listing: ListingWithRelations,
+  viewer: ListingViewer,
+  urlFor: UrlFor,
+): OwnerListing | PublicListing;
+export function serializeListing(
+  listing: ListingWithRelations,
+  viewer: ListingViewer,
+  urlFor: UrlFor,
+): OwnerListing | PublicListing {
   const shown: PublicListing = {
     id: listing.id,
     ownerId: listing.ownerId,

@@ -30,9 +30,11 @@ export function useMyOffers(role: OfferRole, enabled = true) {
   const { status } = useSession();
   return useQuery({
     queryKey: offerKeys.mine(role),
-    queryFn: async () => (await unwrap(client.GET('/api/v1/me/offers', { params: { query: { role } } }))).items,
+    queryFn: async () =>
+      (await unwrap(client.GET('/api/v1/me/offers', { params: { query: { role } } }))).items,
     enabled: enabled && status === 'authenticated',
-    refetchInterval: (query) => (query.state.data?.some((offer) => offer.status === 'PENDING') ? LIST_POLL_MS : false),
+    refetchInterval: (query) =>
+      query.state.data?.some((offer) => offer.status === 'PENDING') ? LIST_POLL_MS : false,
   });
 }
 
@@ -41,7 +43,12 @@ export function useMyOffers(role: OfferRole, enabled = true) {
  * answer (declined, or left unanswered) while its first day is still ahead. Withdrawn and used offers
  * have nothing more to say.
  */
-export function offerForItem(offers: readonly OfferView[] | undefined, listingId: string, today: string, now: number): OfferView | null {
+export function offerForItem(
+  offers: readonly OfferView[] | undefined,
+  listingId: string,
+  today: string,
+  now: number,
+): OfferView | null {
   const mine = (offers ?? []).filter((offer) => offer.listing.id === listingId);
   const open = mine.find((offer) => isOpen(offer, now));
   if (open) return open;

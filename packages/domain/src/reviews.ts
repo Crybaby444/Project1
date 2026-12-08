@@ -16,7 +16,12 @@ export function canReview(snapshot: BookingSnapshot, now: Date, settings: Bookin
  * Blind reviews: a review shows only once the other side of the deal has reviewed too, or once the
  * review window has closed — so nobody writes theirs in answer to the other's.
  */
-export function reviewIsPublic(input: { completedAt: Date; now: Date; windowDays: number; otherSideReviewed: boolean }): boolean {
+export function reviewIsPublic(input: {
+  completedAt: Date;
+  now: Date;
+  windowDays: number;
+  otherSideReviewed: boolean;
+}): boolean {
   if (input.otherSideReviewed) return true;
   return input.now.getTime() > input.completedAt.getTime() + input.windowDays * DAY_MS;
 }

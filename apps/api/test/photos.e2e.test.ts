@@ -20,9 +20,12 @@ describe('listing photos', () => {
   let boris: Client;
 
   const upload = (client: Client, listingId: string, file: Buffer, contentType = 'image/jpeg') =>
-    client.post(`/listings/${listingId}/photos`).attach('file', file, { filename: '../../evil name.jpg', contentType });
+    client
+      .post(`/listings/${listingId}/photos`)
+      .attach('file', file, { filename: '../../evil name.jpg', contentType });
 
-  const readLocalFile = (storageKey: string) => readFile((t.app.get(STORAGE_PROVIDER) as LocalStorageProvider).pathOf(storageKey));
+  const readLocalFile = (storageKey: string) =>
+    readFile((t.app.get(STORAGE_PROVIDER) as LocalStorageProvider).pathOf(storageKey));
 
   beforeAll(async () => {
     uploads = await mkdtemp(join(tmpdir(), 'yoyo-uploads-'));
@@ -82,14 +85,20 @@ describe('listing photos', () => {
         expect([meta.width, meta.height], variant).toEqual(size);
       }
       await request(t.server).get('/api/v1/media/not-a-key/thumb').expect(404);
-      await request(t.server).get(`${photo.urls.thumb.replace('/thumb', '/huge')}`).expect(404);
+      await request(t.server)
+        .get(`${photo.urls.thumb.replace('/thumb', '/huge')}`)
+        .expect(404);
     });
 
     it('refuses HTML and SVG dressed as JPEG (415), 11 MB (413) and a ninth photo (409 PHOTO_LIMIT)', async () => {
       const id = await draft();
 
-      expect((await upload(anna, id, images.htmlAsJpeg).expect(415)).body.error.code).toBe('UNSUPPORTED_MEDIA');
-      expect((await upload(anna, id, images.svg, 'image/svg+xml').expect(415)).body.error.code).toBe('UNSUPPORTED_MEDIA');
+      expect((await upload(anna, id, images.htmlAsJpeg).expect(415)).body.error.code).toBe(
+        'UNSUPPORTED_MEDIA',
+      );
+      expect((await upload(anna, id, images.svg, 'image/svg+xml').expect(415)).body.error.code).toBe(
+        'UNSUPPORTED_MEDIA',
+      );
       expect((await upload(anna, id, images.big11mb).expect(413)).body.error.code).toBe('PAYLOAD_TOO_LARGE');
       for (let i = 0; i < 8; i++) await upload(anna, id, images.jpeg).expect(201);
       const ninth = await upload(anna, id, images.jpeg).expect(409);
@@ -114,7 +123,9 @@ describe('listing photos', () => {
     it('sends a published listing back to review: photos are content', async () => {
       const listing = await seedListing(t, anna.user, { status: 'PUBLISHED' });
       await upload(anna, listing.id, images.jpeg).expect(201);
-      expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe('PENDING_REVIEW');
+      expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe(
+        'PENDING_REVIEW',
+      );
     });
   });
 
@@ -125,7 +136,10 @@ describe('listing photos', () => {
 
       await upload(boris, id, images.jpeg).expect(404);
       await boris.delete(`/listings/${id}/photos/${photo.id}`).expect(404);
-      await boris.put(`/listings/${id}/photos/order`).send({ ids: [photo.id] }).expect(404);
+      await boris
+        .put(`/listings/${id}/photos/order`)
+        .send({ ids: [photo.id] })
+        .expect(404);
       // A photo id from another listing is not found either.
       const borisListing = await draft(boris);
       await boris.delete(`/listings/${borisListing}/photos/${photo.id}`).expect(404);
@@ -140,13 +154,31 @@ describe('listing photos', () => {
       const ids: string[] = [];
       for (let i = 0; i < 3; i++) ids.push((await upload(anna, id, images.jpeg).expect(201)).body.photo.id);
 
-      expect((await anna.put(`/listings/${id}/photos/order`).send({ ids: ids.slice(0, 2) }).expect(400)).body.error.fields).toHaveProperty('ids');
-      await anna.put(`/listings/${id}/photos/order`).send({ ids: [ids[0], ids[0], ids[1]] }).expect(400);
-      const stale = await anna.put(`/listings/${id}/photos/order`).send({ ids: [ids[2], ids[0], ids[1]], version: 0 }).expect(409);
+      expect(
+        (
+          await anna
+            .put(`/listings/${id}/photos/order`)
+            .send({ ids: ids.slice(0, 2) })
+            .expect(400)
+        ).body.error.fields,
+      ).toHaveProperty('ids');
+      await anna
+        .put(`/listings/${id}/photos/order`)
+        .send({ ids: [ids[0], ids[0], ids[1]] })
+        .expect(400);
+      const stale = await anna
+        .put(`/listings/${id}/photos/order`)
+        .send({ ids: [ids[2], ids[0], ids[1]], version: 0 })
+        .expect(409);
       expect(stale.body.error.details).toEqual({ currentVersion: 3 });
-      const res = await anna.put(`/listings/${id}/photos/order`).send({ ids: [ids[2], ids[0], ids[1]], version: 3 }).expect(200);
+      const res = await anna
+        .put(`/listings/${id}/photos/order`)
+        .send({ ids: [ids[2], ids[0], ids[1]], version: 3 })
+        .expect(200);
 
-      expect(res.body.photos.map((photo: { id: string; position: number }) => [photo.id, photo.position])).toEqual([
+      expect(
+        res.body.photos.map((photo: { id: string; position: number }) => [photo.id, photo.position]),
+      ).toEqual([
         [ids[2], 0],
         [ids[0], 1],
         [ids[1], 2],
@@ -165,7 +197,10 @@ describe('listing photos', () => {
 
       await anna.delete(`/listings/${id}/photos/${ids[0]}`).expect(204);
 
-      const left = await t.prisma.listingPhoto.findMany({ where: { listingId: id }, orderBy: { position: 'asc' } });
+      const left = await t.prisma.listingPhoto.findMany({
+        where: { listingId: id },
+        orderBy: { position: 'asc' },
+      });
       expect(left.map((photo) => [photo.id, photo.position])).toEqual([
         [ids[1], 0],
         [ids[2], 1],
@@ -184,11 +219,21 @@ describe('listing photos', () => {
 
   describe('without photo storage', () => {
     it('answers 503 STORAGE_DISABLED, and the API still works otherwise', async () => {
-      const off = await createTestApp({ env: { STORAGE: undefined, NODE_ENV: 'production', WEB_ORIGIN: 'https://yoyo.test', SMTP_URL: undefined } });
+      const off = await createTestApp({
+        env: {
+          STORAGE: undefined,
+          NODE_ENV: 'production',
+          WEB_ORIGIN: 'https://yoyo.test',
+          SMTP_URL: undefined,
+        },
+      });
       try {
         const owner = await signedInClient(off);
         const id = (await owner.post('/listings').send({}).expect(201)).body.listing.id;
-        const res = await owner.post(`/listings/${id}/photos`).attach('file', images.jpeg, 'a.jpg').expect(503);
+        const res = await owner
+          .post(`/listings/${id}/photos`)
+          .attach('file', images.jpeg, 'a.jpg')
+          .expect(503);
         expect(res.body.error.code).toBe('STORAGE_DISABLED');
       } finally {
         await off.close();

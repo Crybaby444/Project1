@@ -1,7 +1,19 @@
 import { CallToAction, Layout, LinkFallback, Paragraph, Title } from './Layout';
 import { fill, type MailTexts } from './texts';
 
-export function ListingApproved({ t, lang, name, title, link }: { t: MailTexts; lang: string; name: string; title: string; link: string }) {
+export function ListingApproved({
+  t,
+  lang,
+  name,
+  title,
+  link,
+}: {
+  t: MailTexts;
+  lang: string;
+  name: string;
+  title: string;
+  link: string;
+}) {
   return (
     <Layout lang={lang} preview={t.listingApproved.preview} footer={t.common.footer}>
       <Title>{t.listingApproved.heading}</Title>

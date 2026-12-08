@@ -15,9 +15,30 @@ const DEFS: AttributeDef[] = [
       { value: 'switch', labels: labels('Nintendo Switch') },
     ],
   },
-  { key: 'controllers', type: 'NUMBER', required: true, unit: null, labels: labels('Controllers'), options: null },
-  { key: 'games', type: 'TEXT', required: false, unit: null, labels: labels('Games included'), options: null },
-  { key: 'case', type: 'BOOLEAN', required: false, unit: null, labels: labels('Case included'), options: null },
+  {
+    key: 'controllers',
+    type: 'NUMBER',
+    required: true,
+    unit: null,
+    labels: labels('Controllers'),
+    options: null,
+  },
+  {
+    key: 'games',
+    type: 'TEXT',
+    required: false,
+    unit: null,
+    labels: labels('Games included'),
+    options: null,
+  },
+  {
+    key: 'case',
+    type: 'BOOLEAN',
+    required: false,
+    unit: null,
+    labels: labels('Case included'),
+    options: null,
+  },
 ];
 
 describe('validateAttributes', () => {
@@ -37,14 +58,21 @@ describe('validateAttributes', () => {
     const result = validateAttributes({ model: 'xbox', controllers: '2', drill: 'yes' }, DEFS, 'submit');
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(Object.keys(result.fields).sort()).toEqual(['attributes.controllers', 'attributes.drill', 'attributes.model']);
+    expect(Object.keys(result.fields).sort()).toEqual([
+      'attributes.controllers',
+      'attributes.drill',
+      'attributes.model',
+    ]);
 
     const missing = validateAttributes({ controllers: 2 }, DEFS, 'submit');
     expect(missing).toEqual({ ok: false, fields: { 'attributes.model': expect.any(String) } });
   });
 
   it('lets a draft skip required attributes, but never accepts a key of another category', () => {
-    expect(validateAttributes({ games: 'FIFA' }, DEFS, 'draft')).toEqual({ ok: true, value: { games: 'FIFA' } });
+    expect(validateAttributes({ games: 'FIFA' }, DEFS, 'draft')).toEqual({
+      ok: true,
+      value: { games: 'FIFA' },
+    });
     const foreign = validateAttributes({ power: 'battery' }, DEFS, 'draft');
     expect(foreign).toEqual({ ok: false, fields: { 'attributes.power': expect.any(String) } });
   });
@@ -72,7 +100,16 @@ describe('validateAttributes', () => {
 
 describe('CategoryNodeSchema', () => {
   it('parses a nested tree', () => {
-    const leaf = { id: 'c2', slug: 'game-consoles', sticker: 'blue', icon: 'gamepad', names: labels('Consoles'), slugs: labels('consoles'), attributes: DEFS, children: [] };
+    const leaf = {
+      id: 'c2',
+      slug: 'game-consoles',
+      sticker: 'blue',
+      icon: 'gamepad',
+      names: labels('Consoles'),
+      slugs: labels('consoles'),
+      attributes: DEFS,
+      children: [],
+    };
     const root = { ...leaf, id: 'c1', slug: 'electronics', attributes: [], children: [leaf] };
     expect(CategoryNodeSchema.parse(root).children[0]!.slug).toBe('game-consoles');
   });

@@ -27,7 +27,14 @@ function ui(query: string) {
       <QueryClientProvider client={new QueryClient()}>
         <SessionProvider client={fakeApi(meRoute(null)).client} hasSession={() => false}>
           <CatalogShell>
-            <FilterBar params={parseCatalogParams(new URLSearchParams(query))} cities={[{ slug: 'riga', city: 'Rīga', count: 3 } as never]} country="LV" today="2026-11-09" total={7} save={<button type="button">Alert</button>} />
+            <FilterBar
+              params={parseCatalogParams(new URLSearchParams(query))}
+              cities={[{ slug: 'riga', city: 'Rīga', count: 3 } as never]}
+              country="LV"
+              today="2026-11-09"
+              total={7}
+              save={<button type="button">Alert</button>}
+            />
           </CatalogShell>
         </SessionProvider>
       </QueryClientProvider>
@@ -44,9 +51,13 @@ describe('FilterBar (one place for everything that works on the results)', () =>
   it('lines up Price, Dates and City as pills, then the sort and the alert, on the centre axis', () => {
     render(ui('q=drill'));
     expect(bar()).toHaveClass('justify-center-safe');
-    for (const name of [f.short.price, f.short.dates, f.city]) expect(pill(name)).toHaveAttribute('aria-expanded', 'false');
+    for (const name of [f.short.price, f.short.dates, f.city])
+      expect(pill(name)).toHaveAttribute('aria-expanded', 'false');
     // The sort is a pill of the same bar, named with what it is: "Sort: Best match".
-    expect(pill(`${en.catalog.sort.label}: ${en.catalog.sort.relevance}`)).toHaveAttribute('aria-expanded', 'false');
+    expect(pill(`${en.catalog.sort.label}: ${en.catalog.sort.relevance}`)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     expect(within(bar()).getByRole('button', { name: 'Alert' })).toBeInTheDocument();
     // Nothing chosen: no "Reset all".
     expect(within(bar()).queryByRole('button', { name: a.resetAll })).toBeNull();
@@ -58,7 +69,11 @@ describe('FilterBar (one place for everything that works on the results)', () =>
     expect(price).toHaveAttribute('data-active');
     expect(pill('Rīga')).toHaveAttribute('data-active');
     expect(document.querySelector('[aria-label="' + a.label + '"]')).toBeNull();
-    await userEvent.click(within(bar()).getByRole('button', { name: a.remove.replace('{filter}', a.priceTo.replace('{max}', '20')) }));
+    await userEvent.click(
+      within(bar()).getByRole('button', {
+        name: a.remove.replace('{filter}', a.priceTo.replace('{max}', '20')),
+      }),
+    );
     expect(replace).toHaveBeenLastCalledWith('/search?q=drill&city=riga', { scroll: false });
   });
 
@@ -114,7 +129,10 @@ describe('FilterBar (one place for everything that works on the results)', () =>
     render(ui('q=drill'));
     await user.click(pill(`${en.catalog.sort.label}: ${en.catalog.sort.relevance}`));
     const panel = screen.getByRole('dialog', { name: en.catalog.sort.label });
-    expect(within(panel).getByRole('button', { name: en.catalog.sort.relevance })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(panel).getByRole('button', { name: en.catalog.sort.relevance })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     // Moving through the orders with the keyboard does not apply one: only a press does.
     within(panel).getByRole('button', { name: en.catalog.sort.relevance }).focus();
     await user.keyboard('{Tab}');

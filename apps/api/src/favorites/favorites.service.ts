@@ -51,14 +51,25 @@ export class FavoritesService {
   async list(userId: string): Promise<FavoriteItem[]> {
     const rows = await this.prisma.favorite.findMany({
       where: { userId },
-      include: { listing: { include: { photos: true, owner: { select: { blockedAt: true, deletedAt: true } } } } },
+      include: {
+        listing: { include: { photos: true, owner: { select: { blockedAt: true, deletedAt: true } } } },
+      },
       orderBy: [{ createdAt: 'desc' }, { listingId: 'asc' }],
     });
     const ratings = await this.reviews.ratingsOfListings(rows.map((row) => row.listingId));
     return rows.map(({ listing }) => {
       const item = serializeCatalogItem(listing, this.urlFor, ratings.get(listing.id));
       if (isCatalogVisible(listing)) return { ...item, available: true };
-      return { ...item, cover: null, dailyCents: 0, depositCents: 0, weeklyDiscountPercent: 0, district: null, city: null, available: false };
+      return {
+        ...item,
+        cover: null,
+        dailyCents: 0,
+        depositCents: 0,
+        weeklyDiscountPercent: 0,
+        district: null,
+        city: null,
+        available: false,
+      };
     });
   }
 }

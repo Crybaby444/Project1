@@ -246,7 +246,8 @@ describe('fetchWithRefresh', () => {
       throw new TypeError('Failed to fetch');
     };
     const fetch = (async (input: RequestInfo | URL) => {
-      if (String(input instanceof Request ? input.url : input).endsWith('/auth/refresh')) return refreshAnswer();
+      if (String(input instanceof Request ? input.url : input).endsWith('/auth/refresh'))
+        return refreshAnswer();
       return unauthenticated();
     }) as typeof globalThis.fetch;
     const { fetchWithRefresh, onSessionLost } = createFetchWithRefresh(fetch);

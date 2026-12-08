@@ -46,7 +46,8 @@ export const mailbox = {
           text: message.Text,
         };
       }
-      if (Date.now() > deadline) throw new Error(`No mail to ${address} arrived in Mailpit within ${timeoutMs} ms`);
+      if (Date.now() > deadline)
+        throw new Error(`No mail to ${address} arrived in Mailpit within ${timeoutMs} ms`);
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
   },

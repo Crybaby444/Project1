@@ -35,8 +35,19 @@ export function itemJsonLd(item: AvailableItem, origin: string, canonicalPath: s
       availability: 'https://schema.org/InStock',
       businessFunction: 'https://purl.org/goodrelations/v1#LeaseOut',
       priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'EUR', unitCode: 'DAY' },
-      ...(listing.city ? { availableAtOrFrom: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: listing.city, addressCountry: 'LV' } } } : {}),
-      seller: { '@type': 'Person', name: owner.name, url: `${origin}${localePath('en', profilePath(owner.id))}` },
+      ...(listing.city
+        ? {
+            availableAtOrFrom: {
+              '@type': 'Place',
+              address: { '@type': 'PostalAddress', addressLocality: listing.city, addressCountry: 'LV' },
+            },
+          }
+        : {}),
+      seller: {
+        '@type': 'Person',
+        name: owner.name,
+        url: `${origin}${localePath('en', profilePath(owner.id))}`,
+      },
     },
   };
 }

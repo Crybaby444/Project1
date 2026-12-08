@@ -8,7 +8,6 @@ import { apiError, fakeApi, meRoute, testUser, type FakeRoutes } from '@/test/fa
 import { renderWithSession } from '@/test/render';
 import { CheckoutDialog } from './CheckoutDialog';
 
-
 describe('card rules (the same as the provider)', () => {
   it('checks the number by Luhn and finds the brand', () => {
     expect(luhn('4242 4242 4242 4242')).toBe(true);
@@ -50,8 +49,14 @@ const accepted = testBooking({
 function setup(routes: FakeRoutes, balanceCents = 0) {
   const api = fakeApi({
     ...meRoute(testUser()),
-    'GET /api/v1/wallet': { status: 200, body: { balanceCents, heldCents: 0, depositsCents: 0, incomingCents: 0, earnedCents: 0 } },
-    'POST /api/v1/payments/card-tokens': { status: 201, body: { token: 'tok_test_1234567890', brand: 'visa', last4: '4242', expMonth: 12, expYear: 2034 } },
+    'GET /api/v1/wallet': {
+      status: 200,
+      body: { balanceCents, heldCents: 0, depositsCents: 0, incomingCents: 0, earnedCents: 0 },
+    },
+    'POST /api/v1/payments/card-tokens': {
+      status: 201,
+      body: { token: 'tok_test_1234567890', brand: 'visa', last4: '4242', expMonth: 12, expYear: 2034 },
+    },
     ...routes,
   });
   renderWithSession(<CheckoutDialog booking={accepted} open onClose={() => {}} />, { client: api.client });
@@ -74,16 +79,26 @@ describe('CheckoutDialog', () => {
 
   it('pays by card with a token, never the number, and one request for a double click', async () => {
     const user = userEvent.setup();
-    const { calls } = setup({ [`POST ${events}`]: { status: 200, body: { booking: { ...accepted, status: 'PAID', actions: [] } } } });
+    const { calls } = setup({
+      [`POST ${events}`]: { status: 200, body: { booking: { ...accepted, status: 'PAID', actions: [] } } },
+    });
     await user.click(await screen.findByRole('button', { name: /Use: 4242 4242 4242 4242/ }));
     await user.dblClick(screen.getByRole('button', { name: 'Pay €149.50' }));
     await waitFor(() => expect(calls.filter((c) => c.path === events)).toHaveLength(1));
     const pay = calls.find((c) => c.path === events)!;
-    expect(pay.body).toEqual({ version: 3, event: { type: 'PAY', method: 'CARD', cardToken: 'tok_test_1234567890' } });
+    expect(pay.body).toEqual({
+      version: 3,
+      event: { type: 'PAY', method: 'CARD', cardToken: 'tok_test_1234567890' },
+    });
     expect(pay.headers.get('Idempotency-Key')).toMatch(/^yoyo-/);
     expect(JSON.stringify(pay.body)).not.toContain('4242 4242');
     const tokenCall = calls.find((c) => c.path.endsWith('/card-tokens'))!;
-    expect(tokenCall.body).toMatchObject({ number: '4242424242424242', expMonth: 12, expYear: 2034, cvc: '123' });
+    expect(tokenCall.body).toMatchObject({
+      number: '4242424242424242',
+      expMonth: 12,
+      expYear: 2034,
+      cvc: '123',
+    });
   });
 
   it('explains a declined card and starts a new attempt with a new key', async () => {
@@ -117,10 +132,18 @@ describe('CheckoutDialog', () => {
 
   it('pays from the wallet when it holds enough', async () => {
     const user = userEvent.setup();
-    const { calls } = setup({ [`POST ${events}`]: { status: 200, body: { booking: { ...accepted, status: 'PAID' } } } }, 20_000);
+    const { calls } = setup(
+      { [`POST ${events}`]: { status: 200, body: { booking: { ...accepted, status: 'PAID' } } } },
+      20_000,
+    );
     expect(await screen.findByText('Balance €200.00')).toBeVisible();
     expect(screen.getByRole('radio', { name: /Yoyo wallet/ })).toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Pay €149.50' }));
-    await waitFor(() => expect(calls.find((c) => c.path === events)?.body).toEqual({ version: 3, event: { type: 'PAY', method: 'WALLET' } }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === events)?.body).toEqual({
+        version: 3,
+        event: { type: 'PAY', method: 'WALLET' },
+      }),
+    );
   });
 });

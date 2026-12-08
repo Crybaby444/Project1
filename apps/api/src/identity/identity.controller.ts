@@ -1,4 +1,15 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Res, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Res,
+  UploadedFiles,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOkResponse, ApiProduces, ApiTags } from '@nestjs/swagger';
 import {
@@ -46,7 +57,13 @@ export class IdentityController {
 
   @Post()
   @UseInterceptors(
-    FileFieldsInterceptor([{ name: 'document', maxCount: 1 }, { name: 'selfie', maxCount: 1 }], { limits: { fileSize: LISTING_LIMITS.photoBytes, files: 2, fields: 4, parts: 6 } }),
+    FileFieldsInterceptor(
+      [
+        { name: 'document', maxCount: 1 },
+        { name: 'selfie', maxCount: 1 },
+      ],
+      { limits: { fileSize: LISTING_LIMITS.photoBytes, files: 2, fields: 4, parts: 6 } },
+    ),
   )
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -63,7 +80,11 @@ export class IdentityController {
   })
   @ZodResponse({ status: 201, type: IdentityStateDto, description: 'Sent to a moderator' })
   @ApiErrors(400, 401, 409, 413, 415, 429)
-  async submit(@CurrentUser() user: PublicUser, @Body() body: Record<string, unknown>, @UploadedFiles() files: Uploads): Promise<IdentityState> {
+  async submit(
+    @CurrentUser() user: PublicUser,
+    @Body() body: Record<string, unknown>,
+    @UploadedFiles() files: Uploads,
+  ): Promise<IdentityState> {
     const fields = IdentitySubmitSchema.safeParse(body);
     const document = files?.document?.[0]?.buffer;
     const selfie = files?.selfie?.[0]?.buffer;
@@ -98,17 +119,32 @@ export class AdminIdentityController {
   @ApiProduces('image/webp')
   @ApiOkResponse({ description: 'The decrypted photo; never cached; the look is logged' })
   @ApiErrors(401, 403, 404)
-  async photo(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Param('which') which: string, @Res() res: Response): Promise<void> {
+  async photo(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Param('which') which: string,
+    @Res() res: Response,
+  ): Promise<void> {
     if (which !== 'document' && which !== 'selfie') throw new AppError('NOT_FOUND', 404);
     const data = await this.identity.photo(id, which, admin);
-    res.set({ 'content-type': 'image/webp', 'cache-control': 'no-store, private', 'x-content-type-options': 'nosniff' }).send(data);
+    res
+      .set({
+        'content-type': 'image/webp',
+        'cache-control': 'no-store, private',
+        'x-content-type-options': 'nosniff',
+      })
+      .send(data);
   }
 
   @Post(':id')
   @HttpCode(200)
   @ApiOkResponse({ description: 'Decided; the photos are erased' })
   @ApiErrors(400, 401, 403, 404, 409)
-  async decide(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Body() body: IdentityDecisionDto): Promise<void> {
+  async decide(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Body() body: IdentityDecisionDto,
+  ): Promise<void> {
     await this.identity.decide(id, body, admin);
   }
 }

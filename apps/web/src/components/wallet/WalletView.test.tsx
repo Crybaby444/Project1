@@ -16,10 +16,30 @@ vi.mock('@/i18n/navigation', async (importOriginal) => ({
 
 installIntersectionObserver();
 
-const summary = { balanceCents: 5_000, heldCents: 0, depositsCents: 10_000, incomingCents: 4_500, earnedCents: 12_000 };
+const summary = {
+  balanceCents: 5_000,
+  heldCents: 0,
+  depositsCents: 10_000,
+  incomingCents: 4_500,
+  earnedCents: 12_000,
+};
 const items = [
-  { id: 'op-1', kind: 'RENT_RELEASE', amountCents: 4_500, bookingId: 'booking-1', listingTitle: 'PlayStation 5', createdAt: '2026-11-06T10:00:00.000Z' },
-  { id: 'op-2', kind: 'TOP_UP', amountCents: 2_500, bookingId: null, listingTitle: null, createdAt: '2026-11-05T10:00:00.000Z' },
+  {
+    id: 'op-1',
+    kind: 'RENT_RELEASE',
+    amountCents: 4_500,
+    bookingId: 'booking-1',
+    listingTitle: 'PlayStation 5',
+    createdAt: '2026-11-06T10:00:00.000Z',
+  },
+  {
+    id: 'op-2',
+    kind: 'TOP_UP',
+    amountCents: 2_500,
+    bookingId: null,
+    listingTitle: null,
+    createdAt: '2026-11-05T10:00:00.000Z',
+  },
 ];
 
 function setup(routes: FakeRoutes = {}) {
@@ -27,7 +47,10 @@ function setup(routes: FakeRoutes = {}) {
     ...meRoute(testUser()),
     'GET /api/v1/wallet': { status: 200, body: summary },
     'GET /api/v1/wallet/transactions': { status: 200, body: { items, total: 2 } },
-    'POST /api/v1/payments/card-tokens': { status: 201, body: { token: 'tok_test_1234567890', brand: 'visa', last4: '4242', expMonth: 12, expYear: 2034 } },
+    'POST /api/v1/payments/card-tokens': {
+      status: 201,
+      body: { token: 'tok_test_1234567890', brand: 'visa', last4: '4242', expMonth: 12, expYear: 2034 },
+    },
     ...routes,
   });
   renderWithSession(<WalletView />, { client: api.client });
@@ -56,7 +79,10 @@ describe('WalletView', () => {
     const ledger = document.querySelector<HTMLElement>('[data-ledger]')!;
     expect(within(ledger).getByText('Rent received')).toBeVisible();
     expect(within(ledger).getByText('+€45.00')).toBeVisible();
-    expect(within(ledger).getByRole('link', { name: 'Deal: PlayStation 5' })).toHaveAttribute('href', '/bookings/booking-1');
+    expect(within(ledger).getByRole('link', { name: 'Deal: PlayStation 5' })).toHaveAttribute(
+      'href',
+      '/bookings/booking-1',
+    );
   });
 
   it('filters the history by kind', async () => {
@@ -64,12 +90,26 @@ describe('WalletView', () => {
     const { calls } = setup();
     await waitFor(() => expect(document.querySelector('[data-ledger]')).not.toBeNull());
     await user.click(screen.getByRole('button', { name: 'Deposit returned' }));
-    await waitFor(() => expect(calls.some((c) => c.path === '/api/v1/wallet/transactions' && c.query.includes('kind=DEPOSIT_REFUND'))).toBe(true));
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) => c.path === '/api/v1/wallet/transactions' && c.query.includes('kind=DEPOSIT_REFUND'),
+        ),
+      ).toBe(true),
+    );
   });
 
   it('tops up by a test card with a token and an Idempotency-Key', async () => {
     const user = userEvent.setup();
-    const { calls } = setup({ 'POST /api/v1/wallet/top-ups': { status: 201, body: { balanceCents: 7_500, payment: { id: 'p1', amountCents: 2_500, brand: 'visa', last4: '4242' } } } });
+    const { calls } = setup({
+      'POST /api/v1/wallet/top-ups': {
+        status: 201,
+        body: {
+          balanceCents: 7_500,
+          payment: { id: 'p1', amountCents: 2_500, brand: 'visa', last4: '4242' },
+        },
+      },
+    });
     await user.click(await screen.findByRole('button', { name: 'Top up' }));
     const dialog = screen.getByRole('dialog', { name: 'Top up the wallet' });
     await user.type(within(dialog).getByLabelText('Amount'), '25');
@@ -96,7 +136,13 @@ describe('WalletView', () => {
   it('pays out to an IBAN with the holder’s name, and refuses a wrong one first', async () => {
     const user = userEvent.setup();
     const { calls } = setup({
-      'POST /api/v1/wallet/payouts': { status: 201, body: { balanceCents: 3_000, payout: { id: 'p1', amountCents: 2_000, brand: 'iban', last4: '5001', status: 'DONE' } } },
+      'POST /api/v1/wallet/payouts': {
+        status: 201,
+        body: {
+          balanceCents: 3_000,
+          payout: { id: 'p1', amountCents: 2_000, brand: 'iban', last4: '5001', status: 'DONE' },
+        },
+      },
     });
     await user.click(await screen.findByRole('button', { name: 'Withdraw' }));
     const dialog = screen.getByRole('dialog', { name: 'Withdraw to your bank account' });
@@ -108,7 +154,12 @@ describe('WalletView', () => {
     await user.clear(within(dialog).getByLabelText('Bank account (IBAN)'));
     await user.type(within(dialog).getByLabelText('Bank account (IBAN)'), 'lv80 bank 0000 4351 9500 1');
     await user.click(within(dialog).getByRole('button', { name: 'Withdraw €20.00' }));
-    await waitFor(() => expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({ amountCents: 2_000, iban: 'LV80BANK0000435195001' }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+        amountCents: 2_000,
+        iban: 'LV80BANK0000435195001',
+      }),
+    );
   });
 
   it('says when the wallet limit is reached', async () => {

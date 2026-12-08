@@ -10,7 +10,7 @@ import './globals.css';
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="en" className={fontVariables}>
-      <body className="min-h-dvh bg-canvas text-ink">
+      <body className="bg-canvas text-ink min-h-dvh">
         <ErrorView
           title={en.error.title}
           body={en.error.body}

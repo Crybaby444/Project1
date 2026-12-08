@@ -1,7 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ActivityService } from '../activity/activity.service';
 import { publicName } from '../common/public-name';
-import type { BookingStatus as SharedStatus, ChatMessage, ChatRole, ConversationList, ConversationSummary, ConversationThread } from '@yoyo/shared';
+import type {
+  BookingStatus as SharedStatus,
+  ChatMessage,
+  ChatRole,
+  ConversationList,
+  ConversationSummary,
+  ConversationThread,
+} from '@yoyo/shared';
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
 import type { Message, Prisma } from '../generated/prisma/client';
@@ -15,7 +22,13 @@ const LIST_LIMIT = 100;
 const THREAD_LIMIT = 300;
 
 const CONVERSATION_INCLUDE = {
-  listing: { select: { id: true, title: true, photos: { orderBy: { position: 'asc' }, take: 1, select: { storageKey: true } } } },
+  listing: {
+    select: {
+      id: true,
+      title: true,
+      photos: { orderBy: { position: 'asc' }, take: 1, select: { storageKey: true } },
+    },
+  },
   renter: { select: { id: true, name: true, username: true, deletedAt: true } },
   owner: { select: { id: true, name: true, username: true, deletedAt: true } },
 } as const satisfies Prisma.ConversationInclude;
@@ -23,7 +36,8 @@ const CONVERSATION_INCLUDE = {
 type ConversationRow = Prisma.ConversationGetPayload<{ include: typeof CONVERSATION_INCLUDE }>;
 
 /** Direct (no item) or about an item. */
-const kindWhere = (kind?: 'direct' | 'deal'): Prisma.ConversationWhereInput => (kind === 'direct' ? { listingId: null } : kind === 'deal' ? { listingId: { not: null } } : {});
+const kindWhere = (kind?: 'direct' | 'deal'): Prisma.ConversationWhereInput =>
+  kind === 'direct' ? { listingId: null } : kind === 'deal' ? { listingId: { not: null } } : {};
 
 const notFound = () => new AppError('NOT_FOUND', 404, 'Conversation not found');
 
@@ -44,11 +58,16 @@ export class ChatService {
 
   /** The renter's conversation about a published item, started when there is none. */
   async open(userId: string, listingId: string): Promise<ConversationSummary> {
-    const listing = await this.prisma.listing.findUnique({ where: { id: listingId }, select: { id: true, ownerId: true, status: true, demo: true } });
+    const listing = await this.prisma.listing.findUnique({
+      where: { id: listingId },
+      select: { id: true, ownerId: true, status: true, demo: true },
+    });
     if (!listing || listing.status !== 'PUBLISHED') throw new AppError('NOT_FOUND', 404, 'Listing not found');
     if (listing.demo) throw new AppError('DEMO_LISTING', 409);
     if (listing.ownerId === userId) {
-      throw new AppError('ACTION_NOT_ALLOWED', 409, 'This is your own item', undefined, { why: 'OWN_LISTING' });
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'This is your own item', undefined, {
+        why: 'OWN_LISTING',
+      });
     }
     const now = this.clock.now();
     const row = await this.prisma.conversation.upsert({
@@ -65,9 +84,16 @@ export class ChatService {
    * starts it. Only people with a public profile; not yourself.
    */
   async openDirect(userId: string, otherId: string): Promise<ConversationSummary> {
-    if (otherId === userId) throw new AppError('ACTION_NOT_ALLOWED', 409, 'You cannot write to yourself', undefined, { why: 'SELF' });
-    const other = await this.prisma.user.findUnique({ where: { id: otherId }, select: { blockedAt: true, deletedAt: true, role: true } });
-    if (!other || other.blockedAt !== null || other.deletedAt !== null || other.role === 'ADMIN') throw new AppError('NOT_FOUND', 404, 'User not found');
+    if (otherId === userId)
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'You cannot write to yourself', undefined, {
+        why: 'SELF',
+      });
+    const other = await this.prisma.user.findUnique({
+      where: { id: otherId },
+      select: { blockedAt: true, deletedAt: true, role: true },
+    });
+    if (!other || other.blockedAt !== null || other.deletedAt !== null || other.role === 'ADMIN')
+      throw new AppError('NOT_FOUND', 404, 'User not found');
     const directKey = [userId, otherId].sort().join(':');
     const now = this.clock.now();
     const row = await this.prisma.conversation.upsert({
@@ -108,12 +134,22 @@ export class ChatService {
 
   /** The conversation of a deal, for its two sides (started when there is none): the deal page shows it. */
   async forDeal(userId: string, bookingId: string): Promise<ConversationSummary> {
-    const booking = await this.prisma.booking.findUnique({ where: { id: bookingId }, select: { listingId: true, renterId: true, ownerId: true } });
-    if (!booking || (booking.renterId !== userId && booking.ownerId !== userId)) throw new AppError('NOT_FOUND', 404, 'Deal not found');
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+      select: { listingId: true, renterId: true, ownerId: true },
+    });
+    if (!booking || (booking.renterId !== userId && booking.ownerId !== userId))
+      throw new AppError('NOT_FOUND', 404, 'Deal not found');
     const now = this.clock.now();
     const row = await this.prisma.conversation.upsert({
       where: { listingId_renterId: { listingId: booking.listingId, renterId: booking.renterId } },
-      create: { listingId: booking.listingId, renterId: booking.renterId, ownerId: booking.ownerId, lastMessageAt: now, createdAt: now },
+      create: {
+        listingId: booking.listingId,
+        renterId: booking.renterId,
+        ownerId: booking.ownerId,
+        lastMessageAt: now,
+        createdAt: now,
+      },
       update: {},
       include: CONVERSATION_INCLUDE,
     });
@@ -142,7 +178,9 @@ export class ChatService {
     const row = await this.mine(userId, id);
     const now = this.clock.now();
     const [message] = await this.prisma.$transaction([
-      this.prisma.message.create({ data: { conversationId: id, authorId: userId, kind: 'TEXT', text, createdAt: now } }),
+      this.prisma.message.create({
+        data: { conversationId: id, authorId: userId, kind: 'TEXT', text, createdAt: now },
+      }),
       this.prisma.conversation.update({ where: { id }, data: { lastMessageAt: now } }),
     ]);
     // That a message was sent, never its words.
@@ -164,7 +202,13 @@ export class ChatService {
       where: { userId: to, kind: 'DEAL', event: 'MESSAGE', bookingId: deal.id, readAt: null },
     });
     if (waiting > 0) return;
-    await this.notifications.notify([to], { kind: 'DEAL', event: 'MESSAGE', bookingId: deal.id, listingId: row.listingId, title: deal.title });
+    await this.notifications.notify([to], {
+      kind: 'DEAL',
+      event: 'MESSAGE',
+      bookingId: deal.id,
+      listingId: row.listingId,
+      title: deal.title,
+    });
   }
 
   /** The latest deal of an item's conversation (its two sides and that item), or null for a direct one. */
@@ -215,14 +259,23 @@ export class ChatService {
     const other = role === 'RENTER' ? row.owner : row.renter;
     const readAt = role === 'RENTER' ? row.renterLastReadAt : row.ownerLastReadAt;
     const [last, unread] = await Promise.all([
-      this.prisma.message.findFirst({ where: { conversationId: row.id }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }),
+      this.prisma.message.findFirst({
+        where: { conversationId: row.id },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
       this.prisma.message.count({ where: { conversationId: row.id, ...this.unseenBy(userId, readAt) } }),
     ]);
     const cover = row.listing?.photos[0];
     return {
       id: row.id,
       role,
-      listing: row.listing ? { id: row.listing.id, title: row.listing.title ?? '', photoUrl: cover ? this.storage.url(cover.storageKey, 'thumb') : null } : null,
+      listing: row.listing
+        ? {
+            id: row.listing.id,
+            title: row.listing.title ?? '',
+            photoUrl: cover ? this.storage.url(cover.storageKey, 'thumb') : null,
+          }
+        : null,
       other: { id: other.id, name: publicName(other) },
       lastMessage: last ? this.message(last, userId) : null,
       lastMessageAt: row.lastMessageAt.toISOString(),

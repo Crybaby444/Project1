@@ -1,4 +1,10 @@
-import { CATEGORY_INDEX_MIN_ITEMS, LOCALES, listingSlug, type Locale, type LocalizedText } from '@yoyo/shared';
+import {
+  CATEGORY_INDEX_MIN_ITEMS,
+  LOCALES,
+  listingSlug,
+  type Locale,
+  type LocalizedText,
+} from '@yoyo/shared';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { hasFilters, type CatalogParams } from './catalog/params';
@@ -36,7 +42,10 @@ const NOINDEX: Robots = { index: false, follow: true };
  * hreflang variants, and the page's language is that one too (owner's decision, W02 §G). An item away
  * for now stays, not indexed (W03 §G).
  */
-export function itemSeo(listing: { id: string; title: string | null; contentLocale: Locale }, available: boolean) {
+export function itemSeo(
+  listing: { id: string; title: string | null; contentLocale: Locale },
+  available: boolean,
+) {
   return {
     canonical: localePath(listing.contentLocale, listingPath(listing.id, listing.title)),
     htmlLang: listing.contentLocale,
@@ -49,7 +58,17 @@ export function itemSeo(listing: { id: string; title: string | null; contentLoca
  * category; `?page=N` alone is indexed and points at itself; a category with fewer than 3 items is
  * not indexed (it stays followable).
  */
-export function categorySeo({ slug, locale, count, params }: { slug: string; locale: Locale; count: number; params: CatalogParams }) {
+export function categorySeo({
+  slug,
+  locale,
+  count,
+  params,
+}: {
+  slug: string;
+  locale: Locale;
+  count: number;
+  params: CatalogParams;
+}) {
   const bare = localePath(locale, categoryPath(slug));
   if (hasFilters(params)) return { canonical: bare, robots: NOINDEX };
   const canonical = params.page > 1 ? `${bare}?page=${params.page}` : bare;
@@ -77,7 +96,9 @@ export function categoryAlternates(slugs: LocalizedText): { hreflang: string; pa
 
 /** The same as the HTTP `Link` header (W02 §F): `<https://…/lv/c/x>; rel="alternate"; hreflang="lv", …`. */
 export function linkHeader(origin: string, alternates: { hreflang: string; path: string }[]): string {
-  return alternates.map(({ hreflang, path }) => `<${origin}${path}>; rel="alternate"; hreflang="${hreflang}"`).join(', ');
+  return alternates
+    .map(({ hreflang, path }) => `<${origin}${path}>; rel="alternate"; hreflang="${hreflang}"`)
+    .join(', ');
 }
 
 /** Metadata fields for a canonical and robots pair (titles are the page's own). */
@@ -106,7 +127,8 @@ export function classifyPath(pathname: string): PageKind {
     if (ID.test(id)) return { kind: 'listing', locale, id, slug: at === -1 ? '' : param.slice(at + 1) };
   }
   if (parts[0] === 'u' && parts.length === 2) return { kind: 'profile', locale };
-  if (parts[0] === 'c' && parts.length === 2) return { kind: 'category', locale, slug: decodeURIComponent(parts[1]!) };
+  if (parts[0] === 'c' && parts.length === 2)
+    return { kind: 'category', locale, slug: decodeURIComponent(parts[1]!) };
   return { kind: 'other' };
 }
 
@@ -156,7 +178,12 @@ export function pageMetadata({
   const links = alternates(path, locale, siteUrl);
   // The language's preview card (app/[locale]/opengraph-image.tsx): a page's own openGraph replaces the
   // inherited one, so it names the image itself or the link would preview without a picture.
-  const image = { url: localizedUrl('/opengraph-image', locale, siteUrl), width: 1200, height: 630, alt: title };
+  const image = {
+    url: localizedUrl('/opengraph-image', locale, siteUrl),
+    width: 1200,
+    height: 630,
+    alt: title,
+  };
   return {
     title: brand ? `${title} · Yoyo` : title,
     description,
@@ -179,13 +206,22 @@ export function pageMetadata({
  * schema.org BreadcrumbList for the crumbs a page shows (W03 §E): each with its absolute address in the
  * page's language; the last one (the page itself) without a link, as Google allows.
  */
-export function breadcrumbJsonLd(items: { label: string; href?: string }[], locale: Locale, siteUrl: string = SITE_URL) {
+export function breadcrumbJsonLd(
+  items: { label: string; href?: string }[],
+  locale: Locale,
+  siteUrl: string = SITE_URL,
+) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: items.map((crumb, i) => {
       const url = crumb.href && i < items.length - 1 ? localizedUrl(crumb.href, locale, siteUrl) : null;
-      return { '@type': 'ListItem', position: i + 1, name: crumb.label, ...(url ? { item: url === siteUrl ? `${siteUrl}/` : url } : {}) };
+      return {
+        '@type': 'ListItem',
+        position: i + 1,
+        name: crumb.label,
+        ...(url ? { item: url === siteUrl ? `${siteUrl}/` : url } : {}),
+      };
     }),
   };
 }

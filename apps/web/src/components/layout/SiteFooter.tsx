@@ -33,8 +33,14 @@ export function SiteFooter() {
 
   return (
     <footer data-site-footer className="border-ink/15 bg-canvas text-ink overflow-x-clip border-t">
-      <div data-footer-body="" className="page flex flex-col items-center gap-8 pt-16 pb-6 text-center sm:pt-24">
-        <a href={`mailto:${CONTACT_EMAIL}`} className="group font-display text-display-m leading-none font-black break-all uppercase">
+      <div
+        data-footer-body=""
+        className="page flex flex-col items-center gap-8 pt-16 pb-6 text-center sm:pt-24"
+      >
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="group font-display text-display-m leading-none font-black break-all uppercase"
+        >
           <span className="relative pb-1 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:after:scale-x-100">
             {CONTACT_EMAIL}
           </span>
@@ -45,7 +51,7 @@ export function SiteFooter() {
               <li key={key} className={key === 'whatIsYoyo' ? 'lg:hidden' : undefined}>
                 <TransitionLink
                   href={href}
-                  className="font-display inline-flex min-h-10 items-center text-display-s leading-none font-black uppercase transition-opacity duration-200 hover:opacity-70"
+                  className="font-display text-display-s inline-flex min-h-10 items-center leading-none font-black uppercase transition-opacity duration-200 hover:opacity-70"
                 >
                   {t(`links.${key}`)}
                 </TransitionLink>
@@ -85,7 +91,9 @@ export function SiteFooter() {
       </div>
       <div className="border-ink/15 border-t">
         <div className="page flex justify-center py-5 pb-28 lg:pb-5">
-          <p className="text-ink/75 m-0 text-center text-sm font-medium">{t('copyright', { year: new Date().getFullYear() })}</p>
+          <p className="text-ink/75 m-0 text-center text-sm font-medium">
+            {t('copyright', { year: new Date().getFullYear() })}
+          </p>
         </div>
       </div>
     </footer>

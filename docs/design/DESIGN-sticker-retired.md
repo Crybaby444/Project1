@@ -1,4 +1,5 @@
 # Slush — Style Reference
+
 > inflatable sticker universe on pastel paper
 
 **Theme:** light
@@ -9,23 +10,24 @@ Slush runs on a sticker-book logic: pastel paper canvas, huge inflated 3D ribbon
 
 ## Tokens — Colors
 
-| Name | Value | Token | Role |
-|------|-------|-------|------|
-| Carbon | `#000000` | `--color-carbon` | Primary text, card borders, filled CTA background, logo mark — creates the hand-cut sticker outline effect against pastel surfaces |
-| Paper White | `#ffffff` | `--color-paper-white` | Page canvas, card surfaces, outlined button fills, text on dark fills |
-| Sky Wash | `#dceeff` | `--color-sky-wash` | Hero section background, light blue pastel ground |
-| Concrete Gray | `#cccccc` | `--color-concrete-gray` | Secondary section background, neutral interlude surface |
-| Soft Mist | `#e9e9e9` | `--color-soft-mist` | Subtle button and surface tints, disabled states |
-| Electric Blue | `#4da2ff` | `--color-electric-blue` | Dominant brand color — 3D ribbon sculptures, body backgrounds, card washes, the visual signature that anchors every screen |
-| Mint Pop | `#55db9c` | `--color-mint-pop` | Green wash for highlight backgrounds, decorative bands, and soft emphasis behind content |
-| Lavender | `#e9ccff` | `--color-lavender` | Soft accent wash for cards, tags, sticker fills — the gentlest color in the palette |
-| Ember | `#fb4903` | `--color-ember` | Hot accent for sticker icons, badge fills, rocket body — warmest hit in the rainbow |
-| Sunburst | `#ffd731` | `--color-sunburst` | Sticker coin fills, highlight accents, yellow sticker decorations — never used for text backgrounds |
-| Voltage Violet | `#5c4ade` | `--color-voltage-violet` | Deep accent for wallet stickers, QR download cards, secondary CTAs — the anchor purple in the sticker set |
+| Name           | Value     | Token                    | Role                                                                                                                               |
+| -------------- | --------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Carbon         | `#000000` | `--color-carbon`         | Primary text, card borders, filled CTA background, logo mark — creates the hand-cut sticker outline effect against pastel surfaces |
+| Paper White    | `#ffffff` | `--color-paper-white`    | Page canvas, card surfaces, outlined button fills, text on dark fills                                                              |
+| Sky Wash       | `#dceeff` | `--color-sky-wash`       | Hero section background, light blue pastel ground                                                                                  |
+| Concrete Gray  | `#cccccc` | `--color-concrete-gray`  | Secondary section background, neutral interlude surface                                                                            |
+| Soft Mist      | `#e9e9e9` | `--color-soft-mist`      | Subtle button and surface tints, disabled states                                                                                   |
+| Electric Blue  | `#4da2ff` | `--color-electric-blue`  | Dominant brand color — 3D ribbon sculptures, body backgrounds, card washes, the visual signature that anchors every screen         |
+| Mint Pop       | `#55db9c` | `--color-mint-pop`       | Green wash for highlight backgrounds, decorative bands, and soft emphasis behind content                                           |
+| Lavender       | `#e9ccff` | `--color-lavender`       | Soft accent wash for cards, tags, sticker fills — the gentlest color in the palette                                                |
+| Ember          | `#fb4903` | `--color-ember`          | Hot accent for sticker icons, badge fills, rocket body — warmest hit in the rainbow                                                |
+| Sunburst       | `#ffd731` | `--color-sunburst`       | Sticker coin fills, highlight accents, yellow sticker decorations — never used for text backgrounds                                |
+| Voltage Violet | `#5c4ade` | `--color-voltage-violet` | Deep accent for wallet stickers, QR download cards, secondary CTAs — the anchor purple in the sticker set                          |
 
 ## Tokens — Typography
 
 ### Lateral — Display headlines only — the wordmark 'SLUSH' and section banners like 'ALL THINGS SUI' sit at 200–640px with crushed 0.75–0.80 line-height so the letters stack into sculptural blocks. This is anti-convention display: no other site pairs an 800-weight display face with line-height under 0.85, and the effect makes text behave like a physical object that wraps behind 3D ribbons. · `--font-lateral`
+
 - **Substitute:** Druk, Bowlby One, Antonio
 - **Weights:** 800
 - **Sizes:** 70px, 110px, 160px, 200px, 281px, 640px
@@ -34,6 +36,7 @@ Slush runs on a sticker-book logic: pastel paper canvas, huge inflated 3D ribbon
 - **Role:** Display headlines only — the wordmark 'SLUSH' and section banners like 'ALL THINGS SUI' sit at 200–640px with crushed 0.75–0.80 line-height so the letters stack into sculptural blocks. This is anti-convention display: no other site pairs an 800-weight display face with line-height under 0.85, and the effect makes text behave like a physical object that wraps behind 3D ribbons.
 
 ### Aeonik Pro — All UI, body, nav, buttons, subheads. Weight 500 for body and metadata (12–16px), weight 700 for subheads and nav labels (24–30px), and a 64px 700-weight step for large supporting headlines. Tight letter-spacing (-0.010em) tightens the 14–16px body; slight opening (0.030–0.032em) on nav/button labels gives pill controls breathing room. · `--font-aeonik-pro`
+
 - **Substitute:** Inter, Satoshi, General Sans
 - **Weights:** 500, 700
 - **Sizes:** 12px, 13px, 14px, 15px, 16px, 24px, 30px, 64px
@@ -44,15 +47,15 @@ Slush runs on a sticker-book logic: pastel paper canvas, huge inflated 3D ribbon
 
 ### Type Scale
 
-| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
-|------|--------|--------|------|-------------|----------------|-------|
-| caption | — | — | 12px | 1.56 | -0.01px | `--text-caption` |
-| body-lg | — | — | 15px | 1.39 | -0.01px | `--text-body-lg` |
-| subheading | — | — | 24px | 1.2 | -0.01px | `--text-subheading` |
-| heading-sm | — | — | 30px | 1.1 | -0.01px | `--text-heading-sm` |
-| heading | — | — | 64px | 1 | -0.01px | `--text-heading` |
-| display | — | — | 200px | 0.8 | 0px | `--text-display` |
-| display-lg | — | — | 640px | 0.75 | 0px | `--text-display-lg` |
+| Role       | Family | Weight | Size  | Line Height | Letter Spacing | Token               |
+| ---------- | ------ | ------ | ----- | ----------- | -------------- | ------------------- |
+| caption    | —      | —      | 12px  | 1.56        | -0.01px        | `--text-caption`    |
+| body-lg    | —      | —      | 15px  | 1.39        | -0.01px        | `--text-body-lg`    |
+| subheading | —      | —      | 24px  | 1.2         | -0.01px        | `--text-subheading` |
+| heading-sm | —      | —      | 30px  | 1.1         | -0.01px        | `--text-heading-sm` |
+| heading    | —      | —      | 64px  | 1           | -0.01px        | `--text-heading`    |
+| display    | —      | —      | 200px | 0.8         | 0px            | `--text-display`    |
+| display-lg | —      | —      | 640px | 0.75        | 0px            | `--text-display-lg` |
 
 ## Tokens — Spacing & Shapes
 
@@ -62,36 +65,36 @@ Slush runs on a sticker-book logic: pastel paper canvas, huge inflated 3D ribbon
 
 ### Spacing Scale
 
-| Name | Value | Token |
-|------|-------|-------|
-| 4 | 4px | `--spacing-4` |
-| 8 | 8px | `--spacing-8` |
-| 12 | 12px | `--spacing-12` |
-| 16 | 16px | `--spacing-16` |
-| 20 | 20px | `--spacing-20` |
-| 24 | 24px | `--spacing-24` |
-| 28 | 28px | `--spacing-28` |
-| 32 | 32px | `--spacing-32` |
-| 40 | 40px | `--spacing-40` |
-| 44 | 44px | `--spacing-44` |
-| 48 | 48px | `--spacing-48` |
-| 60 | 60px | `--spacing-60` |
-| 80 | 80px | `--spacing-80` |
-| 128 | 128px | `--spacing-128` |
-| 180 | 180px | `--spacing-180` |
-| 224 | 224px | `--spacing-224` |
+| Name | Value | Token           |
+| ---- | ----- | --------------- |
+| 4    | 4px   | `--spacing-4`   |
+| 8    | 8px   | `--spacing-8`   |
+| 12   | 12px  | `--spacing-12`  |
+| 16   | 16px  | `--spacing-16`  |
+| 20   | 20px  | `--spacing-20`  |
+| 24   | 24px  | `--spacing-24`  |
+| 28   | 28px  | `--spacing-28`  |
+| 32   | 32px  | `--spacing-32`  |
+| 40   | 40px  | `--spacing-40`  |
+| 44   | 44px  | `--spacing-44`  |
+| 48   | 48px  | `--spacing-48`  |
+| 60   | 60px  | `--spacing-60`  |
+| 80   | 80px  | `--spacing-80`  |
+| 128  | 128px | `--spacing-128` |
+| 180  | 180px | `--spacing-180` |
+| 224  | 224px | `--spacing-224` |
 
 ### Border Radius
 
-| Element | Value |
-|---------|-------|
-| nav | 1600px |
-| body | 30px |
-| cards | 20px |
-| pills | 1600px |
-| buttons | 1600px |
-| wallet-icon | 16px |
-| cards-elevated | 40px |
+| Element        | Value  |
+| -------------- | ------ |
+| nav            | 1600px |
+| body           | 30px   |
+| cards          | 20px   |
+| pills          | 1600px |
+| buttons        | 1600px |
+| wallet-icon    | 16px   |
+| cards-elevated | 40px   |
 
 ### Layout
 
@@ -103,61 +106,73 @@ Slush runs on a sticker-book logic: pastel paper canvas, huge inflated 3D ribbon
 ## Components
 
 ### Pill Nav Button
+
 **Role:** Top navigation links
 
 1600px border-radius, 1px solid #000000 border, #ffffff fill, Aeonik Pro 700 at 12–14px with 0.032em letter-spacing, 15px vertical padding, 12px horizontal padding. Sits inline in the nav bar with 4px gaps.
 
 ### Filled CTA Button
+
 **Role:** Primary action — 'Launch App'
 
 40px border-radius, #000000 background, #ffffff text, Aeonik Pro 700 at 13–14px, 10px vertical and 12px horizontal padding, 1px solid #000000 border (invisible against fill). Used for the single highest-priority action per screen.
 
 ### Outlined Ghost Button
+
 **Role:** Secondary action — 'Launch Web App', 'Download for Chrome'
 
 1600px border-radius, 1px solid #000000 border, #ffffff background, #000000 text, Aeonik Pro 700 at 13–14px with 0.032em letter-spacing, 10px vertical and 12px horizontal padding. Pairs beside or below the filled CTA.
 
 ### Logo Mark
+
 **Role:** Brand identifier in nav
 
 Circular black-outlined 'S' badge, 1600px radius, 1px #000000 border on #ffffff fill. Sits top-left at fixed position across all sections.
 
 ### Plus Menu Button
+
 **Role:** Overflow/navigation trigger
 
 Circular icon button, 1600px radius, 1px #000000 border, #ffffff fill, contains a + glyph in Aeonik Pro 700.
 
 ### QR Download Card
+
 **Role:** App download prompt
 
 20px border-radius card, #5c4ade background, split into QR code panel (white) and label panel (#5c4ade with white Aeonik Pro 700 'DOWNLOAD' text). Black hairline border on the QR panel.
 
 ### Sticker Decoration
+
 **Role:** Playful visual accent floating around display text
 
 Flat illustrated stickers (rocket, coin, wallet, checkmark) with 1px #000000 outline, 16–20px radius, filled with one of the six brand colors. Positioned as overlapping, rotated decorative elements around display type — never grid-aligned.
 
 ### Marquee Banner
+
 **Role:** Scrolling announcement strip
 
 Full-bleed horizontal band at page top, #000000 background, #ffffff Aeonik Pro 700 uppercase text at 12–13px with 0.032em letter-spacing, repeating message. Separates from the page edge with no padding.
 
 ### Display Headline Block
+
 **Role:** Hero/section sculptural text
 
 Lateral 800 at 200–640px, line-height 0.75–0.80, #000000 fill. Treated as a physical object that the 3D blue ribbon wraps behind. Always paired with a smaller Aeonik Pro tagline below.
 
 ### Tagline Subhead
+
 **Role:** Supporting line under display text
 
 Aeonik Pro 500 at 24–64px, #000000, sits centered or left-aligned directly below the Lateral display block. The size step (24–64px) keeps it readable without competing with the display.
 
 ### 3D Ribbon Element
+
 **Role:** Signature visual motif — inflatable curved tube
 
 Rendered 3D blue (#4da2ff) tubular form with a rough/grainy surface texture, full-bleed, wrapping behind display text. Functions as a brand symbol more than decoration — appears in every section.
 
 ### Section Background Panel
+
 **Role:** Full-bleed section ground
 
 Alternates between #dceeff (light blue), #ffffff (white), and #cccccc (gray) across scroll. No border or shadow — sections are defined purely by color bands.
@@ -165,6 +180,7 @@ Alternates between #dceeff (light blue), #ffffff (white), and #cccccc (gray) acr
 ## Do's and Don'ts
 
 ### Do
+
 - Use Lateral 800 at 200–640px with line-height 0.75–0.80 for any display headline; the crushed leading is non-negotiable for the sculptural text effect.
 - Apply the six-color sticker palette (Electric Blue, Mint Pop, Lavender, Ember, Sunburst, Voltage Violet) as a shared set — use multiple colors per screen, never pick one as 'the' accent.
 - Set all interactive elements (nav, buttons, cards) to 1px solid #000000 borders; the hand-cut outline is part of the visual language, not a fallback.
@@ -174,6 +190,7 @@ Alternates between #dceeff (light blue), #ffffff (white), and #cccccc (gray) acr
 - Alternate section backgrounds across #dceeff, #ffffff, and #cccccc to create visible scroll rhythm without dividers or shadows.
 
 ### Don't
+
 - Do not use any border-radius under 16px for cards or under 1600px for buttons/tags; sharp corners break the soft sticker-book feel.
 - Do not set line-height above 0.85 on Lateral display text — the crushed leading is what makes the type sculptural rather than typographic.
 - Do not use blue (#4da2ff) as a CTA fill or link color; it is a decorative/brand surface color, not an action color. CTAs are black-fill or outlined-black only.
@@ -184,12 +201,12 @@ Alternates between #dceeff (light blue), #ffffff (white), and #cccccc (gray) acr
 
 ## Surfaces
 
-| Level | Name | Value | Purpose |
-|-------|------|-------|---------|
-| 1 | Sky Wash | `#dceeff` | Hero and primary section background — pale blue pastel |
-| 2 | Paper White | `#ffffff` | Card surfaces, nav, outlined button fills |
-| 3 | Concrete Gray | `#cccccc` | Secondary section interlude, neutral breathing band |
-| 4 | Sticker Surfaces | `#e9ccff` | Accent card fills — lavender pastel |
+| Level | Name             | Value     | Purpose                                                |
+| ----- | ---------------- | --------- | ------------------------------------------------------ |
+| 1     | Sky Wash         | `#dceeff` | Hero and primary section background — pale blue pastel |
+| 2     | Paper White      | `#ffffff` | Card surfaces, nav, outlined button fills              |
+| 3     | Concrete Gray    | `#cccccc` | Secondary section interlude, neutral breathing band    |
+| 4     | Sticker Surfaces | `#e9ccff` | Accent card fills — lavender pastel                    |
 
 ## Imagery
 
@@ -202,6 +219,7 @@ Full-bleed scroll-based layout with no sidebar or persistent container. The marq
 ## Agent Prompt Guide
 
 Quick Color Reference:
+
 - text: #000000
 - background: #ffffff / #dceeff / #cccccc (section-dependent)
 - border: #000000 (1px outlines everywhere)
@@ -210,6 +228,7 @@ Quick Color Reference:
 - primary action: #ffffff (filled action)
 
 Example Component Prompts:
+
 1. Create a Primary Action Button: #ffffff background, #000000 text, 9999px radius, compact pill padding. Use this filled treatment for the main CTA.
 
 2. Build a hero section: #dceeff full-bleed background. Centered Lateral 800 200px #000000 display headline with line-height 0.80. A 3D Electric Blue (#4da2ff) grainy tubular ribbon wrapping behind the text. Tagline below: Aeonik Pro 500 24px #000000, letter-spacing -0.01em. Two ghost buttons beneath: 'Launch Web App' and 'Download for Chrome' — both 1600px radius, 1px #000000 border, #ffffff fill, Aeonik Pro 700 13px 0.032em #000000 text, 10px/12px padding. Decorative stickers (rocket in Ember #fb4903, coin in Sunburst #ffd731, wallet in Voltage Violet #5c4ade) floating around the headline with 1px #000000 outlines, 20px radius, slight rotation.
@@ -255,8 +274,10 @@ The marquee strip scrolls horizontally on a continuous loop. The 3D ribbons are 
   --color-voltage-violet: #5c4ade;
 
   /* Typography — Font Families */
-  --font-lateral: 'Lateral', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-aeonik-pro: 'Aeonik Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-lateral:
+    'Lateral', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-aeonik-pro:
+    'Aeonik Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Typography — Scale */
   --text-caption: 12px;
@@ -355,8 +376,10 @@ The marquee strip scrolls horizontally on a continuous loop. The 3D ribbons are 
   --color-voltage-violet: #5c4ade;
 
   /* Typography */
-  --font-lateral: 'Lateral', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-aeonik-pro: 'Aeonik Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-lateral:
+    'Lateral', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-aeonik-pro:
+    'Aeonik Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Typography — Scale */
   --text-caption: 12px;
@@ -427,16 +450,16 @@ The reference above is the base design system. The rules below extend it and, wh
    - **Reduced motion:** under `prefers-reduced-motion` everything is still and fully readable. Section tones become flat bands, the marquee wraps into a still block, words are ink, and cards are an ordinary list.
    - **Exception:** the hard tilt shadow is the one exception to the "no box-shadows" rule, and it appears only while a card is lifted.
 2. **Dark theme is required alongside light.** The default follows the OS, and users can switch at any time.
-   | Light | Dark |
-   |-------|------|
-   | Sky Wash `#dceeff` (canvas) | `#0d0e16` |
-   | Paper White `#ffffff` (surfaces) | `#171823` |
-   | Concrete Gray `#cccccc` (band) | `#1f2030` |
-   | Soft Mist `#e9e9e9` | `#2a2b3a` |
-   | Carbon `#000000` (text, borders) | `#ffffff` |
-   | Primary CTA: black fill, white text | white fill, black text |
-   | Marquee: black band, white text | white band, black text |
-   The sticker palette is unchanged in both themes. Stickers keep their black outline and get a thin white die-cut edge in dark mode. The ribbon stays Electric Blue.
+   | Light                                                                                                                                                              | Dark                   |
+   | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+   | Sky Wash `#dceeff` (canvas)                                                                                                                                        | `#0d0e16`              |
+   | Paper White `#ffffff` (surfaces)                                                                                                                                   | `#171823`              |
+   | Concrete Gray `#cccccc` (band)                                                                                                                                     | `#1f2030`              |
+   | Soft Mist `#e9e9e9`                                                                                                                                                | `#2a2b3a`              |
+   | Carbon `#000000` (text, borders)                                                                                                                                   | `#ffffff`              |
+   | Primary CTA: black fill, white text                                                                                                                                | white fill, black text |
+   | Marquee: black band, white text                                                                                                                                    | white band, black text |
+   | The sticker palette is unchanged in both themes. Stickers keep their black outline and get a thin white die-cut edge in dark mode. The ribbon stays Electric Blue. |
 3. **Photography.** Allowed only for user-uploaded item photos (listing cards, galleries, chat item previews). Photos always sit inside a 1px outlined frame with a radius of at least 14px. Marketing and hero sections keep the original rule: type, ribbon and stickers only.
 4. **Statuses and feedback.** A status is a pill badge with an icon and a text label, so colour is never the only signal. Mapping from the sticker palette:
    - Requested: Sunburst
@@ -445,7 +468,7 @@ The reference above is the base design system. The rules below extend it and, wh
    - Dispute: Ember
    - Completed: Voltage Violet, with white text
    - Cancelled: Soft Mist
-   Mint Pop stays decorative and is not a "success" colour. Form errors use an Ember icon plus text.
+     Mint Pop stays decorative and is not a "success" colour. Form errors use an Ember icon plus text.
 5. **Fonts.** Lateral and Aeonik Pro are commercial, so free substitutes are used.
    - Every font must cover Latin Extended (Latvian: ā č ē ģ ī ķ ļ ņ š ū ž) **and Cyrillic** (Russian). Bowlby One, Satoshi and General Sans fail this, so they are out.
    - Display: a heavy display face with Cyrillic at line-height 0.78–0.85. Candidate: Unbounded (OFL). The final pick is made in the design phase.
@@ -462,6 +485,7 @@ The reference above is the base design system. The rules below extend it and, wh
    - Touch targets are at least 40px.
 10. **Languages.** English is the default, plus Latvian and Russian, with i18n built in from day one. Layouts must tolerate longer Latvian and Russian strings.
 11. **Brand.** The product is called **Yoyo** (planned domain `yoyo.rent`), and the idea is that a rented item always comes back.
-   - Wordmark: "YOYO" in the display face.
-   - Logo mark: a circular 1px-outlined badge showing a yo-yo / "Y", replacing the reference's "S" badge.
-   - Motif: the Electric Blue ribbon doubles as the yo-yo string.
+
+- Wordmark: "YOYO" in the display face.
+- Logo mark: a circular 1px-outlined badge showing a yo-yo / "Y", replacing the reference's "S" badge.
+- Motif: the Electric Blue ribbon doubles as the yo-yo string.

@@ -28,7 +28,9 @@ describe('AccountSheet', () => {
       }) as unknown as MediaQueryList;
     const onClose = vi.fn();
     const user = testUser();
-    renderWithSession(<AccountSheet user={user} open onClose={onClose} />, { client: fakeApi(meRoute(user)).client });
+    renderWithSession(<AccountSheet user={user} open onClose={onClose} />, {
+      client: fakeApi(meRoute(user)).client,
+    });
     expect(onClose).not.toHaveBeenCalled();
     act(() => {
       wide = true; // a tablet turned to landscape

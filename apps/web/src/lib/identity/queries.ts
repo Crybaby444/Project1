@@ -1,7 +1,12 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { IdentityStateSchema, type IdentityDecision, type IdentityDocument, type IdentityState } from '@yoyo/shared';
+import {
+  IdentityStateSchema,
+  type IdentityDecision,
+  type IdentityDocument,
+  type IdentityState,
+} from '@yoyo/shared';
 import { ApiError, toApiError, unwrap } from '@/lib/session/api-error';
 import { refreshOnce } from '@/lib/session/fetch-with-refresh';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
@@ -20,7 +25,11 @@ async function post(form: FormData): Promise<Response> {
 }
 
 /** Sends the two photos (multipart, through the site's /api proxy); renews an expired session once. */
-async function submitIdentity(documentType: IdentityDocument, document: Blob, selfie: Blob): Promise<IdentityState> {
+async function submitIdentity(
+  documentType: IdentityDocument,
+  document: Blob,
+  selfie: Blob,
+): Promise<IdentityState> {
   const form = () => {
     const f = new FormData();
     f.append('documentType', documentType);
@@ -41,7 +50,10 @@ async function submitIdentity(documentType: IdentityDocument, document: Blob, se
     const parsed = IdentityStateSchema.safeParse(body);
     if (parsed.success) return parsed.data;
   }
-  throw toApiError(new Response(null, { status: res.status === 201 ? 500 : res.status, headers: res.headers }), body);
+  throw toApiError(
+    new Response(null, { status: res.status === 201 ? 500 : res.status, headers: res.headers }),
+    body,
+  );
 }
 
 export function useSubmitIdentity() {
@@ -55,7 +67,11 @@ export function useSubmitIdentity() {
 
 export function useIdentityQueue() {
   const client = useApiClient();
-  return useQuery({ queryKey: QUEUE, queryFn: () => unwrap(client.GET('/api/v1/admin/identity')), refetchInterval: 60_000 });
+  return useQuery({
+    queryKey: QUEUE,
+    queryFn: () => unwrap(client.GET('/api/v1/admin/identity')),
+    refetchInterval: 60_000,
+  });
 }
 
 /** A photo for the moderator, as an object URL (the API never lets it be cached). */
@@ -67,7 +83,10 @@ export function useIdentityPhoto(id: string, which: 'document' | 'selfie') {
     enabled: status === 'authenticated',
     gcTime: 0,
     queryFn: async () => {
-      const { data, response } = await client.GET('/api/v1/admin/identity/{id}/{which}', { params: { path: { id, which } }, parseAs: 'blob' });
+      const { data, response } = await client.GET('/api/v1/admin/identity/{id}/{which}', {
+        params: { path: { id, which } },
+        parseAs: 'blob',
+      });
       if (!response.ok || !data) throw toApiError(response, undefined);
       return URL.createObjectURL(data as Blob);
     },

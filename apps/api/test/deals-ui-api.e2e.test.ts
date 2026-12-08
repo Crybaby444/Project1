@@ -44,7 +44,8 @@ async function paidDeal(listingId: string) {
 describe('GET /listings/:id/booking-terms', () => {
   it('gives anyone the inputs of the domain quote, matching the API quote', async () => {
     const listing = await published();
-    const terms = (await request(t.server).get(`/api/v1/listings/${listing.id}/booking-terms`).expect(200)).body;
+    const terms = (await request(t.server).get(`/api/v1/listings/${listing.id}/booking-terms`).expect(200))
+      .body;
     expect(terms).toMatchObject({
       listing: { id: listing.id, title: listing.title, ownerId: owner.user.id, ownerName: 'Andris' },
       pricing: { dailyCents: 1500, weeklyDiscountPercent: 10, depositCents: 5000, minDays: 1, maxDays: 14 },
@@ -61,7 +62,8 @@ describe('GET /listings/:id/booking-terms', () => {
     const listing = await published();
     const booking = await requestBooking(t, renter, listing.id, 2, 4);
     await step(owner, booking.id, { type: 'ACCEPT' });
-    const terms = (await request(t.server).get(`/api/v1/listings/${listing.id}/booking-terms`).expect(200)).body;
+    const terms = (await request(t.server).get(`/api/v1/listings/${listing.id}/booking-terms`).expect(200))
+      .body;
     expect(terms.blocked).toEqual([{ start: day(t, 2), end: day(t, 4) }]);
   });
 
@@ -81,12 +83,24 @@ describe('GET /bookings/:id/history', () => {
     await step(owner, booking.id, { type: 'ACCEPT' });
     await step(renter, booking.id, { type: 'SIGN' });
     const res = await renter.get(`/bookings/${booking.id}/history`).expect(200);
-    expect(res.body.items.map((i: { type: string; actor: string; toStatus: string }) => [i.type, i.actor, i.toStatus])).toEqual([
+    expect(
+      res.body.items.map((i: { type: string; actor: string; toStatus: string }) => [
+        i.type,
+        i.actor,
+        i.toStatus,
+      ]),
+    ).toEqual([
       ['REQUEST', 'RENTER', 'REQUESTED'],
       ['ACCEPT', 'OWNER', 'ACCEPTED'],
       ['SIGN', 'RENTER', 'ACCEPTED'],
     ]);
-    expect(res.body.items[0]).toEqual({ type: 'REQUEST', actor: 'RENTER', fromStatus: null, toStatus: 'REQUESTED', at: expect.any(String) });
+    expect(res.body.items[0]).toEqual({
+      type: 'REQUEST',
+      actor: 'RENTER',
+      fromStatus: null,
+      toStatus: 'REQUESTED',
+      at: expect.any(String),
+    });
     await owner.get(`/bookings/${booking.id}/history`).expect(200);
   });
 
@@ -107,7 +121,9 @@ describe('GET /me/bookings with a group, and the summary', () => {
     await step(owner, declined.id, { type: 'DECLINE' });
 
     const ids = async (client: Client, query: string) =>
-      ((await client.get(`/me/bookings?${query}`).expect(200)).body.items as { id: string }[]).map((i) => i.id);
+      ((await client.get(`/me/bookings?${query}`).expect(200)).body.items as { id: string }[]).map(
+        (i) => i.id,
+      );
     expect(await ids(renter, 'role=renter&group=open')).toEqual([open.id]);
     expect(await ids(renter, 'role=renter&group=closed')).toEqual([declined.id]);
     expect(await ids(owner, 'role=owner&group=open')).toEqual([open.id]);
@@ -135,9 +151,17 @@ describe('a paid deal days ahead', () => {
     await step(owner, booking.id, { type: 'SIGN' });
     await step(renter, booking.id, { type: 'PAY', method: 'WALLET' });
 
-    expect((await renter.get(`/bookings/${booking.id}`).expect(200)).body.booking.actions).toEqual(['CANCEL']);
-    expect((await renter.get('/me/bookings/summary').expect(200)).body.renter).toEqual({ open: 1, needsAction: 0 });
-    expect((await owner.get('/me/bookings/summary').expect(200)).body.owner).toEqual({ open: 1, needsAction: 0 });
+    expect((await renter.get(`/bookings/${booking.id}`).expect(200)).body.booking.actions).toEqual([
+      'CANCEL',
+    ]);
+    expect((await renter.get('/me/bookings/summary').expect(200)).body.renter).toEqual({
+      open: 1,
+      needsAction: 0,
+    });
+    expect((await owner.get('/me/bookings/summary').expect(200)).body.owner).toEqual({
+      open: 1,
+      needsAction: 0,
+    });
     const early = await act(renter, booking.id, { type: 'CONFIRM_RECEIVED' });
     expect(early.status).toBe(409);
     expect(early.body.error?.details).toMatchObject({ why: 'TOO_EARLY' });
@@ -156,7 +180,10 @@ describe('GET /wallet', () => {
       incomingCents: 0,
       earnedCents: 0,
     });
-    expect((await owner.get('/wallet').expect(200)).body).toMatchObject({ incomingCents: 4_500, earnedCents: 0 });
+    expect((await owner.get('/wallet').expect(200)).body).toMatchObject({
+      incomingCents: 4_500,
+      earnedCents: 0,
+    });
 
     await step(owner, paid.id, { type: 'MARK_HANDED_OVER' });
     await step(renter, paid.id, { type: 'CONFIRM_RECEIVED' });
@@ -164,7 +191,11 @@ describe('GET /wallet', () => {
     await step(owner, paid.id, { type: 'CONFIRM_RETURNED' });
     await step(owner, paid.id, { type: 'ALL_FINE' });
 
-    expect((await renter.get('/wallet').expect(200)).body).toMatchObject({ balanceCents: 20_000 - 4_950, depositsCents: 0, heldCents: 0 });
+    expect((await renter.get('/wallet').expect(200)).body).toMatchObject({
+      balanceCents: 20_000 - 4_950,
+      depositsCents: 0,
+      heldCents: 0,
+    });
     expect((await owner.get('/wallet').expect(200)).body).toEqual({
       balanceCents: 4_500,
       heldCents: 0,
@@ -182,13 +213,23 @@ describe('GET /wallet', () => {
     await step(owner, booking.id, { type: 'SIGN' });
     const token = await cardToken(renter);
     await step(renter, booking.id, { type: 'PAY', method: 'CARD', cardToken: token });
-    expect((await renter.get('/wallet').expect(200)).body).toMatchObject({ heldCents: 0, depositsCents: 5_000 });
+    expect((await renter.get('/wallet').expect(200)).body).toMatchObject({
+      heldCents: 0,
+      depositsCents: 5_000,
+    });
 
     await step(owner, booking.id, { type: 'MARK_HANDED_OVER' });
     await step(renter, booking.id, { type: 'CONFIRM_RECEIVED' });
     const history = (await owner.get('/wallet/transactions').expect(200)).body;
     expect(history.items).toEqual([
-      { id: expect.any(String), kind: 'RENT_RELEASE', amountCents: 3_000, bookingId: booking.id, listingTitle: listing.title, createdAt: expect.any(String) },
+      {
+        id: expect.any(String),
+        kind: 'RENT_RELEASE',
+        amountCents: 3_000,
+        bookingId: booking.id,
+        listingTitle: listing.title,
+        createdAt: expect.any(String),
+      },
     ]);
   });
 });

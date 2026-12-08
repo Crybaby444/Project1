@@ -32,7 +32,9 @@ const calendarReady = (page: Page) => expect(page.locator('[data-range-status]')
 async function showMonthOf(page: Page, day: string) {
   const panel = page.locator('[data-booking-panel]');
   for (let i = 0; i < 6 && !(await dayButton(page, day).count()); i++) {
-    const shown = await panel.locator('[data-date]').evaluateAll((days) => days.map((d) => d.getAttribute('data-date') ?? '').sort());
+    const shown = await panel
+      .locator('[data-date]')
+      .evaluateAll((days) => days.map((d) => d.getAttribute('data-date') ?? '').sort());
     const back = shown.length > 0 && day < shown[0]!;
     await panel.getByRole('button', { name: back ? book.calendar.previous : book.calendar.next }).click();
   }
@@ -91,7 +93,11 @@ test('catalog → search with suggestions → filter → item → calculator →
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: m.empty.title })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: m.freshInstead })).toBeVisible();
-  await page.getByRole('button', { name: m.active.resetAll }).or(page.getByRole('link', { name: m.empty.reset })).first().click();
+  await page
+    .getByRole('button', { name: m.active.resetAll })
+    .or(page.getByRole('link', { name: m.empty.reset }))
+    .first()
+    .click();
   await expect(page).not.toHaveURL(/price_max/);
 
   await page.getByRole('link', { name: drill.title }).click();
@@ -105,17 +111,26 @@ test('catalog → search with suggestions → filter → item → calculator →
   // free month off; from the booking terms) and the 50 € deposit, as the domain's quote computes it.
   await pickPeriod(page, dayFromToday(2), dayFromToday(8));
   await expect(page.locator('[data-range-status]')).toContainText('7 days');
-  const terms = (await (await page.request.get(`/api/v1/listings/${drill.id}/booking-terms`)).json()) as { servicePercent: number };
-  const fee = Math.round(9450 * terms.servicePercent / 100);
+  const terms = (await (await page.request.get(`/api/v1/listings/${drill.id}/booking-terms`)).json()) as {
+    servicePercent: number;
+  };
+  const fee = Math.round((9450 * terms.servicePercent) / 100);
   await expect(page.locator('[data-total]')).toHaveText(`€${((9450 + fee + 5000) / 100).toFixed(2)}`);
 
   await page.getByRole('link', { name: book.signIn }).click();
-  await expect(page).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(`/listings/${drill.id}-${drill.slug}`)}`));
+  await expect(page).toHaveURL(
+    new RegExp(`/login\\?next=${encodeURIComponent(`/listings/${drill.id}-${drill.slug}`)}`),
+  );
 });
 
-test('days the owner closed are struck through and cannot be picked; a renter requests other days', async ({ page, browser }) => {
+test('days the owner closed are struck through and cannot be picked; a renter requests other days', async ({
+  page,
+  browser,
+}) => {
   const listing = await publishListing(browser, { title: `Booked ${uniqueWord('saw')}` });
-  const { listing: own } = (await (await listing.ownerRequest.get(`/api/v1/listings/${listing.id}`)).json()) as { listing: { version: number } };
+  const { listing: own } = (await (
+    await listing.ownerRequest.get(`/api/v1/listings/${listing.id}`)
+  ).json()) as { listing: { version: number } };
   const closed = await listing.ownerRequest.put(`/api/v1/listings/${listing.id}/unavailability`, {
     data: { version: own.version, periods: [{ start: dayFromToday(4), end: dayFromToday(5) }] },
   });
@@ -158,7 +173,9 @@ test('the heart saves an item at once, and Favourites lists it', async ({ page }
   await page.goto(`/search?q=${word}`);
   const heart = page.getByRole('button', { name: en.favorites.add.replace('{title}', drill.title) });
   await heart.click();
-  await expect(page.getByRole('button', { name: en.favorites.remove.replace('{title}', drill.title) })).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: en.favorites.remove.replace('{title}', drill.title) }),
+  ).toHaveAttribute('aria-pressed', 'true');
 
   // Reaching the heart scrolled the page down and the bar stepped away; on the way up it comes back.
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -175,7 +192,9 @@ test('a visitor who presses the heart is asked to sign in and brought back', asy
   await expect(page).toHaveURL(/\/login\?next=%2Fsearch/);
 });
 
-test('the item page holds no recently viewed strip: those live on the home (owner, 2026-11-29)', async ({ page }) => {
+test('the item page holds no recently viewed strip: those live on the home (owner, 2026-11-29)', async ({
+  page,
+}) => {
   await page.goto(`/listings/${drill.id}-${drill.slug}`);
   await page.goto(`/listings/${drill.id}-${drill.slug}`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -189,10 +208,14 @@ test('the owner’s public profile lists the item and has no reviews yet', async
   await expect(page.getByRole('heading', { level: 1, name: /^@janis\./ })).toBeVisible();
   await expect(page.getByRole('link', { name: drill.title })).toBeVisible();
   await page.getByRole('tab', { name: en.profile.reviews }).click();
-  await expect(page.getByRole('tabpanel').getByText(en.profile.noReviewsTitle, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('tabpanel').getByText(en.profile.noReviewsTitle, { exact: true }),
+  ).toBeVisible();
 });
 
-test('the catalog is one page, reached from the header, not the footer (owner, 2026-11-16, 2026-11-29)', async ({ page }) => {
+test('the catalog is one page, reached from the header, not the footer (owner, 2026-11-16, 2026-11-29)', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Catalog' })).toHaveCount(0);
   await page.getByRole('banner').getByRole('link', { name: 'Catalog' }).click();

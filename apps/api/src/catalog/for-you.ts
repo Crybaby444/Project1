@@ -28,11 +28,19 @@ const FIRST = 8;
 export function rankForYou(candidates: readonly Candidate[], interests: Interests, now: Date): string[] {
   const scored = candidates.map((c) => {
     const ageDays = c.publishedAt ? Math.max(0, (now.getTime() - c.publishedAt.getTime()) / 86_400_000) : 30;
-    const popularity = (1 + 2 * c.favorites + 4 * c.requests + (c.rating ?? 0) * c.reviewCount) / Math.pow(ageDays + 2, 0.6);
-    const interest = (c.categoryId && interests.categories.has(c.categoryId) ? 4 : 1) * (interests.owners.has(c.ownerId) ? 2 : 1);
+    const popularity =
+      (1 + 2 * c.favorites + 4 * c.requests + (c.rating ?? 0) * c.reviewCount) / Math.pow(ageDays + 2, 0.6);
+    const interest =
+      (c.categoryId && interests.categories.has(c.categoryId) ? 4 : 1) *
+      (interests.owners.has(c.ownerId) ? 2 : 1);
     return { c, score: popularity * interest };
   });
-  scored.sort((a, b) => b.score - a.score || (b.c.publishedAt?.getTime() ?? 0) - (a.c.publishedAt?.getTime() ?? 0) || a.c.id.localeCompare(b.c.id));
+  scored.sort(
+    (a, b) =>
+      b.score - a.score ||
+      (b.c.publishedAt?.getTime() ?? 0) - (a.c.publishedAt?.getTime() ?? 0) ||
+      a.c.id.localeCompare(b.c.id),
+  );
 
   // The first eight in three passes: both limits, then the owner limit only, then anything left.
   const ordered = scored.map(({ c }) => c);

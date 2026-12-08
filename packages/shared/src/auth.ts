@@ -36,7 +36,10 @@ export const LoginRequestSchema = z.object({
   email: EmailSchema,
   password: z.string().min(1).max(128),
   /** The 6-digit code from the authenticator app, for an account with two-step sign-in. */
-  code: z.string().regex(/^\d{6}$/).optional(),
+  code: z
+    .string()
+    .regex(/^\d{6}$/)
+    .optional(),
 });
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -98,11 +101,16 @@ export const PhoneRequestSchema = z.object({
   phone: z
     .string()
     .transform((value) => value.replace(/[\s\-().]/g, ''))
-    .pipe(z.string().regex(/^\+[1-9]\d{6,14}$/, 'Enter the number in international format, e.g. +37120000000')),
+    .pipe(
+      z.string().regex(/^\+[1-9]\d{6,14}$/, 'Enter the number in international format, e.g. +37120000000'),
+    ),
 });
 
 export const PhoneVerifyRequestSchema = z.object({
-  code: z.string().trim().regex(/^\d{6}$/, 'The code has 6 digits'),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'The code has 6 digits'),
 });
 
 /** The signed-in user as the API shows them to themselves. Never carries secrets. */

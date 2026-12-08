@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { CategoryNode } from '@yoyo/shared';
-import { effectiveSort, escapeLike, fold, searchWords, stemOf, textWords, vocabularyOf, whereSql } from './catalog-query';
+import {
+  effectiveSort,
+  escapeLike,
+  fold,
+  searchWords,
+  stemOf,
+  textWords,
+  vocabularyOf,
+  whereSql,
+} from './catalog-query';
 
 describe('catalog query building', () => {
   it('escapes LIKE wildcards so they match themselves', () => {
@@ -12,19 +21,25 @@ describe('catalog query building', () => {
   });
 
   it('keeps every value out of the SQL text (Review Focus 2)', () => {
-    const evil = "'; DROP TABLE \"Listing\"; --";
-    const sql = whereSql({ q: evil, page: 1, priceMin: 100, start: '2026-12-01', end: '2026-12-03' }, {
-      categoryIds: ['c1'],
-      text: textWords(evil, []),
-      districts: ['Centrs'], cities: null,
-    });
+    const evil = '\'; DROP TABLE "Listing"; --';
+    const sql = whereSql(
+      { q: evil, page: 1, priceMin: 100, start: '2026-12-01', end: '2026-12-03' },
+      {
+        categoryIds: ['c1'],
+        text: textWords(evil, []),
+        districts: ['Centrs'],
+        cities: null,
+      },
+    );
     expect(sql.sql).not.toContain('DROP');
     expect(sql.sql).not.toContain('Centrs');
     expect(sql.values).toEqual(expect.arrayContaining(['drop', '%drop%', 'table', 'c1', 'Centrs', 100, 3]));
   });
 
   it('an unknown category or district finds nothing instead of everything', () => {
-    expect(whereSql({ page: 1 }, { categoryIds: [], text: [], districts: null, cities: null }).sql).toContain('FALSE');
+    expect(whereSql({ page: 1 }, { categoryIds: [], text: [], districts: null, cities: null }).sql).toContain(
+      'FALSE',
+    );
   });
 
   it('splits a search text into folded words, leaving out the shortest', () => {
@@ -58,17 +73,35 @@ describe('catalog query building', () => {
           unit: null,
           labels: { en: 'Type', lv: 'Veids', ru: 'Тип' },
           options: [
-            { value: 'city', labels: { en: 'City bike', lv: 'Pilsētas velosipēds', ru: 'Городской велосипед' } },
+            {
+              value: 'city',
+              labels: { en: 'City bike', lv: 'Pilsētas velosipēds', ru: 'Городской велосипед' },
+            },
             { value: 'other', labels: { en: 'Other', lv: 'Cits', ru: 'Другое' } },
           ],
         },
-        { key: 'frameSize', type: 'TEXT', required: false, unit: null, labels: { en: 'Frame', lv: 'Rāmis', ru: 'Рама' }, options: null },
+        {
+          key: 'frameSize',
+          type: 'TEXT',
+          required: false,
+          unit: null,
+          labels: { en: 'Frame', lv: 'Rāmis', ru: 'Рама' },
+          options: null,
+        },
       ],
       children: [],
     };
     const vocabulary = vocabularyOf(cycling);
     // Folded like yoyo_fold: no marks, so «й» reads as «и» on both sides of a match.
-    expect(vocabulary).toEqual(expect.arrayContaining(['cycling', 'ritenbrauksana', 'велоспорт', 'городскои велосипед', 'pilsetas velosipeds']));
+    expect(vocabulary).toEqual(
+      expect.arrayContaining([
+        'cycling',
+        'ritenbrauksana',
+        'велоспорт',
+        'городскои велосипед',
+        'pilsetas velosipeds',
+      ]),
+    );
     expect(vocabulary).not.toContain('другое');
     expect(vocabulary).not.toContain('рама');
 
@@ -84,10 +117,21 @@ describe('catalog query building', () => {
   });
 
   it('adds the everyday words people use for a category (SEARCH_ALIASES)', () => {
-    const cameras = { id: 'c-cameras', slug: 'cameras', sticker: 'blue', icon: 'camera', names: { en: 'Cameras', lv: 'Fotokameras', ru: 'Фотокамеры' }, slugs: { en: 'cameras', lv: 'fotokameras', ru: 'fotokamery' }, attributes: [], children: [] } satisfies CategoryNode;
+    const cameras = {
+      id: 'c-cameras',
+      slug: 'cameras',
+      sticker: 'blue',
+      icon: 'camera',
+      names: { en: 'Cameras', lv: 'Fotokameras', ru: 'Фотокамеры' },
+      slugs: { en: 'cameras', lv: 'fotokameras', ru: 'fotokamery' },
+      attributes: [],
+      children: [],
+    } satisfies CategoryNode;
     const vocabulary = vocabularyOf(cameras);
     expect(vocabulary).toEqual(expect.arrayContaining(['фотоаппарат', 'зеркалка', 'fotoaparats']));
-    expect(textWords('фотоаппарата', [{ ids: ['c-cameras'], vocabulary }])[0]!.categoryIds).toEqual(['c-cameras']);
+    expect(textWords('фотоаппарата', [{ ids: ['c-cameras'], vocabulary }])[0]!.categoryIds).toEqual([
+      'c-cameras',
+    ]);
   });
 
   it('sorts by relevance only when there is a search text', () => {

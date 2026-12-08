@@ -9,7 +9,10 @@ import { Link } from '@/i18n/navigation';
 export async function RentalRules({ name, id = 'rental-rules' }: { name: string; id?: string }) {
   const t = await getTranslations('categoryIntro.about');
   return (
-    <section aria-labelledby={id} className="border-ink/15 flex flex-col items-center gap-8 border-t pt-10 text-center sm:pt-14">
+    <section
+      aria-labelledby={id}
+      className="border-ink/15 flex flex-col items-center gap-8 border-t pt-10 text-center sm:pt-14"
+    >
       <h2 id={id} className="type-section max-w-[24ch]">
         {t('title', { name })}
       </h2>

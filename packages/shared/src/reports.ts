@@ -15,7 +15,10 @@ export const ReportRequestSchema = z
     reason: z.enum(REPORT_REASONS),
     note: z.string().trim().max(1000).default(''),
   })
-  .refine((v) => v.reason !== 'OTHER' || v.note.length >= 5, { path: ['note'], message: 'Say what is wrong' });
+  .refine((v) => v.reason !== 'OTHER' || v.note.length >= 5, {
+    path: ['note'],
+    message: 'Say what is wrong',
+  });
 export type ReportRequest = z.infer<typeof ReportRequestSchema>;
 
 /** A complaint as the admin queue shows it, with what it is about in words. */
@@ -43,5 +46,8 @@ export const AdminReportListSchema = z.object({ items: z.array(AdminReportSchema
 export type AdminReportList = z.infer<typeof AdminReportListSchema>;
 
 /** The administrator's verdict: acted on it (RESOLVED) or nothing to do (DISMISSED), with a note. */
-export const CloseReportSchema = z.object({ status: z.enum(['RESOLVED', 'DISMISSED']), resolution: z.string().trim().min(1).max(1000) });
+export const CloseReportSchema = z.object({
+  status: z.enum(['RESOLVED', 'DISMISSED']),
+  resolution: z.string().trim().min(1).max(1000),
+});
 export type CloseReport = z.infer<typeof CloseReportSchema>;

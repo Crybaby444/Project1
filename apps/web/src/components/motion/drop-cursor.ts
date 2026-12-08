@@ -13,7 +13,8 @@ export function moved(prev: Float32Array, next: Float32Array, eps = 0.05): boole
 }
 
 /** Over these the native caret shows and the drop steps aside. */
-const TYPING = 'input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]';
+const TYPING =
+  'input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]';
 
 /**
  * Whether the drop gives way to the native cursor here: in a text field (for the caret), and inside an

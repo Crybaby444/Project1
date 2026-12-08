@@ -13,7 +13,10 @@ export interface HighValueThresholds {
   readonly rentCents: number;
 }
 
-export function isHighValue(deal: { depositCents: number; rentCents: number }, at: HighValueThresholds = HIGH_VALUE): boolean {
+export function isHighValue(
+  deal: { depositCents: number; rentCents: number },
+  at: HighValueThresholds = HIGH_VALUE,
+): boolean {
   return deal.depositCents >= at.depositCents || deal.rentCents >= at.rentCents;
 }
 

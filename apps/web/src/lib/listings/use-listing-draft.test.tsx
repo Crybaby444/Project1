@@ -7,7 +7,12 @@ import { renderWithSession } from '@/test/render';
 import { useApiClient } from '@/lib/session/SessionProvider';
 import { useListingDraft, type ListingDraft } from './use-listing-draft';
 
-function setup(initial: OwnerListing | null, routes: FakeRoutes, onCreated = vi.fn(), locale: 'en' | 'lv' | 'ru' = 'en') {
+function setup(
+  initial: OwnerListing | null,
+  routes: FakeRoutes,
+  onCreated = vi.fn(),
+  locale: 'en' | 'lv' | 'ru' = 'en',
+) {
   const { client, calls } = fakeApi({ ...meRoute(testUser()), ...routes });
   const draft: { current: ListingDraft | null } = { current: null };
   function Harness() {
@@ -62,14 +67,31 @@ describe('useListingDraft', () => {
 
   it('a draft started on a Latvian page is written in Latvian unless the author picks another language', async () => {
     const created = ownerListing({ id: 'new-1', contentLocale: 'lv' });
-    const first = setup(null, { 'POST /api/v1/listings': { status: 201, body: { listing: created } }, ...echoListing(created) }, vi.fn(), 'lv');
+    const first = setup(
+      null,
+      { 'POST /api/v1/listings': { status: 201, body: { listing: created } }, ...echoListing(created) },
+      vi.fn(),
+      'lv',
+    );
     act(() => first.draft().change({ title: 'Telts' }));
-    await waitFor(() => expect(first.calls.find((c) => c.method === 'POST')?.body).toEqual({ contentLocale: 'lv', title: 'Telts' }));
+    await waitFor(() =>
+      expect(first.calls.find((c) => c.method === 'POST')?.body).toEqual({
+        contentLocale: 'lv',
+        title: 'Telts',
+      }),
+    );
     cleanup();
 
-    const second = setup(null, { 'POST /api/v1/listings': { status: 201, body: { listing: created } }, ...echoListing(created) }, vi.fn(), 'lv');
+    const second = setup(
+      null,
+      { 'POST /api/v1/listings': { status: 201, body: { listing: created } }, ...echoListing(created) },
+      vi.fn(),
+      'lv',
+    );
     act(() => second.draft().change({ contentLocale: 'ru' }));
-    await waitFor(() => expect(second.calls.find((c) => c.method === 'POST')?.body).toEqual({ contentLocale: 'ru' }));
+    await waitFor(() =>
+      expect(second.calls.find((c) => c.method === 'POST')?.body).toEqual({ contentLocale: 'ru' }),
+    );
   });
 
   it('stops on a stale version instead of overwriting the other tab', async () => {
@@ -154,14 +176,21 @@ describe('useListingDraft: a copy in the browser', () => {
   it('a change the browser lost before sending comes back on the next visit and is sent', async () => {
     window.localStorage.clear();
     // The first visit: a change, then the tab dies before the debounce (nothing sent).
-    const first = setup(ownerListing({ id: 'l-1', version: 3 }), { 'PATCH /api/v1/listings/l-1': () => new Promise(() => {}) });
+    const first = setup(ownerListing({ id: 'l-1', version: 3 }), {
+      'PATCH /api/v1/listings/l-1': () => new Promise(() => {}),
+    });
     act(() => first.draft().change({ title: 'Typed, never sent' }));
     cleanup();
 
-    const second = setup(ownerListing({ id: 'l-1', version: 3, title: 'Old' }), echoListing(ownerListing({ id: 'l-1', version: 3 })));
+    const second = setup(
+      ownerListing({ id: 'l-1', version: 3, title: 'Old' }),
+      echoListing(ownerListing({ id: 'l-1', version: 3 })),
+    );
     expect(second.draft().values.title).toBe('Typed, never sent');
     expect(second.draft().restored).toBe(true);
-    await waitFor(() => expect(second.patches()[0]?.body).toMatchObject({ title: 'Typed, never sent', version: 3 }));
+    await waitFor(() =>
+      expect(second.patches()[0]?.body).toMatchObject({ title: 'Typed, never sent', version: 3 }),
+    );
     await waitFor(() => expect(second.draft().state).toBe('saved'));
     expect(window.localStorage.getItem('yoyo:draft:l-1')).toBeNull();
   });
@@ -173,8 +202,13 @@ describe('useListingDraft: a copy in the browser', () => {
     act(() => first.draft().change({ title: 'Kayak' }));
     cleanup();
 
-    const second = setup(null, { 'POST /api/v1/listings': { status: 201, body: { listing: created } }, ...echoListing(created) });
+    const second = setup(null, {
+      'POST /api/v1/listings': { status: 201, body: { listing: created } },
+      ...echoListing(created),
+    });
     expect(second.draft().values.title).toBe('Kayak');
-    await waitFor(() => expect(second.calls.find((c) => c.method === 'POST')?.body).toMatchObject({ title: 'Kayak' }));
+    await waitFor(() =>
+      expect(second.calls.find((c) => c.method === 'POST')?.body).toMatchObject({ title: 'Kayak' }),
+    );
   });
 });

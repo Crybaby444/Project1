@@ -2,7 +2,16 @@
 
 import type { Country, PlacesResponse } from '@yoyo/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { INPUT_CLASS } from '@/components/ui/inputs';
@@ -25,13 +34,22 @@ type FiltersProps = {
   total: number;
 };
 
-const euros = (value: string) => (value.trim() === '' ? undefined : /^\d{1,5}$/.test(value.trim()) ? Number(value.trim()) : Number.NaN);
+const euros = (value: string) =>
+  value.trim() === '' ? undefined : /^\d{1,5}$/.test(value.trim()) ? Number(value.trim()) : Number.NaN;
 /** A city's name: from the cities with items, else its slug written out. */
 const cityName = (slug: string, cities: PlacesResponse['cities']) =>
-  cities.find((c) => c.slug === slug)?.city ?? slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  cities.find((c) => c.slug === slug)?.city ??
+  slug
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
 
 /** Where a pill's panel stands: under its pill from 640px (kept inside the screen), a bottom sheet below. */
-function usePanelPlace(open: boolean, anchor: React.RefObject<HTMLElement | null>, panel: React.RefObject<HTMLElement | null>) {
+function usePanelPlace(
+  open: boolean,
+  anchor: React.RefObject<HTMLElement | null>,
+  panel: React.RefObject<HTMLElement | null>,
+) {
   const [place, setPlace] = useState<CSSProperties | null>(null);
   useLayoutEffect(() => {
     if (!open) return;
@@ -107,7 +125,9 @@ function FilterPill({
 
   useEffect(() => {
     if (!open) return;
-    (panel.current?.querySelector<HTMLElement>('input, [data-autofocus]') ?? panel.current)?.focus({ preventScroll: true });
+    (panel.current?.querySelector<HTMLElement>('input, [data-autofocus]') ?? panel.current)?.focus({
+      preventScroll: true,
+    });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
     };
@@ -141,8 +161,19 @@ function FilterPill({
       >
         {value ?? label}
         {!active && (
-          <svg viewBox="0 0 12 12" aria-hidden="true" className={`size-2.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
-            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <svg
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+            className={`size-2.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          >
+            <path
+              d="M2.5 4.5 6 8l3.5-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         )}
       </button>
@@ -154,14 +185,23 @@ function FilterPill({
           className="hover:bg-accent hover:text-accent-fg absolute right-1 grid size-8 place-items-center rounded-full transition-colors duration-150"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-            <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
+            <path
+              d="m7 7 10 10M17 7 7 17"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.25"
+              strokeLinecap="round"
+            />
           </svg>
         </button>
       )}
       {open && (
         <>
           {/* On a phone the panel is a sheet over a dimmed page. */}
-          <div aria-hidden="true" className="fixed inset-0 z-40 bg-[color-mix(in_srgb,var(--night)_45%,transparent)] sm:hidden" />
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 z-40 bg-[color-mix(in_srgb,var(--night)_45%,transparent)] sm:hidden"
+          />
           <div
             ref={panel}
             id={panelId}
@@ -169,7 +209,7 @@ function FilterPill({
             aria-label={title}
             tabIndex={-1}
             style={place ?? undefined}
-            className={`border-ink/15 bg-canvas shadow-pop animate-pop-in fixed inset-x-0 bottom-0 z-50 flex flex-col gap-4 rounded-t-float border p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-left outline-none sm:inset-x-auto sm:bottom-auto sm:w-[22rem] sm:rounded-media sm:p-5 ${
+            className={`border-ink/15 bg-canvas shadow-pop animate-pop-in rounded-t-float sm:rounded-media fixed inset-x-0 bottom-0 z-50 flex flex-col gap-4 border p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-left outline-none sm:inset-x-auto sm:bottom-auto sm:w-[22rem] sm:p-5 ${
               fits ? '' : 'max-h-[85dvh] overflow-y-auto sm:max-h-[min(36rem,80dvh)]'
             }`}
           >
@@ -200,7 +240,10 @@ function SortPanel({ params, done }: { params: CatalogParams; done(): void }) {
             type="button"
             aria-pressed={current === order}
             onClick={() => {
-              if (current !== order) navigate(catalogSearch(params, { sort: order === 'relevance' ? undefined : (order as Sort) }));
+              if (current !== order)
+                navigate(
+                  catalogSearch(params, { sort: order === 'relevance' ? undefined : (order as Sort) }),
+                );
               done();
             }}
             className={`flex min-h-11 w-full items-center justify-between gap-3 text-left text-base font-semibold transition-colors ${current === order ? 'text-accent' : 'hover:text-ink/70'}`}
@@ -208,7 +251,14 @@ function SortPanel({ params, done }: { params: CatalogParams; done(): void }) {
             {t(order)}
             {current === order && (
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 shrink-0">
-                <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M5 12.5l4.5 4.5L19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.25"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             )}
           </button>
@@ -250,7 +300,8 @@ function PricePanel({ params, total, done }: { params: CatalogParams; total: num
       return false;
     }
     setError(undefined);
-    if (from !== params.priceMin || to !== params.priceMax) navigate(catalogSearch(params, { priceMin: from, priceMax: to }));
+    if (from !== params.priceMin || to !== params.priceMax)
+      navigate(catalogSearch(params, { priceMin: from, priceMax: to }));
     return true;
   }
 
@@ -297,7 +348,9 @@ function PricePanel({ params, total, done }: { params: CatalogParams; total: num
 function DatesPanel({ params, today, done }: { params: CatalogParams; today: string; done(): void }) {
   const t = useTranslations('catalog.filters');
   const { navigate } = useCatalogNavigation();
-  const [range, setRange] = useState<Range | null>(params.from && params.to ? { start: params.from, end: params.to } : null);
+  const [range, setRange] = useState<Range | null>(
+    params.from && params.to ? { start: params.from, end: params.to } : null,
+  );
   const dates = `${params.from}|${params.to}`;
   const [seen, setSeen] = useState(dates);
   if (seen !== dates) {
@@ -338,7 +391,17 @@ function DatesPanel({ params, today, done }: { params: CatalogParams; today: str
  * The city: the cities with the most things as quick choices (each with how many), and a box that suggests
  * any city of the visitor's country. A pick applies and closes.
  */
-function CityPanel({ params, cities, country, done }: { params: CatalogParams; cities: PlacesResponse['cities']; country: Country; done(): void }) {
+function CityPanel({
+  params,
+  cities,
+  country,
+  done,
+}: {
+  params: CatalogParams;
+  cities: PlacesResponse['cities'];
+  country: Country;
+  done(): void;
+}) {
   const t = useTranslations('catalog.filters');
   const tc = useTranslations('market.search');
   const { navigate } = useCatalogNavigation();
@@ -355,7 +418,14 @@ function CityPanel({ params, cities, country, done }: { params: CatalogParams; c
           {t('city')}
         </label>
         <div className="border-ink bg-surface rounded-pill flex min-h-12 items-center border px-5">
-          <CityInput key={params.city ?? ''} id={id} country={country} value={chosen} onChange={(next) => pick(next?.slug)} className="text-base" />
+          <CityInput
+            key={params.city ?? ''}
+            id={id}
+            country={country}
+            value={chosen}
+            onChange={(next) => pick(next?.slug)}
+            className="text-base"
+          />
         </div>
       </div>
       {cities.length > 0 && (
@@ -369,7 +439,9 @@ function CityPanel({ params, cities, country, done }: { params: CatalogParams; c
                 className={`flex min-h-11 w-full items-center justify-between gap-3 text-left text-base font-semibold transition-colors ${params.city === c.slug ? 'text-accent' : 'hover:text-ink/70'}`}
               >
                 <span className="truncate">{c.city}</span>
-                <span className="text-ink/70 shrink-0 text-sm tabular-nums">{tc('cityCount', { count: c.count })}</span>
+                <span className="text-ink/70 shrink-0 text-sm tabular-nums">
+                  {tc('cityCount', { count: c.count })}
+                </span>
               </button>
             </li>
           ))}
@@ -385,7 +457,14 @@ function CityPanel({ params, cities, country, done }: { params: CatalogParams; c
  * panels, then the sort and "Tell me about new items", and "Reset all" once something is chosen. A chosen
  * filter shows on its own pill. On a phone the pills scroll sideways in one row and the sort sits under them.
  */
-export function FilterBar({ params, cities, country, today, total, save }: FiltersProps & { save?: ReactNode }) {
+export function FilterBar({
+  params,
+  cities,
+  country,
+  today,
+  total,
+  save,
+}: FiltersProps & { save?: ReactNode }) {
   const t = useTranslations('catalog');
   const ta = useTranslations('catalog.active');
   const locale = useLocale();
@@ -402,14 +481,27 @@ export function FilterBar({ params, cities, country, today, total, save }: Filte
           : undefined;
   let dates: string | undefined;
   if (params.from && params.to) {
-    const format = new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' });
-    dates = ta('dates', { dates: plainDates(params.from === params.to ? format.format(utcDate(params.from)) : format.formatRange(utcDate(params.from), utcDate(params.to))) });
+    const format = new Intl.DateTimeFormat(dateLocale(locale), {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+    dates = ta('dates', {
+      dates: plainDates(
+        params.from === params.to
+          ? format.format(utcDate(params.from))
+          : format.formatRange(utcDate(params.from), utcDate(params.to)),
+      ),
+    });
   }
   const city = params.city ? cityName(params.city, cities) : undefined;
 
   return (
-    <div data-filter-bar="" className="flex flex-col items-center justify-center-safe gap-3 sm:flex-row sm:flex-wrap sm:gap-2">
-      <div className="flex max-w-full overflow-x-auto [scrollbar-width:none] max-sm:-mx-4 max-sm:self-stretch max-sm:px-4 max-sm:pb-1 sm:overflow-visible [&::-webkit-scrollbar]:hidden">
+    <div
+      data-filter-bar=""
+      className="flex flex-col items-center justify-center-safe gap-3 sm:flex-row sm:flex-wrap sm:gap-2"
+    >
+      <div className="flex max-w-full [scrollbar-width:none] overflow-x-auto max-sm:-mx-4 max-sm:self-stretch max-sm:px-4 max-sm:pb-1 sm:overflow-visible [&::-webkit-scrollbar]:hidden">
         <div className="mx-auto flex items-center gap-2">
           <FilterPill
             label={t('filters.short.price')}
@@ -440,7 +532,12 @@ export function FilterBar({ params, cities, country, today, total, save }: Filte
             {(done) => <CityPanel params={params} cities={cities} country={country} done={done} />}
           </FilterPill>
           <span aria-hidden="true" className="bg-ink/15 mx-1 h-6 w-px shrink-0" />
-          <FilterPill label={t(`sort.${sort}`)} name={`${t('sort.label')}: ${t(`sort.${sort}`)}`} title={t('sort.label')} fits>
+          <FilterPill
+            label={t(`sort.${sort}`)}
+            name={`${t('sort.label')}: ${t(`sort.${sort}`)}`}
+            title={t('sort.label')}
+            fits
+          >
             {(done) => <SortPanel params={params} done={done} />}
           </FilterPill>
         </div>
@@ -451,7 +548,9 @@ export function FilterBar({ params, cities, country, today, total, save }: Filte
           {filterCount(params) > 0 && (
             <button
               type="button"
-              onClick={() => navigate(catalogSearch({ page: 1, ...(params.q !== undefined && { q: params.q }) }))}
+              onClick={() =>
+                navigate(catalogSearch({ page: 1, ...(params.q !== undefined && { q: params.q }) }))
+              }
               className="text-ink/75 hover:text-ink rounded-pill inline-flex min-h-10 items-center px-3 text-sm font-bold underline decoration-1 underline-offset-4"
             >
               {ta('resetAll')}

@@ -33,7 +33,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title: `${t('categoryTitle', { name })} · Yoyo`,
     description: t('categoryDescription', { name }),
-    ...seoMetadata(categorySeo({ slug: found.node.slugs[locale], locale, count, params: parseCatalogParams(await searchParams) })),
+    ...seoMetadata(
+      categorySeo({
+        slug: found.node.slugs[locale],
+        locale,
+        count,
+        params: parseCatalogParams(await searchParams),
+      }),
+    ),
   };
 }
 
@@ -58,7 +65,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       path={categoryLink(node, locale)}
       title={categoryName(node, locale)}
       intro={{ root: path[0]?.slug ?? node.slug, name: categoryName(node, locale) }}
-      related={relatedNodes.map((other) => ({ label: categoryName(other, locale), href: categoryLink(other, locale), current: other.id === node.id }))}
+      related={relatedNodes.map((other) => ({
+        label: categoryName(other, locale),
+        href: categoryLink(other, locale),
+        current: other.id === node.id,
+      }))}
       crumbs={[
         { label: t('breadcrumbs.home'), href: '/' },
         { label: t('breadcrumbs.catalog'), href: '/c' },

@@ -20,7 +20,9 @@ describe('resolveClientIp', () => {
   const forwarded = { 'X-Forwarded-For': '198.51.100.7, 76.76.21.21' };
 
   it('keeps today’s behaviour (Express req.ip) when PROXY_SECRET is unset', () => {
-    expect(resolveClientIp(fakeRequest(forwarded, '198.51.100.7'), { TRUST_PROXY_HOPS: 2 })).toBe('198.51.100.7');
+    expect(resolveClientIp(fakeRequest(forwarded, '198.51.100.7'), { TRUST_PROXY_HOPS: 2 })).toBe(
+      '198.51.100.7',
+    );
   });
 
   it('trusts the forwarded client address (2 hops) when the proxy secret matches', () => {
@@ -31,15 +33,19 @@ describe('resolveClientIp', () => {
   it('uses the address Render saw (1 hop) without the header or with a wrong one', () => {
     const env = { TRUST_PROXY_HOPS: 2, PROXY_SECRET: SECRET };
     expect(resolveClientIp(fakeRequest(forwarded), env)).toBe('76.76.21.21');
-    expect(resolveClientIp(fakeRequest({ ...forwarded, [PROXY_SECRET_HEADER]: 'wrong' }), env)).toBe('76.76.21.21');
-    expect(resolveClientIp(fakeRequest({ ...forwarded, [PROXY_SECRET_HEADER]: `${SECRET}x` }), env)).toBe('76.76.21.21');
+    expect(resolveClientIp(fakeRequest({ ...forwarded, [PROXY_SECRET_HEADER]: 'wrong' }), env)).toBe(
+      '76.76.21.21',
+    );
+    expect(resolveClientIp(fakeRequest({ ...forwarded, [PROXY_SECRET_HEADER]: `${SECRET}x` }), env)).toBe(
+      '76.76.21.21',
+    );
   });
 
   it('falls back to the socket address when there are fewer forwarded hops than trusted', () => {
     const env = { TRUST_PROXY_HOPS: 2, PROXY_SECRET: SECRET };
     expect(resolveClientIp(fakeRequest({}), env)).toBe('10.10.10.10');
-    expect(resolveClientIp(fakeRequest({ 'X-Forwarded-For': '203.0.113.5', [PROXY_SECRET_HEADER]: SECRET }), env)).toBe(
-      '203.0.113.5',
-    );
+    expect(
+      resolveClientIp(fakeRequest({ 'X-Forwarded-For': '203.0.113.5', [PROXY_SECRET_HEADER]: SECRET }), env),
+    ).toBe('203.0.113.5');
   });
 });

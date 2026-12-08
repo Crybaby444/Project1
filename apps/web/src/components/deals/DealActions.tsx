@@ -31,14 +31,32 @@ const FORWARD = new Set<BookingAction>([
 ]);
 
 /** Steps that need words: a reason or a note (optional only when declining). */
-const NEEDS_TEXT = { DECLINE: 'optional', CANCEL: 'reason', REPORT_NOT_RECEIVED: 'note', REPORT_NOT_RETURNED: 'note', REJECT_DAMAGE: 'note' } as const;
+const NEEDS_TEXT = {
+  DECLINE: 'optional',
+  CANCEL: 'reason',
+  REPORT_NOT_RECEIVED: 'note',
+  REPORT_NOT_RETURNED: 'note',
+  REJECT_DAMAGE: 'note',
+} as const;
 type TextAction = keyof typeof NEEDS_TEXT;
 
 /** Steps worth a second look before they are taken (they move money or cannot be undone). */
-const CONFIRM = new Set<BookingAction>(['WITHDRAW', 'CONFIRM_RECEIVED', 'ALL_FINE', 'ACCEPT_DAMAGE', 'MARK_HANDED_OVER', 'MARK_RETURNED', 'CONFIRM_RETURNED']);
+const CONFIRM = new Set<BookingAction>([
+  'WITHDRAW',
+  'CONFIRM_RECEIVED',
+  'ALL_FINE',
+  'ACCEPT_DAMAGE',
+  'MARK_HANDED_OVER',
+  'MARK_RETURNED',
+  'CONFIRM_RETURNED',
+]);
 
 /** An action as the API takes it, from the button and what the dialog collected. */
-export function eventFor(action: BookingAction, text: string, photoIds: string[] = []): BookingEventInput | null {
+export function eventFor(
+  action: BookingAction,
+  text: string,
+  photoIds: string[] = [],
+): BookingEventInput | null {
   const words = text.trim();
   switch (action) {
     case 'DECLINE':
@@ -121,7 +139,9 @@ export function DealActions({ booking, onError }: { booking: BookingView; onErro
 
   const textKind = open && open in NEEDS_TEXT ? (open as TextAction) : null;
   const need = textKind ? NEEDS_TEXT[textKind] : null;
-  const textMissing = (need !== null && need !== 'optional' && text.trim() === '') || (open === 'REPORT_DAMAGE' && text.trim().length < BOOKING_LIMITS.damageDescription.min);
+  const textMissing =
+    (need !== null && need !== 'optional' && text.trim() === '') ||
+    (open === 'REPORT_DAMAGE' && text.trim().length < BOOKING_LIMITS.damageDescription.min);
   const photosMissing = open === 'REPORT_DAMAGE' && photoIds.length === 0;
   const signMissing = open === 'SIGN' && (text.trim().length < 2 || !consent);
 
@@ -137,7 +157,7 @@ export function DealActions({ booking, onError }: { booking: BookingView; onErro
             loading={running === kind}
             disabled={running !== null && running !== kind}
             data-action={kind}
-            className="max-w-full whitespace-normal text-center"
+            className="max-w-full text-center whitespace-normal"
           >
             {t(kind)}
           </Button>
@@ -146,7 +166,9 @@ export function DealActions({ booking, onError }: { booking: BookingView; onErro
 
       {open === 'PAY' && <CheckoutDialog booking={booking} open onClose={() => setOpen(null)} />}
 
-      {open === 'SIGN' && PROVIDER_SIGNING && <ProviderSign booking={booking} onClose={() => setOpen(null)} />}
+      {open === 'SIGN' && PROVIDER_SIGNING && (
+        <ProviderSign booking={booking} onClose={() => setOpen(null)} />
+      )}
 
       {open && open !== 'PAY' && !(open === 'SIGN' && PROVIDER_SIGNING) && (
         <Dialog
@@ -181,9 +203,27 @@ export function DealActions({ booking, onError }: { booking: BookingView; onErro
             )}
             {(textKind || open === 'REPORT_DAMAGE') && (
               <Field
-                label={open === 'REPORT_DAMAGE' ? t('description') : need === 'optional' ? t('reasonOptional') : need === 'reason' ? t('reason') : t('note')}
-                hint={open === 'REPORT_DAMAGE' ? t('descriptionHint', { min: BOOKING_LIMITS.damageDescription.min }) : undefined}
-                error={tried && textMissing ? (open === 'REPORT_DAMAGE' ? t('descriptionHint', { min: BOOKING_LIMITS.damageDescription.min }) : t('required')) : undefined}
+                label={
+                  open === 'REPORT_DAMAGE'
+                    ? t('description')
+                    : need === 'optional'
+                      ? t('reasonOptional')
+                      : need === 'reason'
+                        ? t('reason')
+                        : t('note')
+                }
+                hint={
+                  open === 'REPORT_DAMAGE'
+                    ? t('descriptionHint', { min: BOOKING_LIMITS.damageDescription.min })
+                    : undefined
+                }
+                error={
+                  tried && textMissing
+                    ? open === 'REPORT_DAMAGE'
+                      ? t('descriptionHint', { min: BOOKING_LIMITS.damageDescription.min })
+                      : t('required')
+                    : undefined
+                }
               >
                 <textarea
                   value={text}
@@ -195,14 +235,23 @@ export function DealActions({ booking, onError }: { booking: BookingView; onErro
               </Field>
             )}
             {open === 'REPORT_DAMAGE' && (
-              <DamagePhotos bookingId={booking.id} value={photoIds} onChange={setPhotoIds} error={tried && photosMissing ? t('photosRequired') : undefined} />
+              <DamagePhotos
+                bookingId={booking.id}
+                value={photoIds}
+                onChange={setPhotoIds}
+                error={tried && photosMissing ? t('photosRequired') : undefined}
+              />
             )}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Button variant="ghost" onClick={() => setOpen(null)} disabled={running !== null}>
                 {t('keep')}
               </Button>
               <Button type="submit" loading={running === open} data-confirm={open}>
-                {open === 'SIGN' ? t('sign.submit') : textKind || open === 'REPORT_DAMAGE' ? t('submit') : t('confirmYes')}
+                {open === 'SIGN'
+                  ? t('sign.submit')
+                  : textKind || open === 'REPORT_DAMAGE'
+                    ? t('submit')
+                    : t('confirmYes')}
               </Button>
             </div>
           </form>
@@ -237,16 +286,33 @@ function SignFields({
       <p>{owner ? t('leadOwner') : t('lead')}</p>
       <button
         type="button"
-        onClick={() => void downloadContract(booking.id, (['en', 'lv', 'ru'].includes(locale) ? locale : 'en') as 'en')}
+        onClick={() =>
+          void downloadContract(booking.id, (['en', 'lv', 'ru'].includes(locale) ? locale : 'en') as 'en')
+        }
         className="self-start font-bold underline decoration-1 underline-offset-4"
       >
         {t('read')}
       </button>
-      <Field label={t('name')} hint={t('nameHint')} error={tried && name.trim().length < 2 ? t('nameMissing') : undefined}>
-        <input value={name} onChange={(e) => onName(e.target.value)} maxLength={120} autoComplete="name" className={`${INPUT_CLASS} font-display text-2xl italic`} />
+      <Field
+        label={t('name')}
+        hint={t('nameHint')}
+        error={tried && name.trim().length < 2 ? t('nameMissing') : undefined}
+      >
+        <input
+          value={name}
+          onChange={(e) => onName(e.target.value)}
+          maxLength={120}
+          autoComplete="name"
+          className={`${INPUT_CLASS} font-display text-2xl italic`}
+        />
       </Field>
       <label className="flex items-start gap-3">
-        <input type="checkbox" checked={consent} onChange={(e) => onConsent(e.target.checked)} className="accent-ink mt-1 size-5 shrink-0" />
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => onConsent(e.target.checked)}
+          className="accent-ink mt-1 size-5 shrink-0"
+        />
         <span>{t('consent')}</span>
       </label>
       {tried && !consent && (

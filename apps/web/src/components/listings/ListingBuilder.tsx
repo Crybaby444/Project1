@@ -157,17 +157,17 @@ function BuilderLayout({
         intro={t('intro')}
         action={
           <>
-          <SaveIndicator state={draft.state} />
-          {draft.state !== 'readonly' && (draft.listing === null || draft.listing.status === 'DRAFT') && (
-            <Button
-              variant="ghost"
-              onClick={() => void saveAndLeave()}
-              loading={leaving}
-              disabled={draft.listing === null && draft.state === 'idle'}
-            >
-              {t('saveDraft')}
-            </Button>
-          )}
+            <SaveIndicator state={draft.state} />
+            {draft.state !== 'readonly' && (draft.listing === null || draft.listing.status === 'DRAFT') && (
+              <Button
+                variant="ghost"
+                onClick={() => void saveAndLeave()}
+                loading={leaving}
+                disabled={draft.listing === null && draft.state === 'idle'}
+              >
+                {t('saveDraft')}
+              </Button>
+            )}
           </>
         }
       >
@@ -206,7 +206,10 @@ function BuilderLayout({
               title={t(`steps.${step}`)}
               intro={t(`stepIntro.${step}`)}
               focusOnMount={moved !== null}
-              place={{ short: `${index + 1} / ${BUILDER_STEPS.length}`, said: t('steps.number', { number: index + 1, total: BUILDER_STEPS.length }) }}
+              place={{
+                short: `${index + 1} / ${BUILDER_STEPS.length}`,
+                said: t('steps.number', { number: index + 1, total: BUILDER_STEPS.length }),
+              }}
             >
               {STEP_CONTENT[step]?.()}
             </StepSection>

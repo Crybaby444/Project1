@@ -15,13 +15,31 @@ vi.mock('@/i18n/navigation', async (importOriginal) => ({
 
 installIntersectionObserver();
 
-const waiting = testBooking({ id: 'b-wait', status: 'ACCEPTED', hasContract: true, actions: ['SIGN', 'CANCEL'] });
-const going = testBooking({ id: 'b-go', status: 'PAID', paymentMethod: 'CARD', actions: [], listing: { ...testBooking().listing, title: 'Drill' } });
+const waiting = testBooking({
+  id: 'b-wait',
+  status: 'ACCEPTED',
+  hasContract: true,
+  actions: ['SIGN', 'CANCEL'],
+});
+const going = testBooking({
+  id: 'b-go',
+  status: 'PAID',
+  paymentMethod: 'CARD',
+  actions: [],
+  listing: { ...testBooking().listing, title: 'Drill' },
+});
 
 function setup(routes: FakeRoutes = {}) {
   const api = fakeApi({
     ...meRoute(testUser()),
-    'GET /api/v1/me/badges': { status: 200, body: { messages: 0, notifications: 0, deals: { renter: { open: 2, needsAction: 1 }, owner: { open: 0, needsAction: 0 } } } },
+    'GET /api/v1/me/badges': {
+      status: 200,
+      body: {
+        messages: 0,
+        notifications: 0,
+        deals: { renter: { open: 2, needsAction: 1 }, owner: { open: 0, needsAction: 0 } },
+      },
+    },
     'GET /api/v1/me/bookings': { status: 200, body: { items: [waiting, going], total: 2 } },
     ...routes,
   });
@@ -43,7 +61,10 @@ describe('MyDeals', () => {
 
   it('says how many lines wait unread in a deal, and opens it at its chat', async () => {
     setup({
-      'GET /api/v1/me/bookings': { status: 200, body: { items: [{ ...going, unreadMessages: 2 }, waiting], total: 2 } },
+      'GET /api/v1/me/bookings': {
+        status: 200,
+        body: { items: [{ ...going, unreadMessages: 2 }, waiting], total: 2 },
+      },
     });
     const card = await screen.findByRole('link', { name: /Drill/ });
     expect(within(card).getByText('2 new messages')).toBeVisible();
@@ -62,7 +83,11 @@ describe('MyDeals', () => {
     const owner = screen.getByRole('tab', { name: 'I lend' });
     expect(owner).toHaveAttribute('aria-selected', 'true');
     expect(owner).toHaveFocus();
-    await waitFor(() => expect(calls.some((c) => c.path === '/api/v1/me/bookings' && c.query.includes('role=owner'))).toBe(true));
+    await waitFor(() =>
+      expect(calls.some((c) => c.path === '/api/v1/me/bookings' && c.query.includes('role=owner'))).toBe(
+        true,
+      ),
+    );
   });
 
   it('shows one full list, every deal with its status, and asks the API for all of them', async () => {
@@ -70,7 +95,9 @@ describe('MyDeals', () => {
     expect(await screen.findByRole('link', { name: /Drill/ })).toBeVisible();
     expect(screen.getByRole('link', { name: /PlayStation 5/ })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Closed' })).toBeNull();
-    expect(calls.filter((c) => c.path === '/api/v1/me/bookings').every((c) => !c.query.includes('group='))).toBe(true);
+    expect(
+      calls.filter((c) => c.path === '/api/v1/me/bookings').every((c) => !c.query.includes('group=')),
+    ).toBe(true);
   });
 
   it('has a friendly empty state', async () => {

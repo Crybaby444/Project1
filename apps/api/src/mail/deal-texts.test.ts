@@ -39,7 +39,9 @@ function sample(type: BookingEventType, s: BookingSnapshot): BookingEvent[] {
     case 'REPORT_DAMAGE':
       return [{ type, description: 'The chuck is cracked.', photoIds: ['p1'] }];
     case 'RESOLVE':
-      return (['REFUND_DEPOSIT', 'DEPOSIT_TO_OWNER', 'REFUND_ALL', 'CONFIRM_HANDOVER'] as const).map((decision) => ({ type, decision, comment: 'Decided' }));
+      return (['REFUND_DEPOSIT', 'DEPOSIT_TO_OWNER', 'REFUND_ALL', 'CONFIRM_HANDOVER'] as const).map(
+        (decision) => ({ type, decision, comment: 'Decided' }),
+      );
     case 'TIMEOUT':
       return (Object.keys(s.timers) as TimerKind[]).map((timer) => ({ type, timer }));
     default:
@@ -59,7 +61,13 @@ function notifyPairs(): Set<string> {
       ownerId: 'owner',
       period: period(start, localDate('2027-03-05')),
       timeZone: 'Europe/Riga',
-      pricing: { dailyCents: cents(1500), weeklyDiscountPercent: 0, depositCents: cents(5000), minDays: 1, maxDays: 30 },
+      pricing: {
+        dailyCents: cents(1500),
+        weeklyDiscountPercent: 0,
+        depositCents: cents(5000),
+        minDays: 1,
+        maxDays: 30,
+      },
       blocked: [],
     },
     { now: now0, settings: DEFAULT_BOOKING_SETTINGS },
@@ -80,7 +88,12 @@ function notifyPairs(): Set<string> {
       ...(due ? [new Date(due.getTime() + 1)] : []),
     ].filter((m) => m.getTime() > s.updatedAt.getTime() || m.getTime() === s.updatedAt.getTime());
     for (const now of moments) {
-      const ctx: DecideContext = { now, settings: DEFAULT_BOOKING_SETTINGS, blocked: [], walletAvailableCents: cents(1_000_000) };
+      const ctx: DecideContext = {
+        now,
+        settings: DEFAULT_BOOKING_SETTINGS,
+        blocked: [],
+        walletAvailableCents: cents(1_000_000),
+      };
       for (const actor of [RENTER, OWNER, ADMIN, SYSTEM]) {
         for (const type of availableActions(s, actor, ctx)) {
           for (const event of sample(type, s)) {
@@ -139,7 +152,10 @@ describe('deal email texts', () => {
 
   it('has a subject, preview, heading and body for each of them in English, Latvian and Russian', () => {
     const reminders = [
-      ...(['REMINDER_START', 'REMINDER_END'] as const).flatMap((template) => [`${template}/RENTER`, `${template}/OWNER`]),
+      ...(['REMINDER_START', 'REMINDER_END'] as const).flatMap((template) => [
+        `${template}/RENTER`,
+        `${template}/OWNER`,
+      ]),
       'REMINDER_ANSWER/OWNER',
       'REMINDER_SIGN/OWNER',
       'REMINDER_PAY/RENTER',
@@ -147,18 +163,38 @@ describe('deal email texts', () => {
       'REMINDER_REVIEW/OWNER',
     ];
     expect(new Set(reminders.map((pair) => pair.split('/')[0]))).toEqual(new Set(REMINDER_TEMPLATES));
-    for (const pair of [...pairs, 'OFFER_MADE/OWNER', 'OFFER_ACCEPTED/RENTER', 'OFFER_DECLINED/RENTER', ...reminders]) {
+    for (const pair of [
+      ...pairs,
+      'OFFER_MADE/OWNER',
+      'OFFER_ACCEPTED/RENTER',
+      'OFFER_DECLINED/RENTER',
+      ...reminders,
+    ]) {
       const [template, to] = pair.split('/') as [string, string];
       const role = dealRole(to as 'RENTER' | 'OWNER' | 'ADMINS');
-      const english = (en.deal as unknown as Record<string, Record<string, Record<string, string>>>)[template]?.[role];
+      const english = (en.deal as unknown as Record<string, Record<string, Record<string, string>>>)[
+        template
+      ]?.[role];
       for (const [lang, texts] of Object.entries(LANGS)) {
-        const entry = (texts.deal as unknown as Record<string, Record<string, Record<string, string>>>)[template]?.[role];
+        const entry = (texts.deal as unknown as Record<string, Record<string, Record<string, string>>>)[
+          template
+        ]?.[role];
         expect({ pair, lang, has: entry !== undefined }).toEqual({ pair, lang, has: true });
         for (const field of ['subject', 'preview', 'heading', 'body']) {
-          expect({ pair, lang, field, text: (entry?.[field] ?? '').trim().length > 0 }).toEqual({ pair, lang, field, text: true });
+          expect({ pair, lang, field, text: (entry?.[field] ?? '').trim().length > 0 }).toEqual({
+            pair,
+            lang,
+            field,
+            text: true,
+          });
           const used = placeholders(entry![field]!);
           expect(used.filter((p) => !(DEAL_PLACEHOLDERS as readonly string[]).includes(p))).toEqual([]);
-          expect({ pair, lang, field, used }).toEqual({ pair, lang, field, used: placeholders(english![field]!) });
+          expect({ pair, lang, field, used }).toEqual({
+            pair,
+            lang,
+            field,
+            used: placeholders(english![field]!),
+          });
         }
       }
     }

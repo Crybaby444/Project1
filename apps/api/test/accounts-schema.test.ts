@@ -34,7 +34,9 @@ describe('account tables', () => {
 
   it('refuses a second user with the same email (P2002)', async () => {
     await prisma.user.create({ data: { email: 'anna@mail.lv', name: 'Anna' } });
-    await expect(prisma.user.create({ data: { email: 'anna@mail.lv', name: 'Other' } })).rejects.toMatchObject({
+    await expect(
+      prisma.user.create({ data: { email: 'anna@mail.lv', name: 'Other' } }),
+    ).rejects.toMatchObject({
       code: 'P2002',
     });
   });
@@ -53,7 +55,9 @@ describe('account tables', () => {
     await prisma.emailToken.create({
       data: { userId: user.id, type: 'VERIFY_EMAIL', tokenHash: 'e1', expiresAt: inOneHour() },
     });
-    await prisma.oAuthAccount.create({ data: { userId: user.id, provider: 'google', providerAccountId: 'g-1' } });
+    await prisma.oAuthAccount.create({
+      data: { userId: user.id, provider: 'google', providerAccountId: 'g-1' },
+    });
     await prisma.phoneCode.create({
       data: { userId: user.id, phone: '+37120000000', codeHash: 'c1', expiresAt: inOneHour() },
     });
@@ -69,7 +73,9 @@ describe('account tables', () => {
   it('links one provider account to at most one user', async () => {
     const anna = await prisma.user.create({ data: { email: 'anna@mail.lv', name: 'Anna' } });
     const bob = await prisma.user.create({ data: { email: 'bob@mail.lv', name: 'Bob' } });
-    await prisma.oAuthAccount.create({ data: { userId: anna.id, provider: 'google', providerAccountId: 'g-1' } });
+    await prisma.oAuthAccount.create({
+      data: { userId: anna.id, provider: 'google', providerAccountId: 'g-1' },
+    });
     await expect(
       prisma.oAuthAccount.create({ data: { userId: bob.id, provider: 'google', providerAccountId: 'g-1' } }),
     ).rejects.toMatchObject({ code: 'P2002' });

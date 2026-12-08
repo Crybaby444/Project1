@@ -93,7 +93,7 @@ export function SubmitPanel() {
                     setAttempted(true);
                     goTo(step);
                   }}
-                  className="bg-ink text-canvas rounded-pill ease-yoyo inline-flex min-h-10 items-center border border-ink/15 px-4 text-sm font-bold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
+                  className="bg-ink text-canvas rounded-pill ease-yoyo border-ink/15 inline-flex min-h-10 items-center border px-4 text-sm font-bold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
                 >
                   {t('leftStep', { step: tSteps(step), count: byStep.get(step)! })}
                 </a>
@@ -123,7 +123,13 @@ export function SubmitPanel() {
         </p>
       )}
       {readiness === 'ready' || readiness === 'unknown' ? (
-        <Button size="lg" className="self-start" onClick={() => void send()} loading={busy} disabled={readOnly}>
+        <Button
+          size="lg"
+          className="self-start"
+          onClick={() => void send()}
+          loading={busy}
+          disabled={readOnly}
+        >
           {t('send')}
         </Button>
       ) : (

@@ -28,11 +28,17 @@ describe('loadEnv', () => {
   });
 
   it('applies defaults for optional variables', () => {
-    expect(loadEnv(valid)).toMatchObject({ PORT: 4000, NODE_ENV: 'development', DB_CONNECT_TIMEOUT_MS: 5000 });
+    expect(loadEnv(valid)).toMatchObject({
+      PORT: 4000,
+      NODE_ENV: 'development',
+      DB_CONNECT_TIMEOUT_MS: 5000,
+    });
   });
 
   it('normalizes WEB_ORIGIN to a bare origin, so a trailing slash cannot break CORS', () => {
-    expect(loadEnv({ ...valid, WEB_ORIGIN: 'https://yoyo.vercel.app/' }).WEB_ORIGIN).toBe('https://yoyo.vercel.app');
+    expect(loadEnv({ ...valid, WEB_ORIGIN: 'https://yoyo.vercel.app/' }).WEB_ORIGIN).toBe(
+      'https://yoyo.vercel.app',
+    );
     expect(loadEnv({ ...valid, WEB_ORIGIN: 'https://yoyo.vercel.app/some/path' }).WEB_ORIGIN).toBe(
       'https://yoyo.vercel.app',
     );
@@ -63,8 +69,7 @@ describe('loadEnv', () => {
     expect(loadEnv(prod).SMTP_URL).toBeUndefined();
     expect(loadEnv({ ...prod, SMTP_URL: '' }).SMTP_URL).toBeUndefined();
     expect(
-      loadEnv({ ...prod, SMTP_URL: 'smtps://me%40gmail.com:app-pass@smtp.gmail.com:465' })
-        .SMTP_URL,
+      loadEnv({ ...prod, SMTP_URL: 'smtps://me%40gmail.com:app-pass@smtp.gmail.com:465' }).SMTP_URL,
     ).toBe('smtps://me%40gmail.com:app-pass@smtp.gmail.com:465');
   });
 
@@ -108,7 +113,9 @@ describe('loadEnv', () => {
   it('reads the optional admin account, normalizing the email', () => {
     expect(loadEnv(valid).ADMIN_EMAIL).toBeUndefined();
     expect(loadEnv({ ...valid, ADMIN_PASSWORD: ' ' }).ADMIN_PASSWORD).toBeUndefined();
-    expect(loadEnv({ ...valid, ADMIN_EMAIL: '  Admin@Yoyo.Rent ', ADMIN_PASSWORD: 'long enough secret' })).toMatchObject({
+    expect(
+      loadEnv({ ...valid, ADMIN_EMAIL: '  Admin@Yoyo.Rent ', ADMIN_PASSWORD: 'long enough secret' }),
+    ).toMatchObject({
       ADMIN_EMAIL: 'admin@yoyo.rent',
       ADMIN_PASSWORD: 'long enough secret',
     });
@@ -162,9 +169,9 @@ describe('loadEnv', () => {
   it('requires an https WEB_ORIGIN in production (cookies, links and Google redirects depend on it)', () => {
     expect(loadEnv({ ...prod, WEB_ORIGIN: 'https://yoyo.rent/' }).WEB_ORIGIN).toBe('https://yoyo.rent');
     expect(() => loadEnv({ ...prod, WEB_ORIGIN: 'http://yoyo.rent' })).toThrow(/WEB_ORIGIN.*https/);
-    expect(loadEnv({ ...valid, NODE_ENV: 'development', WEB_ORIGIN: 'http://localhost:3000' }).WEB_ORIGIN).toBe(
-      'http://localhost:3000',
-    );
+    expect(
+      loadEnv({ ...valid, NODE_ENV: 'development', WEB_ORIGIN: 'http://localhost:3000' }).WEB_ORIGIN,
+    ).toBe('http://localhost:3000');
   });
 
   describe('photo storage', () => {

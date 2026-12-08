@@ -112,7 +112,9 @@ test.describe('motion on', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the v16 home under automation is its plain sections: every scene, nothing staged, no errors', async ({ page }) => {
+  test('the v16 home under automation is its plain sections: every scene, nothing staged, no errors', async ({
+    page,
+  }) => {
     // The WebGL stage skips itself under navigator.webdriver (CI has no GPU); its motion is checked by eye.
     const errors = watchErrors(page);
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -123,7 +125,6 @@ test.describe('motion on', () => {
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-staged'))).toBe(false);
     expect(errors).toEqual([]);
   });
-
 
   test('during a language or page switch nothing on the new page moves (the transition stays geometry-free)', async ({
     page,
@@ -227,7 +228,6 @@ test.describe('reduced motion', () => {
     expect(Math.min(...words)).toBe(1);
     expect(errors).toEqual([]);
   });
-
 
   test('home and sign-in render with the letters already in place', async ({ page }) => {
     const errors = watchErrors(page);

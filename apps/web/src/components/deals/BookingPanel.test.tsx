@@ -19,7 +19,15 @@ vi.mock('@/i18n/navigation', async (importOriginal) => ({
 /** 15 € a day, 10 % off from 7 days, 50 € deposit, 1–14 days; 20 Nov is taken. */
 function terms(overrides: Partial<BookingTerms> = {}): BookingTerms {
   return {
-    listing: { id: 'listing-1', title: 'PlayStation 5', coverUrl: null, city: 'Rīga', district: 'Centrs', ownerId: 'owner-1', ownerName: 'Andris' },
+    listing: {
+      id: 'listing-1',
+      title: 'PlayStation 5',
+      coverUrl: null,
+      city: 'Rīga',
+      district: 'Centrs',
+      ownerId: 'owner-1',
+      ownerName: 'Andris',
+    },
     pricing: { dailyCents: 1500, weeklyDiscountPercent: 10, depositCents: 5000, minDays: 1, maxDays: 14 },
     servicePercent: 10,
     servicePromoUntil: null,
@@ -62,7 +70,12 @@ describe('priceRange', () => {
   it('refuses a range across a taken day and outside the length limits', () => {
     expect(priceRange(terms(), { start: '2026-11-19', end: '2026-11-21' }).problem).toBe('crossesTaken');
     expect(priceRange(terms(), { start: '2026-11-01', end: '2026-11-15' }).problem).toBe('tooLong');
-    expect(priceRange(terms({ pricing: { ...terms().pricing, minDays: 3 } }), { start: '2026-11-08', end: '2026-11-08' }).problem).toBe('tooShort');
+    expect(
+      priceRange(terms({ pricing: { ...terms().pricing, minDays: 3 } }), {
+        start: '2026-11-08',
+        end: '2026-11-08',
+      }).problem,
+    ).toBe('tooShort');
   });
 
   it("prices a new account's first days without the fee, and everyone else with it", () => {
@@ -73,22 +86,36 @@ describe('priceRange', () => {
     expect(free).toMatchObject({ servicePercent: 0, serviceFeeCents: 0, totalCents: 9_500 });
     expect(free.servicePromoUntil).not.toBeNull();
     const old = new Date(Date.now() - 40 * 86_400_000).toISOString();
-    expect(priceRange(terms({ welcomeFeeDays: 30 }), range, old).quote).toMatchObject({ servicePercent: 10, servicePromoUntil: null });
+    expect(priceRange(terms({ welcomeFeeDays: 30 }), range, old).quote).toMatchObject({
+      servicePercent: 10,
+      servicePromoUntil: null,
+    });
     expect(priceRange(terms({ welcomeFeeDays: 30 }), range).quote).toMatchObject({ servicePercent: 10 });
   });
 
   it('starts a new range on a click before the start or after a finished range', () => {
     expect(nextRange(null, '2026-11-08')).toEqual({ start: '2026-11-08', end: null });
-    expect(nextRange({ start: '2026-11-08', end: null }, '2026-11-10')).toEqual({ start: '2026-11-08', end: '2026-11-10' });
-    expect(nextRange({ start: '2026-11-08', end: null }, '2026-11-07')).toEqual({ start: '2026-11-07', end: null });
-    expect(nextRange({ start: '2026-11-08', end: '2026-11-10' }, '2026-11-12')).toEqual({ start: '2026-11-12', end: null });
+    expect(nextRange({ start: '2026-11-08', end: null }, '2026-11-10')).toEqual({
+      start: '2026-11-08',
+      end: '2026-11-10',
+    });
+    expect(nextRange({ start: '2026-11-08', end: null }, '2026-11-07')).toEqual({
+      start: '2026-11-07',
+      end: null,
+    });
+    expect(nextRange({ start: '2026-11-08', end: '2026-11-10' }, '2026-11-12')).toEqual({
+      start: '2026-11-12',
+      end: null,
+    });
   });
 });
 
 describe('BookingPanel', () => {
   it('prices the picked days and sends one request with an Idempotency-Key', async () => {
     const user = userEvent.setup();
-    const { calls } = setup({ 'POST /api/v1/bookings': { status: 201, body: { booking: testBooking({ id: 'booking-9' }) } } });
+    const { calls } = setup({
+      'POST /api/v1/bookings': { status: 201, body: { booking: testBooking({ id: 'booking-9' }) } },
+    });
     await screen.findByRole('grid');
     await user.click(day(8));
     expect(rangeStatus()).toHaveTextContent('Now pick the last day');
@@ -105,7 +132,12 @@ describe('BookingPanel', () => {
     const posts = calls.filter((c) => c.method === 'POST');
     expect(posts).toHaveLength(1);
     expect(posts[0]!.headers.get('Idempotency-Key')).toMatch(/^yoyo-/);
-    expect(posts[0]!.body).toEqual({ listingId: 'listing-1', start: '2026-11-08', end: '2026-11-10', message: 'Saturday morning?' });
+    expect(posts[0]!.body).toEqual({
+      listingId: 'listing-1',
+      start: '2026-11-08',
+      end: '2026-11-10',
+      message: 'Saturday morning?',
+    });
   });
 
   it('opens with the days a search asked for picked, when they work for this item', async () => {
@@ -145,7 +177,9 @@ describe('BookingPanel', () => {
     await user.click(day(8));
     await user.click(day(9));
     expect(screen.getByText('No fee until 5 Feb 2027')).toBeInTheDocument();
-    expect(screen.getByText(/Your first month on Yoyo: no service fee for requests sent until 5 Feb 2027/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Your first month on Yoyo: no service fee for requests sent until 5 Feb 2027/),
+    ).toBeInTheDocument();
   });
 
   it('leads from days across a taken one to similar items free on them', async () => {
@@ -154,12 +188,17 @@ describe('BookingPanel', () => {
       ...meRoute(testUser()),
       'GET /api/v1/listings/listing-1/booking-terms': { status: 200, body: terms() },
     });
-    renderWithSession(<BookingPanel listingId="listing-1" similarPath="/c/consoles" />, { client: api.client });
+    renderWithSession(<BookingPanel listingId="listing-1" similarPath="/c/consoles" />, {
+      client: api.client,
+    });
     await screen.findByRole('grid');
     expect(document.querySelector('[data-similar-free]')).toBeNull();
     await user.click(day(19));
     await user.click(day(21));
-    expect(screen.getByRole('link', { name: /Similar items free on these days/ })).toHaveAttribute('href', '/c/consoles?from=2026-11-19&to=2026-11-21');
+    expect(screen.getByRole('link', { name: /Similar items free on these days/ })).toHaveAttribute(
+      'href',
+      '/c/consoles?from=2026-11-19&to=2026-11-21',
+    );
   });
 
   it('says when the days were taken meanwhile, and starts over', async () => {
@@ -178,14 +217,26 @@ describe('BookingPanel', () => {
     const user = userEvent.setup();
     setup({
       'POST /api/v1/bookings': apiError(409, 'VERIFICATION_REQUIRED', { details: { missing: ['IDENTITY'] } }),
-      'GET /api/v1/me/identity': { status: 200, body: { status: 'NONE', documentType: null, submittedAt: null, reviewedAt: null, rejectionReason: null } },
+      'GET /api/v1/me/identity': {
+        status: 200,
+        body: {
+          status: 'NONE',
+          documentType: null,
+          submittedAt: null,
+          reviewedAt: null,
+          rejectionReason: null,
+        },
+      },
     });
     await screen.findByRole('grid');
     await user.click(day(8));
     await user.click(day(9));
     await user.click(screen.getByRole('button', { name: 'Send request' }));
     expect(await screen.findByText(/For a deal of this value, confirm who you are first/)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Confirm who you are' })).toHaveAttribute('href', expect.stringContaining('/verify-identity?next='));
+    expect(screen.getByRole('link', { name: 'Confirm who you are' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/verify-identity?next='),
+    );
     expect(screen.queryByRole('button', { name: 'Send request' })).toBeNull();
     await user.click(day(12));
     await user.click(day(12));

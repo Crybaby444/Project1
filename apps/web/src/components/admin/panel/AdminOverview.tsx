@@ -439,7 +439,7 @@ function Chart({ series }: { series: Overview['series'] }) {
                   onMouseEnter={() => setHover(i)}
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover(null)}
-                  className={`group relative flex h-full w-full items-end justify-center gap-[12%] rounded-tile px-[6%] pb-0 transition-colors duration-150 ${active ? 'bg-ink/[0.06]' : 'hover:bg-ink/[0.04]'}`}
+                  className={`group rounded-tile relative flex h-full w-full items-end justify-center gap-[12%] px-[6%] pb-0 transition-colors duration-150 ${active ? 'bg-ink/[0.06]' : 'hover:bg-ink/[0.04]'}`}
                 >
                   <Bar
                     value={d.deals}

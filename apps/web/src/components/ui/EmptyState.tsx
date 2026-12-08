@@ -24,8 +24,14 @@ export function EmptyState({ title, body, action, headingLevel = 2, icon, classN
   return (
     <Sheet data-empty-state="" className={`@container w-full ${className}`}>
       <div className="flex flex-col items-center gap-4 text-center @2xl:flex-row @2xl:gap-5 @2xl:text-left">
-        <span aria-hidden="true" className="bg-accent-soft text-accent rounded-tile grid size-12 shrink-0 place-items-center">
-          <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
+        <span
+          aria-hidden="true"
+          className="bg-accent-soft text-accent rounded-tile grid size-12 shrink-0 place-items-center"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="size-6 fill-none stroke-current [stroke-width:1.6] [stroke-linecap:round] [stroke-linejoin:round]"
+          >
             {icon ?? (
               <>
                 <path d="M4 13.5 6.2 6.6A2 2 0 0 1 8.1 5.2h7.8a2 2 0 0 1 1.9 1.4L20 13.5" />
@@ -36,9 +42,13 @@ export function EmptyState({ title, body, action, headingLevel = 2, icon, classN
         </span>
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 @2xl:items-start">
           <Heading className="type-block m-0 [overflow-wrap:anywhere]">{title}</Heading>
-          {body ? <p className="text-ink/75 max-w-read m-0 text-sm leading-relaxed sm:text-base">{body}</p> : null}
+          {body ? (
+            <p className="text-ink/75 max-w-read m-0 text-sm leading-relaxed sm:text-base">{body}</p>
+          ) : null}
         </div>
-        {action ? <div className="flex flex-wrap justify-center gap-2.5 @2xl:shrink-0 @2xl:justify-end">{action}</div> : null}
+        {action ? (
+          <div className="flex flex-wrap justify-center gap-2.5 @2xl:shrink-0 @2xl:justify-end">{action}</div>
+        ) : null}
       </div>
     </Sheet>
   );

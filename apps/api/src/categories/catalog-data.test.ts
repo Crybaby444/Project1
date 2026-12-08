@@ -30,7 +30,8 @@ describe('CATALOG', () => {
       ['other', 'lavender'],
     ]);
     expect(CATALOG.flatMap((root) => root.children ?? [])).toHaveLength(90);
-    for (const root of CATALOG) for (const child of root.children ?? []) expect(child.sticker, child.slug).toBe(root.sticker);
+    for (const root of CATALOG)
+      for (const child of root.children ?? []) expect(child.sticker, child.slug).toBe(root.sticker);
   });
 
   it('uses the stable key as the English address', () => {
@@ -38,12 +39,48 @@ describe('CATALOG', () => {
   });
 
   it('gives every category of the earlier tree a home: a leaf of the same key, or a move', () => {
-    const PLAN_6 = ['electronics', 'game-consoles', 'photo-video', 'audio', 'laptops-tablets', 'projectors', 'drones', 'tools',
-      'power-tools', 'hand-tools', 'garden-tools', 'measuring-tools', 'ladders-scaffolding', 'cleaning-machines', 'sports-outdoors',
-      'bikes-scooters', 'camping', 'winter-sports', 'water-sports', 'fitness', 'home-kitchen', 'kitchen-appliances', 'home-cleaning',
-      'furniture', 'events-party', 'party-equipment', 'sound-light', 'event-tents-furniture', 'costumes', 'kids',
-      'strollers-car-seats', 'toys-games', 'kids-furniture', 'music', 'instruments', 'dj-equipment', 'car-travel',
-      'roof-boxes-racks', 'travel-gear', 'car-tools'];
+    const PLAN_6 = [
+      'electronics',
+      'game-consoles',
+      'photo-video',
+      'audio',
+      'laptops-tablets',
+      'projectors',
+      'drones',
+      'tools',
+      'power-tools',
+      'hand-tools',
+      'garden-tools',
+      'measuring-tools',
+      'ladders-scaffolding',
+      'cleaning-machines',
+      'sports-outdoors',
+      'bikes-scooters',
+      'camping',
+      'winter-sports',
+      'water-sports',
+      'fitness',
+      'home-kitchen',
+      'kitchen-appliances',
+      'home-cleaning',
+      'furniture',
+      'events-party',
+      'party-equipment',
+      'sound-light',
+      'event-tents-furniture',
+      'costumes',
+      'kids',
+      'strollers-car-seats',
+      'toys-games',
+      'kids-furniture',
+      'music',
+      'instruments',
+      'dj-equipment',
+      'car-travel',
+      'roof-boxes-racks',
+      'travel-gear',
+      'car-tools',
+    ];
     const roots = new Set(CATALOG.map((root) => root.slug));
     const leaves = new Set(CATALOG.flatMap((root) => root.children ?? []).map((leaf) => leaf.slug));
     for (const old of PLAN_6) {

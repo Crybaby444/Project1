@@ -13,11 +13,18 @@ export function ProfileAbout({ userId, about }: { userId: string; about: string 
   const t = useTranslations('profile');
   const { user } = useSession();
   if (about) {
-    return <p className="text-ink/85 max-w-[60ch] text-base leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">{about}</p>;
+    return (
+      <p className="text-ink/85 max-w-[60ch] text-base leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">
+        {about}
+      </p>
+    );
   }
   if (user?.id !== userId) return null;
   return (
-    <Link href="/settings" className="text-ink/70 hover:text-ink text-sm font-semibold underline decoration-1 underline-offset-4">
+    <Link
+      href="/settings"
+      className="text-ink/70 hover:text-ink text-sm font-semibold underline decoration-1 underline-offset-4"
+    >
       {t('addAbout')}
     </Link>
   );

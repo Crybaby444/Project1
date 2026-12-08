@@ -15,7 +15,12 @@ describe('bookingSettingsFrom', () => {
         ['review.windowDays', 30],
       ]),
     );
-    expect(settings).toEqual({ ...DEFAULT_BOOKING_SETTINGS, inspectionHours: 72, servicePercent: 12, reviewWindowDays: 30 });
+    expect(settings).toEqual({
+      ...DEFAULT_BOOKING_SETTINGS,
+      inspectionHours: 72,
+      servicePercent: 12,
+      reviewWindowDays: 30,
+    });
   });
 
   it('falls back to the default for a value the rules would refuse, and names it', () => {
@@ -27,7 +32,11 @@ describe('bookingSettingsFrom', () => {
       ]),
     );
     expect(settings).toEqual(DEFAULT_BOOKING_SETTINGS);
-    expect(invalid.sort()).toEqual(['booking.paymentTtlHours', 'booking.requestTtlHours', 'fees.servicePercent']);
+    expect(invalid.sort()).toEqual([
+      'booking.paymentTtlHours',
+      'booking.requestTtlHours',
+      'fees.servicePercent',
+    ]);
   });
 });
 
@@ -44,7 +53,12 @@ describe('the fee, the free first days and the high-value thresholds (owner, 202
   });
 
   it('stores the thresholds in euros and uses them in cents', () => {
-    const { settings } = bookingSettingsFrom(new Map([['checks.highValueDepositEur', 250], ['fees.welcomeDays', 0]]));
+    const { settings } = bookingSettingsFrom(
+      new Map([
+        ['checks.highValueDepositEur', 250],
+        ['fees.welcomeDays', 0],
+      ]),
+    );
     expect(settings.highValueDepositCents).toBe(25_000);
     expect(settings.welcomeFeeDays).toBe(0);
   });

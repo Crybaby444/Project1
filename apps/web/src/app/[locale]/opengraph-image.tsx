@@ -7,5 +7,8 @@ export const alt = 'Yoyo — rent things from people nearby';
 
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return ogImage({ title: (await getTranslations({ locale, namespace: 'home' }))('tagline'), kicker: 'yoyo.rent' });
+  return ogImage({
+    title: (await getTranslations({ locale, namespace: 'home' }))('tagline'),
+    kicker: 'yoyo.rent',
+  });
 }

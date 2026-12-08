@@ -15,7 +15,8 @@ export function useDealReadiness(): 'ready' | 'profile' | 'identity' | 'pending'
   const { status, user } = useSession();
   const providers = useProviders();
   const required = providers.data?.identityRequired ?? true;
-  const needsCheck = status === 'authenticated' && !!user && user.role !== 'ADMIN' && required && !user.identityVerified;
+  const needsCheck =
+    status === 'authenticated' && !!user && user.role !== 'ADMIN' && required && !user.identityVerified;
   const check = useIdentityState(needsCheck);
   if (status !== 'authenticated' || !user || user.role === 'ADMIN') return 'ready';
   if (!user.adultConfirmed || !user.dataConsent || !user.username) return 'profile';
@@ -28,14 +29,27 @@ export function useDealReadiness(): 'ready' | 'profile' | 'identity' | 'pending'
  * The box shown in place of "Send for review" or "Request to rent" until the person is ready. `expensive`:
  * a deal of high value asks for a confirmed identity even where ordinary rentals do not (audit D4).
  */
-export function IdentityNotice({ action, readiness }: { action: 'lend' | 'rent' | 'expensive'; readiness: ReturnType<typeof useDealReadiness> }) {
+export function IdentityNotice({
+  action,
+  readiness,
+}: {
+  action: 'lend' | 'rent' | 'expensive';
+  readiness: ReturnType<typeof useDealReadiness>;
+}) {
   const t = useTranslations('identityCheck.notice');
   const pathname = usePathname();
   if (readiness === 'ready' || readiness === 'unknown') return null;
-  const href = readiness === 'profile' ? '/settings' : `/verify-identity?next=${encodeURIComponent(pathname)}`;
+  const href =
+    readiness === 'profile' ? '/settings' : `/verify-identity?next=${encodeURIComponent(pathname)}`;
   return (
-    <div role="status" className="border-ink/20 rounded-media flex flex-col items-start gap-3 border p-4" data-identity-notice={readiness}>
-      <p className="text-base leading-relaxed">{t(`${readiness}.${readiness === 'profile' && action === 'expensive' ? 'rent' : action}`)}</p>
+    <div
+      role="status"
+      className="border-ink/20 rounded-media flex flex-col items-start gap-3 border p-4"
+      data-identity-notice={readiness}
+    >
+      <p className="text-base leading-relaxed">
+        {t(`${readiness}.${readiness === 'profile' && action === 'expensive' ? 'rent' : action}`)}
+      </p>
       {readiness !== 'pending' && (
         <Button size="md" href={href}>
           {t(`${readiness}.button`)}

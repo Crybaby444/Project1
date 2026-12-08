@@ -62,7 +62,14 @@ describe('stepTail on a fling', () => {
 
 describe('hoverTarget', () => {
   it('takes the shape of a button, with its corner radius', () => {
-    expect(hoverTarget(rect(100, 100, 140, 44), null, 22)).toEqual({ kind: 'box', cx: 170, cy: 122, hw: 70, hh: 22, r: 22 });
+    expect(hoverTarget(rect(100, 100, 140, 44), null, 22)).toEqual({
+      kind: 'box',
+      cx: 170,
+      cy: 122,
+      hw: 70,
+      hh: 22,
+      r: 22,
+    });
   });
 
   it('wraps only the words of a wide label or link, padded a little', () => {

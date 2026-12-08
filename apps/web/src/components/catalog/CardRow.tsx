@@ -25,7 +25,10 @@ export function CardRow({
   return (
     <ul className="m-0 flex w-full list-none flex-wrap justify-center gap-x-3 gap-y-8 p-0 text-left sm:gap-x-4">
       {items.map((item, index) => (
-        <li key={item.id} className="w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]">
+        <li
+          key={item.id}
+          className="w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
+        >
           <ListingCard item={item} eager={index < eager} days={days} dates={dates} shape={shape} />
         </li>
       ))}

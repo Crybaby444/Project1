@@ -25,7 +25,11 @@ describe('ConsentBanner', () => {
     vi.stubGlobal('gtag', gtag);
     renderWithIntl(<ConsentBanner gaId="G-TEST123" />);
     await user.click(await screen.findByRole('button', { name: en.consent.accept }));
-    expect(gtag).toHaveBeenCalledWith('consent', 'update', expect.objectContaining({ analytics_storage: 'granted' }));
+    expect(gtag).toHaveBeenCalledWith(
+      'consent',
+      'update',
+      expect.objectContaining({ analytics_storage: 'granted' }),
+    );
     expect(document.cookie).toContain(`${CONSENT_COOKIE}=granted`);
     expect(screen.queryByRole('region', { name: en.consent.label })).toBeNull();
   });
@@ -36,7 +40,11 @@ describe('ConsentBanner', () => {
     vi.stubGlobal('gtag', gtag);
     renderWithIntl(<ConsentBanner gaId="G-TEST123" />);
     await user.click(await screen.findByRole('button', { name: en.consent.decline }));
-    expect(gtag).not.toHaveBeenCalledWith('consent', 'update', expect.objectContaining({ analytics_storage: 'granted' }));
+    expect(gtag).not.toHaveBeenCalledWith(
+      'consent',
+      'update',
+      expect.objectContaining({ analytics_storage: 'granted' }),
+    );
     expect(document.cookie).toContain(`${CONSENT_COOKIE}=denied`);
   });
 

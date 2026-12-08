@@ -86,13 +86,24 @@ export class AuthService {
     } catch (error) {
       // Two registrations raced past the checks above: the unique index decides which.
       if (isUniqueViolation(error)) {
-        if ((await this.prisma.user.findUnique({ where: { username: input.username }, select: { id: true } })) !== null) await assertUsernameFree(this.prisma, input.username);
+        if (
+          (await this.prisma.user.findUnique({
+            where: { username: input.username },
+            select: { id: true },
+          })) !== null
+        )
+          await assertUsernameFree(this.prisma, input.username);
         throw emailTaken();
       }
       throw error;
     }
     const session = await this.startSession(user, meta);
-    this.activity.record('USER_REGISTERED', user.id, { type: 'USER', id: user.id }, user.username ? `@${user.username}` : user.name);
+    this.activity.record(
+      'USER_REGISTERED',
+      user.id,
+      { type: 'USER', id: user.id },
+      user.username ? `@${user.username}` : user.name,
+    );
     await this.sendVerification(user);
     await this.analytics.count('FUNNEL', 'SIGNUP');
     return { user, session };
@@ -129,7 +140,10 @@ export class AuthService {
 
   /** The id of the live account with this email, if any. */
   async accountIdFor(email: string): Promise<string | undefined> {
-    const user = await this.prisma.user.findUnique({ where: { email }, select: { id: true, deletedAt: true } });
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true, deletedAt: true },
+    });
     return user && user.deletedAt === null ? user.id : undefined;
   }
 
@@ -158,7 +172,11 @@ export class AuthService {
    * The Yoyo user behind a Google identity: the linked one; else the account with that email, now
    * linked; else a new confirmed account without a password. Blocked accounts get 403.
    */
-  async signInWithGoogle(identity: GoogleIdentity, locale: Locale, provider: 'google' | 'apple' = GOOGLE): Promise<User> {
+  async signInWithGoogle(
+    identity: GoogleIdentity,
+    locale: Locale,
+    provider: 'google' | 'apple' = GOOGLE,
+  ): Promise<User> {
     let user: User;
     try {
       user = await this.resolveGoogleUser(identity, locale, provider);
@@ -193,7 +211,10 @@ export class AuthService {
         });
         if (!unconfirmed) return existing;
         // Whoever registered this email never proved the mailbox; Google just did. Their password goes.
-        return tx.user.update({ where: { id: existing.id }, data: { emailVerifiedAt: now, passwordHash: null } });
+        return tx.user.update({
+          where: { id: existing.id },
+          data: { emailVerifiedAt: now, passwordHash: null },
+        });
       });
       if (unconfirmed) await this.refreshTokens.revokeAll(existing.id);
       return user;
@@ -218,7 +239,10 @@ export class AuthService {
   async sendSetPasswordLink(userId: string): Promise<void> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const token = await this.issueEmailToken(user.id, 'RESET_PASSWORD', PASSWORD_RESET_TTL_MS);
-    void this.mail.sendPasswordReset(user, webLink(this.env.WEB_ORIGIN, user.locale, '/reset-password', token));
+    void this.mail.sendPasswordReset(
+      user,
+      webLink(this.env.WEB_ORIGIN, user.locale, '/reset-password', token),
+    );
   }
 
   /** Emails a reset link if the account exists. Callers answer 202 either way (no account enumeration). */
@@ -226,7 +250,10 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || user.deletedAt !== null) return;
     const token = await this.issueEmailToken(user.id, 'RESET_PASSWORD', PASSWORD_RESET_TTL_MS);
-    void this.mail.sendPasswordReset(user, webLink(this.env.WEB_ORIGIN, user.locale, '/reset-password', token));
+    void this.mail.sendPasswordReset(
+      user,
+      webLink(this.env.WEB_ORIGIN, user.locale, '/reset-password', token),
+    );
   }
 
   /**
@@ -273,7 +300,13 @@ export class AuthService {
     const now = this.clock.now();
     const token = randomBytes(32).toString('base64url');
     await this.prisma.emailToken.create({
-      data: { userId, type, tokenHash: hashToken(token), expiresAt: new Date(now.getTime() + ttlMs), createdAt: now },
+      data: {
+        userId,
+        type,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(now.getTime() + ttlMs),
+        createdAt: now,
+      },
     });
     return token;
   }

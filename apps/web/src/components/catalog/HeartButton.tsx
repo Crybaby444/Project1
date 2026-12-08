@@ -7,14 +7,29 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import { useFavoriteIds, useToggleFavorite } from '@/lib/catalog/use-favorites';
 import { useSession } from '@/lib/session/SessionProvider';
 
-const SPARKS = ['var(--accent)', 'var(--glow)', 'var(--accent)', 'var(--chrome)', 'var(--accent)', 'var(--glow)']; // the blue, and its light
+const SPARKS = [
+  'var(--accent)',
+  'var(--glow)',
+  'var(--accent)',
+  'var(--chrome)',
+  'var(--accent)',
+  'var(--glow)',
+]; // the blue, and its light
 
 /**
  * The favourite heart (spec §8): pressed at once, it pops with sparks of the sticker palette when it
  * turns on (450 ms; nothing moves under prefers-reduced-motion). A visitor is taken to sign in and
  * brought back to this page.
  */
-export function HeartButton({ listingId, title, className = '' }: { listingId: string; title: string; className?: string }) {
+export function HeartButton({
+  listingId,
+  title,
+  className = '',
+}: {
+  listingId: string;
+  title: string;
+  className?: string;
+}) {
   const t = useTranslations('favorites');
   const { status } = useSession();
   const ids = useFavoriteIds();

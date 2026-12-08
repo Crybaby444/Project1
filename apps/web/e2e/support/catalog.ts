@@ -1,6 +1,13 @@
 import { expect, type APIRequestContext, type Browser } from '@playwright/test';
 import { asOwnVisitor, registerByApi } from './accounts';
-import { approveByAdmin, attributesFor, createListingByApi, E2E_ADMIN_LOGIN, uploadPhotoByApi, type Category } from './listings';
+import {
+  approveByAdmin,
+  attributesFor,
+  createListingByApi,
+  E2E_ADMIN_LOGIN,
+  uploadPhotoByApi,
+  type Category,
+} from './listings';
 
 type Tree = { categories: (Category & { slugs: Record<string, string> })[] };
 
@@ -22,7 +29,11 @@ function sharedOwner(browser: Browser) {
     const context = await browser.newContext({ baseURL: 'http://localhost:3000' });
     await asOwnVisitor(context);
     // Shown as @janis.… everywhere (owner, 2026-11-16: usernames, not full names).
-    const { email } = await registerByApi(context.request, { name: 'Jānis Ozols', locale: 'lv', username: `janis.${Math.random().toString(36).slice(2, 8)}` });
+    const { email } = await registerByApi(context.request, {
+      name: 'Jānis Ozols',
+      locale: 'lv',
+      username: `janis.${Math.random().toString(36).slice(2, 8)}`,
+    });
     const { user } = (await (await context.request.get('/api/v1/me')).json()) as { user: { id: string } };
     return { request: context.request, id: user.id, email };
   })();
@@ -45,9 +56,17 @@ function adminRequest(browser: Browser): Promise<APIRequestContext> {
 }
 
 /** A word nobody else's listing has, so a search finds only this test's items. */
-export const uniqueWord = (tag: string) => `${tag}${Date.now().toString(36)}${Math.round(Math.random() * 1e6).toString(36)}`;
+export const uniqueWord = (tag: string) =>
+  `${tag}${Date.now().toString(36)}${Math.round(Math.random() * 1e6).toString(36)}`;
 
-export type Published = { id: string; title: string; slug: string; ownerId: string; ownerRequest: APIRequestContext; ownerEmail?: string };
+export type Published = {
+  id: string;
+  title: string;
+  slug: string;
+  ownerId: string;
+  ownerRequest: APIRequestContext;
+  ownerEmail?: string;
+};
 
 /**
  * Publishes a listing the whole way (owner drafts, uploads a photo, submits; the administrator
@@ -55,9 +74,23 @@ export type Published = { id: string; title: string; slug: string; ownerId: stri
  */
 export async function publishListing(
   browser: Browser,
-  { title, categorySlug = 'drills-drivers', fields = {}, owner }: { title: string; categorySlug?: string; fields?: Record<string, unknown>; owner?: { request: APIRequestContext; id: string } },
+  {
+    title,
+    categorySlug = 'drills-drivers',
+    fields = {},
+    owner,
+  }: {
+    title: string;
+    categorySlug?: string;
+    fields?: Record<string, unknown>;
+    owner?: { request: APIRequestContext; id: string };
+  },
 ): Promise<Published> {
-  const { request: ownerRequest, id: ownerId, email: ownerEmail } = owner ? { ...owner, email: undefined } : await sharedOwner(browser);
+  const {
+    request: ownerRequest,
+    id: ownerId,
+    email: ownerEmail,
+  } = owner ? { ...owner, email: undefined } : await sharedOwner(browser);
   const category = await categoryBySlug(ownerRequest, categorySlug);
   const listing = await createListingByApi(ownerRequest, {
     categoryId: category.id,
@@ -82,6 +115,15 @@ export async function publishListing(
 
   await approveByAdmin(await adminRequest(browser), listing.id);
 
-  const address = (await (await ownerRequest.get(`/api/v1/catalog/listings/${listing.id}/address`)).json()) as { slug: string };
-  return { id: listing.id, title, slug: address.slug, ownerId, ownerRequest, ...(ownerEmail && { ownerEmail }) };
+  const address = (await (
+    await ownerRequest.get(`/api/v1/catalog/listings/${listing.id}/address`)
+  ).json()) as { slug: string };
+  return {
+    id: listing.id,
+    title,
+    slug: address.slug,
+    ownerId,
+    ownerRequest,
+    ...(ownerEmail && { ownerEmail }),
+  };
 }

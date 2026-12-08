@@ -20,7 +20,6 @@ type ChoicePillsProps<T extends string> = {
   name?: string;
 };
 
-
 /**
  * One choice of a few, as pill-shaped radio buttons (native radios, so arrows move between them and
  * screen readers announce "1 of 4"). The chosen pill turns Carbon; others may carry a sticker colour.
@@ -41,17 +40,16 @@ export function ChoicePills<T extends string>({
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   return (
     <fieldset className="flex min-w-0 flex-col gap-2" aria-describedby={describedBy} disabled={disabled}>
-      <legend className={hideLegend ? 'sr-only' : 'mb-2 type-label'}>
+      <legend className={hideLegend ? 'sr-only' : 'type-label mb-2'}>
         {legend}
         {note && <span className="ml-2 font-medium tracking-normal normal-case">· {note}</span>}
       </legend>
       <div className="flex flex-wrap gap-2">
         {choices.map((choice) => {
           const checked = choice.value === value;
-          const fill =
-            false   // v16: no sticker fills; the chosen pill is the only filled one
-              ? {}
-              : undefined;
+          const fill = false // v16: no sticker fills; the chosen pill is the only filled one
+            ? {}
+            : undefined;
           return (
             <label
               key={choice.value}

@@ -37,7 +37,10 @@ const en: LegalDoc = {
                 'Account',
                 'Name, email address, password (stored only as a one-way hash), language, theme and, if you add them, your city and a short “about” text.',
               ],
-              ['Sign-in with Google', 'Your Google account identifier and email address. We never see your Google password.'],
+              [
+                'Sign-in with Google',
+                'Your Google account identifier and email address. We never see your Google password.',
+              ],
               ['Phone', 'When phone confirmation is available: your number and when it was confirmed.'],
               [
                 'Sign-up confirmations',
@@ -60,7 +63,10 @@ const en: LegalDoc = {
                 'Deals, messages and reviews',
                 'As these features open: booking requests, contracts and their signatures, handover photos, chat messages, reports, disputes and reviews.',
               ],
-              ['Server logs', 'Technical records kept by our hosting providers: IP address, time, the address requested and errors.'],
+              [
+                'Server logs',
+                'Technical records kept by our hosting providers: IP address, time, the address requested and errors.',
+              ],
               [
                 'Visit statistics',
                 'Counted by us, without cookies: how many times a day each page was opened, the website a visit came from, the kind of device (phone, tablet or computer), the language and the words searched in the catalog. No IP address or anything else that identifies you or your device is kept.',
@@ -128,23 +134,32 @@ const en: LegalDoc = {
                 'Sessions with their IP address and browser',
                 'Until the session ends, at most 30 days after it was last renewed, and at once when you delete your account.',
               ],
-              ['Email confirmation and password reset links', 'Valid for 24 hours and 1 hour; removed when you delete your account.'],
-              ['Counters that limit sign-in attempts', 'In the server’s memory for minutes; gone after every restart.'],
+              [
+                'Email confirmation and password reset links',
+                'Valid for 24 hours and 1 hour; removed when you delete your account.',
+              ],
+              [
+                'Counters that limit sign-in attempts',
+                'In the server’s memory for minutes; gone after every restart.',
+              ],
               [
                 'Listings',
                 'Until you delete them or your account. Published listings are then kept archived, hidden from everyone and without the exact point, because past deals may refer to them.',
               ],
-              ['Deals, contracts and payment records', 'As long as Latvian accounting and limitation rules require.'],
+              [
+                'Deals, contracts and payment records',
+                'As long as Latvian accounting and limitation rules require.',
+              ],
               ['Server logs', 'Kept by the hosting providers for a short time, usually days to a few weeks.'],
               [
                 'Identity check photos',
                 'Until a moderator decides (approved or refused), then deleted at once.',
               ],
+              ['The result of the identity check', 'Until you delete your account.'],
               [
-                'The result of the identity check',
-                'Until you delete your account.',
+                'Backups',
+                'Our database provider keeps restore points for a short window of days; after that, deleted data is gone from them too.',
               ],
-              ['Backups', 'Our database provider keeps restore points for a short window of days; after that, deleted data is gone from them too.'],
             ],
           },
         },
@@ -175,13 +190,23 @@ const en: LegalDoc = {
       id: 'processors',
       heading: '7. Who helps us',
       blocks: [
-        { p: 'These providers run parts of Yoyo for us. They process data only on our instructions, under data processing terms:' },
+        {
+          p: 'These providers run parts of Yoyo for us. They process data only on our instructions, under data processing terms:',
+        },
         {
           table: {
             head: ['Provider', 'What for', 'Where'],
             rows: [
-              ['Vercel Inc.', 'Hosting and delivering the website', 'Servers in the EU and the USA; company in the USA'],
-              ['Render Services, Inc.', 'Running the server behind the site (the API)', 'Frankfurt, Germany; company in the USA'],
+              [
+                'Vercel Inc.',
+                'Hosting and delivering the website',
+                'Servers in the EU and the USA; company in the USA',
+              ],
+              [
+                'Render Services, Inc.',
+                'Running the server behind the site (the API)',
+                'Frankfurt, Germany; company in the USA',
+              ],
               ['Neon', 'The database', 'Frankfurt, Germany; company in the USA'],
               ['Resend', 'Sending the service’s emails', 'USA'],
               ['Cloudinary Ltd.', 'Storing and resizing listing photos', 'Israel and the USA'],
@@ -229,7 +254,11 @@ const en: LegalDoc = {
     {
       id: 'cookies',
       heading: '10. Cookies',
-      blocks: [{ p: 'We use only the cookies the site needs to work. The [cookie policy](/cookies) lists every one of them.' }],
+      blocks: [
+        {
+          p: 'We use only the cookies the site needs to work. The [cookie policy](/cookies) lists every one of them.',
+        },
+      ],
     },
     {
       id: 'children',
@@ -292,7 +321,10 @@ const lv: LegalDoc = {
                 'Konts',
                 'Vārds, e-pasta adrese, parole (glabāta tikai kā neatgriezeniska jaucējvērtība), valoda, tēma un, ja tos norādāt, pilsēta un īss teksts “par mani”.',
               ],
-              ['Pieteikšanās ar Google', 'Jūsu Google konta identifikators un e-pasta adrese. Jūsu Google paroli mēs nekad neredzam.'],
+              [
+                'Pieteikšanās ar Google',
+                'Jūsu Google konta identifikators un e-pasta adrese. Jūsu Google paroli mēs nekad neredzam.',
+              ],
               ['Tālrunis', 'Kad būs pieejama tālruņa apstiprināšana: jūsu numurs un apstiprināšanas laiks.'],
               [
                 'Apstiprinājumi reģistrējoties',
@@ -315,7 +347,10 @@ const lv: LegalDoc = {
                 'Darījumi, ziņas un atsauksmes',
                 'Kad šīs iespējas tiks atvērtas: rezervāciju pieprasījumi, līgumi un to paraksti, nodošanas foto, sarakste, ziņojumi, strīdi un atsauksmes.',
               ],
-              ['Servera žurnāli', 'Mitināšanas pakalpojumu sniedzēju tehniskie ieraksti: IP adrese, laiks, pieprasītā adrese un kļūdas.'],
+              [
+                'Servera žurnāli',
+                'Mitināšanas pakalpojumu sniedzēju tehniskie ieraksti: IP adrese, laiks, pieprasītā adrese un kļūdas.',
+              ],
               [
                 'Apmeklējumu statistika',
                 'To skaitām paši, bez sīkdatnēm: cik reizes dienā atvērta katra lapa, no kuras vietnes nāca apmeklējums, ierīces veids (tālrunis, planšete vai dators), valoda un katalogā meklētie vārdi. IP adrese vai kas cits, kas identificē jūs vai jūsu ierīci, netiek glabāts.',
@@ -383,23 +418,35 @@ const lv: LegalDoc = {
                 'Sesijas ar to IP adresi un pārlūku',
                 'Līdz sesijas beigām, ne ilgāk kā 30 dienas pēc pēdējās atjaunošanas, un uzreiz pēc konta dzēšanas.',
               ],
-              ['E-pasta apstiprināšanas un paroles atjaunošanas saites', 'Derīgas 24 stundas un 1 stundu; dzēstas līdz ar kontu.'],
-              ['Pieteikšanās mēģinājumu skaitītāji', 'Servera atmiņā dažas minūtes; pazūd pēc katras restartēšanas.'],
+              [
+                'E-pasta apstiprināšanas un paroles atjaunošanas saites',
+                'Derīgas 24 stundas un 1 stundu; dzēstas līdz ar kontu.',
+              ],
+              [
+                'Pieteikšanās mēģinājumu skaitītāji',
+                'Servera atmiņā dažas minūtes; pazūd pēc katras restartēšanas.',
+              ],
               [
                 'Sludinājumi',
                 'Līdz jūs tos vai savu kontu izdzēšat. Publicētie sludinājumi pēc tam tiek glabāti arhīvā, paslēpti no visiem un bez precīzā punkta, jo uz tiem var atsaukties iepriekšējie darījumi.',
               ],
-              ['Darījumi, līgumi un maksājumu ieraksti', 'Tik ilgi, cik to prasa Latvijas grāmatvedības un noilguma noteikumi.'],
-              ['Servera žurnāli', 'Mitināšanas pakalpojumu sniedzēji tos glabā īsu laiku, parasti no dažām dienām līdz dažām nedēļām.'],
+              [
+                'Darījumi, līgumi un maksājumu ieraksti',
+                'Tik ilgi, cik to prasa Latvijas grāmatvedības un noilguma noteikumi.',
+              ],
+              [
+                'Servera žurnāli',
+                'Mitināšanas pakalpojumu sniedzēji tos glabā īsu laiku, parasti no dažām dienām līdz dažām nedēļām.',
+              ],
               [
                 'Identitātes pārbaudes fotoattēli',
                 'Līdz moderatora lēmumam (apstiprināts vai noraidīts), pēc tam tie tiek nekavējoties dzēsti.',
               ],
+              ['Identitātes pārbaudes rezultāts', 'Līdz konta dzēšanai.'],
               [
-                'Identitātes pārbaudes rezultāts',
-                'Līdz konta dzēšanai.',
+                'Rezerves kopijas',
+                'Datubāzes pakalpojumu sniedzējs glabā atjaunošanas punktus dažas dienas; pēc tam dzēstie dati pazūd arī no tiem.',
               ],
-              ['Rezerves kopijas', 'Datubāzes pakalpojumu sniedzējs glabā atjaunošanas punktus dažas dienas; pēc tam dzēstie dati pazūd arī no tiem.'],
             ],
           },
         },
@@ -430,7 +477,9 @@ const lv: LegalDoc = {
       id: 'processors',
       heading: '7. Kas mums palīdz',
       blocks: [
-        { p: 'Šie pakalpojumu sniedzēji mūsu uzdevumā darbina Yoyo daļas. Viņi apstrādā datus tikai pēc mūsu norādījumiem saskaņā ar datu apstrādes noteikumiem:' },
+        {
+          p: 'Šie pakalpojumu sniedzēji mūsu uzdevumā darbina Yoyo daļas. Viņi apstrādā datus tikai pēc mūsu norādījumiem saskaņā ar datu apstrādes noteikumiem:',
+        },
         {
           table: {
             head: ['Pakalpojumu sniedzējs', 'Kam', 'Kur'],
@@ -484,7 +533,11 @@ const lv: LegalDoc = {
     {
       id: 'cookies',
       heading: '10. Sīkdatnes',
-      blocks: [{ p: 'Mēs izmantojam tikai tās sīkdatnes, bez kurām vietne nedarbojas. Tās visas uzskaitītas [sīkdatņu politikā](/cookies).' }],
+      blocks: [
+        {
+          p: 'Mēs izmantojam tikai tās sīkdatnes, bez kurām vietne nedarbojas. Tās visas uzskaitītas [sīkdatņu politikā](/cookies).',
+        },
+      ],
     },
     {
       id: 'children',
@@ -547,7 +600,10 @@ const ru: LegalDoc = {
                 'Аккаунт',
                 'Имя, адрес почты, пароль (хранится только в виде необратимого хеша), язык, тема и, если вы их укажете, город и короткий текст «о себе».',
               ],
-              ['Вход через Google', 'Идентификатор вашего аккаунта Google и адрес почты. Ваш пароль от Google мы никогда не видим.'],
+              [
+                'Вход через Google',
+                'Идентификатор вашего аккаунта Google и адрес почты. Ваш пароль от Google мы никогда не видим.',
+              ],
               ['Телефон', 'Когда станет доступно подтверждение телефона: ваш номер и время подтверждения.'],
               [
                 'Подтверждения при регистрации',
@@ -570,7 +626,10 @@ const ru: LegalDoc = {
                 'Сделки, сообщения и отзывы',
                 'По мере запуска этих функций: запросы на бронь, договоры и их подписи, фото при передаче, сообщения в чате, жалобы, споры и отзывы.',
               ],
-              ['Журналы сервера', 'Технические записи хостинг-провайдеров: IP-адрес, время, запрошенный адрес и ошибки.'],
+              [
+                'Журналы сервера',
+                'Технические записи хостинг-провайдеров: IP-адрес, время, запрошенный адрес и ошибки.',
+              ],
               [
                 'Статистика посещений',
                 'Считаем сами, без cookie: сколько раз в день открывали каждую страницу, с какого сайта пришёл визит, тип устройства (телефон, планшет или компьютер), язык и слова, которые искали в каталоге. IP-адрес и всё, что указывает на вас или ваше устройство, не сохраняются.',
@@ -638,23 +697,35 @@ const ru: LegalDoc = {
                 'Сессии с IP-адресом и браузером',
                 'До конца сессии, не дольше 30 дней после последнего продления, и сразу при удалении аккаунта.',
               ],
-              ['Ссылки подтверждения почты и сброса пароля', 'Действуют 24 часа и 1 час; удаляются вместе с аккаунтом.'],
-              ['Счётчики попыток входа', 'В памяти сервера несколько минут; исчезают при каждом перезапуске.'],
+              [
+                'Ссылки подтверждения почты и сброса пароля',
+                'Действуют 24 часа и 1 час; удаляются вместе с аккаунтом.',
+              ],
+              [
+                'Счётчики попыток входа',
+                'В памяти сервера несколько минут; исчезают при каждом перезапуске.',
+              ],
               [
                 'Объявления',
                 'Пока вы не удалите их или аккаунт. Опубликованные объявления после этого хранятся в архиве, скрытые от всех и без точной точки, потому что на них могут ссылаться прошлые сделки.',
               ],
-              ['Сделки, договоры и записи о платежах', 'Столько, сколько требуют латвийские правила бухгалтерского учёта и сроки давности.'],
-              ['Журналы сервера', 'Хостинг-провайдеры хранят их недолго, обычно от нескольких дней до нескольких недель.'],
+              [
+                'Сделки, договоры и записи о платежах',
+                'Столько, сколько требуют латвийские правила бухгалтерского учёта и сроки давности.',
+              ],
+              [
+                'Журналы сервера',
+                'Хостинг-провайдеры хранят их недолго, обычно от нескольких дней до нескольких недель.',
+              ],
               [
                 'Фото для проверки личности',
                 'До решения модератора (подтверждено или отклонено), затем сразу удаляются.',
               ],
+              ['Результат проверки личности', 'До удаления аккаунта.'],
               [
-                'Результат проверки личности',
-                'До удаления аккаунта.',
+                'Резервные копии',
+                'Провайдер базы данных хранит точки восстановления несколько дней; после этого удалённые данные исчезают и из них.',
               ],
-              ['Резервные копии', 'Провайдер базы данных хранит точки восстановления несколько дней; после этого удалённые данные исчезают и из них.'],
             ],
           },
         },
@@ -685,7 +756,9 @@ const ru: LegalDoc = {
       id: 'processors',
       heading: '7. Кто нам помогает',
       blocks: [
-        { p: 'Эти провайдеры по нашему поручению обеспечивают работу частей Yoyo. Они обрабатывают данные только по нашим указаниям и на условиях договора об обработке данных:' },
+        {
+          p: 'Эти провайдеры по нашему поручению обеспечивают работу частей Yoyo. Они обрабатывают данные только по нашим указаниям и на условиях договора об обработке данных:',
+        },
         {
           table: {
             head: ['Провайдер', 'Для чего', 'Где'],
@@ -739,7 +812,11 @@ const ru: LegalDoc = {
     {
       id: 'cookies',
       heading: '10. Файлы cookie',
-      blocks: [{ p: 'Мы используем только cookie, без которых сайт не работает. Все они перечислены в [политике cookie](/cookies).' }],
+      blocks: [
+        {
+          p: 'Мы используем только cookie, без которых сайт не работает. Все они перечислены в [политике cookie](/cookies).',
+        },
+      ],
     },
     {
       id: 'children',
@@ -776,7 +853,10 @@ export const PRIVACY_POLICY: LegalTexts = { en, lv, ru };
 /** The sentences that change once analytics is on (NEXT_PUBLIC_GA_ID set), per language: [now, then]. */
 const WITH_ANALYTICS: Record<'en' | 'lv' | 'ru', [string, string][]> = {
   en: [
-    ['We keep only what the service needs. No advertising, no tracking, no selling of data.', 'We keep only what the service needs. No advertising and no selling of data; visits are counted only if you agree.'],
+    [
+      'We keep only what the service needs. No advertising, no tracking, no selling of data.',
+      'We keep only what the service needs. No advertising and no selling of data; visits are counted only if you agree.',
+    ],
     [
       'We do not use advertising or tracking tools (the visit statistics above are counted by us, without cookies), and we do not buy data about you from anyone.',
       'If you agree in the cookie question, we count visits with Google Analytics 4 (Google Ireland Limited processes it for us) to see which pages help; without your consent it sets no cookies and sends no identifiers. We use no advertising or tracking tools and buy no data about you from anyone. You can withdraw consent under "Cookie settings" at the bottom of every page.',
@@ -787,7 +867,10 @@ const WITH_ANALYTICS: Record<'en' | 'lv' | 'ru', [string, string][]> = {
     ],
   ],
   lv: [
-    ['Mēs glabājam tikai to, kas vajadzīgs pakalpojumam. Nekādas reklāmas, izsekošanas vai datu pārdošanas.', 'Mēs glabājam tikai to, kas vajadzīgs pakalpojumam. Nekādas reklāmas vai datu pārdošanas; apmeklējumus skaitām tikai ar jūsu piekrišanu.'],
+    [
+      'Mēs glabājam tikai to, kas vajadzīgs pakalpojumam. Nekādas reklāmas, izsekošanas vai datu pārdošanas.',
+      'Mēs glabājam tikai to, kas vajadzīgs pakalpojumam. Nekādas reklāmas vai datu pārdošanas; apmeklējumus skaitām tikai ar jūsu piekrišanu.',
+    ],
     [
       'Mēs neizmantojam reklāmas vai izsekošanas rīkus (iepriekš minēto apmeklējumu statistiku skaitām paši, bez sīkdatnēm) un nepērkam datus par jums ne no viena.',
       'Ja piekrītat sīkdatņu jautājumā, mēs skaitām apmeklējumus ar Google Analytics 4 (mūsu vārdā datus apstrādā Google Ireland Limited), lai redzētu, kuras lapas palīdz; bez jūsu piekrišanas tā neiestata sīkdatnes un nesūta identifikatorus. Mēs neizmantojam reklāmas vai izsekošanas rīkus un nepērkam datus par jums ne no viena. Piekrišanu varat atsaukt sadaļā "Sīkdatņu iestatījumi" katras lapas apakšā.',
@@ -798,7 +881,10 @@ const WITH_ANALYTICS: Record<'en' | 'lv' | 'ru', [string, string][]> = {
     ],
   ],
   ru: [
-    ['Мы храним только то, что нужно сервису. Никакой рекламы, слежки и продажи данных.', 'Мы храним только то, что нужно сервису. Никакой рекламы и продажи данных; посещения считаем только с вашего согласия.'],
+    [
+      'Мы храним только то, что нужно сервису. Никакой рекламы, слежки и продажи данных.',
+      'Мы храним только то, что нужно сервису. Никакой рекламы и продажи данных; посещения считаем только с вашего согласия.',
+    ],
     [
       'Мы не используем инструменты рекламы и слежки (статистику посещений выше считаем сами, без cookie) и не покупаем данные о вас ни у кого.',
       'Если вы согласитесь в вопросе о cookie, мы считаем посещения с помощью Google Analytics 4 (данные по нашему поручению обрабатывает Google Ireland Limited), чтобы видеть, какие страницы помогают; без согласия она не ставит cookie и не отправляет идентификаторы. Мы не используем инструменты рекламы и слежки и не покупаем данные о вас ни у кого. Отозвать согласие можно в «Настройках cookie» внизу каждой страницы.',
@@ -816,10 +902,15 @@ export function privacyPolicy(analytics: boolean): LegalTexts {
   const swap = (doc: LegalDoc, locale: 'en' | 'lv' | 'ru'): LegalDoc => {
     let json = JSON.stringify(doc);
     for (const [now, then] of WITH_ANALYTICS[locale]) {
-      if (!json.includes(JSON.stringify(now).slice(1, -1))) throw new Error(`privacy ${locale}: sentence not found: ${now.slice(0, 40)}`);
+      if (!json.includes(JSON.stringify(now).slice(1, -1)))
+        throw new Error(`privacy ${locale}: sentence not found: ${now.slice(0, 40)}`);
       json = json.split(JSON.stringify(now).slice(1, -1)).join(JSON.stringify(then).slice(1, -1));
     }
     return JSON.parse(json) as LegalDoc;
   };
-  return { en: swap(PRIVACY_POLICY.en, 'en'), lv: swap(PRIVACY_POLICY.lv, 'lv'), ru: swap(PRIVACY_POLICY.ru, 'ru') };
+  return {
+    en: swap(PRIVACY_POLICY.en, 'en'),
+    lv: swap(PRIVACY_POLICY.lv, 'lv'),
+    ru: swap(PRIVACY_POLICY.ru, 'ru'),
+  };
 }

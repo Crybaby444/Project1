@@ -61,7 +61,8 @@ export function CityInput({
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       setOpen(true);
-      if (items.length) setActive((i) => (i + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length);
+      if (items.length)
+        setActive((i) => (i + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length);
     } else if (event.key === 'Enter' && showing) {
       event.preventDefault();
       const city = items[active];
@@ -112,7 +113,7 @@ export function CityInput({
           id={listId}
           role="listbox"
           aria-label={t('where')}
-          className="border-ink/15 bg-surface rounded-media animate-pop-in absolute top-[calc(100%+12px)] left-0 z-30 w-[min(86vw,320px)] overflow-hidden border p-1.5 shadow-pop"
+          className="border-ink/15 bg-surface rounded-media animate-pop-in shadow-pop absolute top-[calc(100%+12px)] left-0 z-30 w-[min(86vw,320px)] overflow-hidden border p-1.5"
         >
           {items.map((city, index) => (
             <li
@@ -125,10 +126,16 @@ export function CityInput({
                 choose({ name: city.name, slug: city.slug });
               }}
               onPointerEnter={() => setActive(index)}
-              className={`flex cursor-pointer items-baseline justify-between gap-3 rounded-media px-3.5 py-2.5 text-base font-semibold ${index === active ? 'bg-ink text-canvas' : ''}`}
+              className={`rounded-media flex cursor-pointer items-baseline justify-between gap-3 px-3.5 py-2.5 text-base font-semibold ${index === active ? 'bg-ink text-canvas' : ''}`}
             >
               <span className="truncate">{city.name}</span>
-              {city.count > 0 && <span className={`shrink-0 text-sm tabular-nums ${index === active ? 'text-canvas/70' : 'text-ink/60'}`}>{t('cityCount', { count: city.count })}</span>}
+              {city.count > 0 && (
+                <span
+                  className={`shrink-0 text-sm tabular-nums ${index === active ? 'text-canvas/70' : 'text-ink/60'}`}
+                >
+                  {t('cityCount', { count: city.count })}
+                </span>
+              )}
             </li>
           ))}
         </ul>

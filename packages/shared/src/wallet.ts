@@ -37,7 +37,10 @@ export type WalletTransaction = z.infer<typeof WalletTransactionSchema>;
  */
 export const CardInputSchema = z.object({
   /** Digits, spaces and dashes allowed. */
-  number: z.string().max(40).regex(/^[\d -]+$/, 'Only digits'),
+  number: z
+    .string()
+    .max(40)
+    .regex(/^[\d -]+$/, 'Only digits'),
   expMonth: z.number().int().min(1).max(12),
   expYear: z.number().int().min(2000).max(2100),
   cvc: z.string().regex(/^\d{3,4}$/, '3 or 4 digits'),
@@ -66,7 +69,11 @@ export type CardToken = z.infer<typeof CardTokenSchema>;
  * A test-card token (`tok_…`) or, with Stripe, a PaymentMethod from Stripe's own form (`pm_…`), or after
  * 3-D Secure the PaymentIntent the bank confirmed (`pi_…`, paid again with it).
  */
-export const CardTokenFieldSchema = z.string().min(10).max(1000).regex(/^(tok|pm|pi)_[A-Za-z0-9_.-]+$/, 'Not a card token');
+export const CardTokenFieldSchema = z
+  .string()
+  .min(10)
+  .max(1000)
+  .regex(/^(tok|pm|pi)_[A-Za-z0-9_.-]+$/, 'Not a card token');
 
 /** Bounds of wallet movements, in cents. */
 export const WALLET_LIMITS = {

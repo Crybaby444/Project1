@@ -55,7 +55,13 @@ export class AccessTokenService {
       throw new AppError('AUTH_UNAUTHENTICATED', 401);
     }
     const { sub, role, sid } = payload;
-    if (typeof sub !== 'string' || typeof role !== 'string' || !ROLES.has(role) || typeof sid !== 'string' || !sid) {
+    if (
+      typeof sub !== 'string' ||
+      typeof role !== 'string' ||
+      !ROLES.has(role) ||
+      typeof sid !== 'string' ||
+      !sid
+    ) {
       throw new AppError('AUTH_UNAUTHENTICATED', 401);
     }
     return { sub, role: role as Role, sid };

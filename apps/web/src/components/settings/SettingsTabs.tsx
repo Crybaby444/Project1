@@ -27,7 +27,7 @@ export function SettingsTabs() {
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`rounded-pill ease-yoyo flex min-h-10 items-center justify-center px-2 text-xs tracking-normal min-[380px]:px-3 min-[380px]:text-sm min-[380px]:tracking-[0.03em] sm:px-5 lg:min-h-11 lg:justify-start lg:px-4 font-bold uppercase transition-[background-color,color,transform] duration-200 active:scale-[0.96] ${
+                className={`rounded-pill ease-yoyo flex min-h-10 items-center justify-center px-2 text-xs font-bold tracking-normal uppercase transition-[background-color,color,transform] duration-200 active:scale-[0.96] min-[380px]:px-3 min-[380px]:text-sm min-[380px]:tracking-[0.03em] sm:px-5 lg:min-h-11 lg:justify-start lg:px-4 ${
                   active ? 'bg-accent text-accent-fg' : 'hover:bg-mist'
                 }`}
               >

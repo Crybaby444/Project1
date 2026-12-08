@@ -4,7 +4,18 @@ import { cents } from '../money';
 import { quote } from '../pricing';
 import { decide } from './decide';
 import { createRequest } from './request';
-import { HOUR_MS, NOW, OWNER_ID, RENTER_ID, ctx, later, owner, pricing, renter, requestInput } from './test-support';
+import {
+  HOUR_MS,
+  NOW,
+  OWNER_ID,
+  RENTER_ID,
+  ctx,
+  later,
+  owner,
+  pricing,
+  renter,
+  requestInput,
+} from './test-support';
 import type { DecideContext } from './types';
 
 const code = (expected: string) => expect.objectContaining({ code: expected });
@@ -55,13 +66,22 @@ describe('createRequest', () => {
 
     it('prices a request within the free days at 0 %, and records until when', () => {
       const { quote: q } = createRequest(requestInput({ renterJoinedAt: joined }), ctx).next;
-      expect(q).toMatchObject({ servicePercent: 0, serviceFeeCents: 0, servicePromoUntil: '2026-11-19', totalCents: q.rentCents + q.depositCents });
+      expect(q).toMatchObject({
+        servicePercent: 0,
+        serviceFeeCents: 0,
+        servicePromoUntil: '2026-11-19',
+        totalCents: q.rentCents + q.depositCents,
+      });
     });
 
     it('prices a request after them, or from an older account, with the regular fee', () => {
       const after = { ...ctx, now: new Date('2026-11-19T10:00:00Z') };
       const input = requestInput({ period: p('2026-11-21', '2026-11-23'), renterJoinedAt: joined });
-      expect(createRequest(input, after).next.quote).toMatchObject({ servicePercent: 10, serviceFeeCents: 450, servicePromoUntil: null });
+      expect(createRequest(input, after).next.quote).toMatchObject({
+        servicePercent: 10,
+        serviceFeeCents: 450,
+        servicePromoUntil: null,
+      });
       const justBefore = { ...after, now: new Date('2026-11-19T09:59:59.999Z') };
       expect(createRequest(input, justBefore).next.quote.servicePercent).toBe(0);
       expect(createRequest(requestInput(), ctx).next.quote.servicePercent).toBe(10);
@@ -72,13 +92,28 @@ describe('createRequest', () => {
       const requested = createRequest(input, ctx).next;
       // The administrator raises the fee and turns the free days off; the deal goes on after they ended.
       const raised = { ...ctx.settings, servicePercent: 25, welcomeFeeDays: 0 };
-      const accepted = decide(requested, owner, { type: 'ACCEPT' }, { ...later(ctx, 20), settings: raised, blocked: [] }).next;
+      const accepted = decide(
+        requested,
+        owner,
+        { type: 'ACCEPT' },
+        { ...later(ctx, 20), settings: raised, blocked: [] },
+      ).next;
       const afterWindow = { ...later(ctx, 40), settings: raised };
-      const signed = decide(decide(accepted, renter, { type: 'SIGN' }, afterWindow).next, owner, { type: 'SIGN' }, afterWindow).next;
+      const signed = decide(
+        decide(accepted, renter, { type: 'SIGN' }, afterWindow).next,
+        owner,
+        { type: 'SIGN' },
+        afterWindow,
+      ).next;
       const { next: paid, effects } = decide(signed, renter, { type: 'PAY', method: 'CARD' }, afterWindow);
       expect(paid.quote).toEqual(requested.quote);
       expect(effects).toContainEqual(
-        expect.objectContaining({ kind: 'LEDGER', operation: expect.objectContaining({ postings: expect.not.arrayContaining([expect.objectContaining({ account: 'platform:revenue' })]) }) }),
+        expect.objectContaining({
+          kind: 'LEDGER',
+          operation: expect.objectContaining({
+            postings: expect.not.arrayContaining([expect.objectContaining({ account: 'platform:revenue' })]),
+          }),
+        }),
       );
     });
   });
@@ -87,11 +122,16 @@ describe('createRequest', () => {
     const agreed = createRequest(requestInput({ agreedDailyCents: cents(1200) }), ctx).next.quote;
     expect(agreed).toMatchObject({ dailyCents: 1200, rentCents: 3600, priceSource: 'AGREED' });
     // The owner cut the price to 15 € after accepting 16 €: the request goes at 15 €, not to an error.
-    expect(createRequest(requestInput({ agreedDailyCents: cents(1600) }), ctx).next.quote).toMatchObject({ dailyCents: 1500, priceSource: 'LISTED' });
+    expect(createRequest(requestInput({ agreedDailyCents: cents(1600) }), ctx).next.quote).toMatchObject({
+      dailyCents: 1500,
+      priceSource: 'LISTED',
+    });
     // The owner raised the price after accepting: the agreed price still holds, even under half the new one.
     const raised = requestInput({ agreedDailyCents: cents(500) });
     expect(createRequest(raised, ctx).next.quote).toMatchObject({ dailyCents: 500, priceSource: 'AGREED' });
-    expect(() => createRequest(requestInput({ agreedDailyCents: cents(0) }), ctx)).toThrow(code('INVALID_OFFER'));
+    expect(() => createRequest(requestInput({ agreedDailyCents: cents(0) }), ctx)).toThrow(
+      code('INVALID_OFFER'),
+    );
   });
 
   it('books a week at the listed price when the weekly discount beats the accepted offer (F3)', () => {

@@ -26,7 +26,15 @@ type Method = 'WALLET' | 'CARD';
  * or a retry after a lost answer is the same payment, and a declined card starts a fresh attempt.
  * Nothing on screen changes before the API answers (money is never optimistic).
  */
-export function CheckoutDialog({ booking, open, onClose }: { booking: BookingView; open: boolean; onClose(): void }) {
+export function CheckoutDialog({
+  booking,
+  open,
+  onClose,
+}: {
+  booking: BookingView;
+  open: boolean;
+  onClose(): void;
+}) {
   const t = useTranslations('checkout');
   const ts = useTranslations('booking.summary');
   const tm = useTranslations('deal.money');
@@ -68,7 +76,10 @@ export function CheckoutDialog({ booking, open, onClose }: { booking: BookingVie
           await action.run({ type: 'PAY', method: 'CARD', cardToken: current.token });
         } catch (first) {
           // 3-D Secure: the bank confirms in Stripe's window, then the confirmed payment is used.
-          const confirmed = first instanceof ApiError && first.code === 'PAYMENT_DECLINED' ? await confirmWithBank(first.details) : null;
+          const confirmed =
+            first instanceof ApiError && first.code === 'PAYMENT_DECLINED'
+              ? await confirmWithBank(first.details)
+              : null;
           if (!confirmed) throw first;
           await action.run({ type: 'PAY', method: 'CARD', cardToken: confirmed });
         }
@@ -78,7 +89,10 @@ export function CheckoutDialog({ booking, open, onClose }: { booking: BookingVie
       toast.show(t('paid'));
       onClose();
     } catch (failure) {
-      const decline = failure instanceof ApiError && failure.code === 'PAYMENT_DECLINED' ? String(failure.details?.['declineCode'] ?? 'card_declined') : null;
+      const decline =
+        failure instanceof ApiError && failure.code === 'PAYMENT_DECLINED'
+          ? String(failure.details?.['declineCode'] ?? 'card_declined')
+          : null;
       if (decline || (failure instanceof ApiError && failure.fields?.['cardToken'])) setToken(null);
       setError(
         decline && t.has(`errors.${decline}`)
@@ -117,7 +131,7 @@ export function CheckoutDialog({ booking, open, onClose }: { booking: BookingVie
         </dl>
 
         <fieldset className="flex flex-col gap-2" aria-describedby={`${groupId}-hint`}>
-          <legend className="mb-2 type-label">{t('method')}</legend>
+          <legend className="type-label mb-2">{t('method')}</legend>
           {(['WALLET', 'CARD'] as const).map((value) => (
             <label
               key={value}
@@ -135,7 +149,7 @@ export function CheckoutDialog({ booking, open, onClose }: { booking: BookingVie
                   setError(null);
                 }}
                 disabled={pending}
-                className="accent-black size-4"
+                className="size-4 accent-black"
               />
               <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3">
                 <span className="font-bold">{value === 'WALLET' ? t('wallet') : t('card')}</span>
@@ -170,9 +184,24 @@ export function CheckoutDialog({ booking, open, onClose }: { booking: BookingVie
                 setError(null);
               }}
             />
-            <CardForm value={card} onChange={setCard} problems={problems} showErrors={tried} disabled={pending} />
+            <CardForm
+              value={card}
+              onChange={setCard}
+              problems={problems}
+              showErrors={tried}
+              disabled={pending}
+            />
             <p className="flex items-start gap-2 text-sm">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" />
               </svg>
               {t('secure')}
@@ -181,8 +210,15 @@ export function CheckoutDialog({ booking, open, onClose }: { booking: BookingVie
         )}
 
         {error && (
-          <p role="alert" data-pay-error="" className="rounded-media border-ink/15 flex items-start gap-2 border p-3 text-sm font-bold">
-            <span aria-hidden="true" className="bg-[var(--danger)] mt-0.5 inline-block size-4 shrink-0 rounded-full border border-ink/15" />
+          <p
+            role="alert"
+            data-pay-error=""
+            className="rounded-media border-ink/15 flex items-start gap-2 border p-3 text-sm font-bold"
+          >
+            <span
+              aria-hidden="true"
+              className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
+            />
             {error}
           </p>
         )}
@@ -191,7 +227,12 @@ export function CheckoutDialog({ booking, open, onClose }: { booking: BookingVie
           <Button variant="ghost" onClick={onClose} disabled={pending}>
             {t('cancel')}
           </Button>
-          <Button size="lg" onClick={() => void pay()} loading={pending} disabled={chosen === 'WALLET' && !enough}>
+          <Button
+            size="lg"
+            onClick={() => void pay()}
+            loading={pending}
+            disabled={chosen === 'WALLET' && !enough}
+          >
             {pending ? t('paying') : t('pay', { amount: money(q.totalCents) })}
           </Button>
         </div>

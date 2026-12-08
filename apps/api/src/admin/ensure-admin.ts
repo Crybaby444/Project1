@@ -33,7 +33,7 @@ export async function ensureAdmin(
         where: { id: existing.id },
         data: {
           role: 'ADMIN',
-        staffRole: 'OWNER',
+          staffRole: 'OWNER',
           // A Google-only account gets a password to sign in with; a real one is never replaced.
           ...(existing.passwordHash === null && { passwordHash: await passwords.hash(password) }),
         },

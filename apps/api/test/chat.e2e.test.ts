@@ -40,7 +40,11 @@ describe('chat (plan 9, spec §4.6)', () => {
     const { listing, conversation } = await talk();
     const again = (await renter.post(`/listings/${listing.id}/conversation`).expect(200)).body.conversation;
     expect(again.id).toBe(conversation.id);
-    expect(conversation).toMatchObject({ role: 'RENTER', other: { name: `@${owner.user.username}` }, listing: { id: listing.id } });
+    expect(conversation).toMatchObject({
+      role: 'RENTER',
+      other: { name: `@${owner.user.username}` },
+      listing: { id: listing.id },
+    });
     await owner.post(`/listings/${listing.id}/conversation`).expect(409);
     const draft = await seedListing(t, owner.user, { status: 'DRAFT' });
     await renter.post(`/listings/${draft.id}/conversation`).expect(404);
@@ -48,11 +52,19 @@ describe('chat (plan 9, spec §4.6)', () => {
 
   it('sends plain text both ways, newest last, with unread counts and read marks', async () => {
     const { conversation } = await talk();
-    await renter.post(`/conversations/${conversation.id}/messages`).send({ text: '  Hi! Is it free on Saturday?  ' }).expect(201);
+    await renter
+      .post(`/conversations/${conversation.id}/messages`)
+      .send({ text: '  Hi! Is it free on Saturday?  ' })
+      .expect(201);
     t.clock.advance(1000);
     expect((await owner.get('/me/conversations/unread').expect(200)).body).toEqual({ count: 1 });
     const list = (await owner.get('/me/conversations').expect(200)).body.items;
-    expect(list[0]).toMatchObject({ id: conversation.id, role: 'OWNER', unread: 1, lastMessage: { text: 'Hi! Is it free on Saturday?', mine: false } });
+    expect(list[0]).toMatchObject({
+      id: conversation.id,
+      role: 'OWNER',
+      unread: 1,
+      lastMessage: { text: 'Hi! Is it free on Saturday?', mine: false },
+    });
 
     const thread = (await owner.get(`/conversations/${conversation.id}`).expect(200)).body;
     expect(thread.messages.map((m: { text: string }) => m.text)).toEqual(['Hi! Is it free on Saturday?']);
@@ -61,23 +73,43 @@ describe('chat (plan 9, spec §4.6)', () => {
     const renterView = (await renter.get(`/conversations/${conversation.id}`).expect(200)).body;
     expect(renterView.otherReadAt).not.toBeNull();
 
-    await owner.post(`/conversations/${conversation.id}/messages`).send({ text: 'Yes, take it from 10.' }).expect(201);
-    const after = (await renter.get(`/conversations/${conversation.id}?after=${encodeURIComponent(thread.messages[0].createdAt)}`).expect(200)).body;
-    expect(after.messages.map((m: { text: string; mine: boolean }) => [m.text, m.mine])).toEqual([['Yes, take it from 10.', false]]);
+    await owner
+      .post(`/conversations/${conversation.id}/messages`)
+      .send({ text: 'Yes, take it from 10.' })
+      .expect(201);
+    const after = (
+      await renter
+        .get(`/conversations/${conversation.id}?after=${encodeURIComponent(thread.messages[0].createdAt)}`)
+        .expect(200)
+    ).body;
+    expect(after.messages.map((m: { text: string; mine: boolean }) => [m.text, m.mine])).toEqual([
+      ['Yes, take it from 10.', false],
+    ]);
   });
 
   it('keeps text plain and bounded', async () => {
     const { conversation } = await talk();
     await renter.post(`/conversations/${conversation.id}/messages`).send({ text: '   ' }).expect(400);
-    await renter.post(`/conversations/${conversation.id}/messages`).send({ text: 'x'.repeat(2001) }).expect(400);
-    const made = (await renter.post(`/conversations/${conversation.id}/messages`).send({ text: '<b>bold</b><script>x</script> ok' }).expect(201)).body.message;
+    await renter
+      .post(`/conversations/${conversation.id}/messages`)
+      .send({ text: 'x'.repeat(2001) })
+      .expect(400);
+    const made = (
+      await renter
+        .post(`/conversations/${conversation.id}/messages`)
+        .send({ text: '<b>bold</b><script>x</script> ok' })
+        .expect(201)
+    ).body.message;
     expect(made.text).toBe('<b>bold</b><script>x</script> ok'); // stored as plain text; never rendered as HTML
   });
 
   it('is only for its two sides', async () => {
     const { conversation } = await talk();
     await stranger.get(`/conversations/${conversation.id}`).expect(404);
-    await stranger.post(`/conversations/${conversation.id}/messages`).send({ text: 'Hello there' }).expect(404);
+    await stranger
+      .post(`/conversations/${conversation.id}/messages`)
+      .send({ text: 'Hello there' })
+      .expect(404);
     await request(t.server).get('/api/v1/me/conversations').expect(401);
   });
 
@@ -88,7 +120,9 @@ describe('chat (plan 9, spec §4.6)', () => {
     const list = (await renter.get('/me/conversations').expect(200)).body.items;
     expect(list).toHaveLength(1);
     const thread = (await renter.get(`/conversations/${list[0].id}`).expect(200)).body;
-    const events = thread.messages.filter((m: { kind: string }) => m.kind === 'SYSTEM').map((m: { event: string }) => m.event);
+    const events = thread.messages
+      .filter((m: { kind: string }) => m.kind === 'SYSTEM')
+      .map((m: { event: string }) => m.event);
     expect(events).toEqual(['REQUESTED', 'ACCEPTED']);
     expect(thread.dealId).toBe(booking.id);
   });
@@ -98,14 +132,24 @@ describe('chat (plan 9, spec §4.6)', () => {
     const booking = await requestBooking(t, renter, listing.id, 1, 3);
     const { conversation } = (await renter.get(`/bookings/${booking.id}/conversation`).expect(200)).body;
     const rings = async (client: Client) =>
-      (await client.get('/me/notifications').expect(200)).body.items.filter((n: { event: string }) => n.event === 'MESSAGE');
+      (await client.get('/me/notifications').expect(200)).body.items.filter(
+        (n: { event: string }) => n.event === 'MESSAGE',
+      );
 
-    await renter.post(`/conversations/${conversation.id}/messages`).send({ text: 'Буду в 18:30 у Centrāltirgus' }).expect(201);
+    await renter
+      .post(`/conversations/${conversation.id}/messages`)
+      .send({ text: 'Буду в 18:30 у Centrāltirgus' })
+      .expect(201);
     await renter.post(`/conversations/${conversation.id}/messages`).send({ text: 'Хорошо?' }).expect(201);
     // Two lines, one notice: the owner is told once until they read the chat.
     const rung = await rings(owner);
     expect(rung).toHaveLength(1);
-    expect(rung[0]).toMatchObject({ kind: 'DEAL', bookingId: booking.id, title: 'Bosch cordless drill', readAt: null });
+    expect(rung[0]).toMatchObject({
+      kind: 'DEAL',
+      bookingId: booking.id,
+      title: 'Bosch cordless drill',
+      readAt: null,
+    });
     expect(await rings(renter)).toHaveLength(0);
 
     await owner.post(`/conversations/${conversation.id}/read`).expect(204);
@@ -121,9 +165,14 @@ describe('chat (plan 9, spec §4.6)', () => {
     const booking = await requestBooking(t, renter, listing.id, 1, 3);
     const { conversation } = (await renter.get(`/bookings/${booking.id}/conversation`).expect(200)).body;
     const unread = async (client: Client, role: 'owner' | 'renter') =>
-      (await client.get(`/me/bookings?role=${role}`).expect(200)).body.items.find((b: { id: string }) => b.id === booking.id).unreadMessages;
+      (await client.get(`/me/bookings?role=${role}`).expect(200)).body.items.find(
+        (b: { id: string }) => b.id === booking.id,
+      ).unreadMessages;
 
-    await renter.post(`/conversations/${conversation.id}/messages`).send({ text: 'Буду в 18:30' }).expect(201);
+    await renter
+      .post(`/conversations/${conversation.id}/messages`)
+      .send({ text: 'Буду в 18:30' })
+      .expect(201);
     await renter.post(`/conversations/${conversation.id}/messages`).send({ text: 'Хорошо?' }).expect(201);
     expect(await unread(owner, 'owner')).toBe(2);
     expect(await unread(renter, 'renter')).toBe(0);
@@ -141,23 +190,44 @@ describe('chat (plan 9, spec §4.6)', () => {
 
   it("puts the renter's note to a request into the deal's chat, right after the request's line", async () => {
     const listing = await seedListing(t, owner.user, { status: 'PUBLISHED' });
-    const made = await renter.post('/bookings').send({ listingId: listing.id, start: day(t, 1), end: day(t, 3), message: 'Could I pick it up after 18:00?' });
+    const made = await renter.post('/bookings').send({
+      listingId: listing.id,
+      start: day(t, 1),
+      end: day(t, 3),
+      message: 'Could I pick it up after 18:00?',
+    });
     expect(made.status).toBe(201);
-    const { conversation } = (await owner.get(`/bookings/${made.body.booking.id}/conversation`).expect(200)).body;
+    const { conversation } = (await owner.get(`/bookings/${made.body.booking.id}/conversation`).expect(200))
+      .body;
     const thread = (await owner.get(`/conversations/${conversation.id}`).expect(200)).body;
-    expect(thread.messages.map((m: { kind: string; event: string | null; text: string; mine: boolean }) => [m.kind, m.event ?? m.text, m.mine])).toEqual([
+    expect(
+      thread.messages.map((m: { kind: string; event: string | null; text: string; mine: boolean }) => [
+        m.kind,
+        m.event ?? m.text,
+        m.mine,
+      ]),
+    ).toEqual([
       ['SYSTEM', 'REQUESTED', false],
       ['TEXT', 'Could I pick it up after 18:00?', false],
     ]);
     expect(thread.unread).toBeGreaterThan(0);
   });
 
-  it("shows on the item how fast the owner usually answers, once they answered at least twice", async () => {
+  it('shows on the item how fast the owner usually answers, once they answered at least twice', async () => {
     const { listing, conversation } = await talk();
     const base = t.clock.now().getTime();
     const say = (who: Client, text: string, minutes: number) =>
-      t.prisma.message.create({ data: { conversationId: conversation.id, authorId: who.user.id, kind: 'TEXT', text, createdAt: new Date(base + minutes * 60_000) } });
-    const ownerOnItem = async () => (await request(t.server).get(`/api/v1/catalog/listings/${listing.id}`).expect(200)).body.item.owner;
+      t.prisma.message.create({
+        data: {
+          conversationId: conversation.id,
+          authorId: who.user.id,
+          kind: 'TEXT',
+          text,
+          createdAt: new Date(base + minutes * 60_000),
+        },
+      });
+    const ownerOnItem = async () =>
+      (await request(t.server).get(`/api/v1/catalog/listings/${listing.id}`).expect(200)).body.item.owner;
     await say(renter, 'Hello, is it free?', -120);
     await say(owner, 'Yes it is.', -100);
     expect((await ownerOnItem()).responseMinutes).toBeNull();

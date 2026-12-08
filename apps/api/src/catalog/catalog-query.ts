@@ -38,7 +38,13 @@ interface TextWord {
 
 /** Words of a search text, folded, without one- and two-letter words (и, в, a, of), at most eight. */
 export function searchWords(q: string): string[] {
-  return [...new Set(fold(q).split(/[^\p{L}\p{N}]+/u).filter((word) => word.length >= 3))].slice(0, 8);
+  return [
+    ...new Set(
+      fold(q)
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((word) => word.length >= 3),
+    ),
+  ].slice(0, 8);
 }
 
 /**
@@ -65,7 +71,8 @@ export function vocabularyOf(node: CategoryNode): string[] {
   const words = [...Object.values(node.names), ...(SEARCH_ALIASES[node.slug] ?? [])];
   for (const attribute of node.attributes) {
     if (!KIND_ATTRIBUTES.has(attribute.key)) continue;
-    for (const option of attribute.options ?? []) if (option.value !== 'other') words.push(...Object.values(option.labels));
+    for (const option of attribute.options ?? [])
+      if (option.value !== 'other') words.push(...Object.values(option.labels));
   }
   return words.map(fold);
 }
@@ -92,7 +99,10 @@ export function textMatchSql(words: TextWord[]): Prisma.Sql {
   return Prisma.join(
     words.map(({ word, stem, categoryIds }) => {
       const like = `%${escapeLike(stem)}%`;
-      const byCategory = categoryIds.length > 0 ? Prisma.sql` OR l."categoryId" IN (${Prisma.join(categoryIds)})` : Prisma.empty;
+      const byCategory =
+        categoryIds.length > 0
+          ? Prisma.sql` OR l."categoryId" IN (${Prisma.join(categoryIds)})`
+          : Prisma.empty;
       return Prisma.sql`(yoyo_fold(coalesce(l."title", '') || ' ' || coalesce(l."description", '')) LIKE yoyo_fold(${like}) ESCAPE '\\'
     OR yoyo_fold(${word}) <% yoyo_fold(l."title")${byCategory})`;
     }),
@@ -105,14 +115,24 @@ export function whereSql(query: CatalogQuery, ctx: FilterContext): Prisma.Sql {
   const parts: Prisma.Sql[] = [CATALOG_VISIBLE_SQL];
   if (query.q !== undefined && ctx.text.length > 0) parts.push(textMatchSql(ctx.text));
   if (ctx.categoryIds !== null) {
-    parts.push(ctx.categoryIds.length > 0 ? Prisma.sql`l."categoryId" IN (${Prisma.join(ctx.categoryIds)})` : Prisma.sql`FALSE`);
+    parts.push(
+      ctx.categoryIds.length > 0
+        ? Prisma.sql`l."categoryId" IN (${Prisma.join(ctx.categoryIds)})`
+        : Prisma.sql`FALSE`,
+    );
   }
   if (ctx.districts !== null) {
-    parts.push(ctx.districts.length > 0 ? Prisma.sql`l."district" IN (${Prisma.join(ctx.districts)})` : Prisma.sql`FALSE`);
+    parts.push(
+      ctx.districts.length > 0
+        ? Prisma.sql`l."district" IN (${Prisma.join(ctx.districts)})`
+        : Prisma.sql`FALSE`,
+    );
   }
   if (query.country !== undefined) parts.push(Prisma.sql`l."country" = ${query.country}`);
   if (ctx.cities !== null) {
-    parts.push(ctx.cities.length > 0 ? Prisma.sql`l."city" IN (${Prisma.join(ctx.cities)})` : Prisma.sql`FALSE`);
+    parts.push(
+      ctx.cities.length > 0 ? Prisma.sql`l."city" IN (${Prisma.join(ctx.cities)})` : Prisma.sql`FALSE`,
+    );
   }
   if (query.priceMin !== undefined) parts.push(Prisma.sql`l."dailyCents" >= ${query.priceMin}`);
   if (query.priceMax !== undefined) parts.push(Prisma.sql`l."dailyCents" <= ${query.priceMax}`);

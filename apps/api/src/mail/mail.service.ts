@@ -23,7 +23,11 @@ export interface MailRecipient {
 }
 
 /** Emails a person is waiting for right now (a link, a code); notifications must leave room for them. */
-const ACCOUNT_TEMPLATES: ReadonlySet<MailTemplate> = new Set(['verify-email', 'reset-password', 'phone-code']);
+const ACCOUNT_TEMPLATES: ReadonlySet<MailTemplate> = new Set([
+  'verify-email',
+  'reset-password',
+  'phone-code',
+]);
 
 /** Share of the daily budget only account emails may use (plan 8 review: deals must not mute sign-ups). */
 const ACCOUNT_RESERVE = 0.2;
@@ -53,48 +57,86 @@ export class MailService implements OnApplicationShutdown {
   ) {}
 
   sendVerifyEmail(user: MailRecipient, link: string): Promise<void> {
-    return this.deliver('verify-email', user, (t) => t.verifyEmail.subject, (t, lang) =>
-      createElement(VerifyEmail, { t, lang, name: user.name, link }),
+    return this.deliver(
+      'verify-email',
+      user,
+      (t) => t.verifyEmail.subject,
+      (t, lang) => createElement(VerifyEmail, { t, lang, name: user.name, link }),
     );
   }
 
   sendPasswordReset(user: MailRecipient, link: string): Promise<void> {
-    return this.deliver('reset-password', user, (t) => t.resetPassword.subject, (t, lang) =>
-      createElement(ResetPassword, { t, lang, name: user.name, link }),
+    return this.deliver(
+      'reset-password',
+      user,
+      (t) => t.resetPassword.subject,
+      (t, lang) => createElement(ResetPassword, { t, lang, name: user.name, link }),
     );
   }
 
   sendPhoneCode(user: MailRecipient, code: string): Promise<void> {
-    return this.deliver('phone-code', user, (t) => t.phoneCode.subject, (t, lang) =>
-      createElement(PhoneCode, { t, lang, name: user.name, code }),
+    return this.deliver(
+      'phone-code',
+      user,
+      (t) => t.phoneCode.subject,
+      (t, lang) => createElement(PhoneCode, { t, lang, name: user.name, code }),
     );
   }
 
   /** The listing passed moderation; `link` opens it on the site. */
   sendListingApproved(user: MailRecipient, listing: { title: string; link: string }): Promise<void> {
-    return this.deliver('listing-approved', user, (t) => t.listingApproved.subject, (t, lang) =>
-      createElement(ListingApproved, { t, lang, name: user.name, ...listing }),
+    return this.deliver(
+      'listing-approved',
+      user,
+      (t) => t.listingApproved.subject,
+      (t, lang) => createElement(ListingApproved, { t, lang, name: user.name, ...listing }),
     );
   }
 
   /** An administrator moved the listing to `category` (its name in the owner's language comes per text). */
-  sendListingMoved(user: MailRecipient, listing: { title: string; category: LocalizedText; link: string }): Promise<void> {
-    return this.deliver('listing-moved', user, (t) => t.listingMoved.subject, (t, lang) =>
-      createElement(ListingMoved, { t, lang, name: user.name, title: listing.title, category: listing.category[lang as Locale] ?? listing.category.en, link: listing.link }),
+  sendListingMoved(
+    user: MailRecipient,
+    listing: { title: string; category: LocalizedText; link: string },
+  ): Promise<void> {
+    return this.deliver(
+      'listing-moved',
+      user,
+      (t) => t.listingMoved.subject,
+      (t, lang) =>
+        createElement(ListingMoved, {
+          t,
+          lang,
+          name: user.name,
+          title: listing.title,
+          category: listing.category[lang as Locale] ?? listing.category.en,
+          link: listing.link,
+        }),
     );
   }
 
   /** A moderator's identity decision: confirmed (reason null) or refused with the reason; always sent (account mail). */
-  sendIdentityDecision(user: MailRecipient, decision: { reason: string | null; link: string }): Promise<void> {
-    return this.deliver(decision.reason === null ? 'identity-verified' : 'identity-rejected', user, (t) => (decision.reason === null ? t.identityVerified.subject : t.identityRejected.subject), (t, lang) =>
-      createElement(IdentityDecision, { t, lang, name: user.name, ...decision }),
+  sendIdentityDecision(
+    user: MailRecipient,
+    decision: { reason: string | null; link: string },
+  ): Promise<void> {
+    return this.deliver(
+      decision.reason === null ? 'identity-verified' : 'identity-rejected',
+      user,
+      (t) => (decision.reason === null ? t.identityVerified.subject : t.identityRejected.subject),
+      (t, lang) => createElement(IdentityDecision, { t, lang, name: user.name, ...decision }),
     );
   }
 
   /** The listing did not pass: the moderator's reason, and `link` to edit it. */
-  sendListingRejected(user: MailRecipient, listing: { title: string; reason: string; link: string }): Promise<void> {
-    return this.deliver('listing-rejected', user, (t) => t.listingRejected.subject, (t, lang) =>
-      createElement(ListingRejected, { t, lang, name: user.name, ...listing }),
+  sendListingRejected(
+    user: MailRecipient,
+    listing: { title: string; reason: string; link: string },
+  ): Promise<void> {
+    return this.deliver(
+      'listing-rejected',
+      user,
+      (t) => t.listingRejected.subject,
+      (t, lang) => createElement(ListingRejected, { t, lang, name: user.name, ...listing }),
     );
   }
 
@@ -114,23 +156,30 @@ export class MailService implements OnApplicationShutdown {
     },
   ): Promise<void> {
     const textsOf = (t: MailTexts) => {
-      const texts = (t.deal as unknown as Record<string, Record<string, { subject: string; preview: string; heading: string; body: string }>>)[mail.template]?.[
-        mail.role
-      ];
+      const texts = (
+        t.deal as unknown as Record<
+          string,
+          Record<string, { subject: string; preview: string; heading: string; body: string }>
+        >
+      )[mail.template]?.[mail.role];
       if (!texts) throw new Error(`no texts for deal email ${mail.template}/${mail.role}`);
       return texts;
     };
-    return this.deliver('deal-event', user, (t) => fillTexts(textsOf(t).subject, mail.values(textsFor(user.locale).locale)), (t, lang) =>
-      createElement(DealEvent, {
-        t,
-        lang,
-        name: user.name,
-        texts: textsOf(t),
-        values: mail.values(lang),
-        summary: mail.summary(lang),
-        button: t.deal.common[mail.button],
-        link: mail.link,
-      }),
+    return this.deliver(
+      'deal-event',
+      user,
+      (t) => fillTexts(textsOf(t).subject, mail.values(textsFor(user.locale).locale)),
+      (t, lang) =>
+        createElement(DealEvent, {
+          t,
+          lang,
+          name: user.name,
+          texts: textsOf(t),
+          values: mail.values(lang),
+          summary: mail.summary(lang),
+          button: t.deal.common[mail.button],
+          link: mail.link,
+        }),
     );
   }
 

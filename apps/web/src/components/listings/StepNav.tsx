@@ -19,7 +19,10 @@ export function StepNav({ current, onSelect }: { current: BuilderStep; onSelect(
 
   // Details are only done once there is a subcategory whose details they are.
   const isDone = (step: BuilderStep) =>
-    started && step !== 'rules' && !missingSteps.has(step) && (step !== 'attributes' || (category !== undefined && isLeaf(category)));
+    started &&
+    step !== 'rules' &&
+    !missingSteps.has(step) &&
+    (step !== 'attributes' || (category !== undefined && isLeaf(category)));
 
   return (
     <nav aria-label={t('label')} className="min-w-0">
@@ -51,18 +54,28 @@ export function StepNav({ current, onSelect }: { current: BuilderStep; onSelect(
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 {/* Read out on a phone (the dots carry no names); the display face only where it shows, from lg up. */}
-                <span className="max-lg:sr-only lg:font-display transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] lg:text-3xl lg:leading-none lg:font-black lg:uppercase lg:group-hover:translate-x-1.5">
+                <span className="lg:font-display transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-lg:sr-only lg:text-3xl lg:leading-none lg:font-black lg:uppercase lg:group-hover:translate-x-1.5">
                   {t(step)}
                 </span>
                 {isCurrent ? (
-                  <span aria-hidden="true" className="bg-ink hidden size-2.5 justify-self-end rounded-full lg:block" />
+                  <span
+                    aria-hidden="true"
+                    className="bg-ink hidden size-2.5 justify-self-end rounded-full lg:block"
+                  />
                 ) : done ? (
                   <svg
                     viewBox="0 0 24 24"
                     aria-hidden="true"
                     className="max-lg:bg-ink max-lg:text-canvas max-lg:ring-canvas size-4 justify-self-end max-lg:absolute max-lg:-top-1 max-lg:-right-1 max-lg:size-4 max-lg:rounded-full max-lg:p-0.5 max-lg:ring-2"
                   >
-                    <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d="m5 12.5 4.5 4.5L19 7.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 ) : null}
                 {done && <span className="sr-only">, {t('done')}</span>}

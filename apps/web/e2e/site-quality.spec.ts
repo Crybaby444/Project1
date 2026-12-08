@@ -34,7 +34,9 @@ for (const theme of ['light', 'dark'] as const) {
       });
 
       for (const path of PAGES) {
-        test(`${path} in every language: fits, no serious a11y issues, no console errors`, async ({ page }) => {
+        test(`${path} in every language: fits, no serious a11y issues, no console errors`, async ({
+          page,
+        }) => {
           const errors = watchConsole(page);
           for (const prefix of PREFIXES) {
             await test.step(at(prefix, path), async () => {
@@ -96,7 +98,9 @@ test.describe('reduced motion', () => {
   });
 });
 
-test('moving between pages is one View Transition that cleans up after itself, and Back works', async ({ page }) => {
+test('moving between pages is one View Transition that cleans up after itself, and Back works', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     (window as unknown as { __vt: number }).__vt = 0;
     const original = document.startViewTransition.bind(document);
@@ -119,12 +123,17 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
 ]) {
-  test(`the landing page does not shift while it loads and scrolls (${viewport.width}px)`, async ({ page }) => {
+  test(`the landing page does not shift while it loads and scrolls (${viewport.width}px)`, async ({
+    page,
+  }) => {
     await page.setViewportSize(viewport);
     await page.addInitScript(() => {
       (window as unknown as { __cls: number }).__cls = 0;
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+        for (const entry of list.getEntries() as (PerformanceEntry & {
+          value: number;
+          hadRecentInput: boolean;
+        })[]) {
           if (!entry.hadRecentInput) (window as unknown as { __cls: number }).__cls += entry.value;
         }
       }).observe({ type: 'layout-shift', buffered: true });

@@ -52,7 +52,10 @@ export function SearchBox({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (suggestionKey(event.key, { options, active, setActive, expanded, open: () => setOpen(true), pick: go })) event.preventDefault();
+    if (
+      suggestionKey(event.key, { options, active, setActive, expanded, open: () => setOpen(true), pick: go })
+    )
+      event.preventDefault();
     else if (event.key === 'Escape') {
       event.preventDefault();
       if (expanded) setOpen(false);
@@ -79,7 +82,11 @@ export function SearchBox({
               : 'border-ink min-h-12 gap-2 py-1 pr-1 pl-4'
         }`}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={`shrink-0 ${hero ? 'size-6 sm:size-7' : 'size-5'}`}>
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className={`shrink-0 ${hero ? 'size-6 sm:size-7' : 'size-5'}`}
+        >
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
           <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
@@ -102,7 +109,7 @@ export function SearchBox({
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           onBlur={() => setOpen(false)}
-          className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/60 [&::-webkit-search-cancel-button]:hidden ${hero ? 'text-lg sm:text-xl' : 'text-base'}`}
+          className={`placeholder:text-ink/60 min-w-0 flex-1 bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden ${hero ? 'text-lg sm:text-xl' : 'text-base'}`}
         />
         {text && !compact && (
           <button
@@ -115,7 +122,13 @@ export function SearchBox({
             className="hover:bg-mist ease-yoyo grid size-9 shrink-0 place-items-center rounded-full transition-transform duration-150 active:scale-90"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-              <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
+              <path
+                d="m7 7 10 10M17 7 7 17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.25"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         )}
@@ -131,9 +144,21 @@ export function SearchBox({
         )}
       </div>
       <p role="status" aria-live="polite" className="sr-only">
-        {open && text.trim().length >= 2 && !loading && answer ? (options.length > 0 ? t('count', { count: options.length }) : t('none')) : ''}
+        {open && text.trim().length >= 2 && !loading && answer
+          ? options.length > 0
+            ? t('count', { count: options.length })
+            : t('none')
+          : ''}
       </p>
-      <SuggestionList id={ids.list} options={options} active={active} onActive={setActive} onPick={go} hidden={!expanded} className="inset-x-0 top-full mt-2" />
+      <SuggestionList
+        id={ids.list}
+        options={options}
+        active={active}
+        onActive={setActive}
+        onPick={go}
+        hidden={!expanded}
+        className="inset-x-0 top-full mt-2"
+      />
     </form>
   );
 }

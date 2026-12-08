@@ -18,8 +18,22 @@ import { Head, Html, Preview } from 'react-email';
  */
 
 /** The v16 palette (DESIGN.md): cream paper, night ink, in light and dark. Black and white only. */
-const LIGHT = { canvas: '#f4f1e6', surface: '#faf8f1', ink: '#0a0b0e', line: '#d8d4c7', ctaBg: '#0a0b0e', ctaFg: '#f4f1e6' };
-const DARK = { canvas: '#0a0b0e', surface: '#121419', ink: '#f4f1e6', line: '#2a2c31', ctaBg: '#f4f1e6', ctaFg: '#0a0b0e' };
+const LIGHT = {
+  canvas: '#f4f1e6',
+  surface: '#faf8f1',
+  ink: '#0a0b0e',
+  line: '#d8d4c7',
+  ctaBg: '#0a0b0e',
+  ctaFg: '#f4f1e6',
+};
+const DARK = {
+  canvas: '#0a0b0e',
+  surface: '#121419',
+  ink: '#f4f1e6',
+  line: '#2a2c31',
+  ctaBg: '#f4f1e6',
+  ctaFg: '#0a0b0e',
+};
 
 const FONT =
   "Onest, Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";

@@ -33,13 +33,21 @@ function optionsOf(answer: Suggested | null, locale: Locale): SuggestOption[] {
       href: categoryPath(c.slugs[locale]),
       sticker: c.sticker,
     })),
-    ...(catalog?.listings ?? []).map((l): SuggestOption => ({ kind: 'listing', key: `l-${l.id}`, label: l.title, href: listingPath(l.id, l.title), cover: l.cover?.thumb ?? null })),
+    ...(catalog?.listings ?? []).map((l): SuggestOption => ({
+      kind: 'listing',
+      key: `l-${l.id}`,
+      label: l.title,
+      href: listingPath(l.id, l.title),
+      cover: l.cover?.thumb ?? null,
+    })),
     ...people.slice(0, PEOPLE_SHOWN).map((p): SuggestOption => ({
       kind: 'person',
       key: `p-${p.id}`,
       label: p.name,
       href: `/u/${p.id}`,
-      meta: [p.username && p.name !== `@${p.username}` ? `@${p.username}` : null, p.city].filter(Boolean).join(' · '),
+      meta: [p.username && p.name !== `@${p.username}` ? `@${p.username}` : null, p.city]
+        .filter(Boolean)
+        .join(' · '),
       initials: initials(p.name),
     })),
   ];
@@ -74,10 +82,17 @@ export function useSuggestions(text: string, open: boolean) {
       try {
         const onlyPeople = query.startsWith('@');
         const [catalog, people] = await Promise.all([
-          onlyPeople ? null : client.GET('/api/v1/catalog/suggest', { params: { query: { q: query, lang: locale } }, signal: controller.signal }),
+          onlyPeople
+            ? null
+            : client.GET('/api/v1/catalog/suggest', {
+                params: { query: { q: query, lang: locale } },
+                signal: controller.signal,
+              }),
           // A person's search may fail on its own (an @ alone): the catalog's answer still counts.
           query.replace(/^@/, '').length >= 2
-            ? client.GET('/api/v1/people', { params: { query: { q: query } }, signal: controller.signal }).catch(() => null)
+            ? client
+                .GET('/api/v1/people', { params: { query: { q: query } }, signal: controller.signal })
+                .catch(() => null)
             : null,
         ]);
         if (controller.signal.aborted || (!catalog?.data && !people?.data)) return;
@@ -138,21 +153,38 @@ export function SuggestionList({
         className={`rounded-pill ease-yoyo flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm font-bold transition-colors duration-150 ${selected ? 'bg-cta text-cta-fg' : ''}`}
       >
         {option.kind === 'person' ? (
-          <span aria-hidden="true" className={`font-display grid size-[30px] shrink-0 place-items-center rounded-full text-base font-black ${selected ? 'bg-cta-fg text-cta' : 'bg-accent-soft text-accent'}`}>
+          <span
+            aria-hidden="true"
+            className={`font-display grid size-[30px] shrink-0 place-items-center rounded-full text-base font-black ${selected ? 'bg-cta-fg text-cta' : 'bg-accent-soft text-accent'}`}
+          >
             {option.initials}
           </span>
         ) : option.kind === 'category' ? (
-          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[var(--glow)] ring-1 ring-black/15" />
+          <span
+            aria-hidden="true"
+            className="size-2 shrink-0 rounded-full bg-[var(--glow)] ring-1 ring-black/15"
+          />
         ) : option.cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- a 160×120 thumbnail from the API's storage
-          <img src={option.cover} alt="" width={40} height={30} className="border-ink rounded-[6px] h-[30px] w-10 shrink-0 border object-cover" />
+          <img
+            src={option.cover}
+            alt=""
+            width={40}
+            height={30}
+            className="border-ink h-[30px] w-10 shrink-0 rounded-[6px] border object-cover"
+          />
         ) : (
-          <span aria-hidden="true" className="bg-mist border-ink h-[30px] w-10 shrink-0 rounded-[6px] border" />
+          <span
+            aria-hidden="true"
+            className="bg-mist border-ink h-[30px] w-10 shrink-0 rounded-[6px] border"
+          />
         )}
         {option.kind === 'person' && option.meta ? (
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="[overflow-wrap:anywhere]">{option.label}</span>
-            <span className={`truncate text-xs font-semibold ${selected ? 'opacity-80' : 'text-ink/65'}`}>{option.meta}</span>
+            <span className={`truncate text-xs font-semibold ${selected ? 'opacity-80' : 'text-ink/65'}`}>
+              {option.meta}
+            </span>
           </span>
         ) : (
           <span className="min-w-0 [overflow-wrap:anywhere]">{option.label}</span>
@@ -161,11 +193,14 @@ export function SuggestionList({
     );
   };
   return (
-    <div hidden={hidden} className={`border-ink/15 bg-surface rounded-media animate-pop-in shadow-pop absolute z-30 origin-top border p-2 ${className}`}>
+    <div
+      hidden={hidden}
+      className={`border-ink/15 bg-surface rounded-media animate-pop-in shadow-pop absolute z-30 origin-top border p-2 ${className}`}
+    >
       <ul id={id} role="listbox" aria-label={t('label')} className="flex flex-col gap-1">
         {categories.length > 0 && (
           <li role="presentation">
-            <p id={`${id}-categories`} className="px-3 pt-1 pb-1 type-caption">
+            <p id={`${id}-categories`} className="type-caption px-3 pt-1 pb-1">
               {t('categories')}
             </p>
             <ul role="group" aria-labelledby={`${id}-categories`}>
@@ -175,7 +210,7 @@ export function SuggestionList({
         )}
         {listings.length > 0 && (
           <li role="presentation">
-            <p id={`${id}-listings`} className="px-3 pt-2 pb-1 type-caption">
+            <p id={`${id}-listings`} className="type-caption px-3 pt-2 pb-1">
               {t('items')}
             </p>
             <ul role="group" aria-labelledby={`${id}-listings`}>
@@ -185,7 +220,7 @@ export function SuggestionList({
         )}
         {people.length > 0 && (
           <li role="presentation">
-            <p id={`${id}-people`} className="px-3 pt-2 pb-1 type-caption">
+            <p id={`${id}-people`} className="type-caption px-3 pt-2 pb-1">
               {t('people')}
             </p>
             <ul role="group" aria-labelledby={`${id}-people`}>
@@ -201,7 +236,21 @@ export function SuggestionList({
 /** Arrow keys move through the options, Enter on one opens it; answers whether the key was used. */
 export function suggestionKey(
   key: string,
-  { options, active, setActive, expanded, open, pick }: { options: SuggestOption[]; active: number; setActive(fn: (i: number) => number): void; expanded: boolean; open(): void; pick(href: string): void },
+  {
+    options,
+    active,
+    setActive,
+    expanded,
+    open,
+    pick,
+  }: {
+    options: SuggestOption[];
+    active: number;
+    setActive(fn: (i: number) => number): void;
+    expanded: boolean;
+    open(): void;
+    pick(href: string): void;
+  },
 ): boolean {
   if (key === 'ArrowDown' && options.length > 0) {
     open();

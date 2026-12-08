@@ -61,7 +61,16 @@ export function SecuritySettings({ user }: { user: PublicUser }) {
           download
           className="rounded-pill border-ink bg-surface text-ink hover:bg-mist inline-flex min-h-11 items-center gap-2 self-start border px-5 text-sm font-bold tracking-[0.03em] uppercase transition-colors duration-150"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14" />
           </svg>
           {t('data.download')}
@@ -123,7 +132,13 @@ function ChangePasswordForm() {
       <Field label={tFields('repeatPassword')} error={fieldError('repeat')}>
         <PasswordField autoComplete="new-password" {...form.register('repeat')} />
       </Field>
-      <Button type="submit" size="lg" loading={busy} disabled={disabled} className="justify-self-start @3xl:col-span-full">
+      <Button
+        type="submit"
+        size="lg"
+        loading={busy}
+        disabled={disabled}
+        className="justify-self-start @3xl:col-span-full"
+      >
         {t('submit')}
       </Button>
     </form>
@@ -185,7 +200,11 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="ghost" onClick={() => setOpen(true)} className="self-start border-[var(--danger)] hover:border-[var(--danger)] hover:bg-[var(--danger)] hover:text-white">
+      <Button
+        variant="ghost"
+        onClick={() => setOpen(true)}
+        className="self-start border-[var(--danger)] hover:border-[var(--danger)] hover:bg-[var(--danger)] hover:text-white"
+      >
         {t('delete.open')}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={t('delete.title')}>
@@ -255,7 +274,12 @@ function DeleteAccountForm({ hasPassword, onCancel }: { hasPassword: boolean; on
         <Button variant="ghost" onClick={onCancel}>
           {t('cancel')}
         </Button>
-        <Button type="submit" loading={busy} disabled={disabled || !confirmed} className="border-[var(--danger)] bg-[var(--danger)] text-white">
+        <Button
+          type="submit"
+          loading={busy}
+          disabled={disabled || !confirmed}
+          className="border-[var(--danger)] bg-[var(--danger)] text-white"
+        >
           {t('delete.submit')}
         </Button>
       </div>

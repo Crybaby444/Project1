@@ -109,7 +109,10 @@ export function toggleRange(periods: DatePeriod[], a: string, b: string): DatePe
 /** A calendar month: the year and its month 1–12. */
 export type Month = { year: number; month: number };
 
-export const monthOf = (day: string): Month => ({ year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) });
+export const monthOf = (day: string): Month => ({
+  year: Number(day.slice(0, 4)),
+  month: Number(day.slice(5, 7)),
+});
 
 export const shiftMonth = ({ year, month }: Month, by: number): Month => {
   const index = year * 12 + (month - 1) + by;

@@ -23,7 +23,16 @@ export function availableItem(overrides: Partial<AvailableItem['listing']> = {})
     publishedAt: '2026-11-01T10:00:00.000Z',
   });
   // What only the owner sees never reaches the item page.
-  for (const key of ['lat', 'lng', 'rejectionReason', 'submittedAt', 'reviewedAt', 'reviewedById', 'version'] as const) delete owned[key];
+  for (const key of [
+    'lat',
+    'lng',
+    'rejectionReason',
+    'submittedAt',
+    'reviewedAt',
+    'reviewedById',
+    'version',
+  ] as const)
+    delete owned[key];
   const listing = owned as AvailableItem['listing'];
   return {
     available: true,

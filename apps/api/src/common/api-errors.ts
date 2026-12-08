@@ -22,6 +22,8 @@ const DESCRIPTIONS: Record<number, string> = {
 /** Documents the uniform error body for the given statuses. */
 export function ApiErrors(...statuses: number[]): MethodDecorator & ClassDecorator {
   return applyDecorators(
-    ...statuses.map((status) => ApiResponse({ status, type: ApiErrorDto.Output, description: DESCRIPTIONS[status] })),
+    ...statuses.map((status) =>
+      ApiResponse({ status, type: ApiErrorDto.Output, description: DESCRIPTIONS[status] }),
+    ),
   );
 }

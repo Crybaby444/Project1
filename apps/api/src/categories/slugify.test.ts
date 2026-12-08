@@ -7,7 +7,11 @@ describe('localizedSlugs', () => {
     const slugs = localizedSlugs(CATALOG);
     expect(slugs.size).toBe(103);
     expect(slugs.get('other')).toEqual({ en: 'other', lv: 'citi', ru: 'drugoe' });
-    expect(slugs.get('ladders-scaffolding')).toEqual({ en: 'ladders-scaffolding', lv: 'kapnes-sastatnes', ru: 'lestnitsy-lesa' });
+    expect(slugs.get('ladders-scaffolding')).toEqual({
+      en: 'ladders-scaffolding',
+      lv: 'kapnes-sastatnes',
+      ru: 'lestnitsy-lesa',
+    });
     expect(slugs.get('tools')).toEqual({ en: 'tools', lv: 'instrumenti', ru: 'instrumenty' });
     expect(slugs.get('strollers')).toEqual({ en: 'strollers', lv: 'bernu-rati', ru: 'detskie-kolyaski' });
     expect(slugs.get('garden')).toEqual({ en: 'garden', lv: 'darzs-pagalms', ru: 'sad-dvor' });

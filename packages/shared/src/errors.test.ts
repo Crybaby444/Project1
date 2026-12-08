@@ -74,15 +74,18 @@ describe('ApiErrorBodySchema', () => {
   });
 
   it('may carry machine-readable details, such as the current version of a listing', () => {
-    const body = { error: { code: 'INVALID_STATUS', message: 'Changed elsewhere', details: { currentVersion: 4 } } };
+    const body = {
+      error: { code: 'INVALID_STATUS', message: 'Changed elsewhere', details: { currentVersion: 4 } },
+    };
     expect(ApiErrorBodySchema.parse(body)).toEqual(body);
   });
 
   it('rejects unknown codes and non-string field messages', () => {
     expect(ApiErrorBodySchema.safeParse({ error: { code: 'OOPS', message: 'x' } }).success).toBe(false);
     expect(
-      ApiErrorBodySchema.safeParse({ error: { code: 'VALIDATION_FAILED', message: 'x', fields: { email: 1 } } })
-        .success,
+      ApiErrorBodySchema.safeParse({
+        error: { code: 'VALIDATION_FAILED', message: 'x', fields: { email: 1 } },
+      }).success,
     ).toBe(false);
   });
 });

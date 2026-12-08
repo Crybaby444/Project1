@@ -1,6 +1,12 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { EmailPreferencesSchema, NotificationListSchema, type EmailPreferences, type NotificationList, type PublicUser } from '@yoyo/shared';
+import {
+  EmailPreferencesSchema,
+  NotificationListSchema,
+  type EmailPreferences,
+  type NotificationList,
+  type PublicUser,
+} from '@yoyo/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard';
@@ -19,7 +25,11 @@ export class NotificationsController {
   constructor(private readonly notifications: NotificationsService) {}
 
   @Get('notifications')
-  @ZodResponse({ status: 200, type: NotificationListDto, description: 'My bell: the newest notifications and how many are unread' })
+  @ZodResponse({
+    status: 200,
+    type: NotificationListDto,
+    description: 'My bell: the newest notifications and how many are unread',
+  })
   @ApiErrors(401)
   list(@CurrentUser() user: PublicUser): Promise<NotificationList> {
     return this.notifications.list(user.id);
@@ -54,9 +64,16 @@ export class NotificationsController {
   }
 
   @Put('email-preferences')
-  @ZodResponse({ status: 200, type: EmailPreferencesDto, description: 'Turns email topics off (account and security mail always goes)' })
+  @ZodResponse({
+    status: 200,
+    type: EmailPreferencesDto,
+    description: 'Turns email topics off (account and security mail always goes)',
+  })
   @ApiErrors(400, 401)
-  setPreferences(@CurrentUser() user: PublicUser, @Body() body: EmailPreferencesDto): Promise<EmailPreferences> {
+  setPreferences(
+    @CurrentUser() user: PublicUser,
+    @Body() body: EmailPreferencesDto,
+  ): Promise<EmailPreferences> {
     return this.notifications.setPreferences(user.id, body);
   }
 }

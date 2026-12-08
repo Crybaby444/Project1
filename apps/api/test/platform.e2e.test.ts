@@ -58,12 +58,19 @@ describe('API platform: errors, validation and protection', () => {
     const res = await request(t.server).post('/api/v1/__test/echo').send({ email: 'nope' });
     expect(res.status).toBe(400);
     expect(res.body).toEqual({
-      error: { code: 'VALIDATION_FAILED', message: expect.any(String), fields: { email: expect.any(String) } },
+      error: {
+        code: 'VALIDATION_FAILED',
+        message: expect.any(String),
+        fields: { email: expect.any(String) },
+      },
     });
   });
 
   it('refuses unsafe requests from a foreign Origin', async () => {
-    const res = await request(t.server).post('/api/v1/__test/echo').set('Origin', 'https://evil.example').send(valid);
+    const res = await request(t.server)
+      .post('/api/v1/__test/echo')
+      .set('Origin', 'https://evil.example')
+      .send(valid);
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('ORIGIN_FORBIDDEN');
   });
@@ -111,7 +118,12 @@ describe('API platform: errors, validation and protection', () => {
       { timeout: 5_000, interval: 25 },
     );
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ method: 'GET', path: '/api/v1/__test/boom', message: 'Error: secret-detail', count: 2 });
+    expect(rows[0]).toMatchObject({
+      method: 'GET',
+      path: '/api/v1/__test/boom',
+      message: 'Error: secret-detail',
+      count: 2,
+    });
     const admin = await signedInClient(t, { name: 'Admin', role: 'ADMIN', staffRole: 'OWNER' });
     const list = (await admin.get('/admin/system/errors').expect(200)).body.items;
     expect(list[0]).toMatchObject({ path: '/api/v1/__test/boom', message: 'Error: secret-detail', count: 2 });
@@ -143,7 +155,10 @@ describe('API platform: errors, validation and protection', () => {
 
 describe('TRUST_PROXY_HOPS', () => {
   async function ipSeenBy(hops: number): Promise<string> {
-    const t = await createTestApp({ env: { TRUST_PROXY_HOPS: String(hops) }, controllers: [PlatformTestController] });
+    const t = await createTestApp({
+      env: { TRUST_PROXY_HOPS: String(hops) },
+      controllers: [PlatformTestController],
+    });
     try {
       const res = await request(t.server).get('/api/v1/__test/ip').set('X-Forwarded-For', '203.0.113.7');
       return res.body.ip as string;

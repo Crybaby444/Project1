@@ -21,7 +21,9 @@ describe('sitemap-pages.xml', () => {
   it('lists every public page in every language, each with its language alternates', () => {
     const urls = pageUrls(SITE);
     expect(urls).toHaveLength(18);
-    expect(urls.map((url) => url.loc)).toEqual(expect.arrayContaining([SITE, `${SITE}/lv`, `${SITE}/ru/privacy`]));
+    expect(urls.map((url) => url.loc)).toEqual(
+      expect.arrayContaining([SITE, `${SITE}/lv`, `${SITE}/ru/privacy`]),
+    );
     expect(urls.find((url) => url.loc === `${SITE}/lv/faq`)?.alternates).toEqual({
       en: `${SITE}/faq`,
       lv: `${SITE}/lv/faq`,
@@ -55,17 +57,28 @@ describe('sitemap-categories.xml', () => {
 describe('sitemap-listings.xml', () => {
   it('lists each item once, at its canonical address in its own language, with loc and lastmod only', () => {
     const urls = listingUrls(SITE, [
-      { id: 'cm1abcdefg', slug: 'spelu-konsole-ps5', contentLocale: 'lv', updatedAt: '2026-11-04T10:00:00.000Z' },
+      {
+        id: 'cm1abcdefg',
+        slug: 'spelu-konsole-ps5',
+        contentLocale: 'lv',
+        updatedAt: '2026-11-04T10:00:00.000Z',
+      },
       { id: 'cm2abcdefg', slug: 'drill', contentLocale: 'en', updatedAt: '2026-11-05T10:00:00.000Z' },
     ]);
     const xml = urlset(urls);
-    expect(xml).toContain(`<url><loc>${SITE}/lv/listings/cm1abcdefg-spelu-konsole-ps5</loc><lastmod>2026-11-04</lastmod></url>`);
-    expect(xml).toContain(`<url><loc>${SITE}/listings/cm2abcdefg-drill</loc><lastmod>2026-11-05</lastmod></url>`);
+    expect(xml).toContain(
+      `<url><loc>${SITE}/lv/listings/cm1abcdefg-spelu-konsole-ps5</loc><lastmod>2026-11-04</lastmod></url>`,
+    );
+    expect(xml).toContain(
+      `<url><loc>${SITE}/listings/cm2abcdefg-drill</loc><lastmod>2026-11-05</lastmod></url>`,
+    );
     expect(xml).not.toContain('xhtml');
   });
 
   it('escapes what XML needs escaped', () => {
-    expect(urlset([{ loc: `${SITE}/search?q=a&b` }])).toContain('<loc>https://yoyo.rent/search?q=a&amp;b</loc>');
+    expect(urlset([{ loc: `${SITE}/search?q=a&b` }])).toContain(
+      '<loc>https://yoyo.rent/search?q=a&amp;b</loc>',
+    );
   });
 });
 
@@ -76,7 +89,20 @@ describe('robots.txt', () => {
     expect(rule.userAgent).toBe('*');
     expect(rule.allow).toBe('/');
     expect(rule.disallow).toEqual(
-      expect.arrayContaining(['/api/', '/settings', '/lv/settings', '/ru/settings', '/styleguide', '/dashboard', '/ru/dashboard', '/admin', '/listings/new', '/bookings', '/lv/wallet', '/ru/bookings']),
+      expect.arrayContaining([
+        '/api/',
+        '/settings',
+        '/lv/settings',
+        '/ru/settings',
+        '/styleguide',
+        '/dashboard',
+        '/ru/dashboard',
+        '/admin',
+        '/listings/new',
+        '/bookings',
+        '/lv/wallet',
+        '/ru/bookings',
+      ]),
     );
     expect(rules.sitemap).toBe('https://yoyo.rent/sitemap.xml');
   });

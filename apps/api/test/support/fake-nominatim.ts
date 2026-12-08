@@ -21,7 +21,15 @@ const RIGA_PLACE = {
   lat: '56.9496487',
   lon: '24.1051865',
   display_name: 'Brīvības iela 1, Centrs, Rīga, LV-1010, Latvija',
-  address: { road: 'Brīvības iela', house_number: '1', suburb: 'Centrs', city: 'Rīga', postcode: 'LV-1010', country: 'Latvija', country_code: 'lv' },
+  address: {
+    road: 'Brīvības iela',
+    house_number: '1',
+    suburb: 'Centrs',
+    city: 'Rīga',
+    postcode: 'LV-1010',
+    country: 'Latvija',
+    country_code: 'lv',
+  },
 };
 
 const JURMALA_PLACE = {
@@ -36,8 +44,14 @@ export async function startFakeNominatim(now: () => number): Promise<FakeNominat
   const state: FakeNominatim = { url: '', requests: [], failing: false, close: async () => {} };
   const server: Server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://fake');
-    state.requests.push({ path: url.pathname, query: url.searchParams, userAgent: req.headers['user-agent'], at: now() });
-    const reply = (status: number, body: unknown) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    state.requests.push({
+      path: url.pathname,
+      query: url.searchParams,
+      userAgent: req.headers['user-agent'],
+      at: now(),
+    });
+    const reply = (status: number, body: unknown) =>
+      res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
     if (state.failing) return reply(500, { error: 'overloaded' });
     if (url.pathname === '/search') {
       const q = (url.searchParams.get('q') ?? '').toLowerCase();

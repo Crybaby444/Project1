@@ -15,7 +15,13 @@ describe('TwoFactorSettings', () => {
     const { client } = fakeApi({
       ...meRoute(testUser()),
       'GET /api/v1/me/two-factor': () => ({ status: 200, body: { enabled: on } }),
-      'POST /api/v1/me/two-factor/setup': { status: 200, body: { secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', uri: 'otpauth://totp/Yoyo:a?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Yoyo' } },
+      'POST /api/v1/me/two-factor/setup': {
+        status: 200,
+        body: {
+          secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+          uri: 'otpauth://totp/Yoyo:a?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Yoyo',
+        },
+      },
       'POST /api/v1/me/two-factor/enable': (body) => {
         if ((body as { code: string }).code !== '654321') return apiError(401, 'AUTH_CODE_INVALID');
         on = true;

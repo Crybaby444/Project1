@@ -20,15 +20,22 @@ describe('apiTarget', () => {
 
 describe('apiRequestHeaders', () => {
   it('adds the proxy secret and keeps the visitor’s headers', () => {
-    const headers = apiRequestHeaders(new Headers({ cookie: 'yoyo_at=x', 'x-forwarded-for': '198.51.100.7' }), 's3cret');
+    const headers = apiRequestHeaders(
+      new Headers({ cookie: 'yoyo_at=x', 'x-forwarded-for': '198.51.100.7' }),
+      's3cret',
+    );
     expect(headers.get(PROXY_SECRET_HEADER)).toBe('s3cret');
     expect(headers.get('cookie')).toBe('yoyo_at=x');
     expect(headers.get('x-forwarded-for')).toBe('198.51.100.7');
   });
 
   it('never passes on a secret header sent by the visitor', () => {
-    expect(apiRequestHeaders(new Headers({ [PROXY_SECRET_HEADER]: 'guess' }), undefined).has(PROXY_SECRET_HEADER)).toBe(false);
-    expect(apiRequestHeaders(new Headers({ [PROXY_SECRET_HEADER]: 'guess' }), 'real').get(PROXY_SECRET_HEADER)).toBe('real');
+    expect(
+      apiRequestHeaders(new Headers({ [PROXY_SECRET_HEADER]: 'guess' }), undefined).has(PROXY_SECRET_HEADER),
+    ).toBe(false);
+    expect(
+      apiRequestHeaders(new Headers({ [PROXY_SECRET_HEADER]: 'guess' }), 'real').get(PROXY_SECRET_HEADER),
+    ).toBe('real');
   });
 
   it('leaves the incoming headers untouched', () => {

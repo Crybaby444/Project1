@@ -10,7 +10,15 @@ import { useSession } from '@/lib/session/SessionProvider';
  * Follow someone (owner, 2026-11-16): their new items reach your bell and your Following feed. A visitor
  * is sent to sign in and back; your own profile has no button. `onChange` lets a counter follow along.
  */
-export function FollowButton({ userId, name, onChange }: { userId: string; name: string; onChange?(following: boolean): void }) {
+export function FollowButton({
+  userId,
+  name,
+  onChange,
+}: {
+  userId: string;
+  name: string;
+  onChange?(following: boolean): void;
+}) {
   const t = useTranslations('people');
   const { status, user } = useSession();
   const pathname = usePathname();

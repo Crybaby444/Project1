@@ -20,12 +20,24 @@ const plain = plainDates;
 
 /** "12 Nov 2026" / "2026. gada 12. nov." / "12 нояб. 2026 г." */
 export function formatDay(day: string, locale: string): string {
-  return plain(new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(asDay(day)));
+  return plain(
+    new Intl.DateTimeFormat(dateLocale(locale), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(asDay(day)),
+  );
 }
 
 /** "12–14 Nov 2026", or one day when start and end are the same. */
 export function formatPeriod(start: string, end: string, locale: string): string {
-  const format = new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const format = new Intl.DateTimeFormat(dateLocale(locale), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
   return plain(start === end ? format.format(asDay(start)) : format.formatRange(asDay(start), asDay(end)));
 }
 

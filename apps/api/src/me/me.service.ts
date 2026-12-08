@@ -36,14 +36,18 @@ export class MeService {
     }
     if (adult || dataConsent) {
       // Given once (owner, 2026-11-16): a tick already on file keeps its first date.
-      const current = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { adultConfirmedAt: true, dataConsentAt: true } });
+      const current = await this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { adultConfirmedAt: true, dataConsentAt: true },
+      });
       if (adult && current.adultConfirmedAt === null) data.adultConfirmedAt = this.clock.now();
       if (dataConsent && current.dataConsentAt === null) data.dataConsentAt = this.clock.now();
     }
     try {
       return await this.prisma.user.update({ where: { id: userId }, data });
     } catch (error) {
-      if (isUniqueViolation(error) && username !== undefined) await assertUsernameFree(this.prisma, username, userId);
+      if (isUniqueViolation(error) && username !== undefined)
+        await assertUsernameFree(this.prisma, username, userId);
       throw error;
     }
   }
@@ -76,10 +80,18 @@ export class MeService {
    */
   async deleteAccount(userId: string, password: string | undefined): Promise<void> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    if (user.passwordHash !== null && !(password && (await this.passwords.verify(user.passwordHash, password)))) {
+    if (
+      user.passwordHash !== null &&
+      !(password && (await this.passwords.verify(user.passwordHash, password)))
+    ) {
       throw invalidCredentials();
     }
-    this.activity.record('USER_DELETED', userId, { type: 'USER', id: userId }, user.username ? `@${user.username}` : '');
+    this.activity.record(
+      'USER_DELETED',
+      userId,
+      { type: 'USER', id: userId },
+      user.username ? `@${user.username}` : '',
+    );
     await this.erase(userId);
   }
 
@@ -117,7 +129,15 @@ export class MeService {
 }
 
 /** Deals that still move money or an item: everything but the four endings. */
-const OPEN_STATUSES = ['REQUESTED', 'ACCEPTED', 'PAID', 'ACTIVE', 'RETURNED', 'DAMAGE_CLAIMED', 'DISPUTED'] as const;
+const OPEN_STATUSES = [
+  'REQUESTED',
+  'ACCEPTED',
+  'PAID',
+  'ACTIVE',
+  'RETURNED',
+  'DAMAGE_CLAIMED',
+  'DISPUTED',
+] as const;
 
 /**
  * An account cannot go while Yoyo still holds something of it (plan 8 review): an open deal on either
@@ -129,7 +149,10 @@ async function assertNothingHeld(tx: Prisma.TransactionClient, userId: string): 
     where: { OR: [{ renterId: userId }, { ownerId: userId }], status: { in: [...OPEN_STATUSES] } },
   });
   if (openDeals > 0) {
-    throw new AppError('ACTION_NOT_ALLOWED', 409, 'Finish or cancel your open deals first', undefined, { why: 'OPEN_DEALS', openDeals });
+    throw new AppError('ACTION_NOT_ALLOWED', 409, 'Finish or cancel your open deals first', undefined, {
+      why: 'OPEN_DEALS',
+      openDeals,
+    });
   }
   const wallet = await tx.ledgerAccount.findUnique({ where: { id: `wallet:${userId}` } });
   if (wallet && wallet.balance > 0) {

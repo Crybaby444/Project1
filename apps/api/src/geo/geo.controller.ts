@@ -35,15 +35,25 @@ export class GeoController {
   @Get('search')
   @ZodResponse({ status: 200, type: GeoSearchResponseDto, description: 'Up to 5 places' })
   @ApiErrors(400, 401, 403, 429, 503)
-  async search(@CurrentUser() user: PublicUser, @Query() query: GeoSearchQueryDto): Promise<GeoSearchResponse> {
+  async search(
+    @CurrentUser() user: PublicUser,
+    @Query() query: GeoSearchQueryDto,
+  ): Promise<GeoSearchResponse> {
     this.limiter.hit(RATE_LIMITS.geo(user.id));
     return this.geo.search(query.q, query.lang);
   }
 
   @Get('reverse')
-  @ZodResponse({ status: 200, type: GeoReverseResponseDto, description: 'City and district of a point (null when unknown)' })
+  @ZodResponse({
+    status: 200,
+    type: GeoReverseResponseDto,
+    description: 'City and district of a point (null when unknown)',
+  })
   @ApiErrors(400, 401, 403, 429, 503)
-  async reverse(@CurrentUser() user: PublicUser, @Query() query: GeoReverseQueryDto): Promise<GeoReverseResponse> {
+  async reverse(
+    @CurrentUser() user: PublicUser,
+    @Query() query: GeoReverseQueryDto,
+  ): Promise<GeoReverseResponse> {
     this.limiter.hit(RATE_LIMITS.geo(user.id));
     return this.geo.reverse(query.lat, query.lng, query.lang);
   }

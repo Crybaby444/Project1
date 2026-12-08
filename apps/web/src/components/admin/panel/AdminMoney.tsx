@@ -112,7 +112,7 @@ export function AdminMoney({ kind, page }: { kind?: LedgerKind; page: number }) 
                   .map(([key, list]) => (
                     <div key={key}>
                       <p className="text-sm font-semibold">{tm(key)}</p>
-                      <ul className="bg-mist mt-1 rounded-tile px-3 py-2 font-mono text-sm">
+                      <ul className="bg-mist rounded-tile mt-1 px-3 py-2 font-mono text-sm">
                         {list.map((line) => (
                           <li key={line}>{line}</li>
                         ))}

@@ -39,7 +39,9 @@ export class LocalStorageProvider implements StorageProvider {
   }
 
   async delete(key: string): Promise<void> {
-    await Promise.all((['full', 'thumb', 'card'] as const).map((variant) => rm(this.pathOf(key, variant), { force: true })));
+    await Promise.all(
+      (['full', 'thumb', 'card'] as const).map((variant) => rm(this.pathOf(key, variant), { force: true })),
+    );
   }
 
   url(key: string, variant: PhotoVariant): string {
@@ -55,7 +57,10 @@ export class LocalStorageProvider implements StorageProvider {
     }
     const original = await readFile(this.pathOf(key)).catch(() => null);
     if (!original || variant === 'full') return original;
-    const crop = await sharp(original).resize({ ...CROPS[variant], fit: 'cover' }).webp({ quality: 80 }).toBuffer();
+    const crop = await sharp(original)
+      .resize({ ...CROPS[variant], fit: 'cover' })
+      .webp({ quality: 80 })
+      .toBuffer();
     await writeFile(this.pathOf(key, variant), crop);
     return crop;
   }

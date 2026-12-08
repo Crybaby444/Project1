@@ -62,12 +62,12 @@ export function MotionDemos() {
       <h2 id="motion-title" className="border-ink border-b pb-2 text-3xl leading-tight font-bold">
         {t('title')}
       </h2>
-      <p className="mt-5 max-w-read text-lg leading-relaxed">{t('intro')}</p>
+      <p className="max-w-read mt-5 text-lg leading-relaxed">{t('intro')}</p>
 
       <Band tone="mint" id="motion-words" title={t('statementTitle')}>
         <WordFill
           text={t('statement')}
-          className="max-w-[22ch] text-display-m leading-[1.08] font-bold text-balance [overflow-wrap:break-word]"
+          className="text-display-m max-w-[22ch] leading-[1.08] font-bold text-balance [overflow-wrap:break-word]"
         />
       </Band>
 

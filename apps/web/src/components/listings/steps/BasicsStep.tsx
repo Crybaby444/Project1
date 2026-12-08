@@ -1,6 +1,12 @@
 'use client';
 
-import { LISTING_CONDITIONS, LISTING_LIMITS, LOCALES, type ListingCondition, type Locale } from '@yoyo/shared';
+import {
+  LISTING_CONDITIONS,
+  LISTING_LIMITS,
+  LOCALES,
+  type ListingCondition,
+  type Locale,
+} from '@yoyo/shared';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { ChoicePills } from '@/components/ui/ChoicePills';

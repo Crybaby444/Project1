@@ -11,7 +11,17 @@ import { useSession } from '@/lib/session/SessionProvider';
  * conversation with them in Messages (owner, 2026-11-16: Messages are personal; a deal has its own chat).
  * `about` is an item to mention: the message box starts with its link. A visitor signs in first.
  */
-export function MessageOwnerButton({ ownerId, about, label, size = 'lg' }: { ownerId: string; about?: { id: string; title: string } | undefined; label?: string; size?: 'lg' | 'md' }) {
+export function MessageOwnerButton({
+  ownerId,
+  about,
+  label,
+  size = 'lg',
+}: {
+  ownerId: string;
+  about?: { id: string; title: string } | undefined;
+  label?: string;
+  size?: 'lg' | 'md';
+}) {
   const t = useTranslations('chat');
   const { status, user } = useSession();
   const router = useRouter();
@@ -41,7 +51,14 @@ export function MessageOwnerButton({ ownerId, about, label, size = 'lg' }: { own
         variant="ghost"
         size={size}
         loading={open.isPending || open.isSuccess}
-        onClick={() => open.mutate(ownerId, { onSuccess: (c) => router.push(about ? `/messages/${c.id}?about=${encodeURIComponent(about.id)}` : `/messages/${c.id}`) })}
+        onClick={() =>
+          open.mutate(ownerId, {
+            onSuccess: (c) =>
+              router.push(
+                about ? `/messages/${c.id}?about=${encodeURIComponent(about.id)}` : `/messages/${c.id}`,
+              ),
+          })
+        }
       >
         {text}
       </Button>

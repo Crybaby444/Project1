@@ -1,7 +1,9 @@
 name: CI
 
 on:
+  # Branches are checked by their pull request; push only re-checks main after a merge.
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -78,6 +80,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Formatting (Prettier)
+        run: pnpm format:check
 
       - name: Apply database migrations
         run: pnpm --filter @yoyo/api exec prisma migrate deploy

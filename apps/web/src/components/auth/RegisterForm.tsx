@@ -23,7 +23,10 @@ import { RetryAfterNotice } from './RetryAfterNotice';
 
 /** The two ticks are checkboxes here (false until ticked); the API takes them as `true`. */
 const Tick = (messageKey: 'adult' | 'dataConsent') => z.boolean().refine(Boolean, { params: { messageKey } });
-const RegisterFormSchema = RegisterRequestSchema.omit({ locale: true }).extend({ adult: Tick('adult'), dataConsent: Tick('dataConsent') });
+const RegisterFormSchema = RegisterRequestSchema.omit({ locale: true }).extend({
+  adult: Tick('adult'),
+  dataConsent: Tick('dataConsent'),
+});
 
 type PasswordStrength = 0 | 1 | 2 | 3;
 
@@ -41,7 +44,11 @@ export function passwordStrength(password: string): PasswordStrength {
 
 const LEVEL = { 1: 'weak', 2: 'fair', 3: 'strong' } as const;
 // v16: weak is the warning red, fair is half ink, strong is ink with the blue light.
-const BAR_COLOUR = { 1: 'bg-[var(--sticker-ember)]', 2: 'bg-ink/50', 3: 'bg-ink shadow-[0_0_0_1px_var(--glow)]' } as const;
+const BAR_COLOUR = {
+  1: 'bg-[var(--sticker-ember)]',
+  2: 'bg-ink/50',
+  3: 'bg-ink shadow-[0_0_0_1px_var(--glow)]',
+} as const;
 
 function StrengthMeter({ password }: { password: string }) {
   const t = useTranslations('auth.strength');
@@ -80,7 +87,12 @@ export function RegisterForm({ next }: { next: string | null }) {
     {
       defaultValues: { name: '', username: '', adult: false, dataConsent: false, email: '', password: '' },
       onSubmit: async (values) => {
-        const body = { ...values, adult: true as const, dataConsent: true as const, locale: locale as 'en' | 'lv' | 'ru' };
+        const body = {
+          ...values,
+          adult: true as const,
+          dataConsent: true as const,
+          locale: locale as 'en' | 'lv' | 'ru',
+        };
         let { user } = await unwrap(client.POST('/api/v1/auth/register', { body }));
         // A light or dark theme chosen before signing up becomes the new profile's, rather than the
         // profile's "system" replacing it on screen (SyncThemeWithProfile).
@@ -120,7 +132,11 @@ export function RegisterForm({ next }: { next: string | null }) {
           <input type="text" autoComplete="name" className={INPUT_CLASS} {...form.register('name')} />
         </Field>
         <div className="flex flex-col gap-1.5">
-          <Field label={t('fields.username')} hint={t('register.usernameHint')} error={fieldError('username')}>
+          <Field
+            label={t('fields.username')}
+            hint={t('register.usernameHint')}
+            error={fieldError('username')}
+          >
             <input
               type="text"
               autoComplete="username"
@@ -147,7 +163,10 @@ export function RegisterForm({ next }: { next: string | null }) {
           <PasswordField autoComplete="new-password" {...form.register('password')} />
         </Field>
         <StrengthMeter password={password} />
-        <ConsentTicks adult={{ input: form.register('adult'), error: fieldError('adult') }} dataConsent={{ input: form.register('dataConsent'), error: fieldError('dataConsent') }} />
+        <ConsentTicks
+          adult={{ input: form.register('adult'), error: fieldError('adult') }}
+          dataConsent={{ input: form.register('dataConsent'), error: fieldError('dataConsent') }}
+        />
         <Button type="submit" size="lg" loading={busy} disabled={disabled}>
           {t('register.submit')}
         </Button>

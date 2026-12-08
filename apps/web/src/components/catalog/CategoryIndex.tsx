@@ -21,12 +21,16 @@ export function CategoryIndex({
   covers?: Record<string, string[]>;
 }) {
   const t = useTranslations('catalog');
-  const total = (node: CategoryNode): number => (counts?.[node.id] ?? 0) + node.children.reduce((sum, c) => sum + total(c), 0);
+  const total = (node: CategoryNode): number =>
+    (counts?.[node.id] ?? 0) + node.children.reduce((sum, c) => sum + total(c), 0);
   return (
     <ul className="group/index border-ink/15 m-0 grid list-none border-t p-0 sm:grid-cols-2 sm:gap-x-[clamp(24px,3vw,56px)]">
       {roots.map((root, i) => {
         const name = categoryName(root, locale);
-        const subs = root.children.slice(0, 2).map((c) => categoryName(c, locale)).join(' · ');
+        const subs = root.children
+          .slice(0, 2)
+          .map((c) => categoryName(c, locale))
+          .join(' · ');
         const count = counts ? total(root) : null;
         const peek = covers?.[root.id] ?? [];
         return (
@@ -37,21 +41,31 @@ export function CategoryIndex({
               data-empty={count === 0 ? 'true' : undefined}
               className="group/row data-[empty=true]:text-ink/60 relative grid grid-cols-[2.2em_1fr_auto_22px] items-center gap-3 py-5 after:absolute after:inset-x-0 after:-bottom-px after:h-[1.5px] after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-[600ms] after:ease-[cubic-bezier(0.16,1,0.3,1)] hover:after:origin-left hover:after:scale-x-100 focus-visible:after:origin-left focus-visible:after:scale-x-100"
             >
-              <span className="text-ink/60 self-start pt-[0.5em] text-xs font-bold tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+              <span className="text-ink/60 self-start pt-[0.5em] text-xs font-bold tabular-nums">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <span className="grid min-w-0 gap-1.5 transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/row:translate-x-2.5">
                 <span
                   data-cursor-text
-                  className="font-display text-display-s leading-[0.95] text-balance [overflow-wrap:anywhere] font-black uppercase transition-opacity duration-300 group-hover/index:opacity-40 group-hover/row:!opacity-100 sm:text-display-s"
+                  className="font-display text-display-s sm:text-display-s leading-[0.95] font-black text-balance [overflow-wrap:anywhere] uppercase transition-opacity duration-300 group-hover/index:opacity-40 group-hover/row:!opacity-100"
                 >
                   {name}
                 </span>
                 {subs ? <span className="text-ink/60 truncate text-sm font-medium">{subs}</span> : null}
                 {count !== null && (
-                  <span className={`text-sm font-bold tabular-nums ${count === 0 ? 'text-ink/70 font-semibold' : ''}`}>{t('inCategory', { count })}</span>
+                  <span
+                    className={`text-sm font-bold tabular-nums ${count === 0 ? 'text-ink/70 font-semibold' : ''}`}
+                  >
+                    {t('inCategory', { count })}
+                  </span>
                 )}
               </span>
               {/* A peek at what the part holds: its newest photos, stacked; they fan out with the row. */}
-              <span aria-hidden="true" className="mr-1 flex items-center max-[359px]:hidden" data-peek={peek.length || undefined}>
+              <span
+                aria-hidden="true"
+                className="mr-1 flex items-center max-[359px]:hidden"
+                data-peek={peek.length || undefined}
+              >
                 {peek.map((src, k) => (
                   // eslint-disable-next-line @next/next/no-img-element -- thumbnails sized by the API's storage
                   <img
@@ -68,8 +82,19 @@ export function CategoryIndex({
                   />
                 ))}
               </span>
-              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" className="size-[18px] transition-transform duration-500 group-hover/row:-rotate-45">
-                <path d="M3 9h12M10 4l5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                viewBox="0 0 18 18"
+                fill="none"
+                aria-hidden="true"
+                className="size-[18px] transition-transform duration-500 group-hover/row:-rotate-45"
+              >
+                <path
+                  d="M3 9h12M10 4l5 5-5 5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </Link>
           </li>

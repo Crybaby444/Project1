@@ -28,9 +28,15 @@ export class BookingRulesService {
   }
 
   async settings(): Promise<BookingSettings> {
-    const rows = await this.prisma.setting.findMany({ where: { key: { in: Object.values(SETTING_KEY_OF) } } });
-    const { settings, invalid } = bookingSettingsFrom(new Map(rows.map((row) => [row.key, row.value])), this.base);
-    if (invalid.length > 0) this.logger.error(`invalid stored settings ignored, defaults used: ${invalid.join(', ')}`);
+    const rows = await this.prisma.setting.findMany({
+      where: { key: { in: Object.values(SETTING_KEY_OF) } },
+    });
+    const { settings, invalid } = bookingSettingsFrom(
+      new Map(rows.map((row) => [row.key, row.value])),
+      this.base,
+    );
+    if (invalid.length > 0)
+      this.logger.error(`invalid stored settings ignored, defaults used: ${invalid.join(', ')}`);
     return settings;
   }
 }

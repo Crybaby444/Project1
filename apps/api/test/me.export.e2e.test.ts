@@ -35,7 +35,10 @@ describe('GET /me/export — my data, machine-readable (GDPR access and portabil
   it('is a JSON download with my profile, listings, deals, reviews, favourites, wallet and sessions', async () => {
     const id = await returnedDeal(t, owner, renter);
     await step(owner, id, { type: 'ALL_FINE' });
-    await owner.post(`/bookings/${id}/reviews`).send({ rating: 5, text: 'Returned on time and clean.' }).expect(201);
+    await owner
+      .post(`/bookings/${id}/reviews`)
+      .send({ rating: 5, text: 'Returned on time and clean.' })
+      .expect(201);
     await seedListing(t, owner.user, { status: 'DRAFT', title: 'A draft only I see' });
 
     const res = await owner.get('/me/export').expect(200);
@@ -56,11 +59,14 @@ describe('GET /me/export — my data, machine-readable (GDPR access and portabil
     expect(data.exportedAt).toBeTruthy();
   });
 
-  it('never carries secrets or other people\'s private data', async () => {
+  it("never carries secrets or other people's private data", async () => {
     const id = await returnedDeal(t, owner, renter);
     await step(owner, id, { type: 'ALL_FINE' });
     // The renter's review is still blind for the owner: not in the owner's export.
-    await renter.post(`/bookings/${id}/reviews`).send({ rating: 2, itemRating: 2, text: 'Late, and the case was cracked.' }).expect(201);
+    await renter
+      .post(`/bookings/${id}/reviews`)
+      .send({ rating: 2, itemRating: 2, text: 'Late, and the case was cracked.' })
+      .expect(201);
     const text = (await owner.get('/me/export').expect(200)).text;
     expect(text).not.toMatch(/passwordHash|tokenHash|destinationToken|providerRef/);
     expect(text).not.toContain('Late, and the case was cracked.');
@@ -70,12 +76,24 @@ describe('GET /me/export — my data, machine-readable (GDPR access and portabil
   it('carries my conversations with their messages', async () => {
     const listing = await seedListing(t, owner.user, { status: 'PUBLISHED', title: 'Cordless drill' });
     const { conversation } = (await renter.post(`/listings/${listing.id}/conversation`).expect(200)).body;
-    await renter.post(`/conversations/${conversation.id}/messages`).send({ text: 'Is it free on Saturday?' }).expect(201);
-    await owner.post(`/conversations/${conversation.id}/messages`).send({ text: 'Yes, from 10.' }).expect(201);
+    await renter
+      .post(`/conversations/${conversation.id}/messages`)
+      .send({ text: 'Is it free on Saturday?' })
+      .expect(201);
+    await owner
+      .post(`/conversations/${conversation.id}/messages`)
+      .send({ text: 'Yes, from 10.' })
+      .expect(201);
     const data = (await renter.get('/me/export').expect(200)).body;
     expect(data.conversations).toHaveLength(1);
-    expect(data.conversations[0]).toMatchObject({ item: 'Cordless drill', with: 'Olga Owner', role: 'RENTER' });
-    expect(data.conversations[0].messages.map((m: { from: string; text: string }) => [m.from, m.text])).toEqual([
+    expect(data.conversations[0]).toMatchObject({
+      item: 'Cordless drill',
+      with: 'Olga Owner',
+      role: 'RENTER',
+    });
+    expect(
+      data.conversations[0].messages.map((m: { from: string; text: string }) => [m.from, m.text]),
+    ).toEqual([
       ['me', 'Is it free on Saturday?'],
       ['Olga Owner', 'Yes, from 10.'],
     ]);

@@ -36,7 +36,8 @@ export function dayIndex(value: string): number | null {
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   const time = Date.UTC(year, month - 1, day);
   const date = new Date(time);
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day)
+    return null;
   return time / 86_400_000;
 }
 
@@ -63,7 +64,11 @@ export const CatalogQuerySchema = z
   .object({
     q: SearchText(CATALOG_LIMITS.q),
     /** A category slug; its subcategories are included. */
-    category: z.string().max(80).regex(/^[a-z0-9-]+$/).optional(),
+    category: z
+      .string()
+      .max(80)
+      .regex(/^[a-z0-9-]+$/)
+      .optional(),
     /** Daily price range, in cents. */
     priceMin: Cents.optional(),
     priceMax: Cents.optional(),
@@ -71,11 +76,19 @@ export const CatalogQuerySchema = z
     start: Day.optional(),
     end: Day.optional(),
     /** A district's slug (`slugify` of its name, as `GET /catalog/places` gives it). */
-    district: z.string().max(CATALOG_LIMITS.place).regex(/^[a-z0-9-]+$/).optional(),
+    district: z
+      .string()
+      .max(CATALOG_LIMITS.place)
+      .regex(/^[a-z0-9-]+$/)
+      .optional(),
     /** Only items in this country (owner, 2026-11-16: nobody in Riga rents from Paris). */
     country: CountrySchema.optional(),
     /** A city's slug within the country (`slugify` of its name, as `GET /catalog/places` gives it). */
-    city: z.string().max(CATALOG_LIMITS.place).regex(/^[a-z0-9-]+$/).optional(),
+    city: z
+      .string()
+      .max(CATALOG_LIMITS.place)
+      .regex(/^[a-z0-9-]+$/)
+      .optional(),
     sort: z.enum(CATALOG_SORTS).optional(),
     page: z.coerce.number().int().min(1).max(CATALOG_LIMITS.page).default(1),
   })
@@ -92,7 +105,11 @@ export const CatalogQuerySchema = z
       if (start !== null && end !== null) {
         if (end < start) ctx.addIssue({ code: 'custom', path: ['end'], message: 'Ends before it starts' });
         else if (end - start + 1 > CATALOG_LIMITS.periodDays) {
-          ctx.addIssue({ code: 'custom', path: ['end'], message: `At most ${CATALOG_LIMITS.periodDays} days` });
+          ctx.addIssue({
+            code: 'custom',
+            path: ['end'],
+            message: `At most ${CATALOG_LIMITS.periodDays} days`,
+          });
         }
       }
     }
@@ -147,7 +164,12 @@ export const MapPinSchema = z.object({
   count: z.number().int(),
   /** The first few items of the cell, cheapest first. */
   items: z.array(
-    z.object({ id: z.string(), title: z.string(), dailyCents: z.number().int(), cover: PhotoUrlsSchema.nullable() }),
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      dailyCents: z.number().int(),
+      cover: PhotoUrlsSchema.nullable(),
+    }),
   ),
 });
 
@@ -170,7 +192,14 @@ export const SuggestQuerySchema = z.object({
 });
 
 export const SuggestResponseSchema = z.object({
-  categories: z.array(z.object({ slug: z.string(), slugs: LocalizedTextSchema, names: LocalizedTextSchema, sticker: z.enum(STICKERS) })),
+  categories: z.array(
+    z.object({
+      slug: z.string(),
+      slugs: LocalizedTextSchema,
+      names: LocalizedTextSchema,
+      sticker: z.enum(STICKERS),
+    }),
+  ),
   listings: z.array(z.object({ id: z.string(), title: z.string(), cover: PhotoUrlsSchema.nullable() })),
 });
 
@@ -198,7 +227,9 @@ export const ForYouQuerySchema = z.object({
   categories: z
     .union([z.string(), z.array(z.string())])
     .optional()
-    .transform((v) => (v === undefined ? [] : (Array.isArray(v) ? v : v.split(',')).filter(Boolean).slice(0, 12))),
+    .transform((v) =>
+      v === undefined ? [] : (Array.isArray(v) ? v : v.split(',')).filter(Boolean).slice(0, 12),
+    ),
 });
 export type ForYouQuery = z.infer<typeof ForYouQuerySchema>;
 
@@ -206,7 +237,15 @@ export type ForYouQuery = z.infer<typeof ForYouQuerySchema>;
 export const CatalogItemsQuerySchema = z.object({
   ids: z
     .union([z.string(), z.array(z.string())])
-    .transform((v) => [...new Set((Array.isArray(v) ? v : v.split(',')).map((id) => id.trim()).filter((id) => /^[a-z0-9-]{1,40}$/i.test(id)))].slice(0, 24)),
+    .transform((v) =>
+      [
+        ...new Set(
+          (Array.isArray(v) ? v : v.split(','))
+            .map((id) => id.trim())
+            .filter((id) => /^[a-z0-9-]{1,40}$/i.test(id)),
+        ),
+      ].slice(0, 24),
+    ),
 });
 export type CatalogItemsQuery = z.infer<typeof CatalogItemsQuerySchema>;
 export const CatalogItemsResponseSchema = z.object({ items: z.array(CatalogItemSchema) });
@@ -218,7 +257,10 @@ export const ForYouResponseSchema = z.object({
 });
 export type ForYouResponse = z.infer<typeof ForYouResponseSchema>;
 /** Typing a city (owner, 2026-11-16: every city of the country, not only those with items). */
-export const CitySuggestQuerySchema = z.object({ country: CountrySchema, q: z.string().trim().min(1).max(60) });
+export const CitySuggestQuerySchema = z.object({
+  country: CountrySchema,
+  q: z.string().trim().min(1).max(60),
+});
 export const CitySuggestResponseSchema = z.object({
   /** At most 8, best first; `count` is how many items the city has now. */
   items: z.array(z.object({ name: z.string(), slug: z.string(), count: z.number().int().min(0) })),
@@ -286,7 +328,10 @@ export const UnavailableItemSchema = z.object({
   }),
 });
 
-export const ItemDetailSchema = z.discriminatedUnion('available', [AvailableItemSchema, UnavailableItemSchema]);
+export const ItemDetailSchema = z.discriminatedUnion('available', [
+  AvailableItemSchema,
+  UnavailableItemSchema,
+]);
 
 export type ItemDetail = z.infer<typeof ItemDetailSchema>;
 
@@ -308,7 +353,11 @@ export const ItemAddressSchema = z.object({
 export type ItemAddress = z.infer<typeof ItemAddressSchema>;
 
 export const PublicProfileSchema = z.object({
-  user: OwnerSummarySchema.extend({ about: z.string().nullable(), followers: z.number().int(), following: z.number().int() }),
+  user: OwnerSummarySchema.extend({
+    about: z.string().nullable(),
+    followers: z.number().int(),
+    following: z.number().int(),
+  }),
   listings: z.array(CatalogItemSchema),
 });
 
@@ -330,7 +379,14 @@ export type FavoritesResponse = z.infer<typeof FavoritesResponseSchema>;
 /** Everything a sitemap lists: only what the catalog shows. */
 export const SitemapResponseSchema = z.object({
   /** Each at its canonical address: `/listings/{id}-{slug}` in its own language. */
-  listings: z.array(z.object({ id: z.string(), slug: z.string(), contentLocale: z.enum(LOCALES), updatedAt: z.iso.datetime() })),
+  listings: z.array(
+    z.object({
+      id: z.string(),
+      slug: z.string(),
+      contentLocale: z.enum(LOCALES),
+      updatedAt: z.iso.datetime(),
+    }),
+  ),
   /** Owners with at least one item in the catalog. */
   users: z.array(z.object({ id: z.string(), updatedAt: z.iso.datetime() })),
   categories: z.array(z.object({ slug: z.string(), slugs: LocalizedTextSchema, count: z.number().int() })),
@@ -363,7 +419,13 @@ export const PersonCardSchema = z.object({
 export type PersonCard = z.infer<typeof PersonCardSchema>;
 export const PeopleResponseSchema = z.object({ items: z.array(PersonCardSchema) });
 export type PeopleResponse = z.infer<typeof PeopleResponseSchema>;
-export const PeopleSearchQuerySchema = z.object({ q: z.string().trim().transform((v) => v.replace(/^@/, '')).pipe(z.string().min(2).max(60)) });
+export const PeopleSearchQuerySchema = z.object({
+  q: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/^@/, ''))
+    .pipe(z.string().min(2).max(60)),
+});
 
 /** Ids of the people the signed-in person follows (for the Follow buttons). */
 export const FollowingIdsSchema = z.object({ ids: z.array(z.string()) });

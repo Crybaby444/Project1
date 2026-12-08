@@ -31,7 +31,18 @@ import { serializeListing, type UrlFor } from '../listings/listing.serializer';
 import { STORAGE_PROVIDER, type StorageProvider } from '../media/storage.provider';
 import { ReviewsService } from '../reviews/reviews.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { fold, orderSql, searchWords, stemOf, textMatchSql, textWords, VISIBLE_FROM, vocabularyOf, whereSql, type FilterContext } from './catalog-query';
+import {
+  fold,
+  orderSql,
+  searchWords,
+  stemOf,
+  textMatchSql,
+  textWords,
+  VISIBLE_FROM,
+  vocabularyOf,
+  whereSql,
+  type FilterContext,
+} from './catalog-query';
 import { serializeCatalogItem } from './catalog.serializer';
 import { rankForYou } from './for-you';
 import { CATALOG_VISIBLE_SQL, CATALOG_VISIBLE_WHERE, catalogState } from './visibility';
@@ -106,8 +117,19 @@ export class CatalogService {
       byRoot.set(root, list);
     }
     const time = (row: (typeof newest)[number]) => row.publishedAt?.getTime() ?? 0;
-    const picked = [...byRoot].map(([root, list]) => [root, list.sort((a, b) => time(b) - time(a) || b.id.localeCompare(a.id)).slice(0, COVERS_PER_ROOT)] as const);
-    const items = new Map((await this.items(picked.flatMap(([, list]) => list.map((row) => row.id)))).map((item) => [item.id, item]));
+    const picked = [...byRoot].map(
+      ([root, list]) =>
+        [
+          root,
+          list.sort((a, b) => time(b) - time(a) || b.id.localeCompare(a.id)).slice(0, COVERS_PER_ROOT),
+        ] as const,
+    );
+    const items = new Map(
+      (await this.items(picked.flatMap(([, list]) => list.map((row) => row.id)))).map((item) => [
+        item.id,
+        item,
+      ]),
+    );
     const covers: Record<string, { thumb: string; card: string }[]> = {};
     for (const [root, list] of picked) {
       const found = list.flatMap((row) => {
@@ -122,7 +144,9 @@ export class CatalogService {
   /** Whether a visible item matches a catalog query: the same filters the search uses (saved searches). */
   async matches(query: CatalogQuery, listingId: string): Promise<boolean> {
     const where = whereSql(query, await this.context(query));
-    const [row] = await this.prisma.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n ${VISIBLE_FROM} ${where} AND l."id" = ${listingId}`;
+    const [row] = await this.prisma.$queryRaw<
+      { n: number }[]
+    >`SELECT count(*)::int AS n ${VISIBLE_FROM} ${where} AND l."id" = ${listingId}`;
     return (row?.n ?? 0) > 0;
   }
 
@@ -130,7 +154,9 @@ export class CatalogService {
     const where = whereSql(query, await this.context(query));
     const offset = (query.page - 1) * CATALOG_PAGE_SIZE;
     const [rows, counted] = await Promise.all([
-      this.prisma.$queryRaw<{ id: string }[]>`SELECT l."id" ${VISIBLE_FROM} ${where} ${orderSql(query)} LIMIT ${CATALOG_PAGE_SIZE} OFFSET ${offset}`,
+      this.prisma.$queryRaw<
+        { id: string }[]
+      >`SELECT l."id" ${VISIBLE_FROM} ${where} ${orderSql(query)} LIMIT ${CATALOG_PAGE_SIZE} OFFSET ${offset}`,
       this.prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total ${VISIBLE_FROM} ${where}`,
     ]);
     return {
@@ -156,7 +182,9 @@ export class CatalogService {
         GROUP BY 1, 2`,
       this.prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total ${VISIBLE_FROM} ${where}`,
     ]);
-    const items = new Map((await this.items(cells.flatMap((cell) => cell.ids))).map((item) => [item.id, item]));
+    const items = new Map(
+      (await this.items(cells.flatMap((cell) => cell.ids))).map((item) => [item.id, item]),
+    );
     const total = counted[0]?.total ?? 0;
     return {
       pins: cells.map((cell) => ({
@@ -199,7 +227,11 @@ export class CatalogService {
       SELECT l."id" ${VISIBLE_FROM} WHERE ${CATALOG_VISIBLE_SQL} AND ${textMatchSql(textWords(q, searchable(all)))}
       ORDER BY word_similarity(yoyo_fold(${q}), yoyo_fold(coalesce(l."title", ''))) DESC, l."publishedAt" DESC, l."id" DESC
       LIMIT 5`;
-    const listings = (await this.items(rows.map((row) => row.id))).map((item) => ({ id: item.id, title: item.title, cover: item.cover }));
+    const listings = (await this.items(rows.map((row) => row.id))).map((item) => ({
+      id: item.id,
+      title: item.title,
+      cover: item.cover,
+    }));
     return { categories, listings };
   }
 
@@ -244,7 +276,11 @@ export class CatalogService {
     const state = catalogState(listing);
     if (state === 'missing') throw notFound();
     if (state === 'gone') throw gone();
-    return { slug: listingSlug(listing!.title), contentLocale: listing!.contentLocale as Locale, available: state === 'available' };
+    return {
+      slug: listingSlug(listing!.title),
+      contentLocale: listing!.contentLocale as Locale,
+      available: state === 'available',
+    };
   }
 
   async item(id: string): Promise<ItemDetail> {
@@ -259,7 +295,12 @@ export class CatalogService {
     if (state === 'away') {
       return {
         available: false,
-        listing: { id: found.id, title: found.title ?? '', categoryId: found.categoryId, contentLocale: found.contentLocale as Locale },
+        listing: {
+          id: found.id,
+          title: found.title ?? '',
+          categoryId: found.categoryId,
+          contentLocale: found.contentLocale as Locale,
+        },
       };
     }
     const today = localDateIn(this.clock.now(), found.timeZone);
@@ -277,7 +318,9 @@ export class CatalogService {
       owner,
       rating: rating.rating,
       reviewCount: rating.reviewCount,
-      blocked: blocked.filter((p) => compareDates(p.end, today) >= 0).map((p) => ({ start: p.start, end: p.end })),
+      blocked: blocked
+        .filter((p) => compareDates(p.end, today) >= 0)
+        .map((p) => ({ start: p.start, end: p.end })),
       booking: { servicePercent: settings.servicePercent, maxAdvanceDays: settings.maxAdvanceDays, today },
     };
   }
@@ -285,7 +328,9 @@ export class CatalogService {
   /** Someone as everyone may see them, with their rating from public reviews. */
   async ownerSummary(user: User): Promise<OwnerSummary> {
     const [completedDeals, listingCount, ratings, responseMinutes] = await Promise.all([
-      this.prisma.booking.count({ where: { status: 'COMPLETED', OR: [{ ownerId: user.id }, { renterId: user.id }] } }),
+      this.prisma.booking.count({
+        where: { status: 'COMPLETED', OR: [{ ownerId: user.id }, { renterId: user.id }] },
+      }),
       this.prisma.listing.count({ where: { ...CATALOG_VISIBLE_WHERE, ownerId: user.id } }),
       this.reviews.ratingsOfUsers([user.id]),
       this.responseMinutes(user.id),
@@ -344,7 +389,11 @@ export class CatalogService {
    */
   async forYou(input: { country?: string; categories: string[]; userId?: string }): Promise<ForYouResponse> {
     const candidates = await this.prisma.listing.findMany({
-      where: { ...CATALOG_VISIBLE_WHERE, ...(input.country && { country: input.country }), ...(input.userId && { ownerId: { not: input.userId } }) },
+      where: {
+        ...CATALOG_VISIBLE_WHERE,
+        ...(input.country && { country: input.country }),
+        ...(input.userId && { ownerId: { not: input.userId } }),
+      },
       select: { id: true, ownerId: true, categoryId: true, publishedAt: true },
       orderBy: { publishedAt: 'desc' },
       take: 400,
@@ -353,8 +402,16 @@ export class CatalogService {
     const ids = candidates.map((c) => c.id);
     const since = new Date(this.clock.now().getTime() - 60 * 86_400_000);
     const [favorites, requests, ratings] = await Promise.all([
-      this.prisma.favorite.groupBy({ by: ['listingId'], where: { listingId: { in: ids } }, _count: { _all: true } }),
-      this.prisma.booking.groupBy({ by: ['listingId'], where: { listingId: { in: ids }, createdAt: { gte: since } }, _count: { _all: true } }),
+      this.prisma.favorite.groupBy({
+        by: ['listingId'],
+        where: { listingId: { in: ids } },
+        _count: { _all: true },
+      }),
+      this.prisma.booking.groupBy({
+        by: ['listingId'],
+        where: { listingId: { in: ids }, createdAt: { gte: since } },
+        _count: { _all: true },
+      }),
       this.reviews.ratingsOfListings(ids),
     ]);
     const favCount = new Map(favorites.map((f) => [f.listingId, f._count._all]));
@@ -363,11 +420,20 @@ export class CatalogService {
     const owners = new Set<string>();
     if (input.userId) {
       const [faved, rented, follows] = await Promise.all([
-        this.prisma.favorite.findMany({ where: { userId: input.userId }, select: { listing: { select: { categoryId: true } } }, take: 100 }),
-        this.prisma.booking.findMany({ where: { renterId: input.userId }, select: { listing: { select: { categoryId: true } } }, take: 50 }),
+        this.prisma.favorite.findMany({
+          where: { userId: input.userId },
+          select: { listing: { select: { categoryId: true } } },
+          take: 100,
+        }),
+        this.prisma.booking.findMany({
+          where: { renterId: input.userId },
+          select: { listing: { select: { categoryId: true } } },
+          take: 50,
+        }),
         this.prisma.follow.findMany({ where: { followerId: input.userId }, select: { followeeId: true } }),
       ]);
-      for (const row of [...faved, ...rented]) if (row.listing.categoryId) categories.add(row.listing.categoryId);
+      for (const row of [...faved, ...rented])
+        if (row.listing.categoryId) categories.add(row.listing.categoryId);
       for (const row of follows) owners.add(row.followeeId);
     }
     const order = rankForYou(
@@ -387,7 +453,10 @@ export class CatalogService {
   /** Visible items by id, in the order given (ids that are not visible are left out). */
   async items(ids: string[]): Promise<CatalogItem[]> {
     if (ids.length === 0) return [];
-    const rows = await this.prisma.listing.findMany({ where: { id: { in: ids }, ...CATALOG_VISIBLE_WHERE }, include: { photos: true } });
+    const rows = await this.prisma.listing.findMany({
+      where: { id: { in: ids }, ...CATALOG_VISIBLE_WHERE },
+      include: { photos: true },
+    });
     const byId = new Map(rows.map((row) => [row.id, row]));
     const ratings = await this.reviews.ratingsOfListings(rows.map((row) => row.id));
     return ids.flatMap((id) => {
@@ -401,17 +470,32 @@ export class CatalogService {
     const [listings, tree] = await Promise.all([
       this.prisma.listing.findMany({
         where: CATALOG_VISIBLE_WHERE,
-        select: { id: true, title: true, contentLocale: true, updatedAt: true, categoryId: true, ownerId: true, owner: { select: { updatedAt: true } } },
+        select: {
+          id: true,
+          title: true,
+          contentLocale: true,
+          updatedAt: true,
+          categoryId: true,
+          ownerId: true,
+          owner: { select: { updatedAt: true } },
+        },
         orderBy: { id: 'asc' },
       }),
       this.categories.tree(),
     ]);
     const perCategory = new Map<string, number>();
-    for (const listing of listings) if (listing.categoryId) perCategory.set(listing.categoryId, (perCategory.get(listing.categoryId) ?? 0) + 1);
+    for (const listing of listings)
+      if (listing.categoryId)
+        perCategory.set(listing.categoryId, (perCategory.get(listing.categoryId) ?? 0) + 1);
     const users = new Map<string, Date>();
     for (const listing of listings) users.set(listing.ownerId, listing.owner.updatedAt);
     return {
-      listings: listings.map((l) => ({ id: l.id, slug: listingSlug(l.title), contentLocale: l.contentLocale as Locale, updatedAt: l.updatedAt.toISOString() })),
+      listings: listings.map((l) => ({
+        id: l.id,
+        slug: listingSlug(l.title),
+        contentLocale: l.contentLocale as Locale,
+        updatedAt: l.updatedAt.toISOString(),
+      })),
       users: [...users].map(([id, updatedAt]) => ({ id, updatedAt: updatedAt.toISOString() })),
       categories: tree.flatMap(subtree).map((node) => ({
         slug: node.slug,
@@ -426,7 +510,8 @@ export class CatalogService {
     if (query.start !== undefined) {
       const today = this.today();
       const { maxAdvanceDays } = await this.rules.settings();
-      if (compareDates(query.start as LocalDate, today) < 0) throw new AppError('VALIDATION_FAILED', 400, undefined, { start: 'In the past' });
+      if (compareDates(query.start as LocalDate, today) < 0)
+        throw new AppError('VALIDATION_FAILED', 400, undefined, { start: 'In the past' });
       if (compareDates(query.start as LocalDate, addDays(today, maxAdvanceDays)) > 0) {
         throw new AppError('VALIDATION_FAILED', 400, undefined, { start: 'Too far ahead' });
       }

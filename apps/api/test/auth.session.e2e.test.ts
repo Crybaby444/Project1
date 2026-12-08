@@ -79,7 +79,9 @@ describe('sessions: login, refresh, logout and the auth guard', () => {
       const { user, email, password } = await seedUser(t);
       await t.prisma.user.update({ where: { id: user.id }, data: { blockedAt: t.clock.now() } });
 
-      expect((await login({ email, password: 'nope-nope' })).body.error.code).toBe('AUTH_INVALID_CREDENTIALS');
+      expect((await login({ email, password: 'nope-nope' })).body.error.code).toBe(
+        'AUTH_INVALID_CREDENTIALS',
+      );
       const res = await login({ email, password });
       expect(res.status).toBe(403);
       expect(res.body.error.code).toBe('AUTH_BLOCKED');
@@ -154,7 +156,9 @@ describe('sessions: login, refresh, logout and the auth guard', () => {
 
       expect(res.status).toBe(200);
       expect(res.body).toEqual({ user: expect.objectContaining({ email }) });
-      expect(cookieValue(res.headers['set-cookie'], 'yoyo_rt')).not.toBe(cookieValue(first.headers['set-cookie'], 'yoyo_rt'));
+      expect(cookieValue(res.headers['set-cookie'], 'yoyo_rt')).not.toBe(
+        cookieValue(first.headers['set-cookie'], 'yoyo_rt'),
+      );
       expect((await agent.get('/api/v1/me')).status).toBe(200);
     });
 
@@ -188,7 +192,10 @@ describe('sessions: login, refresh, logout and the auth guard', () => {
     it('signs out both the thief and the owner when a rotated refresh token is used again', async () => {
       const { email, password } = await seedUser(t);
       const owner = request.agent(t.server);
-      const stolen = cookieValue((await owner.post('/api/v1/auth/login').send({ email, password })).headers['set-cookie'], 'yoyo_rt')!;
+      const stolen = cookieValue(
+        (await owner.post('/api/v1/auth/login').send({ email, password })).headers['set-cookie'],
+        'yoyo_rt',
+      )!;
       await owner.post('/api/v1/auth/refresh').expect(200); // the owner's session moves on
 
       const thief = await request(t.server).post('/api/v1/auth/refresh').set('Cookie', `yoyo_rt=${stolen}`);
@@ -340,10 +347,15 @@ describe('the global daily mail budget (MAIL_DAILY_LIMIT)', () => {
     try {
       await resetAccounts(t.prisma);
       const register = (email: string) =>
-        request(t.server).post('/api/v1/auth/register').send(withIdentity({ email, password: 'correct horse', name: 'New' }));
+        request(t.server)
+          .post('/api/v1/auth/register')
+          .send(withIdentity({ email, password: 'correct horse', name: 'New' }));
       expect((await register('first@mail.lv')).status).toBe(201);
       expect((await register('second@mail.lv')).status).toBe(201);
-      expect((await request(t.server).post('/api/v1/auth/forgot-password').send({ email: 'first@mail.lv' })).status).toBe(202);
+      expect(
+        (await request(t.server).post('/api/v1/auth/forgot-password').send({ email: 'first@mail.lv' }))
+          .status,
+      ).toBe(202);
       await t.mailSent();
       expect(t.mail.sent).toHaveLength(1);
     } finally {

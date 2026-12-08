@@ -28,14 +28,22 @@ export class FavoritesController {
   ) {}
 
   @Get()
-  @ZodResponse({ status: 200, type: FavoritesResponseDto, description: 'My favourites, newest first; ones that left the catalog with available: false' })
+  @ZodResponse({
+    status: 200,
+    type: FavoritesResponseDto,
+    description: 'My favourites, newest first; ones that left the catalog with available: false',
+  })
   @ApiErrors(401, 403)
   async list(@CurrentUser() user: PublicUser): Promise<FavoritesResponse> {
     return { items: await this.favorites.list(user.id) };
   }
 
   @Get('ids')
-  @ZodResponse({ status: 200, type: FavoriteIdsResponseDto, description: 'Ids of my favourites the catalog shows' })
+  @ZodResponse({
+    status: 200,
+    type: FavoriteIdsResponseDto,
+    description: 'Ids of my favourites the catalog shows',
+  })
   @ApiErrors(401, 403)
   async ids(@CurrentUser() user: PublicUser): Promise<FavoriteIdsResponse> {
     return { ids: await this.favorites.ids(user.id) };

@@ -1,4 +1,9 @@
-import { DEFAULT_BOOKING_SETTINGS, DomainError, validateBookingSettings, type BookingSettings } from '@yoyo/domain';
+import {
+  DEFAULT_BOOKING_SETTINGS,
+  DomainError,
+  validateBookingSettings,
+  type BookingSettings,
+} from '@yoyo/domain';
 import type { SettingKey } from '@yoyo/shared';
 
 /** Where each rule setting is stored (the `Setting` table); every field of BookingSettings has one. */
@@ -18,7 +23,10 @@ export const SETTING_KEY_OF: Record<keyof BookingSettings, SettingKey> = {
 };
 
 /** The fee settings from the environment (FEE_PERCENT, FEE_WELCOME_DAYS), over the domain defaults. */
-export function feeSettingsFromEnv(env: { FEE_PERCENT?: number | undefined; FEE_WELCOME_DAYS?: number | undefined }): BookingSettings {
+export function feeSettingsFromEnv(env: {
+  FEE_PERCENT?: number | undefined;
+  FEE_WELCOME_DAYS?: number | undefined;
+}): BookingSettings {
   return Object.freeze({
     ...DEFAULT_BOOKING_SETTINGS,
     ...(env.FEE_PERCENT !== undefined && { servicePercent: env.FEE_PERCENT }),

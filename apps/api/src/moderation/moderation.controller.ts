@@ -41,33 +41,61 @@ export class ModerationController {
   constructor(private readonly moderation: ModerationService) {}
 
   @Get()
-  @ZodResponse({ status: 200, type: AdminListingsResponseDto, description: `Listings in a status (review queue by default) or a category («Other»), oldest first, ${ADMIN_LISTINGS_PAGE_SIZE} a page` })
+  @ZodResponse({
+    status: 200,
+    type: AdminListingsResponseDto,
+    description: `Listings in a status (review queue by default) or a category («Other»), oldest first, ${ADMIN_LISTINGS_PAGE_SIZE} a page`,
+  })
   @ApiErrors(400, 401, 403)
   async queue(@Query() query: AdminListingsQueryDto): Promise<AdminListingsResponse> {
     return this.moderation.queue(query.status, query.page, query.category);
   }
 
   @Patch(':id')
-  @ZodResponse({ status: 200, type: AdminListingResponseDto, description: 'The listing with the administrator’s fixes; logged, the owner is told' })
+  @ZodResponse({
+    status: 200,
+    type: AdminListingResponseDto,
+    description: 'The listing with the administrator’s fixes; logged, the owner is told',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
-  async edit(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Body() body: AdminEditListingDto): Promise<AdminListingResponse> {
+  async edit(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Body() body: AdminEditListingDto,
+  ): Promise<AdminListingResponse> {
     return { listing: await this.moderation.edit(id, admin, body) };
   }
 
   @Post(':id/category')
   @HttpCode(200)
-  @ZodResponse({ status: 200, type: AdminListingResponseDto, description: 'Filed under another category; the status stays and the owner gets an email' })
+  @ZodResponse({
+    status: 200,
+    type: AdminListingResponseDto,
+    description: 'Filed under another category; the status stays and the owner gets an email',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
-  async moveCategory(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Body() body: MoveListingCategoryDto): Promise<AdminListingResponse> {
+  async moveCategory(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Body() body: MoveListingCategoryDto,
+  ): Promise<AdminListingResponse> {
     return { listing: await this.moderation.moveCategory(id, admin, body.categoryId, body.version) };
   }
 
   @Post(':id/approve')
   @HttpCode(200)
   @ApiBody({ type: ApproveListingDto })
-  @ZodResponse({ status: 200, type: AdminListingResponseDto, description: 'Published; the owner gets an email' })
+  @ZodResponse({
+    status: 200,
+    type: AdminListingResponseDto,
+    description: 'Published; the owner gets an email',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
-  async approve(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Req() req: Request): Promise<AdminListingResponse> {
+  async approve(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Req() req: Request,
+  ): Promise<AdminListingResponse> {
     // A bare POST counts as `{}`, so a missing version is reported as `fields.version`.
     const { version } = parseOptionalBody(ApproveListingRequestSchema, req.body);
     return { listing: await this.moderation.decide(id, admin, { action: 'approve' }, version) };
@@ -75,9 +103,24 @@ export class ModerationController {
 
   @Post(':id/reject')
   @HttpCode(200)
-  @ZodResponse({ status: 200, type: AdminListingResponseDto, description: 'Rejected; the owner sees the reason and gets an email' })
+  @ZodResponse({
+    status: 200,
+    type: AdminListingResponseDto,
+    description: 'Rejected; the owner sees the reason and gets an email',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
-  async reject(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Body() body: RejectListingDto): Promise<AdminListingResponse> {
-    return { listing: await this.moderation.decide(id, admin, { action: 'reject', reason: body.reason }, body.version) };
+  async reject(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Body() body: RejectListingDto,
+  ): Promise<AdminListingResponse> {
+    return {
+      listing: await this.moderation.decide(
+        id,
+        admin,
+        { action: 'reject', reason: body.reason },
+        body.version,
+      ),
+    };
   }
 }

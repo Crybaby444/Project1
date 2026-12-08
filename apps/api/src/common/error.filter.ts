@@ -1,4 +1,11 @@
-import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import {
+  type ArgumentsHost,
+  Catch,
+  type ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
 import type { ApiErrorBody, ErrorCode } from '@yoyo/shared';
 import type { Response } from 'express';
 import { ZodValidationException } from 'nestjs-zod';
@@ -57,7 +64,9 @@ function toErrorResponse(exception: unknown): ErrorResponse {
     const fields = fieldMessages(exception.getZodError());
     return {
       status: HttpStatus.BAD_REQUEST,
-      body: { error: { code: 'VALIDATION_FAILED', message: 'Some fields are invalid', ...(fields && { fields }) } },
+      body: {
+        error: { code: 'VALIDATION_FAILED', message: 'Some fields are invalid', ...(fields && { fields }) },
+      },
     };
   }
   if (exception instanceof HttpException && exception.getStatus() < 500) {
@@ -79,7 +88,9 @@ export class ErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger('ErrorFilter');
 
   /** `log` keeps unexpected errors for the admin (System → Errors). */
-  constructor(private readonly log?: { record(error: unknown, method: string, url: string): Promise<void> }) {}
+  constructor(
+    private readonly log?: { record(error: unknown, method: string, url: string): Promise<void> },
+  ) {}
 
   catch(original: unknown, host: ArgumentsHost): void {
     if (host.getType() !== 'http') throw original;
@@ -93,7 +104,9 @@ export class ErrorFilter implements ExceptionFilter {
 
     // An AppError with a 5xx status (photo storage off, say) is an expected state, logged where it arises.
     if (status >= 500 && !(exception instanceof AppError)) {
-      this.logger.error(exception instanceof Error ? (exception.stack ?? exception.message) : String(exception));
+      this.logger.error(
+        exception instanceof Error ? (exception.stack ?? exception.message) : String(exception),
+      );
       const req = host.switchToHttp().getRequest<{ method?: string; originalUrl?: string; url?: string }>();
       void this.log?.record(exception, req.method ?? '', req.originalUrl ?? req.url ?? '');
     }

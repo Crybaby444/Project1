@@ -53,7 +53,16 @@ type Props = {
 };
 
 /** Search and category pages: one layout (W03 §B), the results drawn on the server. */
-export async function CatalogResults({ params: raw, category, related, path, title, crumbs, intro, people }: Props) {
+export async function CatalogResults({
+  params: raw,
+  category,
+  related,
+  path,
+  title,
+  crumbs,
+  intro,
+  people,
+}: Props) {
   const t = await getTranslations('catalog');
   const ti = await getTranslations('categoryIntro');
   const lead = intro && ti.has(`roots.${intro.root}`) ? ti(`roots.${intro.root}`) : null;
@@ -93,11 +102,16 @@ export async function CatalogResults({ params: raw, category, related, path, tit
       <main className="page page-y stack-page">
         {/* No search box here: the one in the header holds the words (owner, 2026-11-28). The count is the
             title's chip; everything that works on the results is the one bar under the head (2026-11-29). */}
-        <PageHeader title={title} count={total > 0 ? total : undefined} intro={lead} crumbs={<Breadcrumbs items={crumbs} label={t('breadcrumbs.label')} />}>
+        <PageHeader
+          title={title}
+          count={total > 0 ? total : undefined}
+          intro={lead}
+          crumbs={<Breadcrumbs items={crumbs} label={t('breadcrumbs.label')} />}
+        >
           {related.length > 0 && (
             <nav aria-label={t('related')}>
               {/* One row on the centre axis that scrolls sideways when it is wider than the page. */}
-              <ul className="-mx-4 flex snap-x scroll-px-4 justify-center-safe gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 [&::-webkit-scrollbar]:hidden">
+              <ul className="-mx-4 flex snap-x scroll-px-4 [scrollbar-width:none] justify-center-safe gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:scroll-px-8 sm:px-8 [&::-webkit-scrollbar]:hidden">
                 {related.map((link) => (
                   <li key={link.href} className="shrink-0 snap-start">
                     <Link
@@ -120,7 +134,11 @@ export async function CatalogResults({ params: raw, category, related, path, tit
           country={country}
           today={today}
           total={total}
-          save={<SaveSearchButton query={{ q: params.q, category: category?.slug, priceMax: params.priceMax, city: params.city }} />}
+          save={
+            <SaveSearchButton
+              query={{ q: params.q, category: category?.slug, priceMax: params.priceMax, city: params.city }}
+            />
+          }
         />
         {people}
         {params.q && <span hidden data-search-q={params.q} data-search-results={total} />}
@@ -128,9 +146,16 @@ export async function CatalogResults({ params: raw, category, related, path, tit
           <div className="flex flex-col gap-10">
             {items.length === 0 ? (
               <>
-                <EmptyResults params={params} resetHref={params.q ? `${path}?q=${encodeURIComponent(params.q)}` : path} />
+                <EmptyResults
+                  params={params}
+                  resetHref={params.q ? `${path}?q=${encodeURIComponent(params.q)}` : path}
+                />
                 {fresh.length > 0 && (
-                  <section aria-labelledby="catalog-fresh-instead" className="flex flex-col items-center gap-6" data-fresh-instead="">
+                  <section
+                    aria-labelledby="catalog-fresh-instead"
+                    className="flex flex-col items-center gap-6"
+                    data-fresh-instead=""
+                  >
                     <h2 id="catalog-fresh-instead" className="type-section text-center">
                       {t('freshInstead')}
                     </h2>
@@ -139,7 +164,12 @@ export async function CatalogResults({ params: raw, category, related, path, tit
                 )}
               </>
             ) : (
-              <CardRow items={items} eager={4} days={days} dates={params.from && params.to ? { from: params.from, to: params.to } : undefined} />
+              <CardRow
+                items={items}
+                eager={4}
+                days={days}
+                dates={params.from && params.to ? { from: params.from, to: params.to } : undefined}
+              />
             )}
             <Pagination
               page={params.page}

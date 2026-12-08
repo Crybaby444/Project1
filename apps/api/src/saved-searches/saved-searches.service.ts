@@ -1,5 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { SAVED_SEARCH_LIMIT, type CatalogQuery, type SavedSearch, type SavedSearchRequest } from '@yoyo/shared';
+import {
+  SAVED_SEARCH_LIMIT,
+  type CatalogQuery,
+  type SavedSearch,
+  type SavedSearchRequest,
+} from '@yoyo/shared';
 import { CatalogService } from '../catalog/catalog.service';
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
@@ -11,7 +16,15 @@ const queryOf = (row: Row): SavedSearchRequest => row.query as SavedSearchReques
 
 const toView = (row: Row): SavedSearch => {
   const q = queryOf(row);
-  return { id: row.id, q: q.q ?? null, category: q.category ?? null, priceMax: q.priceMax ?? null, district: q.district ?? null, city: q.city ?? null, createdAt: row.createdAt.toISOString() };
+  return {
+    id: row.id,
+    q: q.q ?? null,
+    category: q.category ?? null,
+    priceMax: q.priceMax ?? null,
+    district: q.district ?? null,
+    city: q.city ?? null,
+    createdAt: row.createdAt.toISOString(),
+  };
 };
 
 /**
@@ -31,17 +44,24 @@ export class SavedSearchesService {
   ) {}
 
   async list(userId: string): Promise<SavedSearch[]> {
-    const rows = await this.prisma.savedSearch.findMany({ where: { userId }, orderBy: { createdAt: 'desc' } });
+    const rows = await this.prisma.savedSearch.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+    });
     return rows.map(toView);
   }
 
   async create(userId: string, request: SavedSearchRequest): Promise<SavedSearch> {
     const count = await this.prisma.savedSearch.count({ where: { userId } });
     if (count >= SAVED_SEARCH_LIMIT) {
-      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Too many saved searches', undefined, { why: 'SAVED_SEARCH_LIMIT' });
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Too many saved searches', undefined, {
+        why: 'SAVED_SEARCH_LIMIT',
+      });
     }
     const query = Object.fromEntries(Object.entries(request).filter(([, v]) => v !== undefined));
-    return toView(await this.prisma.savedSearch.create({ data: { userId, query, createdAt: this.clock.now() } }));
+    return toView(
+      await this.prisma.savedSearch.create({ data: { userId, query, createdAt: this.clock.now() } }),
+    );
   }
 
   async remove(userId: string, id: string): Promise<void> {
@@ -52,7 +72,10 @@ export class SavedSearchesService {
   /** A listing was just published: tell everyone whose saved search it matches. Never fails the caller. */
   async listingPublished(listingId: string): Promise<void> {
     try {
-      const listing = await this.prisma.listing.findUnique({ where: { id: listingId }, select: { ownerId: true, title: true } });
+      const listing = await this.prisma.listing.findUnique({
+        where: { id: listingId },
+        select: { ownerId: true, title: true },
+      });
       if (!listing) return;
       const searches = await this.prisma.savedSearch.findMany({
         where: { userId: { not: listing.ownerId }, user: { deletedAt: null, blockedAt: null } },
@@ -63,9 +86,16 @@ export class SavedSearchesService {
         const query = { ...queryOf(search), page: 1 } as CatalogQuery;
         if (await this.catalog.matches(query, listingId)) told.add(search.userId);
       }
-      await this.notifications.notify([...told], { kind: 'SEARCH', event: 'MATCH', listingId, title: listing.title });
+      await this.notifications.notify([...told], {
+        kind: 'SEARCH',
+        event: 'MATCH',
+        listingId,
+        title: listing.title,
+      });
     } catch (error) {
-      this.logger.error(`saved-search check for ${listingId} failed: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.error(
+        `saved-search check for ${listingId} failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 }

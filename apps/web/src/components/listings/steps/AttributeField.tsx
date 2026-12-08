@@ -60,7 +60,10 @@ export function AttributeField({ def, value, onChange, onBlur, error, readOnly }
             placeholder={t('choose')}
             onChange={(next) => onChange(next === '' ? undefined : next)}
             onBlur={onBlur}
-            options={(def.options ?? []).map((option) => ({ value: option.value, label: localized(option.labels, locale) }))}
+            options={(def.options ?? []).map((option) => ({
+              value: option.value,
+              label: localized(option.labels, locale),
+            }))}
           />
         </Field>
       );

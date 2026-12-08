@@ -4,7 +4,14 @@ import { LOCALES } from './locale';
 import { cleanText } from './text';
 
 /** Lifecycle of a listing; only the transition table of the API (`nextStatus`) moves between them. */
-export const LISTING_STATUSES = ['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'HIDDEN', 'ARCHIVED'] as const;
+export const LISTING_STATUSES = [
+  'DRAFT',
+  'PENDING_REVIEW',
+  'PUBLISHED',
+  'REJECTED',
+  'HIDDEN',
+  'ARCHIVED',
+] as const;
 
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
@@ -17,7 +24,14 @@ export type ListingCondition = (typeof LISTING_CONDITIONS)[number];
 export const CANCELLATION_POLICIES = ['FLEXIBLE', 'MODERATE', 'STRICT'] as const;
 export type CancellationPolicyName = (typeof CANCELLATION_POLICIES)[number];
 
-export const RULE_PRESETS = ['ID_AT_PICKUP', 'RETURN_CLEAN', 'NO_SMOKING', 'PICKUP_ONLY', 'PETS_OK', 'CARE_INSTRUCTIONS'] as const;
+export const RULE_PRESETS = [
+  'ID_AT_PICKUP',
+  'RETURN_CLEAN',
+  'NO_SMOKING',
+  'PICKUP_ONLY',
+  'PETS_OK',
+  'CARE_INSTRUCTIONS',
+] as const;
 
 export type RulePreset = (typeof RULE_PRESETS)[number];
 
@@ -113,7 +127,10 @@ const ListingDraftObject = z.object({
 
 /** The point is lat and lng together: both numbers, both null (cleared) or both left out. */
 function pointTogether(draft: { lat?: number | null; lng?: number | null }, ctx: z.RefinementCtx): void {
-  if ((draft.lat === undefined) !== (draft.lng === undefined) || (draft.lat === null) !== (draft.lng === null)) {
+  if (
+    (draft.lat === undefined) !== (draft.lng === undefined) ||
+    (draft.lat === null) !== (draft.lng === null)
+  ) {
     const missing = draft.lat === undefined || draft.lat === null ? 'lat' : 'lng';
     ctx.addIssue({ code: 'custom', path: [missing], message: 'Send lat and lng together' });
   }
@@ -124,7 +141,9 @@ export const ListingDraftSchema = ListingDraftObject.superRefine(pointTogether);
 export type ListingDraft = z.infer<typeof ListingDraftSchema>;
 
 /** A PATCH carries the version the client last saw: a stale one is refused (two tabs, one listing). */
-export const ListingPatchSchema = ListingDraftObject.extend({ version: z.number().int().min(0) }).superRefine(pointTogether);
+export const ListingPatchSchema = ListingDraftObject.extend({ version: z.number().int().min(0) }).superRefine(
+  pointTogether,
+);
 
 export type ListingPatch = z.infer<typeof ListingPatchSchema>;
 
@@ -163,7 +182,10 @@ export const UnavailabilityRequestSchema = z.object({
 });
 
 /** The periods as stored: merged, sorted, the past ones dropped. `version` is the listing's new version. */
-export const UnavailabilityResponseSchema = z.object({ periods: z.array(DatePeriodSchema), version: z.number().int() });
+export const UnavailabilityResponseSchema = z.object({
+  periods: z.array(DatePeriodSchema),
+  version: z.number().int(),
+});
 
 export type UnavailabilityResponse = z.infer<typeof UnavailabilityResponseSchema>;
 
@@ -176,7 +198,8 @@ export type ListingStep = (typeof LISTING_STEPS)[number];
 export function stepOfField(field: string): ListingStep {
   if (field === 'photos') return 'photos';
   if (field === 'attributes' || field.startsWith('attributes.')) return 'attributes';
-  if (['dailyCents', 'weeklyDiscountPercent', 'depositCents', 'minDays', 'maxDays'].includes(field)) return 'price';
+  if (['dailyCents', 'weeklyDiscountPercent', 'depositCents', 'minDays', 'maxDays'].includes(field))
+    return 'price';
   if (['city', 'district', 'lat', 'lng', 'timeZone'].includes(field)) return 'place';
   return 'basics';
 }
@@ -215,7 +238,10 @@ export const PhotoUploadResponseSchema = z.object({ photo: ListingPhotoSchema, v
 
 export type PhotoUploadResponse = z.infer<typeof PhotoUploadResponseSchema>;
 
-export const PhotoOrderResponseSchema = z.object({ photos: z.array(ListingPhotoSchema), version: z.number().int() });
+export const PhotoOrderResponseSchema = z.object({
+  photos: z.array(ListingPhotoSchema),
+  version: z.number().int(),
+});
 
 export type PhotoOrderResponse = z.infer<typeof PhotoOrderResponseSchema>;
 
@@ -309,7 +335,11 @@ export const ADMIN_LISTINGS_PAGE_SIZE = 20;
  */
 export const AdminListingsQuerySchema = z.object({
   status: z.enum(LISTING_STATUSES).optional(),
-  category: z.string().max(80).regex(/^[a-z0-9-]+$/).optional(),
+  category: z
+    .string()
+    .max(80)
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
   /** 1-based page of ADMIN_LISTINGS_PAGE_SIZE listings. */
   page: z.coerce.number().int().min(1).max(100_000).optional(),
 });
@@ -325,7 +355,10 @@ export const AdminListingResponseSchema = z.object({ listing: AdminListingSchema
 
 export type AdminListingResponse = z.infer<typeof AdminListingResponseSchema>;
 
-export const AdminListingsResponseSchema = z.object({ items: z.array(AdminListingSchema), total: z.number().int() });
+export const AdminListingsResponseSchema = z.object({
+  items: z.array(AdminListingSchema),
+  total: z.number().int(),
+});
 
 export type AdminListingsResponse = z.infer<typeof AdminListingsResponseSchema>;
 
@@ -340,8 +373,18 @@ export const ApproveListingRequestSchema = z.object({ version: z.number().int().
 export const AdminEditListingRequestSchema = z
   .object({
     version: z.number().int().min(0),
-    title: z.string().max(200).transform(cleanText).pipe(z.string().min(LISTING_LIMITS.title.min).max(LISTING_LIMITS.title.max)).optional(),
-    description: z.string().max(6000).transform(cleanText).pipe(z.string().min(LISTING_LIMITS.description.min).max(LISTING_LIMITS.description.max)).optional(),
+    title: z
+      .string()
+      .max(200)
+      .transform(cleanText)
+      .pipe(z.string().min(LISTING_LIMITS.title.min).max(LISTING_LIMITS.title.max))
+      .optional(),
+    description: z
+      .string()
+      .max(6000)
+      .transform(cleanText)
+      .pipe(z.string().min(LISTING_LIMITS.description.min).max(LISTING_LIMITS.description.max))
+      .optional(),
     condition: z.enum(LISTING_CONDITIONS).optional(),
     dailyCents: z.number().int().min(100).max(1_000_000).optional(),
     weeklyDiscountPercent: z.number().int().min(0).max(90).optional(),

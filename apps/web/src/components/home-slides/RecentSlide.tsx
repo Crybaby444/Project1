@@ -26,7 +26,10 @@ export function RecentSlide({ fresh }: { fresh: CatalogItem[] }) {
   return (
     <HomeSlide id="recent" labelledBy="home-recent">
       {/* Keyed by what it shows: the switch to this browser's own row after loading fades in, it does not jump. */}
-      <div key={mine ? 'viewed' : 'fresh'} className="animate-step-in flex w-full flex-col items-center gap-10 [--step-from:12px] sm:gap-12">
+      <div
+        key={mine ? 'viewed' : 'fresh'}
+        className="animate-step-in flex w-full flex-col items-center gap-10 [--step-from:12px] sm:gap-12"
+      >
         <h2 id="home-recent" className="type-hero [overflow-wrap:anywhere]">
           {mine ? tr('title') : tf('title')}
         </h2>

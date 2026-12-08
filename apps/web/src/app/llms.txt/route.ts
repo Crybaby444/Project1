@@ -9,6 +9,13 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const origin = siteOrigin();
   const tree = await loadCategories();
-  const roots = tree.ok ? tree.data.map((node) => ({ name: categoryName(node, 'en'), url: `${origin}${categoryHref(node, 'en')}` })) : [];
-  return new Response(llmsText(origin, roots), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+  const roots = tree.ok
+    ? tree.data.map((node) => ({
+        name: categoryName(node, 'en'),
+        url: `${origin}${categoryHref(node, 'en')}`,
+      }))
+    : [];
+  return new Response(llmsText(origin, roots), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+  });
 }

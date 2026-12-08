@@ -10,7 +10,12 @@ type Props = {
 export const metadata: Metadata = { robots: { index: false } };
 
 /** The old "My space" addresses (owner, 2026-11-19: everything lives in the profile now) lead there. */
-const TAB_OF: Record<string, string> = { lending: 'items', favorites: 'favorites', following: 'following', shops: 'shops' };
+const TAB_OF: Record<string, string> = {
+  lending: 'items',
+  favorites: 'favorites',
+  following: 'following',
+  shops: 'shops',
+};
 
 export default async function OldDashboard({ params, searchParams }: Props) {
   const { locale, section } = await params;

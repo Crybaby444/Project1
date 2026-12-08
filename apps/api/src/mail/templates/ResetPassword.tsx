@@ -1,7 +1,17 @@
 import { CallToAction, Fine, Layout, LinkFallback, Paragraph, Title } from './Layout';
 import { fill, type MailTexts } from './texts';
 
-export function ResetPassword({ t, lang, name, link }: { t: MailTexts; lang: string; name: string; link: string }) {
+export function ResetPassword({
+  t,
+  lang,
+  name,
+  link,
+}: {
+  t: MailTexts;
+  lang: string;
+  name: string;
+  link: string;
+}) {
   return (
     <Layout lang={lang} preview={t.resetPassword.preview} footer={t.common.footer}>
       <Title>{t.resetPassword.heading}</Title>

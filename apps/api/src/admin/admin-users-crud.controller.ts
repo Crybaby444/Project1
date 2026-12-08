@@ -1,6 +1,11 @@
 import { Body, Controller, Delete, HttpCode, Inject, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { AdminUserCreatedSchema, AdminUserCreateSchema, AdminUserEditSchema, type PublicUser } from '@yoyo/shared';
+import {
+  AdminUserCreatedSchema,
+  AdminUserCreateSchema,
+  AdminUserEditSchema,
+  type PublicUser,
+} from '@yoyo/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { AuditService } from '../audit/audit.service';
 import { AuthGuard } from '../auth/auth.guard';
@@ -45,9 +50,16 @@ export class AdminUsersCrudController {
 
   @Post()
   @HttpCode(201)
-  @ZodResponse({ status: 201, type: AdminUserCreatedDto, description: 'A confirmed account; without a password, a link to set one was emailed' })
+  @ZodResponse({
+    status: 201,
+    type: AdminUserCreatedDto,
+    description: 'A confirmed account; without a password, a link to set one was emailed',
+  })
   @ApiErrors(400, 401, 403, 409)
-  async create(@CurrentUser() admin: PublicUser, @Body() body: AdminUserCreateDto): Promise<{ id: string; passwordLinkSent: boolean }> {
+  async create(
+    @CurrentUser() admin: PublicUser,
+    @Body() body: AdminUserCreateDto,
+  ): Promise<{ id: string; passwordLinkSent: boolean }> {
     const now = this.clock.now();
     let id: string;
     try {
@@ -68,14 +80,24 @@ export class AdminUsersCrudController {
     }
     const passwordLinkSent = !body.password;
     if (passwordLinkSent) await this.auth.sendSetPasswordLink(id);
-    await this.audit.record(admin, { action: 'USER_CREATED', targetType: 'USER', targetId: id, summary: body.email, after: { name: body.name, email: body.email, locale: body.locale } });
+    await this.audit.record(admin, {
+      action: 'USER_CREATED',
+      targetType: 'USER',
+      targetId: id,
+      summary: body.email,
+      after: { name: body.name, email: body.email, locale: body.locale },
+    });
     return { id, passwordLinkSent };
   }
 
   @Patch(':id')
   @HttpCode(204)
   @ApiErrors(400, 401, 403, 404, 409)
-  async edit(@CurrentUser() admin: PublicUser, @Param('id') id: string, @Body() body: AdminUserEditDto): Promise<void> {
+  async edit(
+    @CurrentUser() admin: PublicUser,
+    @Param('id') id: string,
+    @Body() body: AdminUserEditDto,
+  ): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { id } });
     if (!user || user.deletedAt !== null) throw new AppError('NOT_FOUND', 404, 'User not found');
     const data: Prisma.UserUpdateInput = {};
@@ -89,20 +111,44 @@ export class AdminUsersCrudController {
       if (isUniqueViolation(error)) throw emailTaken();
       throw error;
     }
-    const pick = (u: { name: string; email: string; city: string | null; about: string | null }) => ({ name: u.name, email: u.email, city: u.city, about: u.about });
+    const pick = (u: { name: string; email: string; city: string | null; about: string | null }) => ({
+      name: u.name,
+      email: u.email,
+      city: u.city,
+      about: u.about,
+    });
     const after = await this.prisma.user.findUniqueOrThrow({ where: { id } });
-    await this.audit.record(admin, { action: 'USER_EDITED', targetType: 'USER', targetId: id, summary: after.email, before: pick(user), after: pick(after) });
+    await this.audit.record(admin, {
+      action: 'USER_EDITED',
+      targetType: 'USER',
+      targetId: id,
+      summary: after.email,
+      before: pick(user),
+      after: pick(after),
+    });
   }
 
   @Delete(':id')
   @HttpCode(204)
   @ApiErrors(401, 403, 404, 409)
   async remove(@CurrentUser() admin: PublicUser, @Param('id') id: string): Promise<void> {
-    if (id === admin.id) throw new AppError('ACTION_NOT_ALLOWED', 409, 'You cannot delete yourself here', undefined, { why: 'SELF' });
+    if (id === admin.id)
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'You cannot delete yourself here', undefined, {
+        why: 'SELF',
+      });
     const user = await this.prisma.user.findUnique({ where: { id } });
     if (!user || user.deletedAt !== null) throw new AppError('NOT_FOUND', 404, 'User not found');
-    if (user.role === 'ADMIN') throw new AppError('ACTION_NOT_ALLOWED', 409, 'Take them out of the staff first', undefined, { why: 'STAFF' });
+    if (user.role === 'ADMIN')
+      throw new AppError('ACTION_NOT_ALLOWED', 409, 'Take them out of the staff first', undefined, {
+        why: 'STAFF',
+      });
     await this.me.erase(id);
-    await this.audit.record(admin, { action: 'USER_DELETED', targetType: 'USER', targetId: id, summary: user.email, before: { name: user.name, email: user.email } });
+    await this.audit.record(admin, {
+      action: 'USER_DELETED',
+      targetType: 'USER',
+      targetId: id,
+      summary: user.email,
+      before: { name: user.name, email: user.email },
+    });
   }
 }

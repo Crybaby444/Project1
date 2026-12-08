@@ -60,27 +60,43 @@ export class CatalogController {
   ) {}
 
   @Get('category-counts')
-  @ZodResponse({ status: 200, type: CategoryCountsDto, description: 'Visible items per category, for the catalog index' })
+  @ZodResponse({
+    status: 200,
+    type: CategoryCountsDto,
+    description: 'Visible items per category, for the catalog index',
+  })
   categoryCounts(): Promise<CategoryCounts> {
     return this.catalog.categoryCounts();
   }
 
   @Get('listings')
-  @ZodResponse({ status: 200, type: CatalogPageDto, description: 'One page of visible items matching the query' })
+  @ZodResponse({
+    status: 200,
+    type: CatalogPageDto,
+    description: 'One page of visible items matching the query',
+  })
   @ApiErrors(400)
   search(@Query() query: CatalogQueryDto): Promise<CatalogPage> {
     return this.catalog.search(query as CatalogQuery);
   }
 
   @Get('map')
-  @ZodResponse({ status: 200, type: MapResponseDto, description: 'The same search as pins on a 0.01° grid (never the exact point)' })
+  @ZodResponse({
+    status: 200,
+    type: MapResponseDto,
+    description: 'The same search as pins on a 0.01° grid (never the exact point)',
+  })
   @ApiErrors(400)
   map(@Query() query: CatalogQueryDto): Promise<MapResponse> {
     return this.catalog.map(query as CatalogQuery);
   }
 
   @Get('suggest')
-  @ZodResponse({ status: 200, type: SuggestResponseDto, description: 'Categories and items for a search box' })
+  @ZodResponse({
+    status: 200,
+    type: SuggestResponseDto,
+    description: 'Categories and items for a search box',
+  })
   @ApiErrors(400, 429)
   suggest(@Query() query: SuggestQueryDto, @Req() req: Request): Promise<SuggestResponse> {
     this.limiter.hit(RATE_LIMITS.suggest(clientIp(req)));
@@ -88,28 +104,47 @@ export class CatalogController {
   }
 
   @Get('places')
-  @ZodResponse({ status: 200, type: PlacesResponseDto, description: 'Countries with items, and the cities and districts of one country (or all)' })
+  @ZodResponse({
+    status: 200,
+    type: PlacesResponseDto,
+    description: 'Countries with items, and the cities and districts of one country (or all)',
+  })
   @ApiErrors(400)
   places(@Query() query: PlacesQueryDto): Promise<PlacesResponse> {
     return this.catalog.places(query.country);
   }
 
   @Get('items')
-  @ZodResponse({ status: 200, type: CatalogItemsResponseDto, description: 'The given items that are still visible, as they are now, in the order asked' })
+  @ZodResponse({
+    status: 200,
+    type: CatalogItemsResponseDto,
+    description: 'The given items that are still visible, as they are now, in the order asked',
+  })
   @ApiErrors(400)
   async byIds(@Query() query: CatalogItemsQueryDto): Promise<CatalogItemsResponse> {
     return { items: await this.catalog.items(query.ids) };
   }
 
   @Get('for-you')
-  @ZodResponse({ status: 200, type: ForYouResponseDto, description: 'Popular items of the country, lifted by the categories this browser looked at' })
+  @ZodResponse({
+    status: 200,
+    type: ForYouResponseDto,
+    description: 'Popular items of the country, lifted by the categories this browser looked at',
+  })
   @ApiErrors(400)
   forYou(@Query() query: ForYouQueryDto): Promise<ForYouResponse> {
-    return this.catalog.forYou({ ...(query.country && { country: query.country }), categories: query.categories });
+    return this.catalog.forYou({
+      ...(query.country && { country: query.country }),
+      categories: query.categories,
+    });
   }
 
   @Get('cities')
-  @ZodResponse({ status: 200, type: CitySuggestResponseDto, description: 'Cities of a country that start with what was typed, with their item counts' })
+  @ZodResponse({
+    status: 200,
+    type: CitySuggestResponseDto,
+    description: 'Cities of a country that start with what was typed, with their item counts',
+  })
   @ApiErrors(400, 429)
   async cities(@Query() query: CitySuggestQueryDto, @Req() req: Request): Promise<CitySuggestResponse> {
     this.limiter.hit(RATE_LIMITS.suggest(clientIp(req)));
@@ -132,7 +167,11 @@ export class CatalogController {
   }
 
   @Get('listings/:id')
-  @ZodResponse({ status: 200, type: ItemResponseDto, description: 'An item page: available, or away for now (similar items instead)' })
+  @ZodResponse({
+    status: 200,
+    type: ItemResponseDto,
+    description: 'An item page: available, or away for now (similar items instead)',
+  })
   @ApiErrors(404, 410)
   async item(@Param('id') id: string): Promise<ItemResponse> {
     return { item: await this.catalog.item(id) };
@@ -145,7 +184,11 @@ export class ProfilesController {
   constructor(private readonly profiles: ProfilesService) {}
 
   @Get(':id')
-  @ZodResponse({ status: 200, type: PublicProfileDto, description: 'A public profile and the person’s items' })
+  @ZodResponse({
+    status: 200,
+    type: PublicProfileDto,
+    description: 'A public profile and the person’s items',
+  })
   @ApiErrors(404)
   profile(@Param('id') id: string): Promise<PublicProfile> {
     return this.profiles.profile(id);

@@ -20,13 +20,15 @@ export function MyListingCard({
 }) {
   const t = useTranslations('myListings');
   const locale = useLocale();
-  const changed = new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(
-    new Date(listing.updatedAt),
-  );
+  const changed = new Intl.DateTimeFormat(dateLocale(locale), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(listing.updatedAt));
   const archived = listing.status === 'ARCHIVED';
 
   return (
-    <div className="border-ink/15 rounded-media border h-full">
+    <div className="border-ink/15 rounded-media h-full border">
       <article className="flex h-full flex-col gap-4 p-4">
         <div className="border-ink/15 bg-mist rounded-media relative aspect-[4/3] overflow-hidden border">
           {listing.cover ? (
@@ -37,7 +39,9 @@ export function MyListingCard({
               className="ease-yoyo size-full object-cover transition-transform duration-450 hover:scale-[1.04]"
             />
           ) : (
-            <div className="text-ink/70 grid size-full place-items-center text-sm font-bold">{t('noPhoto')}</div>
+            <div className="text-ink/70 grid size-full place-items-center text-sm font-bold">
+              {t('noPhoto')}
+            </div>
           )}
           <ListingStatusBadge status={listing.status} className="absolute top-3 left-3" />
         </div>
@@ -55,7 +59,7 @@ export function MyListingCard({
           {listing.status === 'REJECTED' && listing.rejectionReason && (
             <div className="mt-2 flex flex-col gap-1">
               <p className="type-label">{t('reason')}</p>
-              <p className="border-[var(--danger)] border-l-4 pl-3 text-sm font-bold [overflow-wrap:anywhere]">
+              <p className="border-l-4 border-[var(--danger)] pl-3 text-sm font-bold [overflow-wrap:anywhere]">
                 {listing.rejectionReason}
               </p>
             </div>
@@ -70,7 +74,11 @@ export function MyListingCard({
             </Button>
           )}
           {listing.status === 'PUBLISHED' && <BookingLinkButton listingId={listing.id} />}
-          <ListingActions listing={listing} perform={perform} menuLabel={t('more', { title: listing.title ?? t('untitled') })} />
+          <ListingActions
+            listing={listing}
+            perform={perform}
+            menuLabel={t('more', { title: listing.title ?? t('untitled') })}
+          />
         </div>
       </article>
     </div>
@@ -81,26 +89,41 @@ export function MyListingCard({
 function Activity({ activity }: { activity: OwnerListingSummary['activity'] }) {
   const t = useTranslations('myListings.activity');
   const locale = useLocale();
-  const day = (d: string) => new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+  const day = (d: string) =>
+    new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+      new Date(`${d}T00:00:00Z`),
+    );
   return (
     <ul className="my-1 flex flex-wrap gap-1.5 text-sm font-semibold">
       {activity.requests > 0 && (
         <li>
-          <Link href="/bookings?role=owner" className="bg-ink text-canvas rounded-pill inline-flex min-h-7 items-center gap-1.5 px-2.5 before:size-1.5 before:rounded-full before:bg-current before:content-['']">
+          <Link
+            href="/bookings?role=owner"
+            className="bg-ink text-canvas rounded-pill inline-flex min-h-7 items-center gap-1.5 px-2.5 before:size-1.5 before:rounded-full before:bg-current before:content-['']"
+          >
             {t('requests', { count: activity.requests })}
           </Link>
         </li>
       )}
       {activity.offers > 0 && (
         <li>
-          <Link href="/bookings?role=owner" className="bg-ink text-canvas rounded-pill inline-flex min-h-7 items-center gap-1.5 px-2.5 before:size-1.5 before:rounded-full before:bg-[var(--glow)] before:content-['']">
+          <Link
+            href="/bookings?role=owner"
+            className="bg-ink text-canvas rounded-pill inline-flex min-h-7 items-center gap-1.5 px-2.5 before:size-1.5 before:rounded-full before:bg-[var(--glow)] before:content-['']"
+          >
             {t('offers', { count: activity.offers })}
           </Link>
         </li>
       )}
-      {activity.nextStart && <li className="border-ink/25 rounded-pill inline-flex min-h-7 items-center border px-2.5">{t('next', { date: day(activity.nextStart) })}</li>}
+      {activity.nextStart && (
+        <li className="border-ink/25 rounded-pill inline-flex min-h-7 items-center border px-2.5">
+          {t('next', { date: day(activity.nextStart) })}
+        </li>
+      )}
       {activity.earnedCents > 0 && (
-        <li className="border-ink/25 rounded-pill inline-flex min-h-7 items-center border px-2.5">{t('earned', { amount: formatEuros(activity.earnedCents, locale) })}</li>
+        <li className="border-ink/25 rounded-pill inline-flex min-h-7 items-center border px-2.5">
+          {t('earned', { amount: formatEuros(activity.earnedCents, locale) })}
+        </li>
       )}
     </ul>
   );

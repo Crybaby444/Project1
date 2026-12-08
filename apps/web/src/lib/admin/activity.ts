@@ -12,7 +12,11 @@ export function useActivity(filter: { group?: ActivityGroup; userId?: string }) 
     queryKey: ['admin', 'activity', filter],
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }): Promise<ActivityPage> =>
-      unwrap(client.GET('/api/v1/admin/activity', { params: { query: { ...filter, ...(pageParam && { before: pageParam }), limit: 50 } } })),
+      unwrap(
+        client.GET('/api/v1/admin/activity', {
+          params: { query: { ...filter, ...(pageParam && { before: pageParam }), limit: 50 } },
+        }),
+      ),
     getNextPageParam: (page: ActivityPage) => page.next ?? undefined,
     refetchInterval: 30_000,
   });

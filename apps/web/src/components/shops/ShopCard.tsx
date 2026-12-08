@@ -23,8 +23,14 @@ export function ShopCovers({ covers }: { covers: string[] }) {
   if (covers.length === 0) {
     return (
       <div data-shop-covers="empty" className="bg-mist grid aspect-[3/2] place-items-center">
-        <span aria-hidden="true" className="bg-accent-soft text-accent grid size-14 place-items-center rounded-full">
-          <svg viewBox="0 0 24 24" className="size-7 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
+        <span
+          aria-hidden="true"
+          className="bg-accent-soft text-accent grid size-14 place-items-center rounded-full"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="size-7 fill-none stroke-current [stroke-width:1.6] [stroke-linecap:round] [stroke-linejoin:round]"
+          >
             {SHOP_ICON}
           </svg>
         </span>
@@ -36,7 +42,12 @@ export function ShopCovers({ covers }: { covers: string[] }) {
       {[0, 1, 2].map((i) =>
         covers[i] ? (
           // eslint-disable-next-line @next/next/no-img-element -- small thumbnails from the photo store
-          <img key={i} src={covers[i]} alt="" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+          <img
+            key={i}
+            src={covers[i]}
+            alt=""
+            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
         ) : (
           <span key={i} className="bg-ink/[0.05]" />
         ),
@@ -49,10 +60,16 @@ export function ShopCovers({ covers }: { covers: string[] }) {
 function ShopCard({ shop }: { shop: ShopSummary }) {
   const t = useTranslations('shops');
   return (
-    <Link href={`/shops/${shop.id}`} className="group sheet border-ink/15 rounded-media flex flex-col overflow-hidden border" data-shop={shop.id}>
+    <Link
+      href={`/shops/${shop.id}`}
+      className="group sheet border-ink/15 rounded-media flex flex-col overflow-hidden border"
+      data-shop={shop.id}
+    >
       <ShopCovers covers={shop.covers} />
       <div className="flex flex-col gap-1 p-4">
-        <span className="font-display text-3xl leading-none font-black uppercase [overflow-wrap:anywhere]">{shop.name}</span>
+        <span className="font-display text-3xl leading-none font-black [overflow-wrap:anywhere] uppercase">
+          {shop.name}
+        </span>
         <span className="text-ink/70 text-sm font-semibold">{t('itemCount', { count: shop.itemCount })}</span>
         {shop.about && <span className="text-ink/80 line-clamp-2 text-sm">{shop.about}</span>}
       </div>

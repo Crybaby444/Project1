@@ -1,13 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { DomainError, validateBookingSettings, type BookingSettings } from '@yoyo/domain';
-import { SETTING_KEYS, type AdminSettings, type AdminSettingsChange, type PublicUser, type SettingKey } from '@yoyo/shared';
+import {
+  SETTING_KEYS,
+  type AdminSettings,
+  type AdminSettingsChange,
+  type PublicUser,
+  type SettingKey,
+} from '@yoyo/shared';
 import { AuditService } from '../audit/audit.service';
 import { BookingRulesService } from '../bookings/booking-rules.service';
 import { fieldValue, SETTING_KEY_OF, storedValue } from '../bookings/booking-settings';
 import { AppError } from '../common/app-error';
 import { PrismaService } from '../prisma/prisma.service';
 
-const FIELD_OF = Object.fromEntries(Object.entries(SETTING_KEY_OF).map(([field, key]) => [key, field])) as Record<SettingKey, keyof BookingSettings>;
+const FIELD_OF = Object.fromEntries(
+  Object.entries(SETTING_KEY_OF).map(([field, key]) => [key, field]),
+) as Record<SettingKey, keyof BookingSettings>;
 const stored = storedValue;
 
 /** Platform settings for administrators: every deal rule and fee, changed within the rules, logged. */
@@ -44,12 +52,31 @@ export class AdminSettingsService {
     try {
       validateBookingSettings(next as unknown as BookingSettings);
     } catch (error) {
-      if (error instanceof DomainError) throw new AppError('VALIDATION_FAILED', 400, 'These settings do not fit together', { settings: error.code });
+      if (error instanceof DomainError)
+        throw new AppError('VALIDATION_FAILED', 400, 'These settings do not fit together', {
+          settings: error.code,
+        });
       throw error;
     }
-    const before = Object.fromEntries(keys.map((key) => [key, stored(FIELD_OF[key], current[FIELD_OF[key]])]));
-    await this.prisma.$transaction(keys.map((key) => this.prisma.setting.upsert({ where: { key }, create: { key, value: change[key]! }, update: { value: change[key]! } })));
-    await this.audit.record(admin, { action: 'SETTINGS_CHANGED', targetType: 'SETTINGS', summary: keys.join(', '), before, after: change });
+    const before = Object.fromEntries(
+      keys.map((key) => [key, stored(FIELD_OF[key], current[FIELD_OF[key]])]),
+    );
+    await this.prisma.$transaction(
+      keys.map((key) =>
+        this.prisma.setting.upsert({
+          where: { key },
+          create: { key, value: change[key]! },
+          update: { value: change[key]! },
+        }),
+      ),
+    );
+    await this.audit.record(admin, {
+      action: 'SETTINGS_CHANGED',
+      targetType: 'SETTINGS',
+      summary: keys.join(', '),
+      before,
+      after: change,
+    });
     return this.list();
   }
 }

@@ -47,7 +47,15 @@ export function ProfileForm({ user }: { user: PublicUser }) {
   const { form, submit, formError, retryInSeconds, busy, disabled, fieldError } = useApiForm(
     ProfileFormSchema,
     {
-      defaultValues: { name: user.name, username: user.username ?? '', adult: false, dataConsent: false, city: user.city ?? '', about: user.about ?? '', locale: user.locale },
+      defaultValues: {
+        name: user.name,
+        username: user.username ?? '',
+        adult: false,
+        dataConsent: false,
+        city: user.city ?? '',
+        about: user.about ?? '',
+        locale: user.locale,
+      },
       onSubmit: async (values) => {
         const languageChanged = values.locale !== form.formState.defaultValues?.locale;
         const { adult, dataConsent, username, ...rest } = values;
@@ -96,8 +104,20 @@ export function ProfileForm({ user }: { user: PublicUser }) {
             />
           </Field>
           <div className="flex flex-col gap-1.5">
-            <Field label={tAuth('fields.username')} hint={tAuth('register.usernameHint')} error={fieldError('username')}>
-              <input type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={21} className={INPUT_CLASS} {...form.register('username')} />
+            <Field
+              label={tAuth('fields.username')}
+              hint={tAuth('register.usernameHint')}
+              error={fieldError('username')}
+            >
+              <input
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={21}
+                className={INPUT_CLASS}
+                {...form.register('username')}
+              />
             </Field>
             <UsernameStatus username={form.watch('username') ?? ''} current={user.username} />
           </div>
@@ -140,7 +160,13 @@ export function ProfileForm({ user }: { user: PublicUser }) {
               {aboutLength} / {ABOUT_MAX}
             </p>
           </div>
-          <Button type="submit" size="lg" loading={busy} disabled={disabled} className="justify-self-start @3xl:col-span-2">
+          <Button
+            type="submit"
+            size="lg"
+            loading={busy}
+            disabled={disabled}
+            className="justify-self-start @3xl:col-span-2"
+          >
             {t('save')}
           </Button>
         </form>

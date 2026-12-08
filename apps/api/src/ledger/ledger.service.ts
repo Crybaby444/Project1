@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { applyOperation, assertBalanced, type AccountId, type LedgerOperation, type OperationKind } from '@yoyo/domain';
+import {
+  applyOperation,
+  assertBalanced,
+  type AccountId,
+  type LedgerOperation,
+  type OperationKind,
+} from '@yoyo/domain';
 import { WALLET_PAGE_SIZE, type WalletTransaction } from '@yoyo/shared';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -35,7 +41,11 @@ export class LedgerService {
    * `applyOperation` (INSUFFICIENT_FUNDS, NEGATIVE_BALANCE) and stores the operation, postings and
    * balances. Returns the operation's id.
    */
-  async post(op: LedgerOperation, tx: Prisma.TransactionClient, meta: { userId?: string } = {}): Promise<string> {
+  async post(
+    op: LedgerOperation,
+    tx: Prisma.TransactionClient,
+    meta: { userId?: string } = {},
+  ): Promise<string> {
     assertBalanced(op);
     const balances = await this.lock(
       op.postings.map((p) => p.account),
@@ -51,7 +61,8 @@ export class LedgerService {
       },
     });
     for (const [account, balance] of next) {
-      if (balances.get(account) !== balance) await tx.ledgerAccount.update({ where: { id: account }, data: { balance } });
+      if (balances.get(account) !== balance)
+        await tx.ledgerAccount.update({ where: { id: account }, data: { balance } });
     }
     return created.id;
   }
@@ -77,7 +88,10 @@ export class LedgerService {
   }
 
   /** Postings of the user's wallet, newest first, `WALLET_PAGE_SIZE` a page. */
-  async walletHistory(userId: string, query: { page: number; kind?: OperationKind }): Promise<{ items: Omit<WalletTransaction, 'listingTitle'>[]; total: number }> {
+  async walletHistory(
+    userId: string,
+    query: { page: number; kind?: OperationKind },
+  ): Promise<{ items: Omit<WalletTransaction, 'listingTitle'>[]; total: number }> {
     const where: Prisma.LedgerEntryWhereInput = {
       account: walletAccount(userId),
       ...(query.kind && { operation: { kind: query.kind } }),
@@ -106,8 +120,12 @@ export class LedgerService {
 
   /** Checks the whole journal; every list is empty and the sum 0 when the books are right. */
   async audit(): Promise<LedgerAudit> {
-    const [sum] = await this.prisma.$queryRaw<{ total: bigint | null }[]>`SELECT SUM(amount) AS total FROM "LedgerEntry"`;
-    const mismatched = await this.prisma.$queryRaw<{ account: string; cached: number; fromEntries: bigint }[]>`
+    const [sum] = await this.prisma.$queryRaw<
+      { total: bigint | null }[]
+    >`SELECT SUM(amount) AS total FROM "LedgerEntry"`;
+    const mismatched = await this.prisma.$queryRaw<
+      { account: string; cached: number; fromEntries: bigint }[]
+    >`
       SELECT COALESCE(a.id, e.account) AS account, COALESCE(a.balance, 0) AS cached, COALESCE(e.total, 0) AS "fromEntries"
       FROM "LedgerAccount" a
       FULL OUTER JOIN (SELECT account, SUM(amount) AS total FROM "LedgerEntry" GROUP BY account) e ON e.account = a.id
@@ -119,7 +137,11 @@ export class LedgerService {
       SELECT id FROM "LedgerAccount" WHERE balance < 0 ORDER BY 1`;
     return {
       sumOfAll: Number(sum?.total ?? 0),
-      mismatched: mismatched.map((m) => ({ account: m.account, cached: Number(m.cached), fromEntries: Number(m.fromEntries) })),
+      mismatched: mismatched.map((m) => ({
+        account: m.account,
+        cached: Number(m.cached),
+        fromEntries: Number(m.fromEntries),
+      })),
       unbalancedOperations: unbalanced.map((u) => u.id),
       negative: negative.map((n) => n.id).filter((id) => !OUTSIDE.has(id)),
     };

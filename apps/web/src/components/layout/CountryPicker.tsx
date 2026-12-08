@@ -5,7 +5,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { flushSync } from 'react-dom';
 import { useId, useTransition } from 'react';
 import { CheckSticker } from '@/components/ui/LanguageSwitcher';
-import { MENU_ITEM, MENU_PANEL, MENU_PILL, MENU_PILL_GROUPED, useMenuButton } from '@/components/ui/use-menu-button';
+import {
+  MENU_ITEM,
+  MENU_PANEL,
+  MENU_PILL,
+  MENU_PILL_GROUPED,
+  useMenuButton,
+} from '@/components/ui/use-menu-button';
 import { useRouter } from '@/i18n/navigation';
 import { saveCountry } from '@/lib/country/country';
 
@@ -16,14 +22,33 @@ import { saveCountry } from '@/lib/country/country';
  * one checked (WAI-ARIA menu button with menuitemradio items, the same behaviour as the language: useMenuButton).
  * The choice is kept in a cookie and the page is drawn again in that country.
  */
-export function CountryPicker({ country, grouped = false }: { country: Country; /** Inside the header's group of preferences: no outline of its own from lg. */ grouped?: boolean }) {
+export function CountryPicker({
+  country,
+  grouped = false,
+}: {
+  country: Country;
+  /** Inside the header's group of preferences: no outline of its own from lg. */ grouped?: boolean;
+}) {
   const t = useTranslations('country');
   const locale = useLocale();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const { open, shown, placement, rootRef, buttonRef, menuRef, openMenu, closeMenu, onButtonKeyDown, onMenuKeyDown } = useMenuButton();
+  const {
+    open,
+    shown,
+    placement,
+    rootRef,
+    buttonRef,
+    menuRef,
+    openMenu,
+    closeMenu,
+    onButtonKeyDown,
+    onMenuKeyDown,
+  } = useMenuButton();
   const menuId = useId();
-  const named = COUNTRY_CODES.map((code) => ({ code, name: countryName(code, locale) })).sort((a, b) => a.name.localeCompare(b.name, locale));
+  const named = COUNTRY_CODES.map((code) => ({ code, name: countryName(code, locale) })).sort((a, b) =>
+    a.name.localeCompare(b.name, locale),
+  );
 
   function choose(code: Country) {
     flushSync(() => closeMenu({ refocus: true, instant: true }));
@@ -46,7 +71,16 @@ export function CountryPicker({ country, grouped = false }: { country: Country; 
         onKeyDown={onButtonKeyDown}
         className={`${MENU_PILL} ${grouped ? MENU_PILL_GROUPED : ''}`}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 shrink-0 sm:size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="size-4 shrink-0 sm:size-[18px]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
           <circle cx="12" cy="9.5" r="2.5" />
         </svg>
@@ -77,7 +111,10 @@ export function CountryPicker({ country, grouped = false }: { country: Country; 
         onKeyDown={onMenuKeyDown}
         style={
           placement
-            ? { left: placement.left, transformOrigin: `${placement.originX}px ${placement.above ? '100%' : '0'}` }
+            ? {
+                left: placement.left,
+                transformOrigin: `${placement.originX}px ${placement.above ? '100%' : '0'}`,
+              }
             : { right: 0 }
         }
         className={`${MENU_PANEL} ${placement?.above ? 'bottom-full mb-2' : 'top-full mt-2'}`}

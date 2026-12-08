@@ -26,7 +26,13 @@ function useOpenFromHash(root: React.RefObject<HTMLDivElement | null>) {
  * Questions grouped by topic, each a native <details>: works with the keyboard and without JavaScript,
  * and only one answer of a group is open at a time (`name`). The "+" turns into "×" (transform only).
  */
-export function FaqList({ groups, titled = true }: { groups: FaqGroup[]; /** Off when the page already names the list. */ titled?: boolean }) {
+export function FaqList({
+  groups,
+  titled = true,
+}: {
+  groups: FaqGroup[];
+  /** Off when the page already names the list. */ titled?: boolean;
+}) {
   const root = useRef<HTMLDivElement>(null);
   useOpenFromHash(root);
 
@@ -57,7 +63,14 @@ export function FaqList({ groups, titled = true }: { groups: FaqGroup[]; /** Off
                     aria-hidden="true"
                     className="border-ink/40 group-open:bg-ink group-open:text-canvas group-open:border-ink inline-grid size-9 shrink-0 place-items-center rounded-full border transition-colors duration-300"
                   >
-                    <svg viewBox="0 0 24 24" className="size-5 transition-transform duration-250 ease-yoyo" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="ease-yoyo size-5 transition-transform duration-250"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    >
                       <path d="M12 5v14M5 12h14" />
                     </svg>
                   </span>

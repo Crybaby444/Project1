@@ -36,7 +36,8 @@ describe('revoking a session also ends its access token at once', () => {
     await google.close();
   });
 
-  const me = (accessToken: string) => request(t.server).get('/api/v1/me').set('Authorization', `Bearer ${accessToken}`);
+  const me = (accessToken: string) =>
+    request(t.server).get('/api/v1/me').set('Authorization', `Bearer ${accessToken}`);
 
   async function expectRefused(accessToken: string) {
     const res = await me(accessToken);
@@ -55,11 +56,17 @@ describe('revoking a session also ends its access token at once', () => {
   it('after refresh-token reuse detection', async () => {
     const { email, password } = await seedUser(t);
     const first = await device(email, password);
-    const rotated = await request(t.server).post('/api/v1/auth/refresh').send({ refreshToken: first.refreshToken }).expect(200);
+    const rotated = await request(t.server)
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: first.refreshToken })
+      .expect(200);
     expect((await me(rotated.body.accessToken)).status).toBe(200);
 
     // The old refresh token shows up again (copied): the whole family is revoked.
-    await request(t.server).post('/api/v1/auth/refresh').send({ refreshToken: first.refreshToken }).expect(401);
+    await request(t.server)
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: first.refreshToken })
+      .expect(401);
 
     await expectRefused(rotated.body.accessToken);
     await expectRefused(first.accessToken);
@@ -70,7 +77,10 @@ describe('revoking a session also ends its access token at once', () => {
     const laptop = await device(email, password);
     const phone = await device(email, password);
 
-    await request(t.server).post('/api/v1/auth/logout-all').set('Authorization', `Bearer ${laptop.accessToken}`).expect(204);
+    await request(t.server)
+      .post('/api/v1/auth/logout-all')
+      .set('Authorization', `Bearer ${laptop.accessToken}`)
+      .expect(204);
 
     await expectRefused(phone.accessToken);
     await expectRefused(laptop.accessToken);
@@ -81,7 +91,10 @@ describe('revoking a session also ends its access token at once', () => {
     const laptop = await device(email, password);
     const phone = await device(email, password);
 
-    await request(t.server).post('/api/v1/auth/logout').send({ refreshToken: laptop.refreshToken }).expect(204);
+    await request(t.server)
+      .post('/api/v1/auth/logout')
+      .send({ refreshToken: laptop.refreshToken })
+      .expect(204);
 
     await expectRefused(laptop.accessToken);
     expect((await me(phone.accessToken)).status).toBe(200);
@@ -94,7 +107,10 @@ describe('revoking a session also ends its access token at once', () => {
     await t.mailSent();
     const token = tokenFrom(t.mail.to(email).at(-1)!.text);
 
-    await request(t.server).post('/api/v1/auth/reset-password').send({ token, password: 'new correct horse' }).expect(200);
+    await request(t.server)
+      .post('/api/v1/auth/reset-password')
+      .send({ token, password: 'new correct horse' })
+      .expect(200);
 
     await expectRefused(stolen.accessToken);
   });

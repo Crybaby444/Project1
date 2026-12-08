@@ -9,7 +9,15 @@ import { unwrap } from '@/lib/session/api-error';
 import { useApiClient } from '@/lib/session/SessionProvider';
 
 /** One tick with its words; the error under it (aria-describedby), the box first for a long label. */
-function Tick({ label, error, input }: { label: ReactNode; error?: string | undefined; input: InputHTMLAttributes<HTMLInputElement> }) {
+function Tick({
+  label,
+  error,
+  input,
+}: {
+  label: ReactNode;
+  error?: string | undefined;
+  input: InputHTMLAttributes<HTMLInputElement>;
+}) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
@@ -81,13 +89,22 @@ export function UsernameStatus({ username, current }: { username: string; curren
   const parsed = UsernameSchema.safeParse(debounced);
   const check = useQuery({
     queryKey: ['username-available', parsed.success ? parsed.data : ''] as const,
-    queryFn: async () => unwrap(client.GET('/api/v1/auth/username-available', { params: { query: { username: parsed.success ? parsed.data : '' } } })),
+    queryFn: async () =>
+      unwrap(
+        client.GET('/api/v1/auth/username-available', {
+          params: { query: { username: parsed.success ? parsed.data : '' } },
+        }),
+      ),
     enabled: parsed.success && parsed.data !== current,
     staleTime: 30_000,
   });
   if (!parsed.success || parsed.data === current || !check.data) return null;
   return (
-    <p aria-live="polite" className="text-sm font-bold" data-username-status={check.data.available ? 'free' : 'taken'}>
+    <p
+      aria-live="polite"
+      className="text-sm font-bold"
+      data-username-status={check.data.available ? 'free' : 'taken'}
+    >
       {check.data.available ? t('usernameFree', { username: parsed.data }) : t('usernameTaken')}
     </p>
   );

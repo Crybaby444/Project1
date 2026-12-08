@@ -1,7 +1,25 @@
 import { createZodDto as zodDto } from 'nestjs-zod';
 import { PrismaService } from '../prisma/prisma.service';
-import { Body, Controller, Get, HttpCode, Inject, Logger, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
-import { ApiAcceptedResponse, ApiBody, ApiFoundResponse, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Logger,
+  Post,
+  Query,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiAcceptedResponse,
+  ApiBody,
+  ApiFoundResponse,
+  ApiNoContentResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import {
   DEFAULT_LOCALE,
   isLocale,
@@ -39,7 +57,13 @@ import {
   ResetPasswordDto,
   UserResponseDto,
 } from './auth.dto';
-import { APPLE_COOKIE, APPLE_STATE_TTL_SECONDS, AppleOAuthService, appleCookieOptions, type AppleAttempt } from './apple-oauth.service';
+import {
+  APPLE_COOKIE,
+  APPLE_STATE_TTL_SECONDS,
+  AppleOAuthService,
+  appleCookieOptions,
+  type AppleAttempt,
+} from './apple-oauth.service';
 import { AuthGuard } from './auth.guard';
 import { AuthService, localeFromPath } from './auth.service';
 import { clearAuthCookies, DEVICE_COOKIE, REFRESH_COOKIE, setAuthCookies, setDeviceCookie } from './cookies';
@@ -64,7 +88,6 @@ const refreshCookie = (req: Request) => readCookie(req, REFRESH_COOKIE);
 /** next-intl remembers the visitor's language in this cookie on the site's own origin. */
 const SITE_LOCALE_COOKIE = 'NEXT_LOCALE';
 
-
 /** `/lv/items?x=1` → `{ prefix: '/lv', path: '/items?x=1' }`; English has no prefix. */
 function splitLocalePrefix(returnTo: string): { prefix: string; path: string } {
   const locale = localeFromPath(returnTo);
@@ -72,7 +95,8 @@ function splitLocalePrefix(returnTo: string): { prefix: string; path: string } {
   const rest = returnTo.slice(locale.length + 1);
   return { prefix: `/${locale}`, path: rest.startsWith('/') ? rest : `/${rest}` };
 }
-const googleDisabled = () => new AppError('AUTH_PROVIDER_DISABLED', 404, 'Sign-in with Google is not available');
+const googleDisabled = () =>
+  new AppError('AUTH_PROVIDER_DISABLED', 404, 'Sign-in with Google is not available');
 
 class UsernameCheckDto extends zodDto(UsernameCheckSchema) {}
 class UsernameCheckQueryDto extends zodDto(UsernameCheckQuerySchema) {}
@@ -89,7 +113,11 @@ export class AuthController {
     private readonly limiter: RateLimiter,
     private readonly devices: DeviceCookieService,
     private readonly prisma: PrismaService,
-    @Inject(ENV) private readonly env: Pick<Env, 'NODE_ENV' | 'WEB_ORIGIN' | 'REGISTRATION_HOURLY_CAP' | 'LOGIN_EMAIL_HOURLY_CAP' | 'IDENTITY_REQUIRED'>,
+    @Inject(ENV)
+    private readonly env: Pick<
+      Env,
+      'NODE_ENV' | 'WEB_ORIGIN' | 'REGISTRATION_HOURLY_CAP' | 'LOGIN_EMAIL_HOURLY_CAP' | 'IDENTITY_REQUIRED'
+    >,
     @Inject(SMS_PROVIDER) private readonly sms: SmsProvider | null,
   ) {}
 
@@ -117,14 +145,26 @@ export class AuthController {
   async usernameAvailable(@Query() query: UsernameCheckQueryDto): Promise<UsernameCheck> {
     const parsed = UsernameSchema.safeParse(query.username);
     if (!parsed.success) return { available: false, reason: 'INVALID' };
-    const taken = await this.prisma.user.findUnique({ where: { username: parsed.data }, select: { id: true } });
+    const taken = await this.prisma.user.findUnique({
+      where: { username: parsed.data },
+      select: { id: true },
+    });
     return { available: taken === null, reason: taken ? 'TAKEN' : null };
   }
 
   @Get('providers')
-  @ZodResponse({ status: 200, type: ProvidersResponseDto, description: 'Sign-in methods this deployment offers' })
+  @ZodResponse({
+    status: 200,
+    type: ProvidersResponseDto,
+    description: 'Sign-in methods this deployment offers',
+  })
   providers(): ProvidersResponse {
-    return { google: this.google.enabled, apple: this.apple.enabled, phone: this.sms !== null, identityRequired: this.env.IDENTITY_REQUIRED };
+    return {
+      google: this.google.enabled,
+      apple: this.apple.enabled,
+      phone: this.sms !== null,
+      identityRequired: this.env.IDENTITY_REQUIRED,
+    };
   }
 
   @Get('google')
@@ -162,7 +202,13 @@ export class AuthController {
   ): Promise<void> {
     if (!this.google.enabled) throw googleDisabled();
     // One attempt, one use: the cookie goes whatever happens next.
-    res.cookie(OAUTH_COOKIE, '', { httpOnly: true, sameSite: 'lax', secure: this.secureCookies, path: OAUTH_COOKIE_PATH, maxAge: 0 });
+    res.cookie(OAUTH_COOKIE, '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: this.secureCookies,
+      path: OAUTH_COOKIE_PATH,
+      maxAge: 0,
+    });
 
     let attempt: OAuthAttempt;
     try {
@@ -170,7 +216,11 @@ export class AuthController {
     } catch {
       // No trustworthy returnTo: the language the site last showed this browser, if it said.
       const locale = readCookie(req, SITE_LOCALE_COOKIE);
-      this.backToLogin(res, 'OAUTH_STATE_INVALID', locale && isLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}` : '/');
+      this.backToLogin(
+        res,
+        'OAUTH_STATE_INVALID',
+        locale && isLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}` : '/',
+      );
       return;
     }
     if (query.error) {
@@ -185,9 +235,14 @@ export class AuthController {
       setAuthCookies(res, await this.auth.startSession(user, sessionMeta(req)), this.secureCookies);
     } catch (error) {
       if (!(error instanceof AppError)) {
-        this.logger.error(`Google sign-in failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
+        this.logger.error(
+          `Google sign-in failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+        );
       }
-      const code = error instanceof AppError && (error.code === 'AUTH_BLOCKED' || error.code === 'AUTH_CODE_REQUIRED') ? error.code : 'OAUTH_FAILED';
+      const code =
+        error instanceof AppError && (error.code === 'AUTH_BLOCKED' || error.code === 'AUTH_CODE_REQUIRED')
+          ? error.code
+          : 'OAUTH_FAILED';
       this.backToLogin(res, code, attempt.returnTo);
       return;
     }
@@ -211,15 +266,26 @@ export class AuthController {
   @HttpCode(302)
   @ApiFoundResponse({ description: 'Signed in and sent back, or sent to /login?oauthError=…' })
   @ApiErrors(404)
-  async appleCallback(@Body() body: Record<string, string | undefined>, @Req() req: Request, @Res() res: Response): Promise<void> {
+  async appleCallback(
+    @Body() body: Record<string, string | undefined>,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
     if (!this.apple.enabled) throw new AppError('NOT_FOUND', 404, 'Apple sign-in is not configured');
     res.cookie(APPLE_COOKIE, '', appleCookieOptions(this.secureCookies, 0));
     let attempt: AppleAttempt;
     try {
-      attempt = await this.apple.readAttempt(readCookie(req, APPLE_COOKIE), typeof body?.state === 'string' ? body.state : undefined);
+      attempt = await this.apple.readAttempt(
+        readCookie(req, APPLE_COOKIE),
+        typeof body?.state === 'string' ? body.state : undefined,
+      );
     } catch {
       const locale = readCookie(req, SITE_LOCALE_COOKIE);
-      this.backToLogin(res, 'OAUTH_STATE_INVALID', locale && isLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}` : '/');
+      this.backToLogin(
+        res,
+        'OAUTH_STATE_INVALID',
+        locale && isLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}` : '/',
+      );
       return;
     }
     if (body?.error) {
@@ -228,12 +294,22 @@ export class AuthController {
     }
     try {
       if (typeof body?.code !== 'string') throw new AppError('OAUTH_FAILED', 400, 'Apple sent no code');
-      const identity = await this.apple.identify(body.code, attempt, typeof body.user === 'string' ? body.user : undefined);
+      const identity = await this.apple.identify(
+        body.code,
+        attempt,
+        typeof body.user === 'string' ? body.user : undefined,
+      );
       const user = await this.auth.signInWithGoogle(identity, localeFromPath(attempt.returnTo), 'apple');
       setAuthCookies(res, await this.auth.startSession(user, sessionMeta(req)), this.secureCookies);
     } catch (error) {
-      if (!(error instanceof AppError)) this.logger.error(`Apple sign-in failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
-      const code = error instanceof AppError && (error.code === 'AUTH_BLOCKED' || error.code === 'AUTH_CODE_REQUIRED') ? error.code : 'OAUTH_FAILED';
+      if (!(error instanceof AppError))
+        this.logger.error(
+          `Apple sign-in failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+        );
+      const code =
+        error instanceof AppError && (error.code === 'AUTH_BLOCKED' || error.code === 'AUTH_CODE_REQUIRED')
+          ? error.code
+          : 'OAUTH_FAILED';
       this.backToLogin(res, code, attempt.returnTo);
       return;
     }
@@ -249,7 +325,11 @@ export class AuthController {
   }
 
   @Post('register')
-  @ZodResponse({ status: 201, type: UserResponseDto, description: 'Account created and signed in (session cookies)' })
+  @ZodResponse({
+    status: 201,
+    type: UserResponseDto,
+    description: 'Account created and signed in (session cookies)',
+  })
   @ApiErrors(400, 403, 409, 429)
   async register(
     @Body() body: RegisterDto,
@@ -282,7 +362,9 @@ export class AuthController {
 
   @Post('forgot-password')
   @HttpCode(202)
-  @ApiAcceptedResponse({ description: 'If the account exists, a reset link is on its way (same answer either way)' })
+  @ApiAcceptedResponse({
+    description: 'If the account exists, a reset link is on its way (same answer either way)',
+  })
   @ApiErrors(400, 403, 429)
   async forgotPassword(@Body() body: ForgotPasswordDto, @Req() req: Request): Promise<void> {
     this.limiter.hit(RATE_LIMITS.forgotPassword(clientIp(req), body.email));
@@ -292,7 +374,10 @@ export class AuthController {
   @Post('reset-password')
   @ZodResponse({ status: 200, type: UserResponseDto, description: 'Password changed; every session ended' })
   @ApiErrors(400, 403, 410)
-  async resetPassword(@Body() body: ResetPasswordDto, @Res({ passthrough: true }) res: Response): Promise<UserResponse> {
+  async resetPassword(
+    @Body() body: ResetPasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserResponse> {
     const user = await this.auth.resetPassword(body.token, body.password);
     clearAuthCookies(res, this.secureCookies); // whatever session this browser had is gone now
     return { user: toPublicUser(user) };
@@ -324,7 +409,11 @@ export class AuthController {
    */
   @Post('refresh')
   @ApiBody({ type: RefreshDto, required: false })
-  @ZodResponse({ status: 200, type: RefreshResponseDto, description: 'New session tokens (cookies; body for apps)' })
+  @ZodResponse({
+    status: 200,
+    type: RefreshResponseDto,
+    description: 'New session tokens (cookies; body for apps)',
+  })
   @ApiErrors(400, 401, 403)
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<RefreshResponse> {
     const body = parseOptionalBody(RefreshRequestSchema, req.body);

@@ -32,11 +32,15 @@ describe('API against the real test database', () => {
   });
 
   it('allows credentialed CORS only for the configured web origin', async () => {
-    const ok = await request(app.getHttpServer()).get('/api/v1/health').set('Origin', 'http://localhost:3000');
+    const ok = await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .set('Origin', 'http://localhost:3000');
     expect(ok.headers['access-control-allow-origin']).toBe('http://localhost:3000');
     expect(ok.headers['access-control-allow-credentials']).toBe('true');
 
-    const foreign = await request(app.getHttpServer()).get('/api/v1/health').set('Origin', 'https://evil.example');
+    const foreign = await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .set('Origin', 'https://evil.example');
     expect(foreign.headers['access-control-allow-origin']).toBeUndefined();
   });
 });

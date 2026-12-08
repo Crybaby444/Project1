@@ -105,7 +105,9 @@ describe('ListingBuilder', () => {
   it('shows the attributes of the category in the page language and sends numbers as numbers', async () => {
     const user = userEvent.setup();
     const calls = renderBuilder({}, ownerListing({ categoryId: 'cat-consoles' }), 'attributes', 'lv');
-    const model = await screen.findByRole('combobox', { name: `Modelis · ${lv.builder.attributes.required}` });
+    const model = await screen.findByRole('combobox', {
+      name: `Modelis · ${lv.builder.attributes.required}`,
+    });
     await choose(user, model, 'PlayStation 5');
     await user.type(screen.getByLabelText('Pultis'), '2,5');
     await user.click(screen.getByRole('radio', { name: lv.builder.attributes.yes }));

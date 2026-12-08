@@ -29,7 +29,10 @@ describe('LedgerService', () => {
     await post(withdraw('u1', cents(2_500)));
     expect(await ledger.balance('wallet:u1')).toBe(7_500);
     expect(await ledger.balance('external:card')).toBe(-7_500);
-    const operations = await t.prisma.ledgerOperation.findMany({ include: { entries: true }, orderBy: { createdAt: 'asc' } });
+    const operations = await t.prisma.ledgerOperation.findMany({
+      include: { entries: true },
+      orderBy: { createdAt: 'asc' },
+    });
     expect(operations.map((op) => op.kind)).toEqual(['TOP_UP', 'WITHDRAWAL']);
   });
 
@@ -47,20 +50,40 @@ describe('LedgerService', () => {
 
   it('lets exactly ten of twenty parallel 10 € withdrawals through a 100 € wallet', async () => {
     await post(topUp('u1', cents(10_000)));
-    const results = await Promise.allSettled(Array.from({ length: 20 }, () => post(withdraw('u1', cents(1_000)))));
+    const results = await Promise.allSettled(
+      Array.from({ length: 20 }, () => post(withdraw('u1', cents(1_000)))),
+    );
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(10);
-    for (const r of results) if (r.status === 'rejected') expect(r.reason).toMatchObject({ code: 'INSUFFICIENT_FUNDS' });
+    for (const r of results)
+      if (r.status === 'rejected') expect(r.reason).toMatchObject({ code: 'INSUFFICIENT_FUNDS' });
     expect(await ledger.balance('wallet:u1')).toBe(0);
-    expect(await ledger.audit()).toEqual({ sumOfAll: 0, mismatched: [], unbalancedOperations: [], negative: [] });
+    expect(await ledger.audit()).toEqual({
+      sumOfAll: 0,
+      mismatched: [],
+      unbalancedOperations: [],
+      negative: [],
+    });
   });
 
   it('does not deadlock when two operations lock the same accounts in opposite order', async () => {
     await post(topUp('a', cents(5_000)));
     await post(topUp('b', cents(5_000)));
     const ab = (amount: number) =>
-      ({ kind: 'TOP_UP', postings: [{ account: 'wallet:a', amount: -amount }, { account: 'wallet:b', amount }] }) as LedgerOperation;
+      ({
+        kind: 'TOP_UP',
+        postings: [
+          { account: 'wallet:a', amount: -amount },
+          { account: 'wallet:b', amount },
+        ],
+      }) as LedgerOperation;
     const ba = (amount: number) =>
-      ({ kind: 'TOP_UP', postings: [{ account: 'wallet:b', amount: -amount }, { account: 'wallet:a', amount }] }) as LedgerOperation;
+      ({
+        kind: 'TOP_UP',
+        postings: [
+          { account: 'wallet:b', amount: -amount },
+          { account: 'wallet:a', amount },
+        ],
+      }) as LedgerOperation;
     await Promise.all(Array.from({ length: 10 }, (_, i) => post(i % 2 ? ab(100) : ba(100))));
     expect((await ledger.balance('wallet:a')) + (await ledger.balance('wallet:b'))).toBe(10_000);
   });
@@ -68,7 +91,9 @@ describe('LedgerService', () => {
   it('reports a cache that disagrees with the postings', async () => {
     await post(topUp('u1', cents(1_000)));
     await t.prisma.ledgerAccount.update({ where: { id: 'wallet:u1' }, data: { balance: 999 } });
-    expect((await ledger.audit()).mismatched).toEqual([{ account: 'wallet:u1', cached: 999, fromEntries: 1_000 }]);
+    expect((await ledger.audit()).mismatched).toEqual([
+      { account: 'wallet:u1', cached: 999, fromEntries: 1_000 },
+    ]);
   });
 
   it('lists a wallet history, newest first, with the booking it belongs to', async () => {

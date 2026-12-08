@@ -76,7 +76,7 @@ function BlockView({ block, fill }: { block: Block; fill: (text: string) => stri
         <thead className="bg-mist">
           <tr>
             {block.table.head.map((cell) => (
-              <th key={cell} scope="col" className="border-ink/15 border-b px-4 py-3 type-caption">
+              <th key={cell} scope="col" className="border-ink/15 type-caption border-b px-4 py-3">
                 {cell}
               </th>
             ))}
@@ -111,7 +111,7 @@ export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: st
   return (
     <main className="flex flex-1 flex-col">
       <PageBanner title={doc.title}>
-        <p className="border-ink bg-surface rounded-pill self-center border px-3 py-1.5 type-caption">
+        <p className="border-ink bg-surface rounded-pill type-caption self-center border px-3 py-1.5">
           {t('effective', { date })}
         </p>
       </PageBanner>
@@ -127,7 +127,7 @@ export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: st
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className="rounded-pill hover:bg-mist -mx-3 flex min-h-10 items-center px-3 text-base leading-snug transition-colors duration-150 ease-yoyo"
+                    className="rounded-pill hover:bg-mist ease-yoyo -mx-3 flex min-h-10 items-center px-3 text-base leading-snug transition-colors duration-150"
                   >
                     {section.heading}
                   </a>
@@ -137,7 +137,10 @@ export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: st
           </nav>
 
           <article className="flex max-w-[44rem] flex-col gap-12 text-base">
-            <section aria-labelledby="summary" className="border-ink text-ink flex flex-col gap-3 border-t-2 pt-6">
+            <section
+              aria-labelledby="summary"
+              className="border-ink text-ink flex flex-col gap-3 border-t-2 pt-6"
+            >
               <h2 id="summary" className="type-block">
                 {t('summary')}
               </h2>
@@ -151,7 +154,7 @@ export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: st
 
             {doc.sections.map((section) => (
               <section key={section.id} aria-labelledby={section.id} className="flex flex-col gap-4">
-                <h2 id={section.id} className="scroll-mt-6 text-display-s leading-tight font-bold">
+                <h2 id={section.id} className="text-display-s scroll-mt-6 leading-tight font-bold">
                   {section.heading}
                 </h2>
                 {section.blocks.map((block, index) => (

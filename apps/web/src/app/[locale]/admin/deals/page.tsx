@@ -4,8 +4,10 @@ import { BOOKING_STATUSES, type BookingStatus } from '@yoyo/shared';
 import { AdminDeals } from '@/components/admin/panel/AdminDeals';
 import { first, pageOf } from '@/lib/search-params';
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
-
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -21,7 +23,9 @@ export default async function Page({ params, searchParams }: Props) {
     <AdminDeals
       view={{
         disputed: first(query['view']) === 'disputes',
-        status: BOOKING_STATUSES.includes(first(query['status']) as BookingStatus) ? (first(query['status']) as BookingStatus) : undefined,
+        status: BOOKING_STATUSES.includes(first(query['status']) as BookingStatus)
+          ? (first(query['status']) as BookingStatus)
+          : undefined,
         page: pageOf(query['page']),
       }}
     />

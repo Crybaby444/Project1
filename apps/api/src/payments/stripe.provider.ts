@@ -32,14 +32,30 @@ export class StripePaymentProvider implements PaymentProvider {
   }
 
   tokenize(_card: CardInput): CardToken {
-    throw new AppError('ACTION_NOT_ALLOWED', 400, 'Cards are entered in Stripe’s own form, never sent to Yoyo', undefined, { why: 'STRIPE_ELEMENTS' });
+    throw new AppError(
+      'ACTION_NOT_ALLOWED',
+      400,
+      'Cards are entered in Stripe’s own form, never sent to Yoyo',
+      undefined,
+      { why: 'STRIPE_ELEMENTS' },
+    );
   }
 
   tokenizeWallet(_kind: WalletPayKind): CardToken {
-    throw new AppError('ACTION_NOT_ALLOWED', 400, 'Apple Pay and Google Pay go through Stripe’s own button', undefined, { why: 'STRIPE_ELEMENTS' });
+    throw new AppError(
+      'ACTION_NOT_ALLOWED',
+      400,
+      'Apple Pay and Google Pay go through Stripe’s own button',
+      undefined,
+      { why: 'STRIPE_ELEMENTS' },
+    );
   }
 
-  private async call<T>(path: string, form: Record<string, string>, idempotencyKey: string): Promise<{ status: number; json: T & StripeError }> {
+  private async call<T>(
+    path: string,
+    form: Record<string, string>,
+    idempotencyKey: string,
+  ): Promise<{ status: number; json: T & StripeError }> {
     const res = await fetch(`${this.apiUrl}${path}`, {
       method: 'POST',
       headers: {
@@ -54,10 +70,20 @@ export class StripePaymentProvider implements PaymentProvider {
     return { status: res.status, json: (await res.json()) as T & StripeError };
   }
 
-  async charge(input: { token: string; amountCents: number; idempotencyKey: string; description: string }): Promise<ChargeResult> {
+  async charge(input: {
+    token: string;
+    amountCents: number;
+    idempotencyKey: string;
+    description: string;
+  }): Promise<ChargeResult> {
     // After 3-D Secure the site pays again with the confirmed PaymentIntent itself: check it, charge nothing new.
     if (input.token.startsWith('pi_')) return this.confirmed(input.token, input.amountCents);
-    const { status, json } = await this.call<{ id: string; status: string; client_secret?: string; payment_method?: { id: string; card?: { brand: string; last4: string } } }>(
+    const { status, json } = await this.call<{
+      id: string;
+      status: string;
+      client_secret?: string;
+      payment_method?: { id: string; card?: { brand: string; last4: string } };
+    }>(
       '/v1/payment_intents',
       {
         amount: String(input.amountCents),
@@ -72,48 +98,109 @@ export class StripePaymentProvider implements PaymentProvider {
       input.idempotencyKey,
     );
     if (status === 402 || json.error?.type === 'card_error') {
-      return { status: 'DECLINED', declineCode: json.error?.decline_code ?? json.error?.code ?? 'card_declined' };
+      return {
+        status: 'DECLINED',
+        declineCode: json.error?.decline_code ?? json.error?.code ?? 'card_declined',
+      };
     }
     if (status >= 400 || json.error) {
       this.logger.error(`charge failed: ${status} ${json.error?.message ?? ''}`);
       throw new AppError('INTERNAL', 502, 'The payment provider did not answer as expected');
     }
     if (json.status === 'requires_action') {
-      return { status: 'DECLINED', declineCode: 'authentication_required', ...(json.client_secret && { clientSecret: json.client_secret }), paymentIntent: json.id };
+      return {
+        status: 'DECLINED',
+        declineCode: 'authentication_required',
+        ...(json.client_secret && { clientSecret: json.client_secret }),
+        paymentIntent: json.id,
+      };
     }
     if (json.status !== 'succeeded') return { status: 'DECLINED', declineCode: json.status };
     const card = json.payment_method?.card;
-    const described = { brand: BRANDS[card?.brand ?? ''] ?? ('visa' as CardBrand), last4: card?.last4 ?? '0000' };
+    const described = {
+      brand: BRANDS[card?.brand ?? ''] ?? ('visa' as CardBrand),
+      last4: card?.last4 ?? '0000',
+    };
     this.cards.set(input.token, described);
     return { status: 'SUCCEEDED', ref: json.id, ...described };
   }
 
   /** A PaymentIntent the bank confirmed in the browser: it must have succeeded, in euros, for this amount. */
   private async confirmed(id: string, amountCents: number): Promise<ChargeResult> {
-    const res = await fetch(`${this.apiUrl}/v1/payment_intents/${encodeURIComponent(id)}?expand[]=payment_method`, {
-      headers: { authorization: `Bearer ${this.options.secretKey}`, 'stripe-version': '2024-06-20' },
-      signal: AbortSignal.timeout(20_000),
-    });
-    const json = (await res.json()) as { id?: string; status?: string; amount?: number; currency?: string; payment_method?: { id: string; card?: { brand: string; last4: string } } } & StripeError;
+    const res = await fetch(
+      `${this.apiUrl}/v1/payment_intents/${encodeURIComponent(id)}?expand[]=payment_method`,
+      {
+        headers: { authorization: `Bearer ${this.options.secretKey}`, 'stripe-version': '2024-06-20' },
+        signal: AbortSignal.timeout(20_000),
+      },
+    );
+    const json = (await res.json()) as {
+      id?: string;
+      status?: string;
+      amount?: number;
+      currency?: string;
+      payment_method?: { id: string; card?: { brand: string; last4: string } };
+    } & StripeError;
     if (!res.ok || json.error || json.id !== id) return { status: 'DECLINED', declineCode: 'invalid_token' };
-    if (json.status !== 'succeeded') return { status: 'DECLINED', declineCode: json.status === 'requires_payment_method' ? 'authentication_failed' : (json.status ?? 'card_declined') };
-    if (json.amount !== amountCents || json.currency !== 'eur') return { status: 'DECLINED', declineCode: 'amount_mismatch' };
+    if (json.status !== 'succeeded')
+      return {
+        status: 'DECLINED',
+        declineCode:
+          json.status === 'requires_payment_method'
+            ? 'authentication_failed'
+            : (json.status ?? 'card_declined'),
+      };
+    if (json.amount !== amountCents || json.currency !== 'eur')
+      return { status: 'DECLINED', declineCode: 'amount_mismatch' };
     const card = json.payment_method?.card;
-    return { status: 'SUCCEEDED', ref: id, brand: BRANDS[card?.brand ?? ''] ?? ('visa' as CardBrand), last4: card?.last4 ?? '0000' };
+    return {
+      status: 'SUCCEEDED',
+      ref: id,
+      brand: BRANDS[card?.brand ?? ''] ?? ('visa' as CardBrand),
+      last4: card?.last4 ?? '0000',
+    };
   }
 
-  async refund(input: { paymentRef: string; amountCents: number; idempotencyKey: string }): Promise<{ ref: string }> {
-    const { status, json } = await this.call<{ id: string }>('/v1/refunds', { payment_intent: input.paymentRef, amount: String(input.amountCents) }, input.idempotencyKey);
-    if (status >= 400 || json.error) throw new AppError('INTERNAL', 502, `The refund did not go through: ${json.error?.message ?? status}`);
+  async refund(input: {
+    paymentRef: string;
+    amountCents: number;
+    idempotencyKey: string;
+  }): Promise<{ ref: string }> {
+    const { status, json } = await this.call<{ id: string }>(
+      '/v1/refunds',
+      { payment_intent: input.paymentRef, amount: String(input.amountCents) },
+      input.idempotencyKey,
+    );
+    if (status >= 400 || json.error)
+      throw new AppError('INTERNAL', 502, `The refund did not go through: ${json.error?.message ?? status}`);
     return { ref: json.id };
   }
 
-  async payout(input: { token: string; amountCents: number; idempotencyKey: string }): Promise<{ ref: string }> {
+  async payout(input: {
+    token: string;
+    amountCents: number;
+    idempotencyKey: string;
+  }): Promise<{ ref: string }> {
     if (!input.token.startsWith('acct_')) {
-      throw new AppError('ACTION_NOT_ALLOWED', 400, 'With Stripe, money goes to the owner’s Stripe account', undefined, { why: 'STRIPE_CONNECT_REQUIRED' });
+      throw new AppError(
+        'ACTION_NOT_ALLOWED',
+        400,
+        'With Stripe, money goes to the owner’s Stripe account',
+        undefined,
+        { why: 'STRIPE_CONNECT_REQUIRED' },
+      );
     }
-    const { status, json } = await this.call<{ id: string }>('/v1/transfers', { amount: String(input.amountCents), currency: 'eur', destination: input.token }, input.idempotencyKey);
-    if (status >= 400 || json.error) throw new AppError('INTERNAL', 502, `The transfer did not go through: ${json.error?.message ?? status}`);
+    const { status, json } = await this.call<{ id: string }>(
+      '/v1/transfers',
+      { amount: String(input.amountCents), currency: 'eur', destination: input.token },
+      input.idempotencyKey,
+    );
+    if (status >= 400 || json.error)
+      throw new AppError(
+        'INTERNAL',
+        502,
+        `The transfer did not go through: ${json.error?.message ?? status}`,
+      );
     return { ref: json.id };
   }
 
@@ -121,10 +208,21 @@ export class StripePaymentProvider implements PaymentProvider {
   async createAccount(input: { email: string; country: string; userId: string }): Promise<string> {
     const { status, json } = await this.call<{ id: string }>(
       '/v1/accounts',
-      { type: 'express', country: input.country, email: input.email, 'capabilities[transfers][requested]': 'true', 'metadata[yoyo_user]': input.userId },
+      {
+        type: 'express',
+        country: input.country,
+        email: input.email,
+        'capabilities[transfers][requested]': 'true',
+        'metadata[yoyo_user]': input.userId,
+      },
       `account-${input.userId}`,
     );
-    if (status >= 400 || json.error) throw new AppError('INTERNAL', 502, `Stripe did not create the account: ${json.error?.message ?? status}`);
+    if (status >= 400 || json.error)
+      throw new AppError(
+        'INTERNAL',
+        502,
+        `Stripe did not create the account: ${json.error?.message ?? status}`,
+      );
     return json.id;
   }
 
@@ -135,7 +233,8 @@ export class StripePaymentProvider implements PaymentProvider {
       { account, return_url: returnUrl, refresh_url: refreshUrl, type: 'account_onboarding' },
       `link-${account}-${Date.now()}`,
     );
-    if (status >= 400 || json.error) throw new AppError('INTERNAL', 502, `Stripe did not open onboarding: ${json.error?.message ?? status}`);
+    if (status >= 400 || json.error)
+      throw new AppError('INTERNAL', 502, `Stripe did not open onboarding: ${json.error?.message ?? status}`);
     return json.url;
   }
 
@@ -148,7 +247,12 @@ export class StripePaymentProvider implements PaymentProvider {
  * Stripe-Signature check for webhooks: `t=<seconds>,v1=<hex HMAC-SHA256 of "t.payload">`, within five
  * minutes of now, compared in constant time.
  */
-export function verifyStripeSignature(payload: string, header: string | undefined, secret: string, now: Date): boolean {
+export function verifyStripeSignature(
+  payload: string,
+  header: string | undefined,
+  secret: string,
+  now: Date,
+): boolean {
   if (!header) return false;
   const parts = Object.fromEntries(header.split(',').map((p) => p.split('=') as [string, string]));
   const t = Number(parts['t']);

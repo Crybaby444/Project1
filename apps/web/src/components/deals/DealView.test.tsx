@@ -33,16 +33,23 @@ function setup(booking: BookingView, routes: FakeRoutes = {}) {
   const api = fakeApi({
     ...meRoute(testUser({ id: booking.viewerRole === 'OWNER' ? 'owner-1' : 'user-1' })),
     [`GET ${path}`]: { status: 200, body: { booking } },
-    [`GET ${path}/history`]: { status: 200, body: { items: [historyItem('REQUEST', null, 'REQUESTED', booking.createdAt)] } },
+    [`GET ${path}/history`]: {
+      status: 200,
+      body: { items: [historyItem('REQUEST', null, 'REQUESTED', booking.createdAt)] },
+    },
     [`GET ${path}/photos`]: { status: 200, body: { items: [] } },
-    'GET /api/v1/wallet': { status: 200, body: { balanceCents: 0, heldCents: 0, depositsCents: 0, incomingCents: 0, earnedCents: 0 } },
+    'GET /api/v1/wallet': {
+      status: 200,
+      body: { balanceCents: 0, heldCents: 0, depositsCents: 0, incomingCents: 0, earnedCents: 0 },
+    },
     ...routes,
   });
   renderWithSession(<DealView id="booking-1" />, { client: api.client });
   return api;
 }
 
-const actionButtons = () => Array.from(document.querySelectorAll('[data-action]')).map((b) => b.getAttribute('data-action'));
+const actionButtons = () =>
+  Array.from(document.querySelectorAll('[data-action]')).map((b) => b.getAttribute('data-action'));
 
 describe('DealView', () => {
   it('shows the deal, where it is and what happens next', async () => {
@@ -71,9 +78,23 @@ describe('DealView', () => {
 
   it('signs with a typed name and a consent tick (the renter first, an electronic signature)', async () => {
     const user = userEvent.setup();
-    const { calls } = setup(testBooking({ status: 'ACCEPTED', hasContract: true, actions: ['SIGN', 'CANCEL'], version: 1 }), {
-      [`POST ${path}/events`]: { status: 200, body: { booking: testBooking({ status: 'ACCEPTED', hasContract: true, renterSignedAt: '2026-11-06T12:00:00.000Z', actions: ['CANCEL'], version: 2 }) } },
-    });
+    const { calls } = setup(
+      testBooking({ status: 'ACCEPTED', hasContract: true, actions: ['SIGN', 'CANCEL'], version: 1 }),
+      {
+        [`POST ${path}/events`]: {
+          status: 200,
+          body: {
+            booking: testBooking({
+              status: 'ACCEPTED',
+              hasContract: true,
+              renterSignedAt: '2026-11-06T12:00:00.000Z',
+              actions: ['CANCEL'],
+              version: 2,
+            }),
+          },
+        },
+      },
+    );
     await user.click(await screen.findByRole('button', { name: 'Sign the contract' }));
     const dialog = screen.getByRole('dialog', { name: 'Sign the contract' });
     const name = within(dialog).getByLabelText('Your full name as signature');
@@ -85,20 +106,36 @@ describe('DealView', () => {
     await user.click(within(dialog).getByRole('checkbox'));
     await user.click(within(dialog).getByRole('button', { name: 'Sign' }));
     await waitFor(() =>
-      expect(calls.find((c) => c.path.endsWith('/events'))?.body).toEqual({ version: 1, event: { type: 'SIGN', fullName: 'Anna Bērziņa', consent: true } }),
+      expect(calls.find((c) => c.path.endsWith('/events'))?.body).toEqual({
+        version: 1,
+        event: { type: 'SIGN', fullName: 'Anna Bērziņa', consent: true },
+      }),
     );
   });
 
   it('declines with a reason, sending the version and an Idempotency-Key', async () => {
     const user = userEvent.setup();
-    const { calls } = setup(testBooking({ viewerRole: 'OWNER', actions: ['ACCEPT', 'DECLINE'], version: 2 }), {
-      [`POST ${path}/events`]: { status: 200, body: { booking: testBooking({ viewerRole: 'OWNER', status: 'DECLINED', actions: [], version: 3 }) } },
-    });
+    const { calls } = setup(
+      testBooking({ viewerRole: 'OWNER', actions: ['ACCEPT', 'DECLINE'], version: 2 }),
+      {
+        [`POST ${path}/events`]: {
+          status: 200,
+          body: {
+            booking: testBooking({ viewerRole: 'OWNER', status: 'DECLINED', actions: [], version: 3 }),
+          },
+        },
+      },
+    );
     await user.click(await screen.findByRole('button', { name: 'Decline' }));
     const dialog = screen.getByRole('dialog', { name: 'Decline the request' });
     await user.type(within(dialog).getByLabelText('Reason (optional)'), 'Away that weekend');
     await user.click(within(dialog).getByRole('button', { name: 'Send' }));
-    await waitFor(() => expect(calls.find((c) => c.path.endsWith('/events'))?.body).toEqual({ version: 2, event: { type: 'DECLINE', reason: 'Away that weekend' } }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.path.endsWith('/events'))?.body).toEqual({
+        version: 2,
+        event: { type: 'DECLINE', reason: 'Away that weekend' },
+      }),
+    );
     expect(calls.find((c) => c.path.endsWith('/events'))!.headers.get('Idempotency-Key')).toMatch(/^yoyo-/);
     expect(await screen.findByText('Declined')).toBeVisible();
   });
@@ -110,7 +147,9 @@ describe('DealView', () => {
 
   it('says Yoyo reminds both sides the day before the last day of a rental', async () => {
     setup(testBooking({ status: 'ACTIVE', hasContract: true, actions: [] })); // ends 12 Nov
-    expect(await screen.findByText('The day before the last day, Yoyo reminds you both about the return.')).toBeVisible();
+    expect(
+      await screen.findByText('The day before the last day, Yoyo reminds you both about the return.'),
+    ).toBeVisible();
   });
 
   it('waits for the handover day, not for "the other side", while a paid deal is days ahead', async () => {
@@ -137,14 +176,29 @@ describe('DealView', () => {
   });
 
   it('says nothing about a reminder once its day has come', async () => {
-    setup(testBooking({ status: 'PAID', hasContract: true, actions: ['CANCEL'], period: { start: '2026-11-07', end: '2026-11-09' } }));
+    setup(
+      testBooking({
+        status: 'PAID',
+        hasContract: true,
+        actions: ['CANCEL'],
+        period: { start: '2026-11-07', end: '2026-11-09' },
+      }),
+    );
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByText(/Yoyo reminds you both/)).toBeNull();
   });
 
   it('asks before a step that moves money', async () => {
     const user = userEvent.setup();
-    const { calls } = setup(testBooking({ status: 'RETURNED', viewerRole: 'OWNER', paymentMethod: 'CARD', hasContract: true, actions: ['ALL_FINE', 'REPORT_DAMAGE'] }));
+    const { calls } = setup(
+      testBooking({
+        status: 'RETURNED',
+        viewerRole: 'OWNER',
+        paymentMethod: 'CARD',
+        hasContract: true,
+        actions: ['ALL_FINE', 'REPORT_DAMAGE'],
+      }),
+    );
     await user.click(await screen.findByRole('button', { name: 'All fine, return the deposit' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('The deposit goes back to the renter in full.');
     await user.click(screen.getByRole('button', { name: 'Go back' }));
@@ -157,12 +211,19 @@ describe('DealView', () => {
     setup(testBooking({ viewerRole: 'OWNER', actions: ['ACCEPT', 'DECLINE'] }), {
       [`GET ${path}`]: () => ({
         status: 200,
-        body: { booking: reads++ === 0 ? testBooking({ viewerRole: 'OWNER', actions: ['ACCEPT', 'DECLINE'] }) : testBooking({ viewerRole: 'OWNER', status: 'EXPIRED', actions: [] }) },
+        body: {
+          booking:
+            reads++ === 0
+              ? testBooking({ viewerRole: 'OWNER', actions: ['ACCEPT', 'DECLINE'] })
+              : testBooking({ viewerRole: 'OWNER', status: 'EXPIRED', actions: [] }),
+        },
       }),
       [`POST ${path}/events`]: apiError(409, 'DEADLINE_PASSED'),
     });
     await user.click(await screen.findByRole('button', { name: 'Accept' }));
-    expect(await screen.findByText('The deal moved on in the meantime. Here is where it stands now.')).toBeVisible();
+    expect(
+      await screen.findByText('The deal moved on in the meantime. Here is where it stands now.'),
+    ).toBeVisible();
     expect(await screen.findByText('Expired')).toBeVisible();
   });
 
@@ -180,7 +241,12 @@ describe('DealView', () => {
         paymentMethod: 'CARD',
         outcome: 'REFUNDED_ALL',
         actions: [],
-        dispute: { reason: 'NOT_HANDED_OVER', openedAt: '2026-11-10T12:00:00.000Z', note: 'Nobody came', resolution: { decision: 'REFUND_ALL', comment: 'Refunded in full', at: '2026-11-11T09:00:00.000Z' } },
+        dispute: {
+          reason: 'NOT_HANDED_OVER',
+          openedAt: '2026-11-10T12:00:00.000Z',
+          note: 'Nobody came',
+          resolution: { decision: 'REFUND_ALL', comment: 'Refunded in full', at: '2026-11-11T09:00:00.000Z' },
+        },
         cancellation: { by: 'ADMIN', reason: null, at: '2026-11-11T09:00:00.000Z' },
       }),
     );
@@ -194,8 +260,15 @@ describe('deal helpers', () => {
   it('builds each event the API takes', () => {
     expect(eventFor('DECLINE', '  ')).toEqual({ type: 'DECLINE' });
     expect(eventFor('CANCEL', 'Plans changed')).toEqual({ type: 'CANCEL', reason: 'Plans changed' });
-    expect(eventFor('REJECT_DAMAGE', 'It was like that')).toEqual({ type: 'REJECT_DAMAGE', note: 'It was like that' });
-    expect(eventFor('REPORT_DAMAGE', 'Cracked screen corner', ['p1'])).toEqual({ type: 'REPORT_DAMAGE', description: 'Cracked screen corner', photoIds: ['p1'] });
+    expect(eventFor('REJECT_DAMAGE', 'It was like that')).toEqual({
+      type: 'REJECT_DAMAGE',
+      note: 'It was like that',
+    });
+    expect(eventFor('REPORT_DAMAGE', 'Cracked screen corner', ['p1'])).toEqual({
+      type: 'REPORT_DAMAGE',
+      description: 'Cracked screen corner',
+      photoIds: ['p1'],
+    });
     expect(eventFor('PAY', '')).toBeNull();
     for (const action of BOOKING_ACTIONS) expect(() => eventFor(action, 'x')).not.toThrow();
   });
@@ -203,7 +276,9 @@ describe('deal helpers', () => {
   it('knows where the deposit is', () => {
     expect(depositState(testBooking())).toBe('pending');
     expect(depositState(testBooking({ paymentMethod: 'WALLET' }))).toBe('frozen');
-    expect(depositState(testBooking({ paymentMethod: 'WALLET', outcome: 'DEPOSIT_TO_OWNER' }))).toBe('toOwner');
+    expect(depositState(testBooking({ paymentMethod: 'WALLET', outcome: 'DEPOSIT_TO_OWNER' }))).toBe(
+      'toOwner',
+    );
   });
 
   it('downloads the contract in the chosen language', async () => {

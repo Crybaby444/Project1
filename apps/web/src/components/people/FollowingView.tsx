@@ -21,7 +21,12 @@ export function FollowingView({ embedded = false }: { embedded?: boolean }) {
     <div className="flex flex-col gap-8">
       {!embedded && <h1 className="type-title">{t('feedTitle')}</h1>}
       {people.data && people.data.length === 0 ? (
-        <EmptyState headingLevel={2} title={t('nobody')} body={t('nobodyHint')} action={<Button href="/c">{t('browse')}</Button>} />
+        <EmptyState
+          headingLevel={2}
+          title={t('nobody')}
+          body={t('nobodyHint')}
+          action={<Button href="/c">{t('browse')}</Button>}
+        />
       ) : (
         <>
           <section aria-labelledby="feed-people" className="flex flex-col gap-4">
@@ -43,7 +48,10 @@ export function FollowingView({ embedded = false }: { embedded?: boolean }) {
               {feed.data?.items.map((item) => (
                 <li key={item.id} className="flex flex-col gap-2">
                   <ListingCard item={item} />
-                  <Link href={`/u/${item.owner.id}`} className="text-ink/75 text-sm font-semibold underline-offset-4 hover:underline">
+                  <Link
+                    href={`/u/${item.owner.id}`}
+                    className="text-ink/75 text-sm font-semibold underline-offset-4 hover:underline"
+                  >
                     {item.owner.name}
                   </Link>
                 </li>

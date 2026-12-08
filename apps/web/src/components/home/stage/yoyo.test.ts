@@ -23,7 +23,7 @@ describe('createStage', () => {
 });
 
 describe('yoyoLook', () => {
-  it('is the logo\'s ink by default, chrome only when asked for (?yoyo=chrome), to compare', () => {
+  it("is the logo's ink by default, chrome only when asked for (?yoyo=chrome), to compare", () => {
     expect(yoyoLook('')).toBe('ink');
     expect(yoyoLook('?yoyo=chrome')).toBe('chrome');
     expect(yoyoLook('?x=1&yoyo=chrome')).toBe('chrome');
@@ -44,7 +44,9 @@ describe('makeYoyo with an edge', () => {
   it('cuts the flat yo-yo out with a thin rim in the page colour, so it parts from the letters behind', () => {
     const { body, edge } = makeYoyo(inkMaterial('#0a0b0e'), '#f4f1e6', '#f4f1e6');
     expect(edge).not.toBeNull();
-    const rims = body.children.filter((c): c is Mesh => c instanceof Mesh && c.geometry.type === 'TorusGeometry' && c.material === edge);
+    const rims = body.children.filter(
+      (c): c is Mesh => c instanceof Mesh && c.geometry.type === 'TorusGeometry' && c.material === edge,
+    );
     expect(rims.length).toBeGreaterThan(0);
   });
 });

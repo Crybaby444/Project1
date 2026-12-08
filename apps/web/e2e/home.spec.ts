@@ -39,7 +39,11 @@ test.describe('home page in three languages', () => {
   });
 
   test('What is Yoyo opens with only the word and the yo-yo, in every language', async ({ page }) => {
-    for (const [prefix, line] of [['', siteEn.landing.hero.line], ['/lv', siteLv.landing.hero.line], ['/ru', siteRu.landing.hero.line]] as const) {
+    for (const [prefix, line] of [
+      ['', siteEn.landing.hero.line],
+      ['/lv', siteLv.landing.hero.line],
+      ['/ru', siteRu.landing.hero.line],
+    ] as const) {
       await page.goto(`${prefix}/what-is-yoyo`);
       await expect(page.getByRole('heading', { level: 1, name: 'Yoyo' })).toBeVisible();
       await expect(page.locator('[data-home="hero"]').getByText(line)).toHaveCount(0);
@@ -68,7 +72,10 @@ test.describe('unknown or wrong-case locale prefixes', () => {
 });
 
 test.describe('site footer', () => {
-  test('repeats no language list: on a phone a signed-in person finds the languages under You', async ({ page, context }) => {
+  test('repeats no language list: on a phone a signed-in person finds the languages under You', async ({
+    page,
+    context,
+  }) => {
     await asOwnVisitor(context);
     await registerByApi(page.request);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -76,11 +83,16 @@ test.describe('site footer', () => {
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Latviešu' })).toHaveCount(0);
     await page.locator('[data-tab-bar]').getByRole('button', { name: en.nav.you }).click();
     const sheet = page.getByRole('dialog', { name: en.header.account });
-    await sheet.getByRole('navigation', { name: en.language.label }).getByRole('link', { name: 'Latviešu' }).click();
+    await sheet
+      .getByRole('navigation', { name: en.language.label })
+      .getByRole('link', { name: 'Latviešu' })
+      .click();
     await expect(page).toHaveURL(/\/lv\/terms$/);
   });
 
-  test('the footer theme choice switches the theme on a phone (a computer has it in the header)', async ({ page }) => {
+  test('the footer theme choice switches the theme on a phone (a computer has it in the header)', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/faq');
     const footer = page.getByRole('contentinfo');

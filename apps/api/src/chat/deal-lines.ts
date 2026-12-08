@@ -17,11 +17,23 @@ interface DealLine {
 export async function writeDealLine(tx: Prisma.TransactionClient, line: DealLine): Promise<void> {
   const conversation = await tx.conversation.upsert({
     where: { listingId_renterId: { listingId: line.listingId, renterId: line.renterId } },
-    create: { listingId: line.listingId, renterId: line.renterId, ownerId: line.ownerId, lastMessageAt: line.now, createdAt: line.now },
+    create: {
+      listingId: line.listingId,
+      renterId: line.renterId,
+      ownerId: line.ownerId,
+      lastMessageAt: line.now,
+      createdAt: line.now,
+    },
     update: { lastMessageAt: line.now },
   });
   await tx.message.create({
-    data: { conversationId: conversation.id, kind: 'SYSTEM', event: line.status, bookingId: line.bookingId, createdAt: line.now },
+    data: {
+      conversationId: conversation.id,
+      kind: 'SYSTEM',
+      event: line.status,
+      bookingId: line.bookingId,
+      createdAt: line.now,
+    },
   });
 }
 
@@ -35,10 +47,24 @@ export async function writeRequestNote(
 ): Promise<void> {
   const conversation = await tx.conversation.upsert({
     where: { listingId_renterId: { listingId: note.listingId, renterId: note.renterId } },
-    create: { listingId: note.listingId, renterId: note.renterId, ownerId: note.ownerId, lastMessageAt: note.now, createdAt: note.now },
+    create: {
+      listingId: note.listingId,
+      renterId: note.renterId,
+      ownerId: note.ownerId,
+      lastMessageAt: note.now,
+      createdAt: note.now,
+    },
     update: { lastMessageAt: note.now },
   });
   // A millisecond after the request's line, so the chat reads "request sent", then the note.
   const at = new Date(note.now.getTime() + 1);
-  await tx.message.create({ data: { conversationId: conversation.id, authorId: note.renterId, kind: 'TEXT', text: note.text, createdAt: at } });
+  await tx.message.create({
+    data: {
+      conversationId: conversation.id,
+      authorId: note.renterId,
+      kind: 'TEXT',
+      text: note.text,
+      createdAt: at,
+    },
+  });
 }

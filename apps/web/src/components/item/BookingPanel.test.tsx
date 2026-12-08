@@ -14,7 +14,15 @@ vi.mock('@/i18n/navigation', async (importOriginal) => ({
 }));
 
 const TERMS: BookingTerms = {
-  listing: { id: 'cm1abcdefg', title: 'Cordless drill', coverUrl: null, city: 'Rīga', district: 'Centrs', ownerId: 'owner-1', ownerName: 'Jānis' },
+  listing: {
+    id: 'cm1abcdefg',
+    title: 'Cordless drill',
+    coverUrl: null,
+    city: 'Rīga',
+    district: 'Centrs',
+    ownerId: 'owner-1',
+    ownerName: 'Jānis',
+  },
   pricing: { dailyCents: 1500, weeklyDiscountPercent: 10, depositCents: 5000, minDays: 1, maxDays: 30 },
   servicePercent: 10,
   servicePromoUntil: null,
@@ -31,14 +39,24 @@ function renderPanel(userId: string | null) {
     ...meRoute(userId ? testUser({ id: userId }) : null),
     'GET /api/v1/listings/cm1abcdefg/booking-terms': { status: 200, body: TERMS },
   });
-  renderWithSession(<BookingPanel item={availableItem()} />, { client: api.client, hasSession: userId !== null });
+  renderWithSession(<BookingPanel item={availableItem()} />, {
+    client: api.client,
+    hasSession: userId !== null,
+  });
   return api;
 }
 
 describe('item BookingPanel', () => {
   it('starts with the phone bar hidden, as the server renders it, until the observer says the panel is away', () => {
     // An observer that never reports: the first client render must match the server's (bar hidden).
-    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} unobserve() {} });
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
     renderPanel(null);
     const bar = screen.getByText(/from/i, { selector: 'p.tabular-nums' }).parentElement!;
     expect(bar).toHaveAttribute('aria-hidden', 'true');

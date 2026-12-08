@@ -35,23 +35,30 @@ describe('normalizePhoto parallelism', () => {
   });
 
   // A newcomer may arrive at any moment while a finished job hands its slot to a waiting one.
-  it.each([0, 1, 2, 3, 4, 5, 6, 8])('never decodes more than two photos at once (newcomer after %i ticks)', async (ticks) => {
-    const { state, normalizePhoto } = await withFakeSharp();
-    const jobs = [normalizePhoto(Buffer.alloc(1)), normalizePhoto(Buffer.alloc(1)), normalizePhoto(Buffer.alloc(1))];
-    await settle();
-    expect(state.active).toBe(2);
-
-    state.releases.shift()!();
-    for (let tick = 0; tick < ticks; tick++) await Promise.resolve();
-    jobs.push(normalizePhoto(Buffer.alloc(1)));
-    await settle();
-    expect(state.active).toBeLessThanOrEqual(2);
-
-    while (state.releases.length > 0) {
-      state.releases.shift()!();
+  it.each([0, 1, 2, 3, 4, 5, 6, 8])(
+    'never decodes more than two photos at once (newcomer after %i ticks)',
+    async (ticks) => {
+      const { state, normalizePhoto } = await withFakeSharp();
+      const jobs = [
+        normalizePhoto(Buffer.alloc(1)),
+        normalizePhoto(Buffer.alloc(1)),
+        normalizePhoto(Buffer.alloc(1)),
+      ];
       await settle();
-    }
-    await Promise.all(jobs);
-    expect(state.peak).toBe(2);
-  });
+      expect(state.active).toBe(2);
+
+      state.releases.shift()!();
+      for (let tick = 0; tick < ticks; tick++) await Promise.resolve();
+      jobs.push(normalizePhoto(Buffer.alloc(1)));
+      await settle();
+      expect(state.active).toBeLessThanOrEqual(2);
+
+      while (state.releases.length > 0) {
+        state.releases.shift()!();
+        await settle();
+      }
+      await Promise.all(jobs);
+      expect(state.peak).toBe(2);
+    },
+  );
 });

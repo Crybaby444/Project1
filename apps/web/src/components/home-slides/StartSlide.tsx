@@ -5,7 +5,8 @@ import { displayFit } from '@/lib/display-fit';
 import { LIST_ITEM_HREF } from '@/lib/site';
 import { HomeSlide } from './HomeSlide';
 
-const ICON = 'size-6 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.75]';
+const ICON =
+  'size-6 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.75]';
 
 /**
  * One of the two ways in: a door across the page's width, the whole of it the link. Its word is set as large
@@ -13,13 +14,30 @@ const ICON = 'size-6 fill-none stroke-current [stroke-linecap:round] [stroke-lin
  * it turns over: ink with cream on the paper, a step lighter in the dark theme (never cream, owner 2026-11-29);
  * the arrow of its button moves on.
  */
-function Door({ href, title, fit, body, cta, icon }: { href: string; title: string; /** The longer of the two words: both doors set their word at one size. */ fit: string; body: string; cta: string; icon: ReactNode }) {
+function Door({
+  href,
+  title,
+  fit,
+  body,
+  cta,
+  icon,
+}: {
+  href: string;
+  title: string;
+  /** The longer of the two words: both doors set their word at one size. */ fit: string;
+  body: string;
+  cta: string;
+  icon: ReactNode;
+}) {
   return (
     <TransitionLink
       href={href}
       className="group sheet border-ink/15 rounded-media @container flex min-h-[36svh] flex-col items-center justify-center gap-[clamp(1rem,2.6vh,1.75rem)] border px-6 py-8 text-center transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[var(--turn-bg)] hover:text-[var(--turn-fg)] lg:min-h-[40svh]"
     >
-      <span aria-hidden="true" className="bg-ink text-canvas grid size-14 place-items-center rounded-full transition-colors duration-300 group-hover:bg-[var(--turn-fg)] group-hover:text-[var(--turn-bg)]">
+      <span
+        aria-hidden="true"
+        className="bg-ink text-canvas grid size-14 place-items-center rounded-full transition-colors duration-300 group-hover:bg-[var(--turn-fg)] group-hover:text-[var(--turn-bg)]"
+      >
         {icon}
       </span>
       <span
@@ -34,7 +52,11 @@ function Door({ href, title, fit, body, cta, icon }: { href: string; title: stri
         </span>
         <span className="border-ink rounded-pill inline-flex min-h-12 shrink-0 items-center gap-2 border px-6 text-base font-bold tracking-[0.03em] uppercase transition-colors duration-300 group-hover:border-[var(--turn-fg)]">
           {cta}
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="ease-yoyo size-4 fill-none stroke-current transition-transform duration-300 [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2] group-hover:translate-x-1">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="ease-yoyo size-4 fill-none stroke-current [stroke-width:2] transition-transform duration-300 [stroke-linecap:round] [stroke-linejoin:round] group-hover:translate-x-1"
+          >
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </span>

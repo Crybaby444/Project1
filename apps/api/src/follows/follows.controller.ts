@@ -1,6 +1,15 @@
 import { Controller, Delete, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { FollowFeedQuerySchema, FollowFeedSchema, FollowingIdsSchema, PeopleResponseSchema, PeopleSearchQuerySchema, type FollowFeed, type PeopleResponse, type PublicUser } from '@yoyo/shared';
+import {
+  FollowFeedQuerySchema,
+  FollowFeedSchema,
+  FollowingIdsSchema,
+  PeopleResponseSchema,
+  PeopleSearchQuerySchema,
+  type FollowFeed,
+  type PeopleResponse,
+  type PublicUser,
+} from '@yoyo/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { AuthGuard } from '../auth/auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -20,7 +29,11 @@ export class PeopleController {
   constructor(private readonly follows: FollowsService) {}
 
   @Get()
-  @ZodResponse({ status: 200, type: PeopleDto, description: 'People whose name matches, most followed first' })
+  @ZodResponse({
+    status: 200,
+    type: PeopleDto,
+    description: 'People whose name matches, most followed first',
+  })
   @ApiErrors(400)
   async search(@Query() query: PeopleSearchQueryDto): Promise<PeopleResponse> {
     return { items: await this.follows.search(query.q) };
@@ -34,7 +47,11 @@ export class ProfileFollowsController {
   constructor(private readonly follows: FollowsService) {}
 
   @Get(':id/followers')
-  @ZodResponse({ status: 200, type: PeopleDto, description: 'The people who follow this person, newest first' })
+  @ZodResponse({
+    status: 200,
+    type: PeopleDto,
+    description: 'The people who follow this person, newest first',
+  })
   @ApiErrors(404)
   async followers(@Param('id') id: string): Promise<PeopleResponse> {
     return { items: await this.follows.followersOf(id) };

@@ -22,13 +22,26 @@ const ART: Record<StickerKind, ReactNode> = {
     <>
       <circle cx="40" cy="40" r="34" fill="var(--sticker-sun)" {...OUTLINE} />
       <circle cx="40" cy="40" r="25" fill="none" {...OUTLINE} strokeDasharray="4 5" />
-      <path d="M48 28a14 14 0 1 0 0 24M26 37h18M26 44h18" fill="none" {...OUTLINE} strokeWidth={4} strokeLinecap="round" />
+      <path
+        d="M48 28a14 14 0 1 0 0 24M26 37h18M26 44h18"
+        fill="none"
+        {...OUTLINE}
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
     </>
   ),
   check: (
     <>
       <circle cx="40" cy="40" r="34" fill="var(--sticker-mint)" {...OUTLINE} />
-      <path d="M25 41l10 10 21-22" fill="none" {...OUTLINE} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M25 41l10 10 21-22"
+        fill="none"
+        {...OUTLINE}
+        strokeWidth={6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </>
   ),
   bolt: (
@@ -54,8 +67,20 @@ const ART: Record<StickerKind, ReactNode> = {
   ),
   shield: (
     <>
-      <path d="M40 6l28 10v22c0 18-12 30-28 36C24 68 12 56 12 38V16z" fill="var(--sticker-violet)" {...OUTLINE} strokeLinejoin="round" />
-      <path d="M28 40l8 8 16-17" fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M40 6l28 10v22c0 18-12 30-28 36C24 68 12 56 12 38V16z"
+        fill="var(--sticker-violet)"
+        {...OUTLINE}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M28 40l8 8 16-17"
+        fill="none"
+        stroke="#fff"
+        strokeWidth={6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </>
   ),
   tag: (
@@ -67,7 +92,12 @@ const ART: Record<StickerKind, ReactNode> = {
   ),
   key: (
     <>
-      <path d="M40 34h32v12h-6v8h-8v-8H40z" fill="var(--sticker-lavender)" {...OUTLINE} strokeLinejoin="round" />
+      <path
+        d="M40 34h32v12h-6v8h-8v-8H40z"
+        fill="var(--sticker-lavender)"
+        {...OUTLINE}
+        strokeLinejoin="round"
+      />
       <circle cx="26" cy="40" r="17" fill="var(--sticker-lavender)" {...OUTLINE} />
       <circle cx="22" cy="40" r="6" fill="#fff" {...OUTLINE} />
     </>
@@ -107,7 +137,7 @@ export function Sticker({ kind, label, size = 64, className = '' }: StickerProps
       onClick={onClick}
       onAnimationEnd={onAnimationEnd}
       style={{ width: size, height: size }}
-      className={`inline-block cursor-pointer select-none [filter:drop-shadow(0_0_0.6px_var(--sticker-edge))_drop-shadow(0_0_0.6px_var(--sticker-edge))] hover:animate-sticker-wobble data-[spinning]:animate-sticker-spin ${className}`}
+      className={`hover:animate-sticker-wobble data-[spinning]:animate-sticker-spin inline-block cursor-pointer [filter:drop-shadow(0_0_0.6px_var(--sticker-edge))_drop-shadow(0_0_0.6px_var(--sticker-edge))] select-none ${className}`}
     >
       <svg viewBox="0 0 80 80" width="100%" height="100%" aria-hidden="true" focusable="false">
         {ART[kind]}

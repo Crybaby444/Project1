@@ -14,12 +14,12 @@ export function useDurationText() {
     r.days === 1 && r.hours === 0
       ? t('hours', { hours: 24, minutes: r.minutes })
       : r.days > 0
-      ? t('days', { days: r.days, hours: r.hours })
-      : r.hours > 0
-        ? t('hours', { hours: r.hours, minutes: r.minutes })
-        : r.minutes > 0
-          ? t('minutes', { minutes: r.minutes, seconds: r.seconds })
-          : t('seconds', { seconds: r.seconds });
+        ? t('days', { days: r.days, hours: r.hours })
+        : r.hours > 0
+          ? t('hours', { hours: r.hours, minutes: r.minutes })
+          : r.minutes > 0
+            ? t('minutes', { minutes: r.minutes, seconds: r.seconds })
+            : t('seconds', { seconds: r.seconds });
 }
 
 /**
@@ -28,7 +28,15 @@ export function useDurationText() {
  * The exact moment is in a <time> for the curious and for assistive tech. When it runs out, `onExpire`
  * reads the deal again (the server's timer has probably moved it on).
  */
-export function Countdown({ booking, onExpire, className = '' }: { booking: BookingView; onExpire?: () => void; className?: string }) {
+export function Countdown({
+  booking,
+  onExpire,
+  className = '',
+}: {
+  booking: BookingView;
+  onExpire?: () => void;
+  className?: string;
+}) {
   const t = useTranslations('dealTimeline');
   const locale = useLocale();
   const now = useNow({ updateInterval: 60_000 });
@@ -48,8 +56,15 @@ export function Countdown({ booking, onExpire, className = '' }: { booking: Book
 
   const urgent = left.ms <= 3_600_000;
   return (
-    <p data-countdown="" data-urgent={urgent || undefined} className={`flex min-h-6 flex-wrap items-center gap-x-2 text-sm font-bold ${className}`}>
-      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full bg-ink ${urgent ? 'animate-pulse' : ''}`} />
+    <p
+      data-countdown=""
+      data-urgent={urgent || undefined}
+      className={`flex min-h-6 flex-wrap items-center gap-x-2 text-sm font-bold ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`bg-ink size-2 shrink-0 rounded-full ${urgent ? 'animate-pulse' : ''}`}
+      />
       <span className="tabular-nums">{t(label, { time: duration(left) })}</span>
       <time dateTime={deadline.dueAt} className="text-ink/80 font-medium">
         ({formatMoment(deadline.dueAt, locale, booking.timeZone)})

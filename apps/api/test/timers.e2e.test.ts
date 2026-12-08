@@ -43,9 +43,9 @@ describe('TimersService.runDue', () => {
     t.clock.advance(24 * HOUR + 1);
     expect(await timers.runDue()).toMatchObject({ fired: 1, failed: 0, more: false });
     expect(await status(booking.id)).toBe('EXPIRED');
-    expect(await t.prisma.bookingEvent.findMany({ where: { bookingId: booking.id, type: 'TIMEOUT' } })).toMatchObject([
-      { actorKind: 'SYSTEM', data: { timer: 'REQUEST_EXPIRY' }, toStatus: 'EXPIRED' },
-    ]);
+    expect(
+      await t.prisma.bookingEvent.findMany({ where: { bookingId: booking.id, type: 'TIMEOUT' } }),
+    ).toMatchObject([{ actorKind: 'SYSTEM', data: { timer: 'REQUEST_EXPIRY' }, toStatus: 'EXPIRED' }]);
   });
 
   it('counts an item nobody inspected for 48 hours as fine and gives the deposit back to the card', async () => {
@@ -62,12 +62,28 @@ describe('TimersService.runDue', () => {
   it('sends a damage claim the renter did not answer in 48 hours to an administrator', async () => {
     const id = await returnedDeal(t, owner, renter);
     const photo = await t.prisma.bookingPhoto.create({
-      data: { bookingId: id, uploaderId: owner.user.id, kind: 'DAMAGE', storageKey: crypto.randomUUID(), width: 1, height: 1, bytes: 1, format: 'webp' },
+      data: {
+        bookingId: id,
+        uploaderId: owner.user.id,
+        kind: 'DAMAGE',
+        storageKey: crypto.randomUUID(),
+        width: 1,
+        height: 1,
+        bytes: 1,
+        format: 'webp',
+      },
     });
-    await step(owner, id, { type: 'REPORT_DAMAGE', description: 'The chuck is cracked.', photoIds: [photo.id] });
+    await step(owner, id, {
+      type: 'REPORT_DAMAGE',
+      description: 'The chuck is cracked.',
+      photoIds: [photo.id],
+    });
     t.clock.advance(48 * HOUR + 1);
     await timers.runDue();
-    expect(await t.prisma.booking.findUniqueOrThrow({ where: { id } })).toMatchObject({ status: 'DISPUTED', disputeReason: 'DAMAGE' });
+    expect(await t.prisma.booking.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      status: 'DISPUTED',
+      disputeReason: 'DAMAGE',
+    });
   });
 
   it('fires each timer once when two runs overlap', async () => {
@@ -85,8 +101,19 @@ describe('TimersService.runDue', () => {
 
   it('marks offers past their time and forgets idempotency keys older than a day', async () => {
     const listing = await seedListing(t, owner.user, { status: 'PUBLISHED' });
-    await renter.post(`/listings/${listing.id}/offers`).send({ start: day(t, 5), end: day(t, 6), dailyCents: 1000 }).expect(201);
-    await t.prisma.idempotencyKey.create({ data: { userId: renter.user.id, key: 'old-key-0001', scope: 'POST /x', requestHash: 'h', createdAt: t.clock.now() } });
+    await renter
+      .post(`/listings/${listing.id}/offers`)
+      .send({ start: day(t, 5), end: day(t, 6), dailyCents: 1000 })
+      .expect(201);
+    await t.prisma.idempotencyKey.create({
+      data: {
+        userId: renter.user.id,
+        key: 'old-key-0001',
+        scope: 'POST /x',
+        requestHash: 'h',
+        createdAt: t.clock.now(),
+      },
+    });
     t.clock.advance(24 * HOUR + 1);
     expect(await timers.runDue()).toMatchObject({ offersExpired: 1, keysForgotten: 1 });
     expect((await t.prisma.offer.findFirstOrThrow()).status).toBe('EXPIRED');
@@ -95,7 +122,12 @@ describe('TimersService.runDue', () => {
 
 describe('reminders of the handover and the return', () => {
   /** The hour it is in Riga at `at`. */
-  const rigaHour = (at: Date) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Riga', hour: 'numeric', hourCycle: 'h23' }).format(at));
+  const rigaHour = (at: Date) =>
+    Number(
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Riga', hour: 'numeric', hourCycle: 'h23' }).format(
+        at,
+      ),
+    );
   /** `hour`:30 in Riga on `date`. */
   const rigaAt = (date: string, hour: number) =>
     ['+02:00', '+03:00']
@@ -129,7 +161,8 @@ describe('reminders of the handover and the return', () => {
   }
 
   /** Who got the reminder `event`, by user id. */
-  const reminded = async (event: string) => (await t.prisma.notification.findMany({ where: { event } })).map((n) => n.userId).sort();
+  const reminded = async (event: string) =>
+    (await t.prisma.notification.findMany({ where: { event } })).map((n) => n.userId).sort();
 
   it('reminds both people the day before the handover and before the last day, from 10:00, once each', async () => {
     const on = await startAt(8);
@@ -143,8 +176,12 @@ describe('reminders of the handover and the return', () => {
     expect((await timers.runDue()).reminders).toBe(1);
     expect(await reminded('REMINDER_START')).toEqual(both);
     await t.mailSent();
-    expect(t.mail.to(renter.email).map((m) => m.subject)).toEqual([expect.stringMatching(/^Tomorrow you pick up “.+”$/)]);
-    expect(t.mail.to(owner.email).map((m) => m.subject)).toEqual([expect.stringMatching(/^Tomorrow you hand over “.+”$/)]);
+    expect(t.mail.to(renter.email).map((m) => m.subject)).toEqual([
+      expect.stringMatching(/^Tomorrow you pick up “.+”$/),
+    ]);
+    expect(t.mail.to(owner.email).map((m) => m.subject)).toEqual([
+      expect.stringMatching(/^Tomorrow you hand over “.+”$/),
+    ]);
     expect(t.mail.to(owner.email)[0]!.html).toContain(`/bookings/${id}`);
     expect((await timers.runDue()).reminders).toBe(0); // once
     expect(await reminded('REMINDER_START')).toEqual(both);
@@ -196,15 +233,23 @@ describe('reminders of the handover and the return', () => {
 
     await t.mailSent();
     expect(t.mail.to(owner.email).map((m) => m.subject)).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^The request for “.+” expires soon$/), expect.stringMatching(/^Sign the contract for “.+”$/)]),
+      expect.arrayContaining([
+        expect.stringMatching(/^The request for “.+” expires soon$/),
+        expect.stringMatching(/^Sign the contract for “.+”$/),
+      ]),
     );
-    expect(t.mail.to(renter.email).map((m) => m.subject)).toEqual(expect.arrayContaining([expect.stringMatching(/^Finish booking “.+”$/)]));
+    expect(t.mail.to(renter.email).map((m) => m.subject)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^Finish booking “.+”$/)]),
+    );
   });
 
   it('asks the sides of a completed deal that have not reviewed it how it went, 3 days after, once', async () => {
     const id = await returnedDeal(t, owner, renter);
     await step(owner, id, { type: 'ALL_FINE' });
-    await renter.post(`/bookings/${id}/reviews`).send({ rating: 5, itemRating: 5, text: 'Great camera, an easy handover.' }).expect(201);
+    await renter
+      .post(`/bookings/${id}/reviews`)
+      .send({ rating: 5, itemRating: 5, text: 'Great camera, an easy handover.' })
+      .expect(201);
 
     await moveTo(new Date(t.clock.now().getTime() + 71 * HOUR));
     expect((await timers.runDue()).reminders).toBe(0); // not before three days
@@ -219,7 +264,9 @@ describe('reminders of the handover and the return', () => {
     expect(await reminded('REMINDER_REVIEW')).toEqual([owner.user.id]); // the renter has written theirs
     expect((await timers.runDue()).reminders).toBe(0);
     await t.mailSent();
-    expect(t.mail.to(owner.email).map((m) => m.subject)).toEqual(expect.arrayContaining([expect.stringMatching(/^How did renting “.+” go\?$/)]));
+    expect(t.mail.to(owner.email).map((m) => m.subject)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^How did renting “.+” go\?$/)]),
+    );
   });
 
   it('does not remind a deal paid the evening before (the payment just told them) or one that was cancelled', async () => {
@@ -259,7 +306,10 @@ describe('POST /internal/timers/run', () => {
   it('does not exist when no secret is configured', async () => {
     const plain = await createTestApp({ env: { TIMERS_SECRET: '' } });
     try {
-      await request(plain.server).post('/api/v1/internal/timers/run').set('Authorization', `Bearer ${SECRET}`).expect(404);
+      await request(plain.server)
+        .post('/api/v1/internal/timers/run')
+        .set('Authorization', `Bearer ${SECRET}`)
+        .expect(404);
     } finally {
       await plain.close();
     }

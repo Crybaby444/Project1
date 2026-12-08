@@ -34,10 +34,7 @@ export function PeopleScene() {
     >
       <div className="flex min-h-svh flex-col items-center justify-center gap-12 overflow-hidden px-4 py-24 motion-reduce:static sm:px-8 lg:sticky lg:top-0 lg:h-svh lg:py-16">
         <div className="flex max-w-[52rem] flex-col items-center gap-5 text-center">
-          <h2
-            id="intro-people"
-            className="font-display text-display-xl leading-[0.88] font-black uppercase"
-          >
+          <h2 id="intro-people" className="font-display text-display-xl leading-[0.88] font-black uppercase">
             {t('title')}
           </h2>
           <p className="max-w-[46ch] text-lg leading-relaxed text-[var(--paper)]/75">{t('lead')}</p>
@@ -59,9 +56,7 @@ export function PeopleScene() {
               >
                 <Picture card={card} t={t} />
                 <h3 className="mt-5 text-lg font-bold">{t(`${card}.title`)}</h3>
-                <p className="mt-1.5 text-base leading-relaxed text-[var(--night)]/70">
-                  {t(`${card}.body`)}
-                </p>
+                <p className="mt-1.5 text-base leading-relaxed text-[var(--night)]/70">{t(`${card}.body`)}</p>
               </li>
             );
           })}

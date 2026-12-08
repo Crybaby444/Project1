@@ -9,7 +9,9 @@ export const THEME_COOKIE = 'yoyo-theme';
 
 /** Turns a raw cookie value into a preference; anything unknown means "follow the system". */
 export function parseThemePreference(value: string | undefined): ThemePreference {
-  return (THEME_PREFERENCES as readonly string[]).includes(value ?? '') ? (value as ThemePreference) : 'system';
+  return (THEME_PREFERENCES as readonly string[]).includes(value ?? '')
+    ? (value as ThemePreference)
+    : 'system';
 }
 
 export function resolveTheme(preference: ThemePreference, systemPrefersDark: boolean): ResolvedTheme {

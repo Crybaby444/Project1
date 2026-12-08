@@ -55,8 +55,6 @@
   ни к чему не подключены; дату рождения при регистрации больше не спрашивают.
 - **Локальный a11y-тест** `catalog-a11y › favourites` падает на контрасте пилюли вкладок профиля на
   локальном стенде (и на чистом `main`); в CI зелёный. Не проверено, только ли это локально.
-- **Форматирование:** `pnpm format:check` падает на 677 файлах; CI его не запускает.
-- **CI запускается дважды** на ветке с PR (`push` на все ветки + `pull_request`).
 - **SMS нет:** для дорогих сделок спрашивается только личность. Почта ограничена ~90 письмами в день.
 - **Render free** засыпает без запросов; внешний cron его будит, но ресурсов мало (см. OWNER-TODO).
 
@@ -83,22 +81,22 @@ pnpm e2e                                     # Playwright, сам поднима
 
 ## Где что лежит
 
-| Что | Где |
-|---|---|
-| Сайт (Next.js) | `apps/web` — страницы `src/app/[locale]`, тексты `messages/{en,lv,ru}.json` (+ `deals/`, `site/`) |
-| API (NestJS + Prisma) | `apps/api` — модули `src/*`, схема и миграции `prisma/`, e2e-тесты `test/` |
-| Правила сделки, цены, проводки | `packages/domain` (чистые функции) |
-| Общие схемы и типы | `packages/shared`; клиент API — `packages/api-client` (из `openapi.json`) |
-| Спецификация продукта | `docs/superpowers/specs/2026-11-03-yoyo-design.md` (§0 главнее остального) |
-| Дизайн | `DESIGN.md`, `docs/design/concept-v16.html`, история концептов — `docs/design/concept-history.md` |
-| Решения HITEXIS | `docs/hitexis/` (`PROJECT.md`, `P00-brief.md`, W01–W03, C02) |
-| Аудиты | `docs/audits/` (C01–C11 и P00–W11 от 05.11), `docs/seo/2026-11-16-audit.md`; аудит 16.11 — в git `5924aa1` |
-| Платежи и подписи | `docs/PAYMENTS-STRIPE.md`, `docs/SIGNATURES-DOKOBIT.md` |
-| Окружения | сайт Vercel (`yoyo-rent`), API Render (`yoyo-api`, Франкфурт, `render.yaml`), база Neon; `main` выкатывается сам |
-| CI | `.github/workflows/ci.yml`, `backup.yml`, `timers.yml` |
-| Секреты | только `.env.deploy` у владельца и настройки Render/Vercel/GitHub; в документы не писать |
-| Договор и правила сделки (решения 30.11) | Claude Doc https://claude.ai/artifact/GhmVfEfRAZJkX4ogAwf9o9 |
-| Документация ПКЭ (LV) | Claude Doc https://claude.ai/artifact/7HkBpRQpxfG5pKE7AyawfY |
+| Что                                      | Где                                                                                                              |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Сайт (Next.js)                           | `apps/web` — страницы `src/app/[locale]`, тексты `messages/{en,lv,ru}.json` (+ `deals/`, `site/`)                |
+| API (NestJS + Prisma)                    | `apps/api` — модули `src/*`, схема и миграции `prisma/`, e2e-тесты `test/`                                       |
+| Правила сделки, цены, проводки           | `packages/domain` (чистые функции)                                                                               |
+| Общие схемы и типы                       | `packages/shared`; клиент API — `packages/api-client` (из `openapi.json`)                                        |
+| Спецификация продукта                    | `docs/superpowers/specs/2026-11-03-yoyo-design.md` (§0 главнее остального)                                       |
+| Дизайн                                   | `DESIGN.md`, `docs/design/concept-v16.html`, история концептов — `docs/design/concept-history.md`                |
+| Решения HITEXIS                          | `docs/hitexis/` (`PROJECT.md`, `P00-brief.md`, W01–W03, C02)                                                     |
+| Аудиты                                   | `docs/audits/` (C01–C11 и P00–W11 от 05.11), `docs/seo/2026-11-16-audit.md`; аудит 16.11 — в git `5924aa1`       |
+| Платежи и подписи                        | `docs/PAYMENTS-STRIPE.md`, `docs/SIGNATURES-DOKOBIT.md`                                                          |
+| Окружения                                | сайт Vercel (`yoyo-rent`), API Render (`yoyo-api`, Франкфурт, `render.yaml`), база Neon; `main` выкатывается сам |
+| CI                                       | `.github/workflows/ci.yml`, `backup.yml`, `timers.yml`                                                           |
+| Секреты                                  | только `.env.deploy` у владельца и настройки Render/Vercel/GitHub; в документы не писать                         |
+| Договор и правила сделки (решения 30.11) | Claude Doc https://claude.ai/artifact/GhmVfEfRAZJkX4ogAwf9o9                                                     |
+| Документация ПКЭ (LV)                    | Claude Doc https://claude.ai/artifact/7HkBpRQpxfG5pKE7AyawfY                                                     |
 
 **Как работаем:** ветка от `origin/main` в своём worktree, PR, мёрдж после зелёного CI. Render выкатывает API
 на каждый коммит в `main`, не дожидаясь CI; Vercel — после CI. Если релиз меняет API и сайт вместе,
@@ -108,17 +106,18 @@ pnpm e2e                                     # Playwright, сам поднима
 
 Владелец удалил 2026-12-08. Восстановить: `git push origin <sha>:refs/heads/<имя>`.
 
-| Ветка | SHA | Последний коммит |
-|---|---|---|
-| `claude/prodolzhenie-ksbr74` | `e7f92032afd86640612ed89a6014bd43266200c1` | 2026-11-03 |
-| `claude/prodolzhenie-rr3ilc` | `65488519f5b7c14055e21cf62a5d8102712984d5` | 2026-11-03 |
-| `feat/profile-hub` | `078f979d8e0cb0291572fb701eebf2ded5379ac9` | 2026-11-19 |
+| Ветка                        | SHA                                        | Последний коммит |
+| ---------------------------- | ------------------------------------------ | ---------------- |
+| `claude/prodolzhenie-ksbr74` | `e7f92032afd86640612ed89a6014bd43266200c1` | 2026-11-03       |
+| `claude/prodolzhenie-rr3ilc` | `65488519f5b7c14055e21cf62a5d8102712984d5` | 2026-11-03       |
+| `feat/profile-hub`           | `078f979d8e0cb0291572fb701eebf2ded5379ac9` | 2026-11-19       |
 
 Ещё 175 слитых веток удалены в T-003. Их SHA есть в отчёте `.concierge/reports/T-003.md`, на машине владельца, не в git.
 Не слитая ветка `feat/mascots-identity` (`11fd7b4`) осталась на GitHub, см. NEXT.md.
 
 ## Изменения за последние 2 недели
 
+- **08.12** — T-005: весь репозиторий отформатирован Prettier, `pnpm format:check` в CI, CI на `push` только для `main`, в README адрес сайта `yoyo.rent`.
 - **08.12** — уборка: #177 (лишние документы и 175 веток), #178 (API: мёртвый код, общие помощники),
   #179 (сайт: −1 060 строк, 91 лишний текст). Поведение не менялось. Этот снимок и `docs/NEXT.md`.
 - **30.11** — разобран весь путь сделки, 43 пункта исправлений (код не менялся). Начата документация ПКЭ.

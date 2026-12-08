@@ -32,7 +32,8 @@ describe('client addresses behind the site proxy and Render (PROXY_SECRET, 2 hop
   };
 
   it('ignores a spoofed X-Forwarded-For on direct calls: the per-address limit still applies', async () => {
-    for (let i = 1; i <= 5; i++) expect((await login('anna@mail.lv', `198.51.100.${i}`, '192.0.2.50')).status).toBe(401);
+    for (let i = 1; i <= 5; i++)
+      expect((await login('anna@mail.lv', `198.51.100.${i}`, '192.0.2.50')).status).toBe(401);
     expect((await login('anna@mail.lv', '198.51.100.6', '192.0.2.50')).status).toBe(429);
     // A wrong secret is no better than none.
     expect((await login('anna@mail.lv', '198.51.100.7', '192.0.2.50', 'not-the-secret')).status).toBe(429);
@@ -70,7 +71,14 @@ describe('the global registration cap (REGISTRATION_HOURLY_CAP)', () => {
         request(t.server)
           .post('/api/v1/auth/register')
           .set('X-Forwarded-For', `203.0.113.${i}`)
-          .send({ email: `new${i}@mail.lv`, password: 'correct horse', name: 'New Person', username: `new${i}`, adult: true, dataConsent: true });
+          .send({
+            email: `new${i}@mail.lv`,
+            password: 'correct horse',
+            name: 'New Person',
+            username: `new${i}`,
+            adult: true,
+            dataConsent: true,
+          });
 
       for (let i = 1; i <= 3; i++) expect((await register(i)).status).toBe(201);
       const capped = await register(4);

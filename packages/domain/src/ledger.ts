@@ -130,7 +130,14 @@ export function bookingRefund({ bookingId, renterId, quote, method }: BookingMon
  * A renter's cancellation under a moderate or strict policy: the deposit and the fee go back with
  * `rentRefundCents` of the rent; the rest of the rent goes to the owner.
  */
-export function bookingPartialRefund({ bookingId, renterId, ownerId, quote, method, rentRefundCents }: BookingMoney & { readonly ownerId: string; readonly rentRefundCents: Cents }): LedgerOperation {
+export function bookingPartialRefund({
+  bookingId,
+  renterId,
+  ownerId,
+  quote,
+  method,
+  rentRefundCents,
+}: BookingMoney & { readonly ownerId: string; readonly rentRefundCents: Cents }): LedgerOperation {
   const booking = requireId(bookingId, 'bookingId');
   const kept = cents(quote.rentCents - rentRefundCents);
   return operation(

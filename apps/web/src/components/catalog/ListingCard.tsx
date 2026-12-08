@@ -51,7 +51,9 @@ export function ListingCard({
   return (
     <div className={`group/card relative h-full ${unavailable ? 'opacity-70' : ''}`}>
       <article className="flex h-full flex-col gap-3">
-        <div className={`border-ink/15 bg-mist rounded-media relative overflow-hidden border ${shape === 'square' ? 'aspect-square' : 'aspect-[4/3]'}`}>
+        <div
+          className={`border-ink/15 bg-mist rounded-media relative overflow-hidden border ${shape === 'square' ? 'aspect-square' : 'aspect-[4/3]'}`}
+        >
           {item.cover ? (
             // eslint-disable-next-line @next/next/no-img-element -- sized by the API's storage, 640×480
             <img
@@ -66,10 +68,15 @@ export function ListingCard({
               className="ease-yoyo size-full object-cover transition-transform duration-450 group-hover/card:scale-[1.04]"
             />
           ) : (
-            <div className="text-ink/70 grid size-full place-items-center text-sm font-bold">{t('noPhoto')}</div>
+            <div className="text-ink/70 grid size-full place-items-center text-sm font-bold">
+              {t('noPhoto')}
+            </div>
           )}
           {item.demo && (
-            <span className="rounded-pill border-ink/20 bg-surface/90 text-ink absolute top-3 left-3 inline-flex items-center px-2.5 py-1 type-caption backdrop-blur" data-demo="">
+            <span
+              className="rounded-pill border-ink/20 bg-surface/90 text-ink type-caption absolute top-3 left-3 inline-flex items-center px-2.5 py-1 backdrop-blur"
+              data-demo=""
+            >
               {t('demo')}
             </span>
           )}
@@ -86,7 +93,11 @@ export function ListingCard({
             lang={item.contentLocale}
           >
             <TransitionLink
-              href={dates ? `${listingPath(item.id, item.title)}?from=${dates.from}&to=${dates.to}` : listingPath(item.id, item.title)}
+              href={
+                dates
+                  ? `${listingPath(item.id, item.title)}?from=${dates.from}&to=${dates.to}`
+                  : listingPath(item.id, item.title)
+              }
               // Only the photo of the card that was opened flies to the item page.
               onClick={() => photo.current?.setAttribute('data-shared-photo', '')}
               className="after:rounded-media focus-visible:after:outline-ink rounded-[6px] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-3"
@@ -144,7 +155,13 @@ export function ListingCard({
 function rentFor(item: CatalogItem, days: number): number | null {
   try {
     return quote({
-      pricing: { dailyCents: cents(item.dailyCents), weeklyDiscountPercent: item.weeklyDiscountPercent, depositCents: cents(item.depositCents), minDays: 1, maxDays: days },
+      pricing: {
+        dailyCents: cents(item.dailyCents),
+        weeklyDiscountPercent: item.weeklyDiscountPercent,
+        depositCents: cents(item.depositCents),
+        minDays: 1,
+        maxDays: days,
+      },
       days,
       servicePercent: 0,
     }).rentCents;

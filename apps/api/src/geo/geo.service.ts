@@ -21,14 +21,18 @@ export class GeoService {
   ) {}
 
   async search(query: string, lang: Locale): Promise<GeoSearchResponse> {
-    const results = await this.cached(`search:${lang}:${normalizeQuery(query)}`, () => this.nominatim.search(query.trim(), lang));
+    const results = await this.cached(`search:${lang}:${normalizeQuery(query)}`, () =>
+      this.nominatim.search(query.trim(), lang),
+    );
     return { results, attribution: GEO_ATTRIBUTION };
   }
 
   /** Points are rounded to 5 decimals (about a metre): a closer neighbour shares the answer. */
   async reverse(lat: number, lng: number, lang: Locale): Promise<GeoReverseResponse> {
     const [la, ln] = [Number(lat.toFixed(5)), Number(lng.toFixed(5))];
-    const place = await this.cached(`reverse:${lang}:${la},${ln}`, () => this.nominatim.reverse(la, ln, lang));
+    const place = await this.cached(`reverse:${lang}:${la},${ln}`, () =>
+      this.nominatim.reverse(la, ln, lang),
+    );
     return { ...place, attribution: GEO_ATTRIBUTION };
   }
 
@@ -40,7 +44,11 @@ export class GeoService {
     if (hit && hit.createdAt > cutoff) return hit.payload as T;
     const fresh = await fetchFresh();
     const payload = fresh as Prisma.InputJsonValue;
-    await this.prisma.geoCache.upsert({ where: { key }, create: { key, payload, createdAt: now }, update: { payload, createdAt: now } });
+    await this.prisma.geoCache.upsert({
+      where: { key },
+      create: { key, payload, createdAt: now },
+      update: { payload, createdAt: now },
+    });
     await this.prisma.geoCache.deleteMany({ where: { createdAt: { lte: cutoff } } });
     return fresh;
   }

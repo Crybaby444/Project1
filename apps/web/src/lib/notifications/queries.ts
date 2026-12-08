@@ -64,19 +64,23 @@ export function useSaveEmailPreferences() {
   const client = useApiClient();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (prefs: EmailPreferences) => unwrap(client.PUT('/api/v1/me/email-preferences', { body: prefs })),
+    mutationFn: async (prefs: EmailPreferences) =>
+      unwrap(client.PUT('/api/v1/me/email-preferences', { body: prefs })),
     onSuccess: (data) => queryClient.setQueryData(notificationKeys.prefs, data),
   });
 }
 
 /** Where a notification leads. */
 export function notificationHref(n: Notification): string {
-  if (n.kind === 'LISTING' && n.listingId) return n.event === 'APPROVED' ? `/listings/${n.listingId}` : `/listings/${n.listingId}/edit`;
+  if (n.kind === 'LISTING' && n.listingId)
+    return n.event === 'APPROVED' ? `/listings/${n.listingId}` : `/listings/${n.listingId}/edit`;
   // A new offer is answered in "My deals"; an answer to the renter's offer leads back to the item, to book.
   if (n.kind === 'OFFER' && n.event === 'OFFER_MADE') return '/bookings?role=owner';
-  if ((n.kind === 'OFFER' || n.kind === 'SEARCH' || n.kind === 'FOLLOW') && n.listingId) return `/listings/${n.listingId}`;
+  if ((n.kind === 'OFFER' || n.kind === 'SEARCH' || n.kind === 'FOLLOW') && n.listingId)
+    return `/listings/${n.listingId}`;
   if (n.kind === 'IDENTITY') return n.event === 'VERIFIED' ? '/' : '/settings#identity';
   // A new line in a deal's chat opens the deal right at its chat.
-  if (n.bookingId) return n.event === 'MESSAGE' ? `/bookings/${n.bookingId}#deal-chat` : `/bookings/${n.bookingId}`;
+  if (n.bookingId)
+    return n.event === 'MESSAGE' ? `/bookings/${n.bookingId}#deal-chat` : `/bookings/${n.bookingId}`;
   return '/notifications';
 }

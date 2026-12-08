@@ -41,7 +41,7 @@ export function TwoSides({ steps }: { steps: SideSteps }) {
         <div className="flex flex-col items-center gap-8 text-center">
           <h2
             id={`${id}-title`}
-            className="font-display max-w-[12em] text-display-xl leading-[0.88] font-black uppercase"
+            className="font-display text-display-xl max-w-[12em] leading-[0.88] font-black uppercase"
           >
             {t('title')}
           </h2>

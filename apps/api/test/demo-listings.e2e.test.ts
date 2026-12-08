@@ -28,18 +28,27 @@ describe('demo listings (owner, 2026-11-16: examples on the live site, marked, n
   it('shows the mark in the catalog and on the item page', async () => {
     const demo = await seedListing(t, owner.user, { status: 'PUBLISHED', demo: true });
     const real = await seedListing(t, owner.user, { status: 'PUBLISHED' });
-    const items = (await request(t.server).get('/api/v1/catalog/listings').expect(200)).body.items as { id: string; demo: boolean }[];
+    const items = (await request(t.server).get('/api/v1/catalog/listings').expect(200)).body.items as {
+      id: string;
+      demo: boolean;
+    }[];
     expect(items.find((i) => i.id === demo.id)?.demo).toBe(true);
     expect(items.find((i) => i.id === real.id)?.demo).toBe(false);
-    expect((await request(t.server).get(`/api/v1/catalog/listings/${demo.id}`).expect(200)).body.item.demo).toBe(true);
+    expect(
+      (await request(t.server).get(`/api/v1/catalog/listings/${demo.id}`).expect(200)).body.item.demo,
+    ).toBe(true);
   });
 
   it('cannot be booked, offered on or asked about', async () => {
     const demo = await seedListing(t, owner.user, { status: 'PUBLISHED', demo: true });
-    const booking = await renter.post('/bookings').send({ listingId: demo.id, start: day(t, 2), end: day(t, 3) });
+    const booking = await renter
+      .post('/bookings')
+      .send({ listingId: demo.id, start: day(t, 2), end: day(t, 3) });
     expect(booking.status).toBe(409);
     expect(booking.body.error.code).toBe('DEMO_LISTING');
-    const offer = await renter.post(`/listings/${demo.id}/offers`).send({ start: day(t, 2), end: day(t, 3), dailyCents: 500 });
+    const offer = await renter
+      .post(`/listings/${demo.id}/offers`)
+      .send({ start: day(t, 2), end: day(t, 3), dailyCents: 500 });
     expect(offer.body.error.code).toBe('DEMO_LISTING');
     const chat = await renter.post(`/listings/${demo.id}/conversation`);
     expect(chat.body.error.code).toBe('DEMO_LISTING');
@@ -55,7 +64,10 @@ describe('demo listings (owner, 2026-11-16: examples on the live site, marked, n
     expect((await admin.post('/admin/system/demo').expect(200)).body).toMatchObject({ count: 50, added: 0 });
     const photos = await t.prisma.listingPhoto.count({ where: { listing: { demo: true } } });
     expect(photos).toBe(81);
-    expect((await admin.delete('/admin/system/demo').expect(200)).body).toMatchObject({ count: 0, removed: 50 });
+    expect((await admin.delete('/admin/system/demo').expect(200)).body).toMatchObject({
+      count: 0,
+      removed: 50,
+    });
     expect(await t.prisma.user.count({ where: { email: 'demo@yoyo.rent' } })).toBe(0);
     await owner.post('/admin/system/demo').expect(403);
   }, 120_000);

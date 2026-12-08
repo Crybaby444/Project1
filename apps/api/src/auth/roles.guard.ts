@@ -18,13 +18,20 @@ export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const roles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES_KEY, [context.getHandler(), context.getClass()]);
+    const roles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
     if (!roles || roles.length === 0) return true;
     const user = context.switchToHttp().getRequest<{ user?: PublicUser }>().user;
     if (!user) throw new AppError('AUTH_UNAUTHENTICATED', 401);
     if (!roles.includes(user.role)) throw new AppError('AUTH_FORBIDDEN', 403);
-    const section = this.reflector.getAllAndOverride<AdminSection | undefined>(SECTION_KEY, [context.getHandler(), context.getClass()]);
-    if (section && !staffMay(user.staffRole, section)) throw new AppError('AUTH_FORBIDDEN', 403, undefined, undefined, { section });
+    const section = this.reflector.getAllAndOverride<AdminSection | undefined>(SECTION_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (section && !staffMay(user.staffRole, section))
+      throw new AppError('AUTH_FORBIDDEN', 403, undefined, undefined, { section });
     return true;
   }
 }
