@@ -1,7 +1,7 @@
 import type { Locale } from '@yoyo/shared';
 
 /** Every text of the rental contract PDF, in the three languages of Yoyo. `{x}` are filled in. */
-export interface ContractTexts {
+interface ContractTexts {
   title: string;
   number: string;
   intro: string;

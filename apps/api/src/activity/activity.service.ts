@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 type Target = { type: NonNullable<ActivityEvent['targetType']>; id: string };
 
 /** Older events are pruned by the timers job (GDPR: no longer than needed). */
-export const ACTIVITY_KEEP_DAYS = 180;
+const ACTIVITY_KEEP_DAYS = 180;
 
 /**
  * The record of what people do, for the admin (owner, 2026-11-16). Writing never fails or slows the

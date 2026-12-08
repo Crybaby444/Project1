@@ -9,7 +9,7 @@ import type { ListingCondition, RulePreset } from '@yoyo/shared';
  * `photos` are files in `apps/api/assets/demo/` (1200×900 JPEG), free photos from Wikimedia Commons in the
  * public domain or under CC0; `assets/demo/CREDITS.md` lists where each one comes from.
  */
-export interface DemoListing {
+interface DemoListing {
   photos: string[];
   category: string;
   locale: 'lv' | 'en' | 'ru';

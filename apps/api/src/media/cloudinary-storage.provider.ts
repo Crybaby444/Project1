@@ -4,7 +4,7 @@ import { AppError } from '../common/app-error';
 import { MAX_SIDE, normalizePhoto } from './image-check';
 import type { PhotoMime, PhotoVariant, StorageProvider, StoredPhoto } from './storage.provider';
 
-export interface CloudinaryCredentials {
+interface CloudinaryCredentials {
   cloud: string;
   apiKey: string;
   apiSecret: string;

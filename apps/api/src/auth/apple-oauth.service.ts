@@ -9,7 +9,7 @@ import type { GoogleIdentity } from './google-oauth.service';
 
 /** The cookie that remembers one Apple sign-in attempt; SameSite=None, since Apple comes back by a cross-site POST. */
 export const APPLE_COOKIE = 'yoyo_oauth_apple';
-export const APPLE_COOKIE_PATH = '/api/v1/auth/apple';
+const APPLE_COOKIE_PATH = '/api/v1/auth/apple';
 export const APPLE_STATE_TTL_SECONDS = 600;
 
 /**
@@ -33,7 +33,7 @@ const appleRefused = (message = 'Apple sign-in failed') => new AppError('AUTH_UN
 const seconds = (date: Date) => Math.floor(date.getTime() / 1000);
 
 /** The name Apple posts once, on the first sign-in: `{"name":{"firstName":"Anna","lastName":"Bērziņa"}}`. */
-export function nameFromAppleUser(raw: string | undefined): string | null {
+function nameFromAppleUser(raw: string | undefined): string | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as { name?: { firstName?: unknown; lastName?: unknown } };

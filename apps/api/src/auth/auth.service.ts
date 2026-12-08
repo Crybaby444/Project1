@@ -21,9 +21,9 @@ import { hashToken, RefreshTokenService, type SessionMeta } from './refresh-toke
 
 const HOUR = 3_600_000;
 /** The email confirmation link works for 24 hours. */
-export const EMAIL_VERIFICATION_TTL_MS = 24 * HOUR;
+const EMAIL_VERIFICATION_TTL_MS = 24 * HOUR;
 /** The password reset link works for 1 hour. */
-export const PASSWORD_RESET_TTL_MS = HOUR;
+const PASSWORD_RESET_TTL_MS = HOUR;
 
 const emailTaken = () => new AppError('AUTH_EMAIL_TAKEN', 409);
 const invalidCredentials = () => new AppError('AUTH_INVALID_CREDENTIALS', 401);
@@ -44,7 +44,7 @@ export function localeFromPath(path: string): Locale {
 }
 
 /** `https://site` + `/lv` (no prefix for English) + path + `?token=…`, matching the site's URL scheme. */
-export function webLink(origin: string, locale: string, path: string, token: string): string {
+function webLink(origin: string, locale: string, path: string, token: string): string {
   const prefix = isLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}` : '';
   return `${origin}${prefix}${path}?token=${encodeURIComponent(token)}`;
 }

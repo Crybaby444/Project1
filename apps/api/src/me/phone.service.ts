@@ -9,9 +9,9 @@ import { SMS_PROVIDER, type SmsProvider } from '../sms/sms.provider';
 
 const MINUTE = 60_000;
 /** A phone code works for 10 minutes. */
-export const PHONE_CODE_TTL_MS = 10 * MINUTE;
+const PHONE_CODE_TTL_MS = 10 * MINUTE;
 /** After this many wrong codes the code is dead. */
-export const PHONE_CODE_MAX_ATTEMPTS = 5;
+const PHONE_CODE_MAX_ATTEMPTS = 5;
 
 const expired = () => new AppError('TOKEN_EXPIRED', 410, 'This code is no longer valid; ask for a new one');
 

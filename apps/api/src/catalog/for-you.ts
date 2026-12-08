@@ -17,12 +17,12 @@ export interface Candidate {
   reviewCount: number;
 }
 
-export interface Interests {
+interface Interests {
   categories: ReadonlySet<string>;
   owners: ReadonlySet<string>;
 }
 
-export const FOR_YOU_SIZE = 12;
+const FOR_YOU_SIZE = 12;
 const FIRST = 8;
 
 export function rankForYou(candidates: readonly Candidate[], interests: Interests, now: Date): string[] {

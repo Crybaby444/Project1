@@ -9,7 +9,7 @@ import { toPublicUser } from './public-user';
 import { RefreshTokenService } from './refresh-token.service';
 
 /** A request that passed AuthGuard. */
-export type AuthedRequest = Request & { user: PublicUser };
+type AuthedRequest = Request & { user: PublicUser };
 
 function bearerToken(req: Request): string | undefined {
   const [scheme, token] = (req.get('authorization') ?? '').split(' ');

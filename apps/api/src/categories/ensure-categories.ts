@@ -71,7 +71,7 @@ export function keepKnownAttributes(values: Prisma.JsonValue, defs: AttributeDef
   return kept;
 }
 
-export interface CatalogMigration {
+interface CatalogMigration {
   /** Old category slug → new category slug; their listings move. */
   legacy: Readonly<Record<string, string>>;
   /** The moves run once per version (remembered in the Setting table). */

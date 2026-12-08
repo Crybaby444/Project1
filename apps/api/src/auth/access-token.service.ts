@@ -11,7 +11,7 @@ export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 const AUDIENCE = 'yoyo:access';
 const ROLES = new Set<string>(Object.values(Role));
 
-export interface AccessClaims {
+interface AccessClaims {
   sub: string;
   role: Role;
   /** The session (refresh-token family) the token belongs to; revoking the family ends the token too. */

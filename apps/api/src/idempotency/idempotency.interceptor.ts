@@ -10,7 +10,7 @@ import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { IDEMPOTENT_KEY, type IdempotentOptions } from './idempotent.decorator';
 
-export const IDEMPOTENCY_HEADER = 'Idempotency-Key';
+const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 const KEY_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
 /** A request still IN_PROGRESS after this long died with its process; its key may be used again. */
 const ABANDONED_AFTER_MS = 5 * 60_000;

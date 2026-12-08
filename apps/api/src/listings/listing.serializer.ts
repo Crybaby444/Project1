@@ -17,7 +17,7 @@ export type PhotoVariant = keyof PhotoUrls;
 export type UrlFor = (storageKey: string, variant: PhotoVariant) => string;
 
 /** Who looks at a listing: its owner, an administrator, or anyone else (plan 7). */
-export type ListingViewer = 'owner' | 'admin' | 'public';
+type ListingViewer = 'owner' | 'admin' | 'public';
 
 const iso = (date: Date | null) => date?.toISOString() ?? null;
 

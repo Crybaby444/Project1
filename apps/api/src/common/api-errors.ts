@@ -3,7 +3,7 @@ import { ApiResponse } from '@nestjs/swagger';
 import { ApiErrorBodySchema } from '@yoyo/shared';
 import { createZodDto } from 'nestjs-zod';
 
-export class ApiErrorDto extends createZodDto(ApiErrorBodySchema) {}
+class ApiErrorDto extends createZodDto(ApiErrorBodySchema) {}
 
 const DESCRIPTIONS: Record<number, string> = {
   400: 'Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields)',

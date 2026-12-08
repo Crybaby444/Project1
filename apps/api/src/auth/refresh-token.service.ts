@@ -13,7 +13,7 @@ export interface SessionMeta {
   ip?: string;
 }
 
-export interface IssuedRefreshToken {
+interface IssuedRefreshToken {
   token: string;
   expiresAt: Date;
   /** The session the token belongs to; access tokens carry it as `sid`. */

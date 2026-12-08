@@ -3,7 +3,7 @@ import { AppError } from '../common/app-error';
 import type { PhotoMime } from './storage.provider';
 
 /** Pixels a photo may have (a 48 MP phone camera fits); more is a decompression bomb, not a photo. */
-export const MAX_PIXELS = 50_000_000;
+const MAX_PIXELS = 50_000_000;
 
 /** Long side of a stored photo. */
 export const MAX_SIDE = 2048;
@@ -45,7 +45,7 @@ export async function checkImage(data: Buffer): Promise<{ mime: PhotoMime }> {
   return { mime };
 }
 
-export interface NormalizedPhoto {
+interface NormalizedPhoto {
   data: Buffer;
   width: number;
   height: number;

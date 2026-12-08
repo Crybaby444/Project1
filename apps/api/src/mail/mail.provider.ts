@@ -29,7 +29,7 @@ export function maskEmail(address: string): string {
 }
 
 /** Used when no mail server is configured (production before SMTP_URL is set): sends nothing. */
-export class DisabledMailProvider implements MailProvider {
+class DisabledMailProvider implements MailProvider {
   private readonly logger = new Logger('Mail');
 
   async send(message: MailMessage): Promise<void> {
