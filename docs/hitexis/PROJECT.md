@@ -9,4 +9,5 @@
 - **Environments:** web on Vercel (team cry22, project yoyo-rent), API on Render (yoyo-api, Frankfurt), DB on Neon. Production = `main` via CI (GitHub Actions) and auto-deploy.
 - **Commands:** `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, e2e via Playwright (see `.github/workflows/ci.yml`).
 - **Secrets:** never in documents. Local `.env.deploy` (git-ignored) and the Render / Vercel / GitHub settings of the owner's accounts.
-- **Audits:** `YOYO_P00-W01-W11_Audit/REPORT.md`, `YOYO_C01-C11_Audit/REPORT.md` (2026-11-05, on the owner's machine, not in git); SEO audit `docs/seo/2026-11-16-audit.md`. The full audit of 2026-11-16 is done and its owner items live in `docs/OWNER-TODO.md` (the audit itself is in git history, last in `5924aa1`).
+- **Current state and next tasks:** `docs/CHECKPOINT.md`, `docs/NEXT.md` (2026-12-08).
+- **Audits:** `docs/audits/2026-11-05-P00-W01-W11.md`, `docs/audits/2026-11-05-C01-C11.md` (snapshot of `7ec4d0d`; what is still open is in `docs/NEXT.md`); SEO audit `docs/seo/2026-11-16-audit.md`. The full audit of 2026-11-16 is done and its owner items live in `docs/OWNER-TODO.md` (the audit itself is in git history, last in `5924aa1`).
