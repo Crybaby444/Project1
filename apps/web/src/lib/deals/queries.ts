@@ -14,7 +14,7 @@ import type { DealRole } from './status';
  * again on these beats while the tab is visible (React Query pauses in a background tab), and at once
  * when the tab comes back.
  */
-export const DEAL_POLL_MS = 5_000;
+const DEAL_POLL_MS = 5_000;
 export const LIST_POLL_MS = 20_000;
 
 /**

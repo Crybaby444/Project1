@@ -1,21 +1,13 @@
 import type { FaqGroup } from '@/components/pages/FaqList';
 
 /** The FAQ in reading order: groups and the keys of their questions in messages (`faq.groups`). */
-export const FAQ_GROUPS = {
+const FAQ_GROUPS = {
   renting: ['who', 'days', 'offer', 'meet', 'longer'],
   lending: ['what', 'price', 'hidden', 'decline'],
   money: ['cost', 'payNow', 'deposit', 'paid'],
   safety: ['broken', 'notReturned', 'report', 'insurance'],
   account: ['delete', 'data', 'language', 'contact'],
 } as const;
-
-/** The questions the landing page shows, as [group, question]. */
-export const FAQ_TEASER = [
-  ['renting', 'meet'],
-  ['money', 'deposit'],
-  ['money', 'payNow'],
-  ['safety', 'broken'],
-] as const;
 
 type Translate = (key: string) => string;
 

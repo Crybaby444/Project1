@@ -8,7 +8,7 @@ export function isBlockedDay(blocked: DatePeriod[], day: string): boolean {
 }
 
 /** Whether any day from `a` to `b` (inclusive, a ≤ b) is taken. */
-export function spansBlocked(blocked: DatePeriod[], a: string, b: string): boolean {
+function spansBlocked(blocked: DatePeriod[], a: string, b: string): boolean {
   return blocked.some((p) => p.start <= b && a <= p.end);
 }
 

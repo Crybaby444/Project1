@@ -25,7 +25,7 @@ import { RetryAfterNotice } from './RetryAfterNotice';
 const Tick = (messageKey: 'adult' | 'dataConsent') => z.boolean().refine(Boolean, { params: { messageKey } });
 const RegisterFormSchema = RegisterRequestSchema.omit({ locale: true }).extend({ adult: Tick('adult'), dataConsent: Tick('dataConsent') });
 
-export type PasswordStrength = 0 | 1 | 2 | 3;
+type PasswordStrength = 0 | 1 | 2 | 3;
 
 /**
  * A rough hint, not a rule (the API only asks for 8+ characters): 1 weak, 2 okay, 3 strong, by

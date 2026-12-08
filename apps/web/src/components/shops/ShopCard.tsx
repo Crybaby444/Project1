@@ -46,7 +46,7 @@ export function ShopCovers({ covers }: { covers: string[] }) {
 }
 
 /** A shop as a card: up to three item photos, the name and how many items. */
-export function ShopCard({ shop }: { shop: ShopSummary }) {
+function ShopCard({ shop }: { shop: ShopSummary }) {
   const t = useTranslations('shops');
   return (
     <Link href={`/shops/${shop.id}`} className="group sheet border-ink/15 rounded-media flex flex-col overflow-hidden border" data-shop={shop.id}>

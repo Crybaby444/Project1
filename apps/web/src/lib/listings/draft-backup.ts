@@ -5,7 +5,7 @@ import type { ListingValues } from './listing-checks';
  * crash, a closed tab or a lost connection). Written on every change, cleared once the API has them;
  * read when the builder opens. Keyed by the listing's id, or `new` before the draft exists.
  */
-export type DraftBackup = { values: Partial<ListingValues>; at: number };
+type DraftBackup = { values: Partial<ListingValues>; at: number };
 
 const key = (id: string | null) => `yoyo:draft:${id ?? 'new'}`;
 /** Older copies are dropped: a week is long enough to come back to a half-typed listing. */

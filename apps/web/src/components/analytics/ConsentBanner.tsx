@@ -8,7 +8,7 @@ import { CONSENT_EVENT, consentCookie, readConsent, type Consent } from '@/lib/a
 type Gtag = (...args: unknown[]) => void;
 
 /** Tells Google Analytics (Consent Mode) the visitor's choice; a no-op before gtag loads. */
-export function applyConsent(choice: Consent): void {
+function applyConsent(choice: Consent): void {
   const gtag = (window as unknown as { gtag?: Gtag }).gtag;
   if (choice === 'granted') gtag?.('consent', 'update', { analytics_storage: 'granted' });
   else gtag?.('consent', 'update', { analytics_storage: 'denied' });

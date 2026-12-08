@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
-export type MenuAction = { label: string; onSelect(): void; disabled?: boolean };
+type MenuAction = { label: string; onSelect(): void; disabled?: boolean };
 
 const ITEM =
   'flex min-h-10 w-full items-center rounded-pill px-4 text-left text-sm font-bold whitespace-nowrap transition-colors duration-150 ease-yoyo hover:bg-mist focus-visible:bg-mist disabled:opacity-55';

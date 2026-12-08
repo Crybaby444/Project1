@@ -12,7 +12,7 @@ export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'invalid' | 'con
 type Field = keyof ListingValues;
 
 /** Autosave waits this long after the last change. */
-export const AUTOSAVE_DELAY_MS = 700;
+const AUTOSAVE_DELAY_MS = 700;
 
 /** `attributes.model` → `attributes`, `rules.custom.0` → `rules`, `lng` → `lat` (sent together). */
 function fieldOf(errorKey: string): Field {

@@ -4,14 +4,14 @@ import { cents, quote } from '@yoyo/domain';
 import type { CatalogItem } from '@yoyo/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, type CSSProperties } from 'react';
-import { TransitionLink } from '@/components/motion';
+import { TransitionLink } from '@/components/motion/TransitionLink';
 import { formatEuros } from '@/lib/listings/money';
 import { listingPath } from '@/lib/seo';
 import { HeartButton } from './HeartButton';
 import { Stars } from '@/components/reviews/Stars';
 
 /** The shared name of an item's photo in the catalog and on its page: the photo flies between them. */
-export const photoTransitionName = (id: string) => `listing-photo-${id}`;
+const photoTransitionName = (id: string) => `listing-photo-${id}`;
 
 /**
  * Style and attribute that give a photo its shared name during a page switch (globals.css: only under

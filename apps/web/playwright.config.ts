@@ -7,7 +7,7 @@ const webUrl = 'http://localhost:3000';
  * trusts 2 hops of X-Forwarded-For only on requests that carry it (the client's own entry stands in for
  * the visitor address Vercel would add), which is how e2e/auth-proxy.spec.ts sees the header arrive.
  */
-export const E2E_PROXY_SECRET = 'e2e-only-proxy-secret-not-used-anywhere-else';
+const E2E_PROXY_SECRET = 'e2e-only-proxy-secret-not-used-anywhere-else';
 
 /** The administrator the e2e API creates on start (ensureAdmin); these values exist only in e2e. */
 export const E2E_ADMIN = { email: 'admin.e2e@yoyo.test', password: 'e2e admin passphrase only' };
@@ -21,7 +21,7 @@ const FAKE_NOMINATIM_PORT = 4599;
  * the bottom of every /lv and /ru page these English browsers open. e2e/language-suggestion.spec.ts
  * starts without it.
  */
-export const ANSWERED_LANGUAGE = {
+const ANSWERED_LANGUAGE = {
   cookies: [
     {
       name: 'NEXT_LOCALE',

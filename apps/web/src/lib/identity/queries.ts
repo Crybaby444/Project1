@@ -20,7 +20,7 @@ async function post(form: FormData): Promise<Response> {
 }
 
 /** Sends the two photos (multipart, through the site's /api proxy); renews an expired session once. */
-export async function submitIdentity(documentType: IdentityDocument, document: Blob, selfie: Blob): Promise<IdentityState> {
+async function submitIdentity(documentType: IdentityDocument, document: Blob, selfie: Blob): Promise<IdentityState> {
   const form = () => {
     const f = new FormData();
     f.append('documentType', documentType);

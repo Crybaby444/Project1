@@ -1,4 +1,4 @@
-export type ViewSize = { w: number; h: number };
+type ViewSize = { w: number; h: number };
 
 /**
  * Whether a resize should lay the staged home out again. On a phone the height changes every time the

@@ -18,7 +18,7 @@ type MarqueeRowProps = {
  * loop has no seam; the copy is inert and hidden from assistive tech. The row only moves while it is
  * on screen, stops on hover or focus, and with reduced motion wraps into a still, readable block.
  */
-export function MarqueeRow({ children, reverse = false, seconds = 28, paused = false }: MarqueeRowProps) {
+function MarqueeRow({ children, reverse = false, seconds = 28, paused = false }: MarqueeRowProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: false });
 

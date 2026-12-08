@@ -3,7 +3,7 @@
 import type { StickerColor } from '@yoyo/shared';
 import { useId, type ReactNode } from 'react';
 
-export type Choice<T extends string> = { value: T; label: ReactNode; color?: StickerColor };
+type Choice<T extends string> = { value: T; label: ReactNode; color?: StickerColor };
 
 type ChoicePillsProps<T extends string> = {
   legend: string;

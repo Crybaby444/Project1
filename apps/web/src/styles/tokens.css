@@ -29,10 +29,6 @@
   --sticker-sun: #dcd6c4;
   --sticker-violet: #b9c0cc;
 
-  /* The ribbon's underside and highlight strokes (DESIGN.md Project adaptations §6): flat, no gradient. */
-  --ribbon-shade: #6f8aa6;
-  --ribbon-light: var(--glow);
-
   /* Motion durations: 150–450 ms (the curve is --ease-yoyo below). */
   --dur-fast: 150ms;
   --dur-base: 250ms;

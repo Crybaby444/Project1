@@ -8,7 +8,7 @@ import { unwrap } from '@/lib/session/api-error';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
 
 /** The filters a saved search keeps, as the page has them (prices in whole euros). */
-export type SearchToSave = { q?: string; category?: string; priceMax?: number; city?: string };
+type SearchToSave = { q?: string; category?: string; priceMax?: number; city?: string };
 
 /**
  * "Tell me about new items": saves the page's search (owner, 2026-11-15), so the bell rings when a

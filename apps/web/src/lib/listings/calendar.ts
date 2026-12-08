@@ -13,7 +13,7 @@ export function addDays(day: string, days: number): string {
 }
 
 /** 0 = Sunday … 6 = Saturday. */
-export function weekday(day: string): number {
+function weekday(day: string): number {
   return new Date(toUtc(day)).getUTCDay();
 }
 
@@ -27,7 +27,7 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
   }).format(now);
 }
 
-export type GridDay = { date: string; inMonth: boolean };
+type GridDay = { date: string; inMonth: boolean };
 
 /** The weeks of a month (1–12) as rows of 7 days, from `weekStartsOn` (0 Sunday, 1 Monday). */
 export function monthGrid(year: number, month: number, weekStartsOn: 0 | 1): GridDay[][] {
@@ -81,7 +81,7 @@ export function mergePeriods(periods: DatePeriod[]): DatePeriod[] {
 }
 
 /** The periods without the days from `start` to `end`. */
-export function removeRange(periods: DatePeriod[], start: string, end: string): DatePeriod[] {
+function removeRange(periods: DatePeriod[], start: string, end: string): DatePeriod[] {
   return periods.flatMap((period) => {
     if (period.end < start || period.start > end) return [period];
     const parts: DatePeriod[] = [];

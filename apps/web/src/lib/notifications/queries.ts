@@ -7,14 +7,14 @@ import { unwrap } from '@/lib/session/api-error';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
 
 /** Private: signing out drops these keys with the rest (SessionProvider). */
-export const notificationKeys = {
+const notificationKeys = {
   all: ['notifications'] as const,
   list: ['notifications', 'list'] as const,
   prefs: ['notifications', 'email'] as const,
 };
 
 /** How often an open list of notifications (the bell's panel, the page) asks for news while the tab is visible. */
-export const BELL_POLL_MS = 20_000;
+const BELL_POLL_MS = 20_000;
 
 /**
  * The newest notifications. Asked only where they are shown (the open panel, the page): the bell's count

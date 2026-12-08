@@ -3,7 +3,7 @@
  * pixels and seconds.
  */
 
-export type Spring = { x: number; v: number };
+type Spring = { x: number; v: number };
 
 export const spring = (x: number): Spring => ({ x, v: 0 });
 

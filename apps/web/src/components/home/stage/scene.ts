@@ -15,10 +15,10 @@ import {
 import { chrome, inkMaterial, makeString, makeYoyo, studio, yoyoLook } from './yoyo';
 
 const { lerp, clamp } = MathUtils;
-export const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 /** The page elements the stage reads every frame (all from the server-rendered home). */
-export type StageDom = {
+type StageDom = {
   heroSlot: HTMLElement;
   finalSlot: HTMLElement;
   finalPin: HTMLElement;
@@ -29,7 +29,7 @@ export type StageDom = {
 };
 
 /** What the scroll and the intro drive; the timelines write it, the frame reads it (v16 values). */
-export type StageState = {
+type StageState = {
   /** Hero progress 0..1 (already scaled by HK: the hero keeps its own length inside the longer intro). */
   p: number;
   intro: number;

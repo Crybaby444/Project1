@@ -5,7 +5,7 @@ type ValidationKey = 'required' | 'tooShort' | 'tooLong' | 'email' | 'passwordMi
 type ValidationTranslator = (key: ValidationKey, values?: { min?: number; max?: number }) => string;
 
 /** Keys a schema may name with `{ params: { messageKey } }` (e.g. a refine that compares two fields). */
-export type ValidationMessageKey = 'passwordMismatch' | 'required' | 'invalid' | 'fullName' | 'username' | 'usernameReserved' | 'birthDate' | 'adult' | 'dataConsent';
+type ValidationMessageKey = 'passwordMismatch' | 'required' | 'invalid' | 'fullName' | 'username' | 'usernameReserved' | 'birthDate' | 'adult' | 'dataConsent';
 
 type Issue = Parameters<z.core.$ZodErrorMap>[0];
 

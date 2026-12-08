@@ -49,7 +49,7 @@ export type ListingValues = {
 /** A field error as a message key of `builder.check` and its values. */
 export type Check = { key: CheckKey; params?: Record<string, number> };
 
-export type CheckKey =
+type CheckKey =
   | 'required'
   | 'tooShort'
   | 'tooLong'

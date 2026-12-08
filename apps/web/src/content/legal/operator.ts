@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from '@/lib/site';
  * Who runs Yoyo. The owner fills in the legal details (name or company, registration number, address);
  * until then the texts say "the operator of Yoyo, based in Latvia" and give the contact address.
  */
-export const OPERATOR = {
+const OPERATOR = {
   brand: 'Yoyo',
   country: 'Latvia',
   email: CONTACT_EMAIL,

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-export type FaqItem = { id: string; question: string; answer: string };
+type FaqItem = { id: string; question: string; answer: string };
 export type FaqGroup = { id: string; title: string; items: FaqItem[] };
 
 /** Opens the question the address points at (`/faq#deposit`) and brings it into view. */

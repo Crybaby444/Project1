@@ -6,7 +6,7 @@ import { useProviders } from '@/lib/auth/providers';
 import { safeNext } from '@/lib/session/safe-next';
 
 /** The site path (with the language prefix) Google should send the person back to. */
-export function googleReturnTo(next: string | null | undefined, locale: string): string {
+function googleReturnTo(next: string | null | undefined, locale: string): string {
   const path = safeNext(next);
   if (locale === DEFAULT_LOCALE) return path;
   return path === '/' ? `/${locale}` : `/${locale}${path}`;

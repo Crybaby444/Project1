@@ -22,7 +22,7 @@ import {
 export const chrome = () =>
   new MeshPhysicalMaterial({ color: 0xbfc4cc, metalness: 1, roughness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 2.6 });
 
-export type YoyoLook = 'ink' | 'chrome';
+type YoyoLook = 'ink' | 'chrome';
 
 /** Which yo-yo the home shows: the logo's ink by default; the chrome one with ?yoyo=chrome, to compare. */
 export function yoyoLook(search: string): YoyoLook {

@@ -86,7 +86,7 @@ export function seoMetadata({ canonical, robots }: { canonical: string; robots: 
 }
 
 /** What kind of page a path is, for the proxy (paths as the visitor typed them, before next-intl). */
-export type PageKind =
+type PageKind =
   | { kind: 'listing'; locale: Locale; id: string; slug: string }
   | { kind: 'profile'; locale: Locale }
   | { kind: 'category'; locale: Locale; slug: string }

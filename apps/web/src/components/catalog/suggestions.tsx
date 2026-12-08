@@ -9,18 +9,18 @@ import { categoryPath, listingPath } from '@/lib/seo';
 import { useApiClient } from '@/lib/session/SessionProvider';
 
 /** Suggestions wait this long after the last key. */
-export const SUGGEST_DELAY_MS = 200;
+const SUGGEST_DELAY_MS = 200;
 
 /** People shown under the categories and items: a few, the search page has the rest. */
 const PEOPLE_SHOWN = 3;
 
-export type SuggestOption =
+type SuggestOption =
   | { kind: 'category'; key: string; label: string; href: string; sticker: string }
   | { kind: 'listing'; key: string; label: string; href: string; cover: string | null }
   | { kind: 'person'; key: string; label: string; href: string; meta: string; initials: string };
 
 /** What came back for one text: the catalog's suggestions (none for an @name) and the people found. */
-export type Suggested = { catalog: SuggestResponse | null; people: PersonCard[] };
+type Suggested = { catalog: SuggestResponse | null; people: PersonCard[] };
 
 function optionsOf(answer: Suggested | null, locale: Locale): SuggestOption[] {
   if (!answer) return [];

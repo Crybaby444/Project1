@@ -29,9 +29,9 @@ export function suggestedOffer(listedDailyCents: number): number {
   return Math.min(listedDailyCents - 1, Math.max(offerFloorCents(listedDailyCents), tenthOff));
 }
 
-export type OfferProblem = 'empty' | 'format' | 'low' | 'high' | 'notCheaper';
+type OfferProblem = 'empty' | 'format' | 'low' | 'high' | 'notCheaper';
 
-export type OfferCheck = {
+type OfferCheck = {
   cents: number | null;
   problem: OfferProblem | null;
   /** The price of the days at the offered price, as the owner would get it if they agree. */

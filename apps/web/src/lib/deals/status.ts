@@ -1,4 +1,4 @@
-import { CLOSED_BOOKING_STATUSES, waitsForStep, type BookingStatus, type BookingView, type StatusTone } from '@yoyo/shared';
+import { waitsForStep, type BookingStatus, type BookingView, type StatusTone } from '@yoyo/shared';
 import { addDays, todayIn } from '@/lib/listings/calendar';
 
 /**
@@ -24,15 +24,6 @@ const TONE: Record<BookingStatus, StatusTone> = {
 export function toneOf(status: BookingStatus): StatusTone {
   return TONE[status];
 }
-
-export function isClosed(status: BookingStatus): boolean {
-  return (CLOSED_BOOKING_STATUSES as readonly BookingStatus[]).includes(status);
-}
-
-/** The tabs inside a role of "My deals": waiting for me, going on, ended. */
-export const DEAL_GROUPS = ['action', 'open', 'closed'] as const;
-
-export type DealGroup = (typeof DEAL_GROUPS)[number];
 
 export const DEAL_ROLES = ['renter', 'owner'] as const;
 

@@ -13,14 +13,14 @@ import { Onest, Sofia_Sans_Extra_Condensed } from 'next/font/google';
  * served, fetched only by pages whose text needs them (unicode-range). Preloading every subset of both
  * faces meant ~280 KB ahead of the first paint on every visit (Lighthouse mobile, plan 12).
  */
-export const displayFont = Sofia_Sans_Extra_Condensed({
+const displayFont = Sofia_Sans_Extra_Condensed({
   subsets: ['latin'], // preloaded; latin-ext and cyrillic are still served (see above)
   weight: ['800', '900'],
   variable: '--font-display-face',
   display: 'swap',
 });
 
-export const bodyFont = Onest({
+const bodyFont = Onest({
   subsets: ['latin'], // preloaded; latin-ext and cyrillic are still served (see above)
   weight: ['400', '500', '600', '700'],
   variable: '--font-body-face',

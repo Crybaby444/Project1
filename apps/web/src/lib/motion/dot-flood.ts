@@ -4,11 +4,11 @@
  * there, they shrink away from the middle and show it. Drawn on one canvas above everything.
  */
 
-export type Dot = { x: number; y: number; delay: number };
-export type Phase = 'cover' | 'reveal';
+type Dot = { x: number; y: number; delay: number };
+type Phase = 'cover' | 'reveal';
 
 /** The night of the flood, the same in both themes. */
-export const FLOOD_COLOR = '#0a0b0e';
+const FLOOD_COLOR = '#0a0b0e';
 const COVER_MS = 520;
 const REVEAL_MS = 620;
 /** Each dot takes this share of the run to grow or shrink. */
