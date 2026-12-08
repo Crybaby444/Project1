@@ -63,11 +63,12 @@ pnpm --filter @yoyo/api-client generate
 ```bash
 pnpm lint        # линтер
 pnpm typecheck   # проверка типов
+pnpm format      # Prettier: отформатировать всё (pnpm format:check только проверяет)
 pnpm test        # тесты (API: база yoyo_test, другую задаёт TEST_DATABASE_URL; письма ловит Mailpit)
 pnpm e2e         # сквозные тесты в браузере (сами запускают API и сайт)
 ```
 
-Те же проверки, плюс сборка Docker-образа API, запускает GitHub Actions на каждый push.
+Те же проверки, плюс `pnpm format:check` (Prettier) и сборка Docker-образа API, запускает GitHub Actions на каждый pull request и на каждый push в `main`.
 
 ## Развёртывание
 
@@ -77,7 +78,7 @@ pnpm e2e         # сквозные тесты в браузере (сами з�
 
 | Что  | Адрес                                         |
 | ---- | --------------------------------------------- |
-| Сайт | <https://yoyo-rent.vercel.app> (`/lv`, `/ru`) |
+| Сайт | <https://yoyo.rent> (`/lv`, `/ru`)            |
 | API  | <https://yoyo-api.onrender.com/api/v1/health> |
 
 Проект Vercel: `yoyo-rent`. Сервис Render: `yoyo-api` (Blueprint `yoyo`, Frankfurt). База Neon: проект `yoyo` (Frankfurt, Postgres 17).
