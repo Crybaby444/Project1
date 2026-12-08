@@ -2,5 +2,36 @@
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true,
     "vercel@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "mcp__render__create_web_service",
+      "mcp__render__create_static_site",
+      "mcp__render__create_cron_job",
+      "mcp__render__run_cron_job",
+      "mcp__render__cancel_cron_job_run",
+      "mcp__render__suspend_service",
+      "mcp__render__resume_service",
+      "mcp__render__update_environment_variables",
+      "mcp__render__update_web_service",
+      "mcp__render__update_static_site",
+      "mcp__render__update_cron_job",
+      "mcp__render__trigger_deploy",
+      "mcp__render__create_postgres",
+      "mcp__render__create_key_value",
+      "mcp__render__create_blueprint",
+      "mcp__render__plan_blueprint",
+      "mcp__render__approve_blueprint",
+      "mcp__render__update_blueprint",
+      "mcp__render__create_workflow",
+      "mcp__render__create_workflow_version",
+      "mcp__render__start_flow_run",
+      "mcp__render__cancel_flow_run",
+      "mcp__render__query_render_postgres",
+      "mcp__render__submit_feedback",
+      "mcp__render__create_*",
+      "mcp__render__update_*",
+      "mcp__render__delete_*"
+    ]
   }
 }

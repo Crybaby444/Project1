@@ -14,6 +14,10 @@
     "neon": {
       "type": "http",
       "url": "https://mcp.neon.tech/mcp?readonly=true&projectId=${NEON_PROJECT_ID}"
+    },
+    "render": {
+      "type": "http",
+      "url": "https://mcp.render.com/mcp"
     }
   }
 }
