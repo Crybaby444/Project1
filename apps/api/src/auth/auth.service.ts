@@ -7,7 +7,8 @@ import { AppError } from '../common/app-error';
 import { RateLimiter } from '../common/rate-limiter';
 import { RATE_LIMITS } from '../common/rate-limits';
 import { ENV, type Env } from '../config/env';
-import { type EmailToken, type EmailTokenType, Prisma, type User } from '../generated/prisma/client';
+import type { EmailToken, EmailTokenType, User } from '../generated/prisma/client';
+import { isUniqueViolation } from '../prisma/unique-violation';
 import { MailService } from '../mail/mail.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -21,19 +22,15 @@ import { hashToken, RefreshTokenService, type SessionMeta } from './refresh-toke
 
 const HOUR = 3_600_000;
 /** The email confirmation link works for 24 hours. */
-export const EMAIL_VERIFICATION_TTL_MS = 24 * HOUR;
+const EMAIL_VERIFICATION_TTL_MS = 24 * HOUR;
 /** The password reset link works for 1 hour. */
-export const PASSWORD_RESET_TTL_MS = HOUR;
+const PASSWORD_RESET_TTL_MS = HOUR;
 
 const emailTaken = () => new AppError('AUTH_EMAIL_TAKEN', 409);
 const invalidCredentials = () => new AppError('AUTH_INVALID_CREDENTIALS', 401);
 const unauthenticated = () => new AppError('AUTH_UNAUTHENTICATED', 401);
 const invalidLink = () =>
   new AppError('VALIDATION_FAILED', 400, 'This link is not valid', { token: 'This link is not valid' });
-
-function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
-}
 
 const GOOGLE = 'google' as const;
 
@@ -44,7 +41,7 @@ export function localeFromPath(path: string): Locale {
 }
 
 /** `https://site` + `/lv` (no prefix for English) + path + `?token=…`, matching the site's URL scheme. */
-export function webLink(origin: string, locale: string, path: string, token: string): string {
+function webLink(origin: string, locale: string, path: string, token: string): string {
   const prefix = isLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}` : '';
   return `${origin}${prefix}${path}?token=${encodeURIComponent(token)}`;
 }

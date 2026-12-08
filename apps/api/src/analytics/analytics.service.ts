@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AdminAnalytics, AdminSeo, AnalyticsHit } from '@yoyo/shared';
+import { fold } from '../catalog/catalog-query';
 import { CLOCK, type Clock } from '../clock/clock';
 import type { AnalyticsMetric } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -9,11 +10,9 @@ const TOP = 10;
 const DAY = 86_400_000;
 
 const dayOf = (d: Date) => new Date(`${d.toISOString().slice(0, 10)}T00:00:00.000Z`);
-/** Lowercase, no diacritics: "Drons", "drons" and "DRONS" are one search. */
-const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 /** The page's kind of path: ids folded away, so "/listings/:id" counts all item pages together. */
-export function normalizePath(path: string): string {
+function normalizePath(path: string): string {
   const bare = (path.split(/[?#]/)[0] ?? '/').replace(/^\/(en|lv|ru)(?=\/|$)/, '') || '/';
   if (/^\/listings\/(?!new$)[^/]+$/.test(bare)) return '/listings/:id';
   if (/^\/listings\/[^/]+\/edit$/.test(bare)) return '/listings/:id/edit';
@@ -22,7 +21,7 @@ export function normalizePath(path: string): string {
   return bare.slice(0, 120);
 }
 
-export function deviceOf(userAgent: string): 'mobile' | 'tablet' | 'desktop' {
+function deviceOf(userAgent: string): 'mobile' | 'tablet' | 'desktop' {
   if (/iPad|Tablet/i.test(userAgent)) return 'tablet';
   if (/Mobi|iPhone|Android/i.test(userAgent)) return 'mobile';
   return 'desktop';
@@ -68,7 +67,8 @@ export class AnalyticsService {
     if (hit.entry) jobs.push(this.count('ENTRY', sourceOf(hit.referrer)));
     if (path === '/listings/:id') jobs.push(this.count('FUNNEL', 'ITEM_VIEW'));
     if (hit.search) {
-      const q = fold(hit.search.q).slice(0, 60);
+      // "Drons", "drons" and "DRONS" are one search.
+      const q = fold(hit.search.q).trim().slice(0, 60);
       jobs.push(this.count('SEARCH', q));
       if (hit.search.results === 0) jobs.push(this.count('SEARCH_EMPTY', q));
     }

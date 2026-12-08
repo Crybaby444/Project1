@@ -2,8 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { CLOCK, type Clock } from '../clock/clock';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReviewsService } from '../reviews/reviews.service';
+import { iso } from '../common/format';
 
-const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
 /**
  * Everything Yoyo holds about a person, as one machine-readable JSON document (GDPR art. 15 access and

@@ -9,6 +9,7 @@ import { CLOCK, type Clock } from '../clock/clock';
 import { assertUsernameFree } from '../auth/identity';
 import { AppError } from '../common/app-error';
 import { Prisma, type User } from '../generated/prisma/client';
+import { isUniqueViolation } from '../prisma/unique-violation';
 import { ListingsService } from '../listings/listings.service';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -42,7 +43,7 @@ export class MeService {
     try {
       return await this.prisma.user.update({ where: { id: userId }, data });
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002' && username !== undefined) await assertUsernameFree(this.prisma, username, userId);
+      if (isUniqueViolation(error) && username !== undefined) await assertUsernameFree(this.prisma, username, userId);
       throw error;
     }
   }

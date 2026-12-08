@@ -17,7 +17,7 @@ import { ReviewsService } from '../reviews/reviews.service';
  * The newest this many of a follow list (owner, 2026-11-28: the site must carry 1000+ active people): a
  * popular shop's thousands of followers are counted on its profile, not sent in one answer.
  */
-export const FOLLOW_LIST_LIMIT = 500;
+const FOLLOW_LIST_LIMIT = 500;
 
 const FEED_PAGE = 24;
 const SEARCH_LIMIT = 20;

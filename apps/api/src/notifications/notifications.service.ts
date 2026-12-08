@@ -8,7 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 /** The bell shows this many, newest first. */
 const LIST_LIMIT = 50;
 
-export interface NewNotification {
+interface NewNotification {
   kind: NotificationKind;
   event: string;
   bookingId?: string | null;

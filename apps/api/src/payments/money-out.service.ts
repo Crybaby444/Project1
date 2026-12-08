@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { PAYMENT_PROVIDER, type PaymentProvider } from './payment.provider';
 
 /** After this many failed attempts a refund or payout is FAILED and needs an administrator. */
-export const MONEY_JOB_MAX_ATTEMPTS = 10;
+const MONEY_JOB_MAX_ATTEMPTS = 10;
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 500);
 

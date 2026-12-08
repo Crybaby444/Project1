@@ -9,7 +9,7 @@ import { ensureCategories } from './ensure-categories';
  * runs the seed). A failure, e.g. the database being down, is logged and never stops the API.
  */
 @Injectable()
-export class CategoriesBootstrap implements OnApplicationBootstrap {
+class CategoriesBootstrap implements OnApplicationBootstrap {
   private readonly logger = new Logger('Categories');
 
   constructor(private readonly prisma: PrismaService) {}

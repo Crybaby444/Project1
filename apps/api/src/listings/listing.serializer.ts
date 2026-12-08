@@ -8,6 +8,7 @@ import {
   isCountry,
 } from '@yoyo/shared';
 import type { Listing, ListingPhoto, Unavailability } from '../generated/prisma/client';
+import { iso } from '../common/format';
 
 export type ListingWithRelations = Listing & { photos: ListingPhoto[]; unavailability: Unavailability[] };
 
@@ -17,9 +18,8 @@ export type PhotoVariant = keyof PhotoUrls;
 export type UrlFor = (storageKey: string, variant: PhotoVariant) => string;
 
 /** Who looks at a listing: its owner, an administrator, or anyone else (plan 7). */
-export type ListingViewer = 'owner' | 'admin' | 'public';
+type ListingViewer = 'owner' | 'admin' | 'public';
 
-const iso = (date: Date | null) => date?.toISOString() ?? null;
 
 /** `YYYY-MM-DD` of a `@db.Date` column (Prisma returns it as UTC midnight). */
 export const dayOf = (date: Date) => date.toISOString().slice(0, 10);

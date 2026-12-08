@@ -11,7 +11,7 @@ export const DEVICE_COOKIE = 'yoyo_dev';
 /** Readable hint that a session exists (see @yoyo/shared SESSION_HINT_COOKIE). */
 export { SESSION_HINT_COOKIE };
 /** The refresh token only travels to the endpoints that use it (refresh, logout). */
-export const REFRESH_COOKIE_PATH = '/api/v1/auth';
+const REFRESH_COOKIE_PATH = '/api/v1/auth';
 
 export interface SessionTokens {
   accessToken: string;

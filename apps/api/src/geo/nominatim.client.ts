@@ -18,7 +18,7 @@ const INTERVAL_MS = 1000;
 const MAX_WAIT_MS = 5000;
 const TIMEOUT_MS = 5000;
 /** Identifies the application, as the policy requires. */
-export const USER_AGENT = 'Yoyo/1.0 (+https://yoyo.rent)';
+const USER_AGENT = 'Yoyo/1.0 (+https://yoyo.rent)';
 
 interface NominatimAddress {
   city?: string;

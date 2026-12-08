@@ -12,7 +12,7 @@ export type ListingAction = 'submit' | 'approve' | 'reject' | 'hide' | 'unhide' 
 export type EditKind = 'content' | 'terms';
 
 /** `REMOVED`: the listing is deleted for good (it was never public). */
-export type NextStatus = ListingStatus | 'REMOVED';
+type NextStatus = ListingStatus | 'REMOVED';
 
 const LIVE: ReadonlySet<ListingStatus> = new Set(['PUBLISHED', 'HIDDEN']);
 

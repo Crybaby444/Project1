@@ -4,7 +4,7 @@ import { CLOCK, type Clock } from '../clock/clock';
 import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
-export interface AuditRecord {
+interface AuditRecord {
   action: AuditAction;
   targetType: 'LISTING' | 'USER' | 'BOOKING' | 'REPORT' | 'REVIEW' | 'SETTINGS' | 'CATEGORY' | 'IDENTITY';
   targetId?: string | null;

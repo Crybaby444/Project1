@@ -9,7 +9,7 @@ const OUTSIDE: ReadonlySet<string> = new Set(['external:card', 'platform:revenue
 
 export const walletAccount = (userId: string): AccountId => `wallet:${userId}`;
 
-export interface LedgerAudit {
+interface LedgerAudit {
   /** Sum of every posting ever written: always 0. */
   sumOfAll: number;
   /** Accounts whose cached balance differs from the sum of their postings. */

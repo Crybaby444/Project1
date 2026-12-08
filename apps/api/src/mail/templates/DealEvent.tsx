@@ -1,7 +1,7 @@
 import { CallToAction, Fine, Layout, LinkFallback, Paragraph, Title } from './Layout';
 import { fill, type MailTexts } from './texts';
 
-export interface DealEventProps {
+interface DealEventProps {
   t: MailTexts;
   lang: string;
   name: string;

@@ -1,12 +1,12 @@
 import type { AttributeType, LocalizedText, StickerColor } from '@yoyo/shared';
 
 // A type alias, not an interface: Prisma accepts it as a JSON value.
-export type CatalogOption = {
+type CatalogOption = {
   value: string;
   labels: LocalizedText;
 };
 
-export interface CatalogAttribute {
+interface CatalogAttribute {
   key: string;
   type: AttributeType;
   required?: boolean;

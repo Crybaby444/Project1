@@ -8,7 +8,7 @@ import { NominatimClient } from './nominatim.client';
 const CACHE_MS = 30 * 24 * 60 * 60_000;
 
 /** One cache entry for the same words in any letter case and spacing. */
-export function normalizeQuery(query: string): string {
+function normalizeQuery(query: string): string {
   return query.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
 }
 

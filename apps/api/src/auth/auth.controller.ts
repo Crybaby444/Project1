@@ -66,7 +66,7 @@ const SITE_LOCALE_COOKIE = 'NEXT_LOCALE';
 
 
 /** `/lv/items?x=1` → `{ prefix: '/lv', path: '/items?x=1' }`; English has no prefix. */
-export function splitLocalePrefix(returnTo: string): { prefix: string; path: string } {
+function splitLocalePrefix(returnTo: string): { prefix: string; path: string } {
   const locale = localeFromPath(returnTo);
   if (locale === DEFAULT_LOCALE || !returnTo.startsWith(`/${locale}`)) return { prefix: '', path: returnTo };
   const rest = returnTo.slice(locale.length + 1);

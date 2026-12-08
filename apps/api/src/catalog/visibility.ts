@@ -23,7 +23,7 @@ export function isCatalogVisible(listing: Pick<Listing, 'status' | 'dailyCents'>
  * (hidden, back in review, owner blocked), so its page stays with similar items; `gone` — deleted, or
  * its owner left (410); `missing` — it never was public (404).
  */
-export type CatalogState = 'available' | 'away' | 'gone' | 'missing';
+type CatalogState = 'available' | 'away' | 'gone' | 'missing';
 
 export function catalogState(
   listing: (Pick<Listing, 'status' | 'dailyCents' | 'publishedAt'> & { owner: Pick<User, 'blockedAt' | 'deletedAt'> }) | null,

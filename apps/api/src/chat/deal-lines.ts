@@ -1,6 +1,6 @@
 import type { BookingStatus, Prisma } from '../generated/prisma/client';
 
-export interface DealLine {
+interface DealLine {
   bookingId: string;
   listingId: string;
   renterId: string;

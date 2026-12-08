@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { DEMO_LISTINGS } from './demo-data';
 import { demoPhotos } from './demo-images';
 
-export const DEMO_EMAIL = 'demo@yoyo.rent';
+const DEMO_EMAIL = 'demo@yoyo.rent';
 
 type Db = Pick<PrismaClient, 'listing' | 'user' | 'category'>;
 

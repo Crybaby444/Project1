@@ -5,7 +5,7 @@ import { normalizePhoto } from './image-check';
 import type { PhotoMime, PhotoVariant, StorageProvider, StoredPhoto } from './storage.provider';
 
 /** Storage keys are UUIDs; anything else never reaches the file system. */
-export const STORAGE_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const STORAGE_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const CROPS: Record<Exclude<PhotoVariant, 'full'>, { width: number; height: number }> = {
   thumb: { width: 160, height: 120 },

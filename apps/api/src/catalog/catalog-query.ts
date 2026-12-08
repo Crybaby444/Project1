@@ -30,7 +30,7 @@ export function fold(text: string): string {
 }
 
 /** One word of a search text: as typed (folded), its stem, and the categories it names. */
-export interface TextWord {
+interface TextWord {
   word: string;
   stem: string;
   categoryIds: string[];

@@ -35,7 +35,7 @@ export interface StorageProvider {
 export const STORAGE_PROVIDER = Symbol('STORAGE_PROVIDER');
 
 /** Production before Cloudinary is set up: the API runs, photo uploads do not. */
-export class DisabledStorageProvider implements StorageProvider {
+class DisabledStorageProvider implements StorageProvider {
   readonly enabled = false;
 
   async put(): Promise<StoredPhoto> {

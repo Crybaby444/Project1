@@ -7,10 +7,11 @@ import { catchError, from, mergeMap, type Observable, of, throwError } from 'rxj
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
 import { Prisma } from '../generated/prisma/client';
+import { isUniqueViolation } from '../prisma/unique-violation';
 import { PrismaService } from '../prisma/prisma.service';
 import { IDEMPOTENT_KEY, type IdempotentOptions } from './idempotent.decorator';
 
-export const IDEMPOTENCY_HEADER = 'Idempotency-Key';
+const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 const KEY_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
 /** A request still IN_PROGRESS after this long died with its process; its key may be used again. */
 const ABANDONED_AFTER_MS = 5 * 60_000;
@@ -25,7 +26,6 @@ function canonical(value: unknown): string {
   return JSON.stringify(value) ?? 'null';
 }
 
-const isUniqueViolation = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
 /**
  * Handles `@Idempotent` routes. The first request with a key records it IN_PROGRESS, runs, and stores
