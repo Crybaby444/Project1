@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AdminAnalytics, AdminSeo, AnalyticsHit } from '@yoyo/shared';
+import { fold } from '../catalog/catalog-query';
 import { CLOCK, type Clock } from '../clock/clock';
 import type { AnalyticsMetric } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -9,8 +10,6 @@ const TOP = 10;
 const DAY = 86_400_000;
 
 const dayOf = (d: Date) => new Date(`${d.toISOString().slice(0, 10)}T00:00:00.000Z`);
-/** Lowercase, no diacritics: "Drons", "drons" and "DRONS" are one search. */
-const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 /** The page's kind of path: ids folded away, so "/listings/:id" counts all item pages together. */
 function normalizePath(path: string): string {
@@ -68,7 +67,8 @@ export class AnalyticsService {
     if (hit.entry) jobs.push(this.count('ENTRY', sourceOf(hit.referrer)));
     if (path === '/listings/:id') jobs.push(this.count('FUNNEL', 'ITEM_VIEW'));
     if (hit.search) {
-      const q = fold(hit.search.q).slice(0, 60);
+      // "Drons", "drons" and "DRONS" are one search.
+      const q = fold(hit.search.q).trim().slice(0, 60);
       jobs.push(this.count('SEARCH', q));
       if (hit.search.results === 0) jobs.push(this.count('SEARCH_EMPTY', q));
     }

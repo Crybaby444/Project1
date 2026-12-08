@@ -13,6 +13,7 @@ import { CLOCK, type Clock } from '../clock/clock';
 import { ApiErrors } from '../common/api-errors';
 import { AppError } from '../common/app-error';
 import { Prisma } from '../generated/prisma/client';
+import { isUniqueViolation } from '../prisma/unique-violation';
 import { MeService } from '../me/me.service';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -21,7 +22,6 @@ class AdminUserCreatedDto extends createZodDto(AdminUserCreatedSchema) {}
 class AdminUserEditDto extends createZodDto(AdminUserEditSchema) {}
 
 const emailTaken = () => new AppError('AUTH_EMAIL_TAKEN', 409);
-const isUnique = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
 /**
  * Admin → Users: add a person, correct their profile, delete their account (owner, 2026-11-16). Staff
@@ -63,7 +63,7 @@ export class AdminUsersCrudController {
         },
       }));
     } catch (error) {
-      if (isUnique(error)) throw emailTaken();
+      if (isUniqueViolation(error)) throw emailTaken();
       throw error;
     }
     const passwordLinkSent = !body.password;
@@ -86,7 +86,7 @@ export class AdminUsersCrudController {
     try {
       await this.prisma.user.update({ where: { id }, data });
     } catch (error) {
-      if (isUnique(error)) throw emailTaken();
+      if (isUniqueViolation(error)) throw emailTaken();
       throw error;
     }
     const pick = (u: { name: string; email: string; city: string | null; about: string | null }) => ({ name: u.name, email: u.email, city: u.city, about: u.about });

@@ -1,5 +1,6 @@
 import type { Env } from '../config/env';
-import { Prisma, type PrismaClient } from '../generated/prisma/client';
+import type { PrismaClient } from '../generated/prisma/client';
+import { isUniqueViolation } from '../prisma/unique-violation';
 import { maskEmail } from '../mail/mail.provider';
 
 export type AdminEnv = Partial<Pick<Env, 'ADMIN_EMAIL' | 'ADMIN_PASSWORD'>>;
@@ -71,7 +72,7 @@ export async function ensureAdmin(
     });
   } catch (error) {
     // Another instance created it a moment ago: promoting it is all that is left to do.
-    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error;
+    if (!isUniqueViolation(error)) throw error;
     await promote();
   }
 }

@@ -5,8 +5,8 @@ import { AppError } from '../common/app-error';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReviewsService } from '../reviews/reviews.service';
+import { iso } from '../common/format';
 
-const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
 
 /**
  * A person in full for administrators, private notes about them, and content moderation after

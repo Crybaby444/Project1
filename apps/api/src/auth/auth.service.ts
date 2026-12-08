@@ -7,7 +7,8 @@ import { AppError } from '../common/app-error';
 import { RateLimiter } from '../common/rate-limiter';
 import { RATE_LIMITS } from '../common/rate-limits';
 import { ENV, type Env } from '../config/env';
-import { type EmailToken, type EmailTokenType, Prisma, type User } from '../generated/prisma/client';
+import type { EmailToken, EmailTokenType, User } from '../generated/prisma/client';
+import { isUniqueViolation } from '../prisma/unique-violation';
 import { MailService } from '../mail/mail.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -30,10 +31,6 @@ const invalidCredentials = () => new AppError('AUTH_INVALID_CREDENTIALS', 401);
 const unauthenticated = () => new AppError('AUTH_UNAUTHENTICATED', 401);
 const invalidLink = () =>
   new AppError('VALIDATION_FAILED', 400, 'This link is not valid', { token: 'This link is not valid' });
-
-function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
-}
 
 const GOOGLE = 'google' as const;
 

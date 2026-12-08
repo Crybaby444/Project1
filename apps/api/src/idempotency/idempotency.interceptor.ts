@@ -7,6 +7,7 @@ import { catchError, from, mergeMap, type Observable, of, throwError } from 'rxj
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
 import { Prisma } from '../generated/prisma/client';
+import { isUniqueViolation } from '../prisma/unique-violation';
 import { PrismaService } from '../prisma/prisma.service';
 import { IDEMPOTENT_KEY, type IdempotentOptions } from './idempotent.decorator';
 
@@ -25,7 +26,6 @@ function canonical(value: unknown): string {
   return JSON.stringify(value) ?? 'null';
 }
 
-const isUniqueViolation = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
 /**
  * Handles `@Idempotent` routes. The first request with a key records it IN_PROGRESS, runs, and stores
