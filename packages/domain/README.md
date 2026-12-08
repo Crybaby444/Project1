@@ -7,7 +7,7 @@
 - Функции детерминированы: одинаковые аргументы дают одинаковый результат. Тест `purity.test.ts` не пропустит в `src/` чтение часов, случайные числа, переменные окружения и ввод-вывод.
 - Ошибка правила — это `DomainError` с кодом из закрытого списка `DOMAIN_ERROR_CODES` и необязательными `details`. Коды переводит в HTTP-ответы API.
 
-Спецификация: [`docs/superpowers/specs/2026-11-03-yoyo-design.md`](../../docs/superpowers/specs/2026-11-03-yoyo-design.md), §0 и §4.3–§4.6. План: [`docs/superpowers/plans/2026-11-04-yoyo-04-domain-core.md`](../../docs/superpowers/plans/2026-11-04-yoyo-04-domain-core.md).
+Спецификация: [`docs/superpowers/specs/2026-11-03-yoyo-design.md`](../../docs/superpowers/specs/2026-11-03-yoyo-design.md), §0 и §4.3–§4.6.
 
 ```ts
 import { DEFAULT_BOOKING_SETTINGS, availableActions, decide } from '@yoyo/domain';
