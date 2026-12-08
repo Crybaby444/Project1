@@ -3,6 +3,13 @@
     "playwright-test": {
       "command": "pnpm",
       "args": ["--filter", "@yoyo/web", "exec", "playwright", "run-test-mcp-server"]
+    },
+    "next-devtools": {
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@0.4.2"],
+      "env": {
+        "NEXT_TELEMETRY_DISABLED": "1"
+      }
     }
   }
 }
