@@ -10,6 +10,10 @@
       "env": {
         "NEXT_TELEMETRY_DISABLED": "1"
       }
+    },
+    "neon": {
+      "type": "http",
+      "url": "https://mcp.neon.tech/mcp?readonly=true&projectId=${NEON_PROJECT_ID}"
     }
   }
 }
