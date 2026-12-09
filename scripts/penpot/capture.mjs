@@ -3,7 +3,7 @@
 /**
  * Captures every screen of the web app (EN, light theme) as a layer tree for Penpot, at 1440 and 390.
  *
- *   node scripts/penpot/capture.mjs [--only <slug-substring>] [--bp desktop|phone]
+ *   node scripts/penpot/capture.mjs [--only <slug-substring>] [--bp desktop|phone] [--admin]
  *
  * Needs a running local web (WEB_URL, default http://localhost:3100) with its API and the local Postgres
  * (DATABASE, default yoyo_dev; psql on PATH). It never touches production. On its first run it makes a small
@@ -34,6 +34,8 @@ const OUT = path.resolve(process.env.PENPOT_OUT ?? path.join(repo, 'workspace/pe
 const args = process.argv.slice(2);
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const onlyBp = args.includes('--bp') ? args[args.indexOf('--bp') + 1] : null;
+// The admin panel is postponed by the owner; `--admin` captures it anyway.
+const withAdmin = args.includes('--admin');
 
 const BREAKPOINTS = {
   desktop: { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
@@ -347,7 +349,11 @@ function screens(s) {
     ['10 Static', 'styleguide', null, 'visitor', 'hidden unless NEXT_PUBLIC_SHOW_STYLEGUIDE=true (404 here)'],
     ['07 Profile', 'dashboard/[[...section]]', null, 'user', 'redirects to the own profile (u/[id])'],
     // The admin panel
-    ...adminRoutes.map(([route, url]) => ['11 Admin', route, url, 'admin']),
+    ...adminRoutes.map(([route, url]) =>
+      withAdmin
+        ? ['11 Admin', route, url, 'admin']
+        : ['11 Admin', route, null, 'admin', 'postponed by owner'],
+    ),
   ].map(([section, route, url, who, reason]) => ({
     section: PAGE[route] || section,
     route,
@@ -430,8 +436,10 @@ function sliceLongLists(keep) {
   for (const el of [...document.querySelectorAll('body *')]) {
     if (!(el instanceof HTMLElement) || el.closest('svg,select,[data-pp-slice]')) continue;
     const kids = [...el.children];
-    if (kids.length <= keep + 4) continue;
+    if (kids.length <= 15) continue;
     const first = kids[0];
+    // Prose (paragraphs, headings) is never cut: only repeated rows, items and cards.
+    if (/^(P|H[1-6]|SPAN|BR|LABEL|DT|DD|STRONG|EM)$/.test(first.tagName)) continue;
     const same = kids.filter((k) => k.tagName === first.tagName && k.className === first.className);
     if (same.length < kids.length * 0.8) continue;
     const extra = same.slice(keep);
@@ -574,12 +582,12 @@ async function main() {
       );
     }
     for (const screen of all) {
-      if (only && !screen.slug.includes(only)) continue;
       if (!screen.url) {
         index.skipped.push({ route: screen.route, bp, reason: screen.reason });
         delete index.screens[`${screen.slug}--${bp}`];
         continue;
       }
+      if (only && !screen.slug.includes(only)) continue;
       const page = await contexts[screen.who].newPage();
       try {
         const t0 = Date.now();

@@ -8,7 +8,7 @@
  * passes it here; this code never reaches the network itself.
  */
 
-const ORIGIN = 'http://localhost:4400';
+const ORIGIN = 'http://localhost:4410';
 penpot.ui.open('YOYO import', `${ORIGIN}/ui.html`, {
   width: 340,
   height: 520,

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Serves the Penpot plugin (plugin/) and the captured screens (PENPOT_OUT, under /out/) on
- * http://localhost:4400, with CORS so penpot.app can load the plugin. Local only: it listens on 127.0.0.1.
+ * http://localhost:4410, with CORS so penpot.app can load the plugin. Local only: it listens on 127.0.0.1.
  *
- *   PENPOT_OUT=… node scripts/penpot/serve.mjs   then, in Penpot: Plugins → http://localhost:4400/manifest.json
+ *   PENPOT_OUT=… node scripts/penpot/serve.mjs   then, in Penpot: Plugins → http://localhost:4410/manifest.json
  */
 import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -12,7 +12,7 @@ import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(process.env.PENPOT_OUT ?? path.join(here, '../../workspace/penpot-out'));
-const PORT = Number(process.env.PORT ?? 4400);
+const PORT = Number(process.env.PORT ?? 4410);
 const TYPES = {
   '.html': 'text/html',
   '.js': 'text/javascript',
