@@ -41,6 +41,47 @@ describe('v16 palette', () => {
     }
   });
 
+  it('the light theme is light all through: a moment is a cream step off the page with night type (owner, 2026-12-09)', () => {
+    const lum = (hex: string) => {
+      const c = [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+    };
+    const ratio = (a: string, b: string) => {
+      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+      return (x! + 0.05) / (y! + 0.05);
+    };
+    const pick = (src: string, name: string) =>
+      src.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1] ?? '';
+    const light = block(":root,\n[data-theme='light']");
+    const bg = pick(light, 'moment-bg');
+    const fg = pick(light, 'moment-fg');
+    // Light, and still a step off the cream page so the block reads.
+    expect(lum(bg)).toBeGreaterThan(0.6);
+    expect(bg.toLowerCase()).not.toBe(pick(light, 'canvas').toLowerCase());
+    expect(fg.toLowerCase()).toBe('#0a0b0e');
+    // Body text at 70% ink and the deep blue's fills keep their contrast on it.
+    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(7);
+    expect(ratio(css.match(/--blue-deep:\s*(#[0-9a-f]{6})/i)![1]!, bg)).toBeGreaterThanOrEqual(3);
+    // Its blue is deep on cream.
+    expect(light).toMatch(/--accent-inverse:\s*var\(--blue-deep\)/);
+    // In the dark it is the lifted night with cream type, exactly as before (owner, 2026-11-29).
+    for (const dark of [block("[data-theme='dark']"), block(':root:not([data-theme])')]) {
+      expect(pick(dark, 'moment-bg').toLowerCase()).toBe(pick(dark, 'night').toLowerCase());
+      expect(pick(dark, 'moment-fg').toLowerCase()).toBe('#f4f1e6');
+    }
+  });
+
+  it('a moment takes its ground and type from the theme tokens, never the always-dark night', () => {
+    const globals = readFileSync(join(__dirname, '../app/globals.css'), 'utf8');
+    const at = globals.indexOf('@utility moment {');
+    const moment = globals.slice(at, globals.indexOf('}', at));
+    expect(moment).toMatch(/background-color:\s*var\(--moment-bg\)/);
+    expect(moment).toMatch(/--ink:\s*var\(--moment-fg\)/);
+    expect(moment).not.toMatch(/var\(--night\)|var\(--paper\)/);
+  });
+
   it('a card that turns over under the pointer turns ink on cream, and stays dark in the dark theme', () => {
     const lum = (hex: string) => {
       const c = [1, 3, 5]

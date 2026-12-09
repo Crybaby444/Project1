@@ -121,23 +121,26 @@
  */
 /*
  * A moment (DESIGN.md "Surfaces"): the one block of a page that matters most right now (your turn in a deal,
- * the money you can spend, a deal that has come back, the first steps of a new account) is drawn in the
- * flat night (no gradient, no glow: owner, 2026-11-29), inside an otherwise quiet page. Everything inside
- * turns over with it: ink becomes paper, the filled button becomes paper on night. A dialog opened from
- * inside takes the page's colours back (base layer, `dialog`).
+ * the money you can spend, a deal that has come back, the first steps of a new account) is drawn on its own
+ * flat ground (no gradient, no glow: owner, 2026-11-29), inside an otherwise quiet page. The ground is a theme
+ * token (tokens.css `--moment-bg`, `--moment-fg`): in the light theme a cream step off the page with night type
+ * (owner, 2026-12-09: "the light theme is light all through"), in the dark the night lifted a step with cream
+ * type. Everything inside turns with it: ink becomes the moment's type, the filled button its type on its
+ * ground, the blue the moment's (deep on cream, ice on night). A dialog opened from inside takes the page's
+ * colours back (base layer, `dialog`).
  */
 @utility moment {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: var(--night);
-  color: var(--paper);
-  --ink: var(--paper);
-  --canvas: var(--night);
-  --surface: color-mix(in srgb, var(--paper) 7%, var(--night));
-  --mist: color-mix(in srgb, var(--paper) 12%, var(--night));
-  --cta-bg: var(--paper);
-  --cta-fg: var(--night);
+  background-color: var(--moment-bg);
+  color: var(--moment-fg);
+  --ink: var(--moment-fg);
+  --canvas: var(--moment-bg);
+  --surface: var(--moment-surface);
+  --mist: color-mix(in srgb, var(--moment-fg) 12%, var(--moment-bg));
+  --cta-bg: var(--moment-fg);
+  --cta-fg: var(--moment-bg);
   --accent: var(--accent-inverse);
   --accent-fg: var(--accent-inverse-fg);
   --accent-soft: var(--accent-inverse-soft);

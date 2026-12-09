@@ -35,7 +35,7 @@ function BalanceTiles({ summary }: { summary: WalletSummary }) {
         <Reveal
           key={tile.key}
           index={index}
-          // The money you can spend is the page's moment (DESIGN.md "Surfaces"): in the flat night.
+          // The money you can spend is the page's moment (DESIGN.md "Surfaces"): on the moment's flat ground.
           className={`rounded-media @container flex min-w-0 flex-col gap-2 p-5 ${tile.key === 'available' ? 'moment' : 'sheet border-ink/15 border'}`}
         >
           <dt className="text-ink/70 text-sm font-semibold">{t(tile.key)}</dt>

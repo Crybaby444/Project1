@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
  * empty space"): at least the screen's height, its content on the centre axis both ways and sized from the
  * screen's height too, so it fills the slide instead of floating in it; no snapping (turned down 2026-11-13).
  * The first slide gives the floating header its room; on a phone every slide keeps clear of the tab bar.
- * `night` turns the slide over (the flat night of a `moment`).
+ * `night` turns the slide over (the flat ground of a `moment`: cream in the light theme, night in the dark).
  */
 export function HomeSlide({
   id,

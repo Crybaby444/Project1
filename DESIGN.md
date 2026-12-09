@@ -5,22 +5,29 @@ The reference is `docs/design/concept-v16.html`; the owner's decisions behind it
 
 ## Palette
 
-| Token                 | Light                                                                      | Dark          | Use                                                                                          |
-| --------------------- | -------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
-| `--canvas` (paper)    | `#f4f1e6`                                                                  | `#0a0b0e`     | page                                                                                         |
-| `--ink`               | `#0a0b0e`                                                                  | `#f4f1e6`     | text, 1px lines, solid buttons                                                               |
-| `--night`             | `#0a0b0e`                                                                  | `#15171c`     | night blocks: always dark — in the dark theme a night lifted one step off the page           |
-| `--accent` (the blue) | `#2f5ff0` deep                                                             | `#9ed2ff` ice | the third colour (owner, 2026-11-28): what is chosen, current, new or waiting for you        |
-| `--accent-soft`       | `#dfe7ff`                                                                  | ice at 14%    | a pale-blue ground: a chosen filter, the days of a booking, an avatar, an empty state's mark |
-| `--glow`              | `#9ed2ff`                                                                  | same          | the light itself: a dot, a unit (`%`, `h`), a pool in the night — never a surface            |
-| chrome                | `0xbfc4cc`, metalness 1, roughness 0.2, clearcoat 0.8, envMapIntensity 2.6 | same          | the yo-yo and its string                                                                     |
+| Token                 | Light                                                                      | Dark                  | Use                                                                                                 |
+| --------------------- | -------------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------- |
+| `--canvas` (paper)    | `#f4f1e6`                                                                  | `#0a0b0e`             | page                                                                                                |
+| `--ink`               | `#0a0b0e`                                                                  | `#f4f1e6`             | text, 1px lines, solid buttons                                                                      |
+| `--night`             | `#0a0b0e`                                                                  | `#15171c`             | the night itself: What is Yoyo's scenes, the page flood, the dim behind a sheet                     |
+| `--moment-bg` / `-fg` | `#e9e4d4` / `#0a0b0e`                                                      | `#15171c` / `#f4f1e6` | night blocks (`moment`): a cream step off the page in the light theme, the lifted night in the dark |
+| `--accent` (the blue) | `#2f5ff0` deep                                                             | `#9ed2ff` ice         | the third colour (owner, 2026-11-28): what is chosen, current, new or waiting for you               |
+| `--accent-soft`       | `#dfe7ff`                                                                  | ice at 14%            | a pale-blue ground: a chosen filter, the days of a booking, an avatar, an empty state's mark        |
+| `--glow`              | `#9ed2ff`                                                                  | same                  | the light itself: a dot, a unit (`%`, `h`), a pool in the night — never a surface                   |
+| chrome                | `0xbfc4cc`, metalness 1, roughness 0.2, clearcoat 0.8, envMapIntensity 2.6 | same                  | the yo-yo and its string                                                                            |
 
 **The dark theme is dark all through** (owner, 2026-11-29): no cream block in it — a night block (`moment`) is the
 lifted night with cream type and the ice blue, a card that turns over under the pointer turns a step lighter
 (`--turn-bg`), never cream. Only What is Yoyo keeps its light palette (owner, 2026-11-14).
 
+**The light theme is light all through** (owner, 2026-12-09): a night block in the light theme is a lifted
+cream/paper block with night type; the blue keeps its deep-on-cream form. A `moment` draws on `--moment-bg` and
+`--moment-fg`, so the same block is a cream step off the page (`#e9e4d4`) in the light theme and the lifted night in
+the dark, with no colour set by the component. What is Yoyo keeps its own story nights (its light-palette exception
+above).
+
 No yellow, no pastel stickers. **Flat** (owner, 2026-11-29: "no gradients in the design"): no gradient fills and no
-coloured glows or coloured shadows anywhere — a night block is flat night, a sheet is flat film, the blue is a flat
+coloured glows or coloured shadows anywhere — a night block is flat, a sheet is flat film, the blue is a flat
 colour, a filled track is drawn with an element. `src/styles/flat.test.ts` guards it (What is Yoyo's 3D stage
 aside). Ember red (`--sticker-ember`) only means "something is wrong".
 The old `--sticker-*` names stay as quiet tones so unported pages keep working.
@@ -28,7 +35,8 @@ The old `--sticker-*` names stay as quiet tones so unported pages keep working.
 **The blue** is a role, never a page or a card: the chosen tab, chip, segment, date range and filter; counts and
 unread marks; "Your turn" and a deal under way; the current step of a deal; stars and the favourite heart;
 people's avatars (the account in the header is the bar's blue); focus rings; an underlined link under the pointer;
-a chosen filter pill. A night block (`moment`) turns it over: ice on night, deep on cream.
+a chosen filter pill. A night block (`moment`) takes the blue of its ground: deep on its cream in the light theme,
+ice on its night in the dark.
 The main button stays ink.
 
 ## One place for each thing (owner, 2026-11-29)
@@ -200,9 +208,9 @@ the month's figure up to `min(17vw, 25vh)`, gaps in `vh`), never a small group f
    the slide (each its line icon in an ink disc, the title, one line: they say what Yoyo is).
 2. **Recently viewed** — four things this browser opened, with square photos, and Clear; before it opened
    anything, what was just added, with All new items. Never an empty slide.
-3. **Your things can earn** — the calculator on the flat night slide: the month as the one big figure, the year
-   under it, two flat sliders (price a day, days a month) with their ends under them. No button: the next slide
-   carries it.
+3. **Your things can earn** — the calculator on the flat moment slide (cream in the light theme, night in the
+   dark): the month as the one big figure, the year under it, two flat sliders (price a day, days a month) with
+   their ends under them. No button: the next slide carries it.
 4. **Start** — Rent (to the catalog) and Lend (to the builder) as two doors across the page, one above the other,
    their words at one size as large as the door allows; each turns over under the pointer.
 

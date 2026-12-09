@@ -113,7 +113,7 @@ function Range({
 
 /**
  * Your things can earn (owner: keep it; 2026-11-29: "a beautiful calculator", a slide of its own). On the
- * flat night slide the month's rent is the one big figure on the page; the year under it; two sliders set the
+ * flat moment slide (cream in the light theme, night in the dark) the month's rent is the one big figure on the page; the year under it; two sliders set the
  * day price and how many days a month the thing is out. The owner keeps the whole rent: the service fee is
  * the renter's. The call to lend is the next slide's, so it is not repeated here.
  */
