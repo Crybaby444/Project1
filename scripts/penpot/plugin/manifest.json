@@ -1,0 +1,7 @@
+{
+  "name": "YOYO import (local)",
+  "description": "Builds the YOYO web screens captured by scripts/penpot/capture.mjs as editable Penpot layers.",
+  "code": "plugin.js",
+  "icon": "icon.png",
+  "permissions": ["content:read", "content:write", "library:read", "library:write"]
+}

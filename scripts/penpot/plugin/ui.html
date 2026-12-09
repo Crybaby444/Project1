@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>YOYO import</title>
+    <style>
+      body {
+        font:
+          13px/1.4 system-ui,
+          sans-serif;
+        margin: 12px;
+        color: #0a0b0e;
+        background: #f4f1e6;
+      }
+      button,
+      select {
+        font: inherit;
+        padding: 6px 10px;
+        margin: 0 6px 6px 0;
+        border-radius: 999px;
+        border: 1px solid #0a0b0e;
+        background: #faf8f1;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      #log {
+        white-space: pre-wrap;
+        font:
+          11px/1.35 ui-monospace,
+          monospace;
+        height: 300px;
+        overflow: auto;
+        background: #fff;
+        border-radius: 10px;
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="info">Loading the list of screens…</p>
+    <div>
+      <button id="library">1 · Library</button>
+      <button id="all">Everything</button>
+    </div>
+    <div>
+      <select id="section"></select>
+      <button id="build">2 · Build section</button>
+    </div>
+    <div>
+      <select id="screen"></select>
+      <button id="one">Build one screen</button>
+    </div>
+    <div id="log"></div>
+    <script>
+      const log = (t) => {
+        const el = document.getElementById('log');
+        el.textContent += t + '\n';
+        el.scrollTop = el.scrollHeight;
+      };
+      const send = (m) => parent.postMessage(m, '*');
+      const busy = (b) => document.querySelectorAll('button').forEach((x) => (x.disabled = b));
+      const run = (cmd, arg) => {
+        busy(true);
+        log(`▶ ${cmd} ${arg ?? ''}`);
+        send({ type: 'run', cmd, arg });
+      };
+      window.addEventListener('message', async (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'log') log(msg.text);
+        if (msg.type === 'idle') busy(false);
+        if (msg.type === 'sections') {
+          document.getElementById('info').textContent = `${msg.count} screens captured.`;
+          document.getElementById('section').innerHTML = msg.sections
+            .map((s) => `<option>${s}</option>`)
+            .join('');
+          const index = await (await fetch('out/index.json', { cache: 'no-store' })).json();
+          document.getElementById('screen').innerHTML = Object.keys(index.screens)
+            .sort()
+            .map((s) => `<option>${s}</option>`)
+            .join('');
+        }
+        if (msg.type === 'save') {
+          const res = await fetch(`save/${msg.name}`, { method: 'POST', body: msg.bytes });
+          log(`saved ${msg.name}: ${res.status}`);
+        }
+        if (msg.type === 'fetch') {
+          try {
+            const res = await fetch(msg.path, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`${res.status} ${msg.path}`);
+            const data = msg.kind === 'bytes' ? new Uint8Array(await res.arrayBuffer()) : await res.json();
+            send({ type: 'data', id: msg.id, data });
+          } catch (error) {
+            send({ type: 'data', id: msg.id, error: String(error) });
+          }
+        }
+      });
+      document.getElementById('library').onclick = () => run('library');
+      document.getElementById('all').onclick = () => run('all');
+      document.getElementById('build').onclick = () =>
+        run('section', document.getElementById('section').value);
+      document.getElementById('one').onclick = () => run('screen', document.getElementById('screen').value);
+      // Exposed for automation from the browser's console: window.yoyo('section', '01 Home').
+      window.yoyo = run;
+      send({ type: 'run', cmd: 'sections' });
+    </script>
+  </body>
+</html>
