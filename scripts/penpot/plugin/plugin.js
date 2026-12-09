@@ -147,7 +147,8 @@ const typoCache = new Map();
 function typographyFor(name, path, run) {
   const key = `${path}/${name}`;
   if (typoCache.has(key)) return typoCache.get(key);
-  let t = penpot.library.local.typographies.find((x) => x.name === name && x.path === path);
+  // Compare without the spaces Penpot puts around "/" in names and paths.
+  let t = penpot.library.local.typographies.find((x) => norm(`${x.path}/${x.name}`) === norm(key));
   if (!t) {
     t = penpot.library.local.createTypography();
     t.name = name;
@@ -324,17 +325,26 @@ function signature(node) {
 }
 
 let compBySig = null;
+/**
+ * Components by signature. The signature is stored on each main board of the "Components" board on
+ * "00 Library" (plugin data on a library component itself does not survive a reload).
+ */
 function componentIndex() {
   if (compBySig) return compBySig;
   compBySig = new Map();
-  for (const c of penpot.library.local.components) {
+  const lib = penpot.currentFile.pages.find((p) => p.name === '00 Library');
+  const holder = lib && (lib.root.children || []).find((b) => b.name === 'Components');
+  for (const main of holder ? holder.children || [] : []) {
     try {
-      const sig = c.getPluginData('sig') || c.mainInstance().getPluginData('sig');
-      if (sig && !compBySig.has(sig)) compBySig.set(sig, c);
-    } catch {
-      /* a component without its main on this page */
+      const sig = main.getPluginData('sig');
+      const comp = main.isComponentMainInstance() ? main.component() : null;
+      if (sig && comp && !compBySig.has(sig)) compBySig.set(sig, comp);
+    } catch (e) {
+      log(`component index: ${e}`);
     }
   }
+  if (!compBySig.size && holder)
+    log(`component index: no signatures on ${(holder.children || []).length} mains`);
   return compBySig;
 }
 
@@ -401,6 +411,7 @@ async function build(node, parent, origin, ctx) {
   // A box. A known component outside a main becomes an instance.
   if (node.comp && !ctx.inComponent && ctx.useComponents) {
     const comp = componentIndex().get(signature(node));
+    if (!comp) stats.unmatched = (stats.unmatched || 0) + 1;
     if (comp) {
       const inst = comp.instance();
       parent.appendChild(inst);
@@ -444,8 +455,13 @@ async function build(node, parent, origin, ctx) {
 }
 
 // ---- pages ----------------------------------------------------------------------------------------
+/** Penpot puts spaces around every "/" in a name ("home (/)" becomes "home ( / )"): compare without them. */
+const norm = (name) =>
+  String(name)
+    .replace(/\s*\/\s*/g, '/')
+    .trim();
 function findPage(name) {
-  return penpot.currentFile.pages.find((p) => p.name === name) || null;
+  return penpot.currentFile.pages.find((p) => norm(p.name) === norm(name)) || null;
 }
 async function openPageNamed(name) {
   let page = findPage(name);
@@ -460,8 +476,11 @@ async function openPageNamed(name) {
   }
   return page;
 }
+/** The top-level boards of the open page (a copy: removing a board must not skip the next one). */
 function topBoards() {
-  return penpot.root ? penpot.root.children || [] : [];
+  const page = penpot.currentPage;
+  const root = page ? page.root : penpot.root;
+  return root ? [...(root.children || [])] : [];
 }
 
 // ---- commands -------------------------------------------------------------------------------------
@@ -571,6 +590,12 @@ const commands = {
       await overrideInstance(main, n, { x: main.x - n.x, y: main.y - n.y });
     }
     let holder = topBoards().find((b) => b.name === 'Components');
+    if (holder && !existing.size) {
+      // Mains without a signature cannot be matched to the screens: start the components over.
+      log(`library: removing ${(holder.children || []).length} unmatched mains`);
+      holder.remove();
+      holder = null;
+    }
     const startY = holder ? holder.height : 0;
     if (!holder) {
       holder = penpot.createBoard();
@@ -602,9 +627,9 @@ const commands = {
           makingMain: true,
           key: '0',
         });
-        board.setPluginData('sig', sig);
         const comp = penpot.library.local.createComponent([board]);
-        comp.setPluginData('sig', sig);
+        // createComponent makes the main from a copy: the signature goes on the main itself.
+        comp.mainInstance().setPluginData('sig', sig);
         const parts = name.split(' / ');
         comp.name = list.length > 1 ? `${parts[parts.length - 1]} ${i + 1}` : parts[parts.length - 1];
         comp.path = parts.slice(0, -1).join(' / ');
@@ -651,15 +676,19 @@ const commands = {
   async screen(id, at) {
     if (!index) await loadIndex();
     const s = index.screens[id];
+    if (!at) await openPageNamed(s.section);
     const tree = attachImages(await ask('json', `out/screens/${id}.json`));
     const name = `${s.route} / ${s.bp}`;
     let pos = at;
+    let replaced = 0;
     for (const b of topBoards()) {
-      if (b.name === name) {
+      if (norm(b.name) === norm(name)) {
         pos = pos || { x: b.x, y: b.y };
         b.remove();
+        replaced++;
       }
     }
+    if (replaced) log(`${name}: replaced ${replaced} old board(s)`);
     pos = pos || { x: 0, y: 0 };
     const board = penpot.createBoard();
     board.name = name;
@@ -679,7 +708,7 @@ const commands = {
   /** Exports boards of the current page whose name contains the text, as PNG, to the local server. */
   async export(filter) {
     for (const b of topBoards()) {
-      if (filter && !b.name.includes(filter)) continue;
+      if (filter && norm(b.name) !== norm(filter)) continue;
       const bytes = await b.export({ type: 'png', scale: 1 });
       const name = `${b.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}.png`;
       penpot.ui.sendMessage({ type: 'save', name, bytes });
@@ -692,11 +721,11 @@ const commands = {
     await loadIndex();
     const have = new Set();
     for (const page of penpot.currentFile.pages) {
-      const boards = (page.root.children || []).map((b) => b.name);
+      const boards = (page.root.children || []).map((b) => norm(b.name));
       boards.forEach((b) => have.add(b));
       log(`${page.name}: ${boards.length} boards`);
     }
-    const missing = screensOf().filter((s) => !have.has(`${s.route} / ${s.bp}`));
+    const missing = screensOf().filter((s) => !have.has(norm(`${s.route} / ${s.bp}`)));
     log(`missing ${missing.length}: ${missing.map((s) => s.id).join(', ')}`);
     log(
       `components: ${penpot.library.local.components.length}, typographies: ${penpot.library.local.typographies.length}, colours: ${penpot.library.local.colors.length}`,
@@ -707,7 +736,7 @@ const commands = {
   async resume(name) {
     await loadIndex();
     await openPageNamed(name);
-    const have = new Set(topBoards().map((b) => b.name));
+    const have = new Set(topBoards().map((b) => norm(b.name)));
     const list = screensOf(name);
     const routes = [...new Set(list.map((s) => s.route))];
     let y = 0;
@@ -717,7 +746,7 @@ const commands = {
       for (const bp of BP_ORDER) {
         const s = list.find((l) => l.route === route && l.bp === bp);
         if (!s) continue;
-        if (!have.has(`${s.route} / ${s.bp}`)) {
+        if (!have.has(norm(`${s.route} / ${s.bp}`))) {
           await commands.screen(s.id, { x, y });
           // Let Penpot save before the next screen: one big burst of changes once stopped its autosave.
           await sleep(4000);
@@ -729,11 +758,85 @@ const commands = {
     }
   },
 
+  /** Builds the first page that still misses screens (one page per click: reload and check in between). */
+  async resumeNext() {
+    await loadIndex();
+    const have = new Set();
+    for (const page of penpot.currentFile.pages)
+      for (const b of page.root.children || []) have.add(`${norm(page.name)}|${norm(b.name)}`);
+    for (const section of [...new Set(screensOf().map((s) => s.section))]) {
+      const missing = screensOf(section).filter(
+        (s) => !have.has(`${norm(section)}|${norm(`${s.route} / ${s.bp}`)}`),
+      );
+      if (!missing.length) continue;
+      log(`next page: ${section} (${missing.length} boards missing)`);
+      await commands.resume(section);
+      log(`page built: ${section}`);
+      return;
+    }
+    log('every page is built');
+  },
+
+  /**
+   * Rebuilds the first page whose boards use no component instance yet (after the library changed).
+   * One page per click: reload and check in between.
+   */
+  async rebuildNext() {
+    await loadIndex();
+    const lib = findPage('00 Library');
+    for (const b of lib ? lib.root.children || [] : [])
+      if (b.name !== 'Colours' && b.name !== 'Components') {
+        log(`00 Library: removing stray board ${b.name}`);
+        b.remove();
+      }
+    for (const section of [...new Set(screensOf().map((s) => s.section))]) {
+      const page = findPage(section);
+      const boards = page ? page.root.children || [] : [];
+      const linked = boards.some((b) => (b.children || []).some((c) => c.isComponentInstance()));
+      if (boards.length && linked) continue;
+      log(`rebuilding page: ${section}`);
+      await commands.section(section);
+      log(`page rebuilt: ${section}`);
+      return;
+    }
+    log('every page uses the library components');
+  },
+
+  /** Counts duplicate text styles and removes boards that sit on the wrong page. */
+  async tidy() {
+    await loadIndex();
+    const seen = new Set();
+    let dup = 0;
+    for (const t of [...penpot.library.local.typographies]) {
+      const k = norm(`${t.path}/${t.name}`);
+      if (seen.has(k)) dup++;
+      else seen.add(k);
+    }
+    // The plugin API cannot delete a text style: duplicates (from before names were compared without
+    // Penpot's spaces around "/") are only counted here.
+    log(`text styles: ${seen.size} distinct, ${dup} duplicates`);
+    for (const section of [...new Set(screensOf().map((s) => s.section))]) {
+      const page = findPage(section);
+      if (!page) continue;
+      const want = new Set(screensOf(section).map((s) => norm(`${s.route} / ${s.bp}`)));
+      if ((page.root.children || []).every((b) => want.has(norm(b.name)))) continue;
+      // Changes to a page that is not open are not saved: open it first.
+      await openPageNamed(section);
+      for (const b of topBoards())
+        if (!want.has(norm(b.name))) {
+          log(`${section}: removing stray board ${b.name}`);
+          b.remove();
+        }
+    }
+  },
+
   /** Exports the boards of the five key screens (for the side-by-side check) to the local server. */
   async exportKey() {
     const KEY = ['home (/)', 'c', 'listings/[id]', 'listings/new', 'bookings/[id]'];
     for (const page of penpot.currentFile.pages) {
-      const boards = (page.root.children || []).filter((b) => KEY.some((k) => b.name.startsWith(`${k} / `)));
+      const boards = (page.root.children || []).filter((b) =>
+        KEY.some((k) => ['desktop', 'phone'].some((bp) => norm(b.name) === norm(`${k} / ${bp}`))),
+      );
       if (!boards.length) continue;
       await openPageNamed(page.name);
       for (const b of boards) await commands.export(b.name);

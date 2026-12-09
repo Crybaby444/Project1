@@ -49,6 +49,9 @@
       <select id="section"></select>
       <button id="build">2 · Build section</button>
       <button id="resume">Resume section</button>
+      <button id="next">Resume next page</button>
+      <button id="rebuild">Rebuild next page</button>
+      <button id="tidy">Tidy</button>
     </div>
     <div>
       <select id="screen"></select>
@@ -71,7 +74,10 @@
       window.addEventListener('message', async (event) => {
         const msg = event.data;
         if (!msg || typeof msg !== 'object') return;
-        if (msg.type === 'log') log(msg.text);
+        if (msg.type === 'log') {
+          log(msg.text);
+          fetch('log', { method: 'POST', body: msg.text }).catch(() => {});
+        }
         if (msg.type === 'idle') busy(false);
         if (msg.type === 'sections') {
           document.getElementById('info').textContent = `${msg.count} screens captured.`;
@@ -105,6 +111,9 @@
         run('section', document.getElementById('section').value);
       document.getElementById('resume').onclick = () =>
         run('resume', document.getElementById('section').value);
+      document.getElementById('next').onclick = () => run('resumeNext');
+      document.getElementById('rebuild').onclick = () => run('rebuildNext');
+      document.getElementById('tidy').onclick = () => run('tidy');
       document.getElementById('inventory').onclick = () => run('inventory');
       document.getElementById('one').onclick = () => run('screen', document.getElementById('screen').value);
       // Exposed for automation from the browser's console: window.yoyo('section', '01 Home').

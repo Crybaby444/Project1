@@ -39,6 +39,14 @@ createServer(async (req, res) => {
     res.writeHead(204).end();
     return;
   }
+  // The plugin's log, mirrored to this terminal.
+  if (req.method === 'POST' && rel === '/log') {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    console.log(`[plugin] ${Buffer.concat(chunks).toString('utf8').slice(0, 4000)}`);
+    res.writeHead(204).end();
+    return;
+  }
   // The plugin sends back the boards it exported (PNG), for the side-by-side check.
   if (req.method === 'POST' && rel.startsWith('/save/')) {
     const name = path.basename(rel.slice(6));
