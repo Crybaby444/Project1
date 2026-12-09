@@ -52,6 +52,10 @@
       <button id="next">Resume next page</button>
       <button id="rebuild">Rebuild next page</button>
       <button id="tidy">Tidy</button>
+      <button id="audit">Audit</button>
+      <button id="rebuildAll">Rebuild all</button>
+      <button id="editTest">Edit test</button>
+      <button id="typoNames">Text styles</button>
     </div>
     <div>
       <select id="screen"></select>
@@ -114,6 +118,10 @@
       document.getElementById('next').onclick = () => run('resumeNext');
       document.getElementById('rebuild').onclick = () => run('rebuildNext');
       document.getElementById('tidy').onclick = () => run('tidy');
+      document.getElementById('audit').onclick = () => run('audit');
+      document.getElementById('rebuildAll').onclick = () => run('rebuildAll');
+      document.getElementById('editTest').onclick = () => run('editTest');
+      document.getElementById('typoNames').onclick = () => run('typoNames');
       document.getElementById('inventory').onclick = () => run('inventory');
       document.getElementById('one').onclick = () => run('screen', document.getElementById('screen').value);
       // Exposed for automation from the browser's console: window.yoyo('section', '01 Home').

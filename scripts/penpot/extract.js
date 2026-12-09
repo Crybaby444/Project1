@@ -460,6 +460,21 @@ function extractPage(options) {
       const size = cls.includes('min-h-12') ? 'lg' : 'md';
       return `Button / ${variant} / ${size}`;
     }
+    // Server components have no React fiber in the page: the shared ones are told by their markup.
+    if (el.tagName === 'NAV' && el.querySelector(':scope > ol [aria-current="page"]')) return 'Breadcrumbs';
+    if (el.hasAttribute('data-empty-state')) return `Empty state / ${bp}`;
+    if (cls.includes('rounded-pill') && cls.includes('inline-flex') && cls.includes('border')) {
+      if (cls.includes('min-h-7') && cls.includes('whitespace-nowrap')) return 'Status badge';
+      if (cls.includes('min-h-10') && cls.includes('font-bold') && !cls.includes('uppercase')) return 'Chip';
+    }
+    const letters = (el.textContent || '').trim();
+    if (
+      cls.includes('rounded-full') &&
+      /^[A-ZĀ-Ž]{1,2}$/u.test(letters) &&
+      el.children.length <= 1 &&
+      Math.abs(el.getBoundingClientRect().width - el.getBoundingClientRect().height) < 2
+    )
+      return 'Avatar';
     if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') {
       const type = el.tagName === 'INPUT' ? el.type : el.tagName.toLowerCase();
       if (['checkbox', 'radio', 'range', 'file', 'hidden'].includes(type)) return null;
@@ -711,8 +726,16 @@ function extractPage(options) {
     const z = cs.position !== 'static' && cs.zIndex !== 'auto' ? Number(cs.zIndex) || 0 : 0;
     const positioned = cs.position === 'fixed' || cs.position === 'sticky' ? 1 : 0;
 
+    // The app component this element is the root of ("Status chip", "Avatar"…): repeated blocks become
+    // Penpot components by this name (the plugin keeps those that appear on two or more screens).
+    const names = componentNames(el);
+    const rc = names.length ? words(names[names.length - 1]) : null;
     const keep =
-      visual || comp || (landmark && children.length > 1) || (clip && children.length && r.w * r.h > 0);
+      visual ||
+      comp ||
+      (rc && children.length > 0) ||
+      (landmark && children.length > 1) ||
+      (clip && children.length && r.w * r.h > 0);
     if (!keep) {
       for (const c of children) {
         if (z || positioned) c.z = Math.max(c.z || 0, z + positioned);
@@ -735,6 +758,7 @@ function extractPage(options) {
       opacity: px(cs.opacity) < 1 ? px(cs.opacity) : 1,
       clip: clip && !comp,
       comp,
+      rc,
       fixedBottom,
       abs: cs.position === 'absolute' || cs.position === 'fixed',
       z: z + positioned,

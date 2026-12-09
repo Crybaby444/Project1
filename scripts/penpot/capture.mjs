@@ -620,8 +620,75 @@ async function main() {
   }
   index.order = all.map((s) => s.slug);
   index.capturedAt = new Date().toISOString();
+  index.blocks = await markRepeatedBlocks(index);
   await writeFile(indexFile, JSON.stringify(index, null, 2));
   await browser.close();
+}
+
+/** Blocks that hold a whole page part (they contain the header, footer or tab bar) never become one component. */
+const SHELLS = /^(Header|Footer|Tab bar) \//;
+/** A block taller than this is a page section, not a reusable block. */
+const MAX_BLOCK_H = 800;
+
+/**
+ * Every app component (its React name, `rc`) that is found on two or more routes becomes a Penpot
+ * component: its outermost occurrences get `comp: "<name> / <breakpoint>"`, and the plugin makes one main
+ * per shape of it and an instance per occurrence. Runs over every screen on disk, so a partial capture
+ * (`--only`) still sees the others. Returns the list of kinds, with the ones left as groups and why.
+ */
+async function markRepeatedBlocks(index) {
+  const trees = new Map();
+  for (const id of Object.keys(index.screens))
+    trees.set(id, JSON.parse(await readFile(path.join(OUT, 'screens', `${id}.json`), 'utf8')));
+  const hasShell = (n) => (n.children || []).some((c) => (c.comp && SHELLS.test(c.comp)) || hasShell(c));
+  const kinds = new Map();
+  // Every app component outside the header, footer, tab bar, buttons and fields (those are components already).
+  const each = (list, inside, fn) => {
+    for (const n of list) {
+      if (n.t !== 'box') continue;
+      if (!inside && !n.comp && n.rc) fn(n);
+      each(n.children || [], inside || Boolean(n.comp), fn);
+    }
+  };
+  for (const [id, tree] of trees) {
+    const route = index.screens[id].route;
+    each(tree.children, false, (n) => {
+      const k = kinds.get(n.rc) || { routes: new Set(), maxH: 0, shell: false, count: 0 };
+      k.routes.add(route);
+      k.maxH = Math.max(k.maxH, n.h);
+      k.shell = k.shell || hasShell(n);
+      k.count++;
+      kinds.set(n.rc, k);
+    });
+  }
+  const blocks = { components: [], groups: [] };
+  const take = new Set();
+  for (const [name, k] of [...kinds].sort((a, b) => a[0].localeCompare(b[0]))) {
+    if (k.routes.size < 2) continue;
+    if (k.shell) blocks.groups.push({ name, why: 'holds the header, footer or tab bar (a page shell)' });
+    else if (k.maxH > MAX_BLOCK_H)
+      blocks.groups.push({ name, why: `a page section up to ${Math.round(k.maxH)}px tall` });
+    else {
+      take.add(name);
+      blocks.components.push({ name, routes: k.routes.size, count: k.count });
+    }
+  }
+  // Mark them, outermost first: a marked block's inner app components stay part of it.
+  const mark = (list, inside, bp) => {
+    for (const n of list) {
+      if (n.t !== 'box') continue;
+      if (!inside && !n.comp && n.rc && take.has(n.rc)) n.comp = `${n.rc} / ${bp}`;
+      mark(n.children || [], inside || Boolean(n.comp), bp);
+    }
+  };
+  for (const [id, tree] of trees) {
+    mark(tree.children, false, id.split('--').pop());
+    await writeFile(path.join(OUT, 'screens', `${id}.json`), JSON.stringify(tree));
+  }
+  console.log(
+    `repeated blocks: ${blocks.components.length} components, ${blocks.groups.length} left as groups`,
+  );
+  return blocks;
 }
 
 main().catch((error) => {

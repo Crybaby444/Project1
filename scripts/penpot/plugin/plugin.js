@@ -148,7 +148,12 @@ function typographyFor(name, path, run) {
   const key = `${path}/${name}`;
   if (typoCache.has(key)) return typoCache.get(key);
   // Compare without the spaces Penpot puts around "/" in names and paths.
-  let t = penpot.library.local.typographies.find((x) => norm(`${x.path}/${x.name}`) === norm(key));
+  // Penpot may move part of the name into the path, or leave the path empty: compare the joined whole.
+  const whole = (v) =>
+    norm(v)
+      .replace(/\/+/g, '/')
+      .replace(/^\/|\/$/g, '');
+  let t = penpot.library.local.typographies.find((x) => whole(`${x.path || ''}/${x.name}`) === whole(key));
   if (!t) {
     t = penpot.library.local.createTypography();
     t.name = name;
@@ -168,7 +173,7 @@ function typographyOf(node, bp) {
   const run = node.runs[0];
   if (node.role) return typographyFor(node.role, `yoyo / ${bp}`, run);
   if (run.font === 'Onest' && BODY_SIZES.has(run.size) && !run.transform)
-    return typographyFor(`text-${run.size} / ${run.weight}`, 'yoyo / body', run);
+    return typographyFor(String(run.weight), `yoyo / body / text-${run.size}`, run);
   return null;
 }
 
@@ -262,16 +267,25 @@ function buildText(node, origin, bp) {
     start = end;
   }
   t.align = ['left', 'center', 'right', 'justify'].includes(node.align) ? node.align : 'left';
-  // Single lines get a little air so a slightly wider font never wraps; their anchor stays put.
-  let w = node.w;
-  let x = node.x;
-  if (!node.multi && !node.fixedWidth) {
-    const extra = Math.max(4, node.w * 0.06);
-    w = node.w + extra;
-    if (t.align === 'center') x = node.x - extra / 2;
-    else if (t.align === 'right') x = node.x - extra;
+  return { t, ...textBox(node) };
+}
+
+/** Single lines get a little air so a slightly wider font never wraps; their anchor stays put. */
+function textBox(node) {
+  const align = ['left', 'center', 'right', 'justify'].includes(node.align) ? node.align : 'left';
+  if (node.multi || node.fixedWidth) return { x: node.x, w: node.w };
+  const extra = Math.max(4, node.w * 0.06);
+  const x = align === 'center' ? node.x - extra / 2 : align === 'right' ? node.x - extra : node.x;
+  return { x, w: node.w + extra };
+}
+
+/** Where a captured node's layer must be: texts by textBox and with their own height (auto-height). */
+function expectedBox(n, origin) {
+  if (n.t === 'text') {
+    const { x, w } = textBox(n);
+    return { x: origin.x + x, y: origin.y + n.y, w, h: 0 };
   }
-  return { t, x, w };
+  return { x: origin.x + n.x, y: origin.y + n.y, w: n.w || 0, h: n.h || 0 };
 }
 
 async function buildImage(node, origin, parent) {
@@ -348,6 +362,32 @@ function componentIndex() {
   return compBySig;
 }
 
+const sameColor = (fills, c) => {
+  const f = (fills || [])[0];
+  if (!c) return !f;
+  return (
+    Boolean(f) &&
+    String(f.fillColor).toLowerCase() === String(c.c).toLowerCase() &&
+    Math.abs((f.fillOpacity ?? 1) - (c.o ?? 1)) < 0.01
+  );
+};
+/** Whether a copy's text looks different from a captured run (then it gets its own style). */
+function runDiffers(sh, run) {
+  return (
+    !sameColor(sh.fills, { c: run.c, o: run.o }) ||
+    String(sh.fontSize) !== String(run.size) ||
+    String(sh.fontWeight) !== String(run.weight)
+  );
+}
+/** Whether a copy's box has another fill, stroke or opacity than the captured one. */
+function boxDiffers(sh, n) {
+  const s = (sh.strokes || [])[0];
+  const strokeSame = n.stroke
+    ? Boolean(s) && String(s.strokeColor).toLowerCase() === String(n.stroke.c).toLowerCase()
+    : !s;
+  return !sameColor(sh.fills, n.fill) || !strokeSame || Math.abs((sh.opacity ?? 1) - (n.opacity ?? 1)) > 0.01;
+}
+
 /** Paths ("0.2.1") of a node's descendants, in the order build() creates them. */
 function keyed(node, key, out) {
   out.set(key, node);
@@ -355,32 +395,68 @@ function keyed(node, key, out) {
   return out;
 }
 
+/**
+ * Makes an instance match its captured block: every layer gets the captured text, photo, position and
+ * size (resizing an instance scales its children by their constraints, which is not what the page does),
+ * and boxes get their own opacity, fills and strokes. Returns the problems that remain (an empty list
+ * when the instance matches).
+ */
 async function overrideInstance(inst, node, origin) {
   const shapes = new Map();
-  const collect = (s) => {
-    const k = s.getPluginData('k');
-    if (k) shapes.set(k, s);
-    if (s.children) s.children.forEach(collect);
+  const collect = (sh) => {
+    const k = sh.getPluginData('k');
+    if (k) shapes.set(k, sh);
+    if (sh.children) sh.children.forEach(collect);
   };
   collect(inst);
+  const problems = [];
   const nodes = keyed(node, '0', new Map());
   for (const [k, n] of nodes) {
-    const s = shapes.get(k);
-    if (!s || k === '0') continue;
+    const sh = k === '0' ? inst : shapes.get(k);
+    if (!sh) {
+      problems.push(`${n.name || n.t}: no layer`);
+      continue;
+    }
     if (n.t === 'text') {
       const chars = n.runs.map((r) => r.s).join('');
-      if (s.characters !== chars) s.characters = chars;
+      if (sh.characters !== chars) sh.characters = chars;
+      // One run whose look differs from the main's (a grey label on a disabled button): its own style.
+      // A matching look is left alone, so an edit of the main still reaches this copy.
+      if (n.runs.length === 1 && runDiffers(sh, n.runs[0])) applyRun(sh, n.runs[0]);
     }
     if (n.t === 'img' && n.file) {
       try {
-        s.fills = [{ fillOpacity: 1, fillImage: await imageData(n.file) }];
+        sh.fills = [{ fillOpacity: 1, fillImage: await imageData(n.file) }];
       } catch {
         /* keep the main's photo */
       }
     }
-    s.x = origin.x + n.x;
-    s.y = origin.y + n.y;
+    if (n.t === 'box' && k !== '0' && boxDiffers(sh, n)) styleBox(sh, n);
+    if (n.t === 'box' && k === '0' && Math.abs((sh.opacity ?? 1) - (n.opacity ?? 1)) > 0.01)
+      sh.opacity = n.opacity ?? 1;
+    const want = expectedBox(n, origin);
+    if (n.t === 'text') {
+      sh.growType = 'fixed';
+      if (Math.abs(sh.width - want.w) > 0.5) sh.resize(Math.max(0.5, want.w), Math.max(0.5, sh.height));
+      sh.growType = n.clip ? 'fixed' : 'auto-height';
+    } else if (
+      want.w > 0 &&
+      want.h > 0 &&
+      (Math.abs(sh.width - want.w) > 0.5 || Math.abs(sh.height - want.h) > 0.5)
+    )
+      sh.resize(Math.max(0.5, want.w), Math.max(0.5, want.h));
+    if (k !== '0') {
+      sh.x = want.x;
+      sh.y = want.y;
+    }
+    // The audit: place, size and text as captured.
+    if (Math.abs(sh.x - want.x) > 1 || Math.abs(sh.y - want.y) > 1) problems.push(`${sh.name}: position`);
+    if (want.w > 0 && Math.abs(sh.width - want.w) > 1) problems.push(`${sh.name}: width`);
+    if (want.h > 0 && Math.abs(sh.height - want.h) > 1) problems.push(`${sh.name}: height`);
+    if (n.t === 'text' && sh.characters !== n.runs.map((r) => r.s).join(''))
+      problems.push(`${sh.name}: text`);
   }
+  return problems;
 }
 
 // ---- the builder ----------------------------------------------------------------------------------
@@ -419,9 +495,28 @@ async function build(node, parent, origin, ctx) {
       inst.y = origin.y + node.y;
       if (Math.abs(inst.width - node.w) > 0.5 || Math.abs(inst.height - node.h) > 0.5)
         inst.resize(node.w, node.h);
-      await overrideInstance(inst, node, origin);
-      stats.instances = (stats.instances || 0) + 1;
-      return inst;
+      const problems = await overrideInstance(inst, node, origin);
+      if (!problems.length) {
+        stats.instances = (stats.instances || 0) + 1;
+        // What the instance must look like, for the audit after a reload.
+        const expect = [...keyed(node, '0', new Map())].map(([k, n]) => {
+          const b = expectedBox(n, origin);
+          return [
+            k,
+            Math.round(b.x),
+            Math.round(b.y),
+            Math.round(b.w),
+            Math.round(b.h),
+            n.t === 'text' ? n.runs.map((r) => r.s).join('') : null,
+          ];
+        });
+        inst.setPluginData('expect', JSON.stringify(expect));
+        return inst;
+      }
+      // An instance that cannot match the page is not kept: the block is drawn as plain layers.
+      stats.fallbacks = (stats.fallbacks || 0) + 1;
+      log(`instance ${node.comp} replaced by plain layers: ${problems.slice(0, 3).join('; ')}`);
+      inst.remove();
     }
   }
   const board = penpot.createBoard();
@@ -582,6 +677,17 @@ const commands = {
     }
     componentIndex();
     const existing = compBySig;
+    // Mains whose shape no screen has any more go (their instances are rebuilt with the pages).
+    const oldHolder = topBoards().find((b) => b.name === 'Components');
+    let stale = 0;
+    for (const main of oldHolder ? [...(oldHolder.children || [])] : []) {
+      const sig = main.getPluginData('sig');
+      if (sig && mains.has(sig)) continue;
+      if (sig) existing.delete(sig);
+      main.remove();
+      stale++;
+    }
+    if (stale) log(`library: removed ${stale} mains no screen uses`);
     // Mains made before stay (instances point at them): refresh their texts and photos from the capture.
     for (const [sig, n] of mains) {
       const comp = existing.get(sig);
@@ -800,6 +906,160 @@ const commands = {
       return;
     }
     log('every page uses the library components');
+  },
+
+  /**
+   * Every component instance on every board, after a reload: is it linked to a main on "00 Library", and
+   * do its layers still have the captured place, size and text? Logs one line per board.
+   */
+  async audit() {
+    const lib = findPage('00 Library');
+    const holder = lib && (lib.root.children || []).find((b) => b.name === 'Components');
+    const mainIds = new Set((holder ? holder.children || [] : []).map((m) => m.id));
+    let total = 0;
+    let bad = 0;
+    let unlinked = 0;
+    for (const page of penpot.currentFile.pages) {
+      if (page.name === '00 Library') continue;
+      for (const board of page.root.children || []) {
+        const kinds = new Map();
+        let boardBad = 0;
+        let boardLinked = 0;
+        let boardTotal = 0;
+        const notes = [];
+        const check = (sh) => {
+          boardTotal++;
+          const comp = sh.component();
+          const main = comp && comp.mainInstance();
+          if (main && mainIds.has(main.id)) boardLinked++;
+          else unlinked++;
+          const kind = (main ? main.name : sh.name).split(' / ')[0].replace(/ \d+$/, '');
+          kinds.set(kind, (kinds.get(kind) || 0) + 1);
+          const raw = sh.getPluginData('expect');
+          if (!raw) {
+            boardBad++;
+            notes.push(`${sh.name}: no capture record`);
+            return;
+          }
+          const byKey = new Map([['0', sh]]);
+          const collect = (x) => {
+            const k = x.getPluginData('k');
+            if (k && !byKey.has(k)) byKey.set(k, x);
+            (x.children || []).forEach(collect);
+          };
+          (sh.children || []).forEach(collect);
+          const problems = [];
+          for (const [k, x, y, w, h, chars] of JSON.parse(raw)) {
+            const t = byKey.get(k);
+            if (!t) problems.push(`${k} missing`);
+            else {
+              if (Math.abs(t.x - x) > 1.5 || Math.abs(t.y - y) > 1.5) problems.push(`${t.name} position`);
+              if (w && Math.abs(t.width - w) > 1.5) problems.push(`${t.name} width`);
+              if (h && Math.abs(t.height - h) > 1.5) problems.push(`${t.name} height`);
+              if (chars !== null && t.characters !== chars) problems.push(`${t.name} text`);
+            }
+          }
+          if (problems.length) {
+            boardBad++;
+            notes.push(`${sh.name}: ${problems.slice(0, 2).join('; ')}`);
+          }
+        };
+        const visit = (sh) => {
+          if (sh.isComponentInstance() && !sh.isComponentMainInstance() && sh.isComponentRoot())
+            return check(sh);
+          (sh.children || []).forEach(visit);
+        };
+        (board.children || []).forEach(visit);
+        const list = [...kinds].map(([k, n]) => `${k} ${n}`).join(', ');
+        log(
+          `${page.name} › ${board.name}: ${boardTotal} instances, linked to 00 Library ${boardLinked}/${boardTotal}, not matching ${boardBad} (${list})`,
+        );
+        notes.slice(0, 3).forEach((n) => log(`    ${n}`));
+        total += boardTotal;
+        bad += boardBad;
+      }
+    }
+    log(
+      `audit: ${total} instances, ${unlinked} not linked to a main on 00 Library, ${bad} not matching the capture`,
+    );
+  },
+
+  /**
+   * The edit test: the wordmark colour of the "Header / desktop / visitor" mains turns blue, the two
+   * boards' headers are exported from two pages, then the colour goes back.
+   */
+  async editTest() {
+    const lib = findPage('00 Library');
+    const holder = lib && (lib.root.children || []).find((b) => b.name === 'Components');
+    const mains = (holder ? holder.children || [] : []).filter((m) =>
+      norm(m.name).startsWith('Header/desktop/visitor'),
+    );
+    const texts = [];
+    const walk = (x) => {
+      if (x.type === 'text' && /^yoyo$/i.test(x.characters.trim())) texts.push(x);
+      (x.children || []).forEach(walk);
+    };
+    mains.forEach(walk);
+    if (!texts.length) return log('editTest: no wordmark text in the Header mains');
+    const before = texts.map((t) => t.fills);
+    texts.forEach((t) => (t.fills = [{ fillColor: '#2f5bff', fillOpacity: 1 }]));
+    log(`editTest: ${texts.length} wordmark(s) in ${mains.length} Header main(s) set to #2f5bff`);
+    await sleep(4000);
+    for (const [pageName, boardName] of [
+      ['01 Home', 'home (/) / desktop'],
+      ['02 Catalog', 'c / desktop'],
+    ]) {
+      await openPageNamed(pageName);
+      await sleep(4000); // fonts and the copies' update after the main changed
+      const b = topBoards().find((x) => norm(x.name) === norm(boardName));
+      if (!b) {
+        log(`editTest: ${boardName} not found`);
+        continue;
+      }
+      const header = [];
+      const find = (x) => {
+        if (
+          x.isComponentInstance() &&
+          x.isComponentRoot() &&
+          /Header/.test(x.component()?.mainInstance()?.name || '')
+        )
+          header.push(x);
+        else (x.children || []).forEach(find);
+      };
+      (b.children || []).forEach(find);
+      const shot = header[0] || b;
+      const bytes = await shot.export({ type: 'png', scale: 1 });
+      penpot.ui.sendMessage({
+        type: 'save',
+        name: `edit-test--${norm(boardName).replace(/[^a-z0-9]+/gi, '-')}.png`,
+        bytes,
+      });
+      log(`editTest: exported the header of ${boardName} on ${pageName}`);
+    }
+    texts.forEach((t, i) => (t.fills = before[i]));
+    log('editTest: wordmark colour back');
+  },
+
+  /** Rebuilds every page, one after the other (key pages first). */
+  async rebuildAll() {
+    await loadIndex();
+    const sections = [...new Set(screensOf().map((s) => s.section))];
+    for (const section of sections) {
+      log(`rebuilding page: ${section}`);
+      await commands.section(section);
+      await sleep(3000);
+    }
+    log('rebuildAll: done');
+  },
+
+  /** Lists how Penpot stored the text styles (path and name), to check the duplicate lookup. */
+  async typoNames() {
+    const seen = new Map();
+    for (const t of penpot.library.local.typographies) {
+      const k = `${JSON.stringify(t.path)} | ${JSON.stringify(t.name)}`;
+      seen.set(k, (seen.get(k) || 0) + 1);
+    }
+    [...seen].slice(0, 20).forEach(([k, n]) => log(`typography ${k} ×${n}`));
   },
 
   /** Counts duplicate text styles and removes boards that sit on the wrong page. */
