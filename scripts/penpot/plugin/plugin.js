@@ -989,55 +989,74 @@ const commands = {
    * boards' headers are exported from two pages, then the colour goes back.
    */
   async editTest() {
-    const lib = findPage('00 Library');
-    const holder = lib && (lib.root.children || []).find((b) => b.name === 'Components');
-    const mains = (holder ? holder.children || [] : []).filter((m) =>
-      norm(m.name).startsWith('Header/desktop/visitor'),
-    );
-    const texts = [];
-    const walk = (x) => {
-      if (x.type === 'text' && /^yoyo$/i.test(x.characters.trim())) texts.push(x);
-      (x.children || []).forEach(walk);
-    };
-    mains.forEach(walk);
-    if (!texts.length) return log('editTest: no wordmark text in the Header mains');
-    const before = texts.map((t) => t.fills);
-    texts.forEach((t) => (t.fills = [{ fillColor: '#2f5bff', fillOpacity: 1 }]));
-    log(`editTest: ${texts.length} wordmark(s) in ${mains.length} Header main(s) set to #2f5bff`);
-    await sleep(4000);
-    for (const [pageName, boardName] of [
-      ['01 Home', 'home (/) / desktop'],
-      ['02 Catalog', 'c / desktop'],
-    ]) {
-      await openPageNamed(pageName);
-      await sleep(4000); // fonts and the copies' update after the main changed
-      const b = topBoards().find((x) => norm(x.name) === norm(boardName));
-      if (!b) {
-        log(`editTest: ${boardName} not found`);
-        continue;
-      }
-      const header = [];
-      const find = (x) => {
-        if (
-          x.isComponentInstance() &&
-          x.isComponentRoot() &&
-          /Header/.test(x.component()?.mainInstance()?.name || '')
-        )
-          header.push(x);
-        else (x.children || []).forEach(find);
+    const marksIn = (x) => {
+      const found = [];
+      const walk = (y) => {
+        if (y.type === 'text' && /^yoyo$/i.test(y.characters.trim())) found.push(y);
+        (y.children || []).forEach(walk);
       };
-      (b.children || []).forEach(find);
-      const shot = header[0] || b;
-      const bytes = await shot.export({ type: 'png', scale: 1 });
-      penpot.ui.sendMessage({
-        type: 'save',
-        name: `edit-test--${norm(boardName).replace(/[^a-z0-9]+/gi, '-')}.png`,
-        bytes,
-      });
-      log(`editTest: exported the header of ${boardName} on ${pageName}`);
+      walk(x);
+      return found;
+    };
+    const pages = penpot.currentFile.pages.filter((p) => p.name !== '00 Library').map((p) => p.name);
+    // A page is loaded when it is first opened; a plugin edit of a main reaches the copies on loaded pages.
+    for (const name of pages) await openPageNamed(name);
+    // Shapes are only saved for the open page: the mains are edited with 00 Library open.
+    const wordmarks = async () => {
+      await openPageNamed('00 Library');
+      const holder = topBoards().find((x) => x.name === 'Components');
+      return (holder ? holder.children || [] : [])
+        .filter((m) => /^Header\//.test(norm(m.name)))
+        .flatMap(marksIn);
+    };
+    let texts = await wordmarks();
+    if (!texts.length) return log('editTest: no wordmark text in the Header mains');
+    texts.forEach((t) => (t.fills = [{ fillColor: '#2f5bff', fillOpacity: 1 }]));
+    log(`editTest: the wordmark in all ${texts.length} Header mains set to #2f5bff`);
+    await sleep(6000);
+    let copies = 0;
+    let changed = 0;
+    for (const pageName of pages) {
+      await openPageNamed(pageName);
+      await sleep(2500);
+      for (const b of topBoards()) {
+        const headers = [];
+        const find = (x) => {
+          if (
+            x.isComponentInstance() &&
+            x.isComponentRoot() &&
+            /^Header\//.test(norm(x.component()?.mainInstance()?.name || ''))
+          )
+            headers.push(x);
+          else (x.children || []).forEach(find);
+        };
+        (b.children || []).forEach(find);
+        for (const h of headers) {
+          copies++;
+          const colours = marksIn(h).map((m) => m.fills[0]?.fillColor);
+          if (colours.length && colours.every((c) => c === '#2f5bff')) changed++;
+          else log(`editTest: ${pageName} › ${b.name}: Header copy wordmark ${colours.join(', ')}`);
+        }
+        const shot = [
+          ['home (/) / desktop', 'home-desktop'],
+          ['c / desktop', 'c-desktop'],
+          ['listings/[id] / phone', 'listing-phone'],
+        ].find(([n]) => norm(n) === norm(b.name))?.[1];
+        if (shot && headers[0]) {
+          const bytes = await headers[0].export({ type: 'png', scale: 1 });
+          penpot.ui.sendMessage({ type: 'save', name: `edit-test--${shot}.png`, bytes });
+        }
+      }
     }
-    texts.forEach((t, i) => (t.fills = before[i]));
-    log('editTest: wordmark colour back');
+    log(
+      `editTest: ${changed} of ${copies} Header copies on ${pages.length} pages show the new wordmark colour`,
+    );
+    texts = await wordmarks();
+    texts.forEach((t) => (t.fills = [fillOf({ c: '#0a0b0e', o: 1 })]));
+    await sleep(5000);
+    log(
+      `editTest: wordmark back to ink in ${texts.filter((t) => t.fills[0]?.fillColor === '#0a0b0e').length} of ${texts.length} mains`,
+    );
   },
 
   /** Rebuilds every page, one after the other (key pages first). */
@@ -1050,16 +1069,6 @@ const commands = {
       await sleep(3000);
     }
     log('rebuildAll: done');
-  },
-
-  /** Lists how Penpot stored the text styles (path and name), to check the duplicate lookup. */
-  async typoNames() {
-    const seen = new Map();
-    for (const t of penpot.library.local.typographies) {
-      const k = `${JSON.stringify(t.path)} | ${JSON.stringify(t.name)}`;
-      seen.set(k, (seen.get(k) || 0) + 1);
-    }
-    [...seen].slice(0, 20).forEach(([k, n]) => log(`typography ${k} ×${n}`));
   },
 
   /** Counts duplicate text styles and removes boards that sit on the wrong page. */
@@ -1099,6 +1108,7 @@ const commands = {
       );
       if (!boards.length) continue;
       await openPageNamed(page.name);
+      await sleep(6000); // the page's fonts load before the export, or it falls back to a system font
       for (const b of boards) await commands.export(b.name);
     }
   },

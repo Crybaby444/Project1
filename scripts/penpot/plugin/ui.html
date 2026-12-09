@@ -47,6 +47,7 @@
     </div>
     <div>
       <select id="section"></select>
+      <button id="nextSection" title="Next section in the list">▸</button>
       <button id="build">2 · Build section</button>
       <button id="resume">Resume section</button>
       <button id="next">Resume next page</button>
@@ -55,7 +56,6 @@
       <button id="audit">Audit</button>
       <button id="rebuildAll">Rebuild all</button>
       <button id="editTest">Edit test</button>
-      <button id="typoNames">Text styles</button>
     </div>
     <div>
       <select id="screen"></select>
@@ -120,8 +120,11 @@
       document.getElementById('tidy').onclick = () => run('tidy');
       document.getElementById('audit').onclick = () => run('audit');
       document.getElementById('rebuildAll').onclick = () => run('rebuildAll');
+      document.getElementById('nextSection').onclick = () => {
+        const sel = document.getElementById('section');
+        sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+      };
       document.getElementById('editTest').onclick = () => run('editTest');
-      document.getElementById('typoNames').onclick = () => run('typoNames');
       document.getElementById('inventory').onclick = () => run('inventory');
       document.getElementById('one').onclick = () => run('screen', document.getElementById('screen').value);
       // Exposed for automation from the browser's console: window.yoyo('section', '01 Home').
