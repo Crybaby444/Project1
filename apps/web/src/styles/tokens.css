@@ -98,13 +98,17 @@
   --ink: #0a0b0e; /* night: text and 1px outlines */
   --cta-bg: #0a0b0e;
   --cta-fg: #f4f1e6;
-  /* The blue on this paper, and its pair for a block in the night (a moment turns them over). */
+  /* The blue on this paper, and its pair inside a moment (globals.css `moment`). */
   --accent: var(--blue-deep);
   --accent-fg: #ffffff;
   --accent-soft: #dfe7ff;
-  --accent-inverse: var(--blue-ice);
-  --accent-inverse-fg: #0a0b0e;
-  --accent-inverse-soft: rgb(158 210 255 / 0.16);
+  /* The light theme is light all through (owner, 2026-12-09: "the light theme has dark places"): a moment is
+     a cream step off the page with night type, and its blue keeps its deep-on-cream form. */
+  --moment-bg: #e9e4d4;
+  --moment-fg: #0a0b0e;
+  --accent-inverse: var(--blue-deep);
+  --accent-inverse-fg: #ffffff;
+  --accent-inverse-soft: #dfe7ff;
   /* The page's own colours, kept as they are on <html>: a moment (globals.css `moment`) turns the working
      ones over for what is inside it, and a dialog opened from inside takes these back. */
   --base-ink: var(--ink);
@@ -143,7 +147,10 @@
   --accent: var(--blue-ice);
   --accent-fg: #0a0b0e;
   --accent-soft: rgb(158 210 255 / 0.14);
-  /* A night block in the dark stays dark (owner, 2026-11-29), so its blue is the night's: ice. */
+  /* A night block in the dark stays dark (owner, 2026-11-29): the night lifted a step off the page with cream
+     type, and its blue is the night's: ice. */
+  --moment-bg: #15171c;
+  --moment-fg: #f4f1e6;
   --accent-inverse: var(--blue-ice);
   --accent-inverse-fg: #0a0b0e;
   --accent-inverse-soft: rgb(158 210 255 / 0.14);
@@ -189,6 +196,8 @@
     --accent: var(--blue-ice);
     --accent-fg: #0a0b0e;
     --accent-soft: rgb(158 210 255 / 0.14);
+    --moment-bg: #15171c;
+    --moment-fg: #f4f1e6;
     --accent-inverse: var(--blue-ice);
     --accent-inverse-fg: #0a0b0e;
     --accent-inverse-soft: rgb(158 210 255 / 0.14);

@@ -65,7 +65,7 @@ function structuredData(description: string) {
  *
  *   1. the search — the promise, the big search box, the four guarantees at its foot;
  *   2. recently viewed — what this browser opened (what is new, before it opened anything);
- *   3. your things can earn — the calculator, on the flat night;
+ *   3. your things can earn — the calculator, on the flat moment slide;
  *   4. start — rent or lend, two large cards.
  *
  * The categories are the catalog page's (the header links to it), the questions are the FAQ page's.

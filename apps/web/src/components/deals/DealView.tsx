@@ -272,7 +272,7 @@ export function DealView({ id }: { id: string }) {
         {/* On a phone the step to take comes first, right under the header (audit 2026-11-14): the aside
             dissolves into the grid and its first panel moves to the top; the rest follows the timeline. */}
         <aside className="stack-sheets max-lg:contents lg:sticky lg:top-24">
-          {/* The page's moment (DESIGN.md "Surfaces"): your turn is drawn in the night; a completed deal gets its
+          {/* The page's moment (DESIGN.md "Surfaces"): your turn is drawn as the moment; a completed deal gets its
               own, the deposit back and the review. */}
           {completed && booking.viewerRole !== 'ADMIN' ? (
             <DealClosing booking={booking} />
