@@ -42,11 +42,13 @@
     <p id="info">Loading the list of screens…</p>
     <div>
       <button id="library">1 · Library</button>
-      <button id="all">Everything</button>
+      <button id="inventory">Inventory</button>
+      <button id="exportKey">Export key screens</button>
     </div>
     <div>
       <select id="section"></select>
       <button id="build">2 · Build section</button>
+      <button id="resume">Resume section</button>
     </div>
     <div>
       <select id="screen"></select>
@@ -98,9 +100,12 @@
         }
       });
       document.getElementById('library').onclick = () => run('library');
-      document.getElementById('all').onclick = () => run('all');
+      document.getElementById('exportKey').onclick = () => run('exportKey');
       document.getElementById('build').onclick = () =>
         run('section', document.getElementById('section').value);
+      document.getElementById('resume').onclick = () =>
+        run('resume', document.getElementById('section').value);
+      document.getElementById('inventory').onclick = () => run('inventory');
       document.getElementById('one').onclick = () => run('screen', document.getElementById('screen').value);
       // Exposed for automation from the browser's console: window.yoyo('section', '01 Home').
       window.yoyo = run;

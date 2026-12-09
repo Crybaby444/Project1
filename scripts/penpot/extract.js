@@ -351,9 +351,18 @@ function extractPage(options) {
     const big = runs.reduce((a, r) => (r.style.size > a.size ? r.style : a), runs[0].style);
     const lineBox = big.size * big.lh;
     const y = tr.y + (tr.firstH - lineBox) / 2;
+    const kind = /^H[1-6]$/.test(el.tagName)
+      ? el.tagName === 'H1'
+        ? 'Title'
+        : 'Heading'
+      : el.tagName === 'LABEL'
+        ? 'Label'
+        : el.tagName === 'A' || el.tagName === 'BUTTON'
+          ? 'Label'
+          : 'Text';
     return {
       t: 'text',
-      name: text.replace(/\s+/g, ' ').trim().slice(0, 40),
+      name: `${kind}: ${text.replace(/\s+/g, ' ').trim().slice(0, 40)}`,
       x: round(x),
       y: round(y),
       w: round(w),
@@ -459,22 +468,139 @@ function extractPage(options) {
     return null;
   }
 
-  function nameOf(el) {
-    const tag = el.tagName.toLowerCase();
-    const label =
-      el.getAttribute('aria-label') ||
-      (el.tagName === 'A' || el.tagName === 'BUTTON' ? (el.textContent || '').trim() : '') ||
-      '';
-    if (LANDMARK.has(el.tagName)) {
-      const h = el.querySelector('h1,h2,h3');
-      const title = label || (h ? h.textContent.trim() : '');
-      return `${tag}${title ? `: ${title.slice(0, 40)}` : ''}`;
+  // ---- names --------------------------------------------------------------------------------------
+  // In a development build React keeps each element's fiber on it: the components whose root is this
+  // element give the layer its name ("ListingCard" → "Listing card"), as the app's own code calls it.
+  const GENERIC = new Set([
+    'Link',
+    'TransitionLink',
+    'LinkComponent',
+    'Image',
+    'Suspense',
+    'Fragment',
+    'ErrorBoundary',
+    'Provider',
+    'Consumer',
+    'Context',
+    'Slot',
+    'Presence',
+    'Portal',
+    'InnerLayoutRouter',
+    'OuterLayoutRouter',
+    'LayoutRouter',
+    'RenderFromTemplateContext',
+    'ScrollAndFocusHandler',
+    'InnerScrollAndFocusHandler',
+    'RedirectBoundary',
+    'NotFoundBoundary',
+    'HTTPAccessFallbackBoundary',
+    'LoadingBoundary',
+    'Router',
+    'HotReload',
+    'AppRouter',
+    'ServerRoot',
+    'Root',
+    'TemplateContext',
+    'BaseLink',
+    'Chrome',
+    'ClientPageRoot',
+    'ClientSegmentRoot',
+    'MotionComponent',
+  ]);
+  function componentNames(el) {
+    const key = Object.keys(el).find((k) => k.startsWith('__reactFiber$'));
+    if (!key) return [];
+    const names = [];
+    for (let f = el[key].return; f; f = f.return) {
+      if (typeof f.type === 'string') break; // the next host element up: this element is no longer the root
+      const t = f.type;
+      const name =
+        (t && (t.displayName || t.name)) ||
+        (t && t.render && (t.render.displayName || t.render.name)) ||
+        (t && t.type && (t.type.displayName || t.type.name)) ||
+        '';
+      if (
+        name &&
+        /^[A-Z][A-Za-z0-9]+$/.test(name) &&
+        !GENERIC.has(name) &&
+        !/(Provider|Boundary|Router|Context|Segment\w*|Template\w*|Handler|ViewNode|StateNode)$/.test(name) &&
+        !name.startsWith('Segment')
+      )
+        names.push(name);
     }
-    if (tag === 'a') return `link: ${label.replace(/\s+/g, ' ').slice(0, 40)}`;
-    if (tag === 'button') return `button: ${label.replace(/\s+/g, ' ').slice(0, 40)}`;
-    if (tag === 'li') return 'item';
-    if (label) return `${tag}: ${label.slice(0, 40)}`;
-    return tag === 'div' ? 'block' : tag;
+    return names;
+  }
+  const words = (pascal) =>
+    pascal
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/^./, (c) => c.toUpperCase())
+      .replace(/ (.)/g, (m, c) => ` ${c.toLowerCase()}`);
+  const short = (s) =>
+    String(s || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 40);
+
+  function nameOf(el, cs) {
+    const tag = el.tagName.toLowerCase();
+    const label = el.getAttribute('aria-label') || '';
+    const comps = componentNames(el);
+    if (comps.length) {
+      // The outermost component that has this element as its root (a page section, a card…).
+      const comp = words(comps[comps.length - 1]);
+      const extra = label || (tag === 'a' || tag === 'button' ? el.textContent : '');
+      return extra && comp.length < 18 ? `${comp}: ${short(extra)}` : comp;
+    }
+    const heading = () => {
+      const h = el.querySelector('h1,h2,h3');
+      return h ? short(h.textContent) : '';
+    };
+    switch (tag) {
+      case 'header':
+        return label ? `Header: ${short(label)}` : 'Header';
+      case 'footer':
+        return 'Footer';
+      case 'nav':
+        return label ? `Nav: ${short(label)}` : 'Nav';
+      case 'main':
+        return 'Main';
+      case 'section':
+      case 'article':
+      case 'aside':
+        return `${tag[0].toUpperCase()}${tag.slice(1)}${heading() || label ? `: ${heading() || short(label)}` : ''}`;
+      case 'form':
+        return label ? `Form: ${short(label)}` : 'Form';
+      case 'dialog':
+        return 'Dialog';
+      case 'a':
+        return `Link: ${short(label || el.textContent)}`;
+      case 'button':
+        return `Button: ${short(label || el.textContent)}`;
+      case 'ul':
+      case 'ol':
+        return label ? `List: ${short(label)}` : 'List';
+      case 'li':
+        return 'Item';
+      case 'table':
+        return 'Table';
+      case 'tr':
+        return 'Row';
+      case 'td':
+      case 'th':
+        return 'Cell';
+      case 'label':
+        return 'Field';
+      case 'input':
+      case 'textarea':
+      case 'select':
+        return `Input: ${short(el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.name)}`;
+      default:
+        break;
+    }
+    if (label) return `Block: ${short(label)}`;
+    if (cs.display.includes('grid')) return 'Grid';
+    if (cs.display.includes('flex')) return cs.flexDirection.startsWith('column') ? 'Stack' : 'Row';
+    return 'Block';
   }
 
   // ---- the walk -----------------------------------------------------------------------------------
@@ -495,7 +621,7 @@ function extractPage(options) {
     if (r.w === 0 && r.h === 0 && cs.overflow !== 'visible') return;
     const hiddenSelf = cs.visibility === 'hidden';
     const fixedBottom =
-      inFixedBottom || (cs.position === 'fixed' && r.y - window.scrollY > vh / 2 && r.y + r.h >= vh - 4);
+      inFixedBottom || (cs.position === 'fixed' && r.y - window.scrollY > vh / 2 && r.y + r.h >= vh - 48);
     count++;
 
     const tag = el.tagName;
@@ -504,6 +630,7 @@ function extractPage(options) {
       const node = svgNode(el, r, cs);
       if (node) {
         node.fixedBottom = fixedBottom;
+        node.abs = cs.position === 'absolute' || cs.position === 'fixed';
         out.push(node);
       }
       return;
@@ -513,6 +640,7 @@ function extractPage(options) {
       const target = tag === 'PICTURE' ? el.querySelector('img') || el : el;
       const node = imgNode(target, r, cs, tag === 'IMG' || tag === 'PICTURE' ? 'photo' : tag.toLowerCase());
       node.fixedBottom = fixedBottom;
+      node.abs = cs.position === 'absolute' || cs.position === 'fixed';
       out.push(node);
       return;
     }
@@ -594,7 +722,7 @@ function extractPage(options) {
     }
     const node = {
       t: 'box',
-      name: nameOf(el),
+      name: nameOf(el, cs),
       x: round(r.x),
       y: round(r.y),
       w: round(r.w),
@@ -608,6 +736,7 @@ function extractPage(options) {
       clip: clip && !comp,
       comp,
       fixedBottom,
+      abs: cs.position === 'absolute' || cs.position === 'fixed',
       z: z + positioned,
       children,
     };

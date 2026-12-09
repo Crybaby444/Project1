@@ -24,6 +24,7 @@ const TYPES = {
 createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
   const rel = decodeURIComponent(url.pathname);
+  if (process.env.PENPOT_LOG) console.log(new Date().toISOString().slice(11, 19), req.method, rel);
   const file = rel.startsWith('/out/')
     ? path.join(OUT, rel.slice(5))
     : path.join(here, 'plugin', rel === '/' ? 'ui.html' : rel.slice(1));

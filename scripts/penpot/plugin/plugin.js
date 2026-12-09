@@ -329,8 +329,8 @@ function componentIndex() {
   compBySig = new Map();
   for (const c of penpot.library.local.components) {
     try {
-      const sig = c.mainInstance().getPluginData('sig');
-      if (sig) compBySig.set(sig, c);
+      const sig = c.getPluginData('sig') || c.mainInstance().getPluginData('sig');
+      if (sig && !compBySig.has(sig)) compBySig.set(sig, c);
     } catch {
       /* a component without its main on this page */
     }
@@ -465,6 +465,19 @@ function topBoards() {
 }
 
 // ---- commands -------------------------------------------------------------------------------------
+/** Gives each image node of a captured tree the file its photo was saved to. */
+function attachImages(tree) {
+  const files = new Map((tree.images || []).map((i) => [i.id, i.file]));
+  const walk = (list) =>
+    list.forEach((n) => {
+      if (n.t === 'img') n.file = files.get(n.img);
+      if (n.bgImg !== undefined) n.bgFile = files.get(n.bgImg);
+      if (n.children) walk(n.children);
+    });
+  walk(tree.children);
+  return tree;
+}
+
 let index = null;
 async function loadIndex() {
   index = await ask('json', 'out/index.json');
@@ -526,6 +539,7 @@ const commands = {
         `${c.name}\n${c.color}${c.opacity < 1 ? ` · ${Math.round(c.opacity * 100)}%` : ''}`,
       );
       sw.appendChild(t);
+      t.name = `${c.name} label`;
       applyRun(t, { font: 'Onest', size: 12, weight: '400', lh: 1.3, ls: 0, c: '#0a0b0e', o: 1 });
       t.x = sw.x + x;
       t.y = sw.y + y + 108;
@@ -534,7 +548,7 @@ const commands = {
     // Components: the first of each kind found in the screens.
     const mains = new Map();
     for (const s of screensOf()) {
-      const tree = await ask('json', `out/screens/${s.id}.json`);
+      const tree = attachImages(await ask('json', `out/screens/${s.id}.json`));
       const visit = (list) => {
         for (const n of list) {
           if (n.t === 'box' && n.comp) {
@@ -549,11 +563,22 @@ const commands = {
     }
     componentIndex();
     const existing = compBySig;
-    const holder = penpot.createBoard();
-    holder.name = 'Components';
-    holder.fills = [{ fillColor: '#f4f1e6', fillOpacity: 1 }];
-    holder.x = 0;
-    holder.y = sw.height + 120;
+    // Mains made before stay (instances point at them): refresh their texts and photos from the capture.
+    for (const [sig, n] of mains) {
+      const comp = existing.get(sig);
+      if (!comp) continue;
+      const main = comp.mainInstance();
+      await overrideInstance(main, n, { x: main.x - n.x, y: main.y - n.y });
+    }
+    let holder = topBoards().find((b) => b.name === 'Components');
+    const startY = holder ? holder.height : 0;
+    if (!holder) {
+      holder = penpot.createBoard();
+      holder.name = 'Components';
+      holder.fills = [{ fillColor: '#f4f1e6', fillOpacity: 1 }];
+      holder.x = 0;
+      holder.y = sw.height + 120;
+    }
     // Group by name and lay them out in rows.
     const byName = new Map();
     for (const [sig, n] of mains) {
@@ -562,8 +587,8 @@ const commands = {
       list.push([sig, n]);
       byName.set(n.comp, list);
     }
-    let y = 40;
-    let width = 600;
+    let y = startY + 40;
+    let width = holder.width || 600;
     const placed = [];
     stats = {};
     for (const [name, list] of [...byName].sort((a, b) => a[0].localeCompare(b[0]))) {
@@ -579,6 +604,7 @@ const commands = {
         });
         board.setPluginData('sig', sig);
         const comp = penpot.library.local.createComponent([board]);
+        comp.setPluginData('sig', sig);
         const parts = name.split(' / ');
         comp.name = list.length > 1 ? `${parts[parts.length - 1]} ${i + 1}` : parts[parts.length - 1];
         comp.path = parts.slice(0, -1).join(' / ');
@@ -595,7 +621,7 @@ const commands = {
       width = Math.max(width, x);
       y += rowH + 80;
     }
-    holder.resize(Math.max(width, 600), Math.max(y, 200));
+    holder.resize(Math.max(width, 600), Math.max(y, startY, 200));
     compBySig = null;
     log(`library: ${penpot.library.local.colors.length} colours, ${placed.length} new components`);
   },
@@ -625,15 +651,7 @@ const commands = {
   async screen(id, at) {
     if (!index) await loadIndex();
     const s = index.screens[id];
-    const tree = await ask('json', `out/screens/${id}.json`);
-    const imageFiles = new Map((tree.images || []).map((i) => [i.id, i.file]));
-    const attach = (list) =>
-      list.forEach((n) => {
-        if (n.t === 'img') n.file = imageFiles.get(n.img);
-        if (n.bgImg !== undefined) n.bgFile = imageFiles.get(n.bgImg);
-        if (n.children) attach(n.children);
-      });
-    attach(tree.children);
+    const tree = attachImages(await ask('json', `out/screens/${id}.json`));
     const name = `${s.route} / ${s.bp}`;
     let pos = at;
     for (const b of topBoards()) {
@@ -669,9 +687,56 @@ const commands = {
     }
   },
 
-  async all() {
-    await commands.library();
+  /** Lists every page with its boards, and which captured screens are missing. */
+  async inventory() {
     await loadIndex();
-    for (const section of [...new Set(screensOf().map((s) => s.section))]) await commands.section(section);
+    const have = new Set();
+    for (const page of penpot.currentFile.pages) {
+      const boards = (page.root.children || []).map((b) => b.name);
+      boards.forEach((b) => have.add(b));
+      log(`${page.name}: ${boards.length} boards`);
+    }
+    const missing = screensOf().filter((s) => !have.has(`${s.route} / ${s.bp}`));
+    log(`missing ${missing.length}: ${missing.map((s) => s.id).join(', ')}`);
+    log(
+      `components: ${penpot.library.local.components.length}, typographies: ${penpot.library.local.typographies.length}, colours: ${penpot.library.local.colors.length}`,
+    );
+  },
+
+  /** Builds the screens of a section that are not on its page yet (to resume after a stop). */
+  async resume(name) {
+    await loadIndex();
+    await openPageNamed(name);
+    const have = new Set(topBoards().map((b) => b.name));
+    const list = screensOf(name);
+    const routes = [...new Set(list.map((s) => s.route))];
+    let y = 0;
+    for (const route of routes) {
+      let x = 0;
+      let rowH = 0;
+      for (const bp of BP_ORDER) {
+        const s = list.find((l) => l.route === route && l.bp === bp);
+        if (!s) continue;
+        if (!have.has(`${s.route} / ${s.bp}`)) {
+          await commands.screen(s.id, { x, y });
+          // Let Penpot save before the next screen: one big burst of changes once stopped its autosave.
+          await sleep(4000);
+        }
+        x += (bp === 'desktop' ? 1440 : 390) + 200;
+        rowH = Math.max(rowH, s.height);
+      }
+      y += rowH + 300;
+    }
+  },
+
+  /** Exports the boards of the five key screens (for the side-by-side check) to the local server. */
+  async exportKey() {
+    const KEY = ['home (/)', 'c', 'listings/[id]', 'listings/new', 'bookings/[id]'];
+    for (const page of penpot.currentFile.pages) {
+      const boards = (page.root.children || []).filter((b) => KEY.some((k) => b.name.startsWith(`${k} / `)));
+      if (!boards.length) continue;
+      await openPageNamed(page.name);
+      for (const b of boards) await commands.export(b.name);
+    }
   },
 };

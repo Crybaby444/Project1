@@ -297,7 +297,7 @@ function screens(s) {
   );
   return [
     // Home and the catalog
-    ['01 Home', '/', '/', 'visitor'],
+    ['01 Home', 'home (/)', '/', 'visitor'],
     ['02 Catalog', 'c', '/c', 'visitor'],
     ['02 Catalog', 'c/[slug]', `/c/${firstCategory || 'electronics'}`, 'visitor'],
     ['02 Catalog', 'search', '/search?q=drill', 'visitor'],
@@ -349,7 +349,7 @@ function screens(s) {
     // The admin panel
     ...adminRoutes.map(([route, url]) => ['11 Admin', route, url, 'admin']),
   ].map(([section, route, url, who, reason]) => ({
-    section,
+    section: PAGE[route] || section,
     route,
     url,
     who,
@@ -361,6 +361,44 @@ function screens(s) {
         .replace(/^-|-$/g, '') || 'home',
   }));
 }
+
+/**
+ * Penpot pages. A page holds at most four screens (eight boards, desktop + phone): a page with every admin
+ * table on it froze the owner's computer. Sections with more screens are split into named sub-pages.
+ */
+const PAGE = {
+  login: '09 Auth / Sign in',
+  register: '09 Auth / Sign in',
+  'forgot-password': '09 Auth / Sign in',
+  'reset-password': '09 Auth / Email links',
+  'verify-email': '09 Auth / Email links',
+  'what-is-yoyo': '10 Static / About',
+  faq: '10 Static / About',
+  404: '10 Static / About',
+  terms: '10 Static / Legal',
+  privacy: '10 Static / Legal',
+  cookies: '10 Static / Legal',
+  admin: '11 Admin / Overview',
+  'admin/activity': '11 Admin / Overview',
+  'admin/audit': '11 Admin / Overview',
+  'admin/traffic': '11 Admin / Overview',
+  'admin/deals': '11 Admin / Deals',
+  'admin/deals/[id]': '11 Admin / Deals',
+  'admin/disputes': '11 Admin / Deals',
+  'admin/disputes/[id]': '11 Admin / Deals',
+  'admin/users': '11 Admin / Users',
+  'admin/users/[id]': '11 Admin / Users',
+  'admin/identity': '11 Admin / Users',
+  'admin/staff': '11 Admin / Users',
+  'admin/listings': '11 Admin / Listings',
+  'admin/categories': '11 Admin / Listings',
+  'admin/reports': '11 Admin / Listings',
+  'admin/money': '11 Admin / Money and SEO',
+  'admin/seo': '11 Admin / Money and SEO',
+  'admin/security': '11 Admin / System',
+  'admin/settings': '11 Admin / System',
+  'admin/system': '11 Admin / System',
+};
 
 /** Names of the colour tokens of the light theme, as written in tokens.css (minus motion and radii). */
 async function tokenNames() {
@@ -380,6 +418,46 @@ const ONLY_IMAGES = `
   [data-pp-img], [data-pp-img] * { visibility: visible !important; }
   html, body { background: transparent !important; }
 `;
+
+/**
+ * Long lists and tables keep a representative slice: the first rows, then one line saying how many were
+ * left out. Hundreds of identical rows made the Penpot pages too heavy to open.
+ */
+const KEEP_ROWS = 8;
+/* global HTMLElement */
+function sliceLongLists(keep) {
+  let cut = 0;
+  for (const el of [...document.querySelectorAll('body *')]) {
+    if (!(el instanceof HTMLElement) || el.closest('svg,select,[data-pp-slice]')) continue;
+    const kids = [...el.children];
+    if (kids.length <= keep + 4) continue;
+    const first = kids[0];
+    const same = kids.filter((k) => k.tagName === first.tagName && k.className === first.className);
+    if (same.length < kids.length * 0.8) continue;
+    const extra = same.slice(keep);
+    for (const k of extra) k.remove();
+    const note = document.createElement(
+      first.tagName === 'TR' ? 'tr' : first.tagName === 'LI' ? 'li' : 'div',
+    );
+    note.setAttribute('data-pp-slice', '');
+    const text = `+ ${extra.length} more (slice for Penpot)`;
+    if (first.tagName === 'TR') {
+      const td = document.createElement('td');
+      td.colSpan = first.children.length || 1;
+      td.textContent = text;
+      td.style.padding = '12px 16px';
+      note.append(td);
+    } else {
+      note.textContent = text;
+      note.style.padding = '12px 16px';
+    }
+    note.style.opacity = '0.6';
+    note.style.listStyle = 'none';
+    el.append(note);
+    cut += extra.length;
+  }
+  return cut;
+}
 
 async function settle(page) {
   await page.evaluate(() => document.fonts.ready);
@@ -403,6 +481,8 @@ async function captureScreen(page, screen, bp, extractSource, names, signedIn) {
   const response = await page.goto(screen.url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
   await page.addStyleTag({ content: HIDE_DEV });
   await settle(page);
+  const sliced = await page.evaluate(sliceLongLists, KEEP_ROWS);
+  if (sliced) await page.waitForTimeout(300);
   const finalUrl = new URL(page.url());
   const tree = await page.evaluate(
     ([source, opts]) => {
@@ -416,6 +496,7 @@ async function captureScreen(page, screen, bp, extractSource, names, signedIn) {
   tree.finalUrl = finalUrl.pathname + finalUrl.search;
   tree.status = response?.status() ?? 0;
   tree.bp = bp;
+  tree.sliced = sliced;
 
   await page.screenshot({ path: path.join(OUT, 'shots', `${screen.slug}--${bp}.png`), fullPage: true });
 
@@ -518,7 +599,7 @@ async function main() {
         if (tree.tokens.length) index.tokens = tree.tokens;
         console.log(
           `${bp.padEnd(7)} ${screen.route.padEnd(26)} ${tree.status} ${tree.width}x${tree.height} ` +
-            `${tree.images.length} img  ${((Date.now() - t0) / 1000).toFixed(1)}s  → ${tree.finalUrl}`,
+            `${tree.images.length} img  ${((Date.now() - t0) / 1000).toFixed(1)}s  → ${tree.finalUrl}${tree.sliced ? `  (sliced ${tree.sliced})` : ''}`,
         );
       } catch (error) {
         console.error(`${bp} ${screen.route}: ${error.message}`);
