@@ -137,7 +137,7 @@
   color: var(--moment-fg);
   --ink: var(--moment-fg);
   --canvas: var(--moment-bg);
-  --surface: color-mix(in srgb, var(--moment-fg) 7%, var(--moment-bg));
+  --surface: var(--moment-surface);
   --mist: color-mix(in srgb, var(--moment-fg) 12%, var(--moment-bg));
   --cta-bg: var(--moment-fg);
   --cta-fg: var(--moment-bg);

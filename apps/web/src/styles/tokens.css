@@ -106,6 +106,7 @@
      a cream step off the page with night type, and its blue keeps its deep-on-cream form. */
   --moment-bg: #e9e4d4;
   --moment-fg: #0a0b0e;
+  --moment-surface: #faf8f1; /* an outlined button on it: the lighter sheet, never a grey */
   --accent-inverse: var(--blue-deep);
   --accent-inverse-fg: #ffffff;
   --accent-inverse-soft: #dfe7ff;
@@ -151,6 +152,7 @@
      type, and its blue is the night's: ice. */
   --moment-bg: #15171c;
   --moment-fg: #f4f1e6;
+  --moment-surface: color-mix(in srgb, #f4f1e6 7%, #15171c);
   --accent-inverse: var(--blue-ice);
   --accent-inverse-fg: #0a0b0e;
   --accent-inverse-soft: rgb(158 210 255 / 0.14);
@@ -198,6 +200,7 @@
     --accent-soft: rgb(158 210 255 / 0.14);
     --moment-bg: #15171c;
     --moment-fg: #f4f1e6;
+    --moment-surface: color-mix(in srgb, #f4f1e6 7%, #15171c);
     --accent-inverse: var(--blue-ice);
     --accent-inverse-fg: #0a0b0e;
     --accent-inverse-soft: rgb(158 210 255 / 0.14);
